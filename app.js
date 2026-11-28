@@ -7110,7 +7110,7 @@ function ultMkKontrol(){const st=ultSt(),me=myPid();if(!ULT_MK.ev)return;const n
   for(const o of[-2,-1]){const gwk=ultMkWk(o);if(o===-1&&now.getDay()===1&&now.getHours()<12)continue;if(o===-2&&now-ws>ULT_MK_GUN*864e5-36e5)continue;// verinin tamamı gelmiyorsa o hafta hesaplanmaz
   if(!st.mkOd.includes(gwk)){const t=ultMkTablo(o),i=t.ok.findIndex(x=>x.id===me);st.mkOd=st.mkOd.concat([gwk]).slice(-20);deg=1;if(t.ok[0]){const dd=new Date(ultNow());dd.setDate(dd.getDate()-(dd.getDay()||7)+(o+1)*7);ultOnYaz("mk|"+gwk,t.ok[0].id,{sz:ultSzT(ymd(dd)),puan:t.ok[0].p})}
     if(i>=0&&i<3){st.mkPk=st.mkPk||[];const W=gwk.split("-")[1];
-      if(i===0){st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta birincisi`},{k:"mk"+gwk+"b",why:`Meydan Kralı · ${W}. hafta birincisi`});st.kralW=ultMkWk(o+1)}
+      if(i===0){st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta birincisi`},{k:"mk"+gwk+"b",why:`Meydan Kralı · ${W}. hafta birincisi`});st.kralW=ultMkWk(0)}
       else{st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta ${i+1}.si`});if(i===1)st.usta=(st.usta||0)+1}
       setTimeout(()=>toast(i===0?"👑 Meydan Kralı oldun! Kral kartı ve 2 paket seni bekliyor":`Meydan Kralı yarışında ${i+1}. oldun · ödülün geldi`),1200)}}}
   const t=ultMkTablo(0),me0=t.ok.find(x=>x.id===me),m=st.mkSon||{};
