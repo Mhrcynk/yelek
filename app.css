@@ -6967,7 +6967,7 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulonce-b{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}.ulonce-b .btn{min-width:130px}
 
 /* Motor 15: yorgunluk */
-.ulvr-p li>.ulen{flex:none;width:30px;font:700 .6875rem/1 Inter,sans-serif;font-style:normal;color:#7DF3BF}
+.ulvr-p li>.ulen{flex:none;width:20px;font:700 .6875rem/1 Inter,sans-serif;font-style:normal;color:#7DF3BF}
 .ulvr-p li>.ulen.o{color:#FFD95C}.ulvr-p li>.ulen.d{color:#FF9A4D}
 .ulvr-p{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .ulm-p.yor::after{content:"";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:#FF8A3D;box-shadow:0 0 0 1.5px #160F2E}
