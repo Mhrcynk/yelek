@@ -6447,10 +6447,10 @@ p.ult-n:not(.yal):not(.uyar){display:block;position:relative;padding-left:40px}p
 .ulq-r{position:absolute;right:-12px;bottom:-6px;font:800 .75rem/1 Inter,sans-serif;padding:3px 5px;border-radius:7px;background:#120A2A;border:1px solid var(--c-line2);color:#fff}
 .ulq-t{position:absolute;left:-8px;top:-6px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 .625rem/1 Inter,sans-serif;font-style:normal;background:#5FE3F5;color:#062a30}
 .ulq-n{font:700 .6875rem/1.1 Inter,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000;margin-top:4px}
-.ulq-p{font:800 .625rem/1 Inter,sans-serif;padding:3px 5px;border-radius:5px;background:rgba(255,255,255,.12);color:var(--c-ink2);white-space:nowrap}.ulq-p.ok{background:#00E58A;color:#03240F}.ulq-p.md{background:#FF6B8A;color:#2b0010}
+.ulq-p{font:800 .6875rem/1 Inter,sans-serif;padding:3px 5px;border-radius:5px;background:rgba(255,255,255,.12);color:var(--c-ink2);white-space:nowrap}.ulq-p.ok{background:#00E58A;color:#03240F}.ulq-p.md{background:#FF6B8A;color:#2b0010}
 .ulq-k{display:flex;gap:2px}.ulq-k i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}.ulq-k i.on{background:#00E58A}
 .ulq.sel .ulq-b{box-shadow:0 0 0 4px rgba(245,197,66,.55);transform:scale(1.08)}.ulq.swp .ulq-b{animation:ulqsw 1s ease-in-out infinite}@keyframes ulqsw{50%{box-shadow:0 0 0 4px rgba(245,197,66,.35)}}
-.ulq-e{width:50px;height:50px;border-radius:50%;border:2px dashed rgba(245,197,66,.6);background:rgba(245,197,66,.06);color:#F5C542;font:800 1.125rem/1 Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.ulq-e small{font:800 .625rem Inter,sans-serif}
+.ulq-e{width:50px;height:50px;border-radius:50%;border:2px dashed rgba(245,197,66,.6);background:rgba(245,197,66,.06);color:#F5C542;font:800 1.125rem/1 Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.ulq-e small{font:800 .6875rem Inter,sans-serif}
 .ulq.bos.sel .ulq-e{background:rgba(245,197,66,.2)}
 @media (prefers-reduced-motion:reduce){.ulq.swp .ulq-b{animation:none}}
 .ultep{margin-top:10px;padding:10px 12px 12px!important}
@@ -6499,6 +6499,14 @@ p.ult-n:not(.yal):not(.uyar){display:block;position:relative;padding-left:40px}p
 .ulmk-p{font:800 1rem Inter,sans-serif}.ulmk-tac{margin-left:4px}
 .ulmk .ulyd-all{width:auto;margin:6px 12px}
 .ulmk-k{display:flex;align-items:center;gap:10px;margin:6px 12px 12px;padding:10px;border-radius:14px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.3)}
+.ulmk-oz{display:grid;grid-template-columns:.8fr .8fr 1.4fr;gap:6px;margin:10px 12px 4px}.ulmk-oz>span{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);min-width:0}
+.ulmk-oz small{font:600 .6875rem/1 Inter,sans-serif;color:var(--c-ink3)}.ulmk-oz b{font:800 1rem/1.2 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ulmk-oz em{font-style:normal;color:#F5C542}
+.ulmk>.ult-n{margin:4px 12px 0}
+/* Meydan Oku: hazırlık ve keşif yan yana */
+.ulmo2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ulmo2-i{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border:0;border-radius:16px;background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.ulmo2-i>span:nth-child(2){min-width:0}.ulmo2-i b{display:block;font:700 .8125rem/1.25 Inter,sans-serif}.ulmo2-i small{display:block;color:var(--c-ink3);font:600 .6875rem/1.3 Inter,sans-serif;margin-top:2px}
+.ulmo2-i .uldo2-i{width:36px;height:36px}.ulmo2-i.hot{box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.55)}.ulmo2-i.hot small{color:#F5C542}
 .mzc.ul-kral{background:linear-gradient(160deg,#F5C542,#B8860B 55%,#5a3a00)!important;color:#2A1F00}
 /* maç ekranı dikey: başlık tek satır, düğmeler sağda; uzun isimde kayma ve skorun üstüne binme olmaz. Ekranın altına kadar kaplar */
 .ulmac:not(.ulyat) .ch{flex-wrap:nowrap;align-items:center;gap:8px}
@@ -6621,7 +6629,7 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulh-k .ulh-x>b{font-size:1.25rem;margin:1px 0 8px}.ulh-k .ulh-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ulh-k .ulh-g span{padding:5px 4px;text-align:center;border-radius:10px}.ulh-k .ulh-g b{font-size:1.0625rem}.ulh-k .ulh-g small{display:block;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uldo-m{margin-top:6px}
 .ulgv-k .ulgv-i{padding:6px 12px;min-height:48px}.ulgv-k .ulgv-i b{display:flex;align-items:baseline;gap:8px;justify-content:space-between}.ulgv-k .ulgv-i b small{flex:none}.ulgv-k .ulgv-i .ulbar{margin-top:4px}
-.ulgv-k .ulgv-b{min-height:36px}
+.ulgv-k .ulgv-b{min-height:40px}
 /* başlık: bilgi düğmesi her bölümde aynı yerde */
 .ulsec-h{align-items:center}.ulsec-h>.ulbas-i{margin:-8px -8px -8px 0}.uldr .ulsec-h.uldr-h>.ulbas-i{margin:-8px 0}
 /* draft: kadro kurarken tek ekrana sığar */
@@ -6656,6 +6664,8 @@ section.uldr:not(.card){margin:0 0 10px}
 .ultg-u{font:800 .75rem/1 Inter,sans-serif;font-style:normal;padding:4px 6px;border-radius:6px;margin-top:3px;background:rgba(255,255,255,.08);color:var(--c-ink2)}.ultg-u.p{background:rgba(0,229,138,.16);color:#3DF0A8}.ultg-u.n{background:rgba(255,107,138,.16);color:#FF9CB0}
 /* maç planı, rakip keşfi, devre arası kararı */
 .ultt{grid-template-columns:repeat(4,1fr)}
+.ultt-ust{margin:10px 0 0}
+.ultep{scroll-margin-top:72px}
 .ulpl-r{padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}.ulpl-r:first-of-type{border-top:0}.ulpl-r>small{display:block;font:800 .75rem/1 Inter,sans-serif;color:var(--c-ink2);margin:0 0 6px}
 .ulpl-s{display:flex;gap:4px;flex-wrap:wrap}.ulpl-s button{flex:1 1 auto;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:rgba(0,0,0,.25);color:var(--c-ink2);font:700 .8125rem/1 Inter,sans-serif;cursor:pointer}.ulpl-s button.on{background:#F5C542;color:#2A1F00}
 .ulks-r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font:600 .8125rem/1.3 Inter,sans-serif;color:var(--c-ink2)}.ulks-r b{color:#fff;font-weight:800;text-align:right}
