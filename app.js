@@ -7075,7 +7075,7 @@ function ultTorenH(sz){ultOnYukle();const st=ultSt(),B=ultBuild(),me=myPid(),o=u
 // ----- Meydan Kralı: haftalık meydan okuma sıralaması (pazartesi başlar, pazar biter). Herkes aynı tabloyu sunucudaki seri sonuçlarından hesaplar.
 // Puan (seri başına): kazan +3 · 3. maça taşıyıp kaybet +1 · kadrosu senden güçlü rakibi yen +1 · geçen haftanın kralını yen (taç avı) +2 · kral olarak seri kazan (tahtı savun) +1
 // Her seri sayılır, haftada en fazla 20 (en iyileri; aynı kişiyle günde 1 seri kuralı zaten var). Sıralamaya girmek için en az 3 seri. Eşitlikte: daha az seri, gol averajı, puana önce ulaşan.
-const ULT_MK={},ULT_MK_SINIR=20,ULT_MK_GUN=16;// ULT_MK_GUN: ult_meydan kaç günlük seri verisi veriyor
+const ULT_MK={},ULT_MK_SINIR=20,ULT_MK_GUN=23;// ULT_MK_GUN: ult_meydan kaç günlük seri verisi veriyor
 // yükleme sürerken gelen zorunlu yenileme kaybolmaz, yükleme bitince bir kez daha çalışır. Veri değişmediyse ekran yeniden çizilmez
 async function ultMkYukle(f){if(!ULT_SRV.ok||!S.session)return;if(!ULT_MK.yk)await ultOnYukle().catch(()=>{});if(ULT_MK.yk){if(f)ULT_MK.tekrar=1;return}if(!f&&ULT_MK.at&&Date.now()-ULT_MK.at<60000)return;ULT_MK.yk=1;ULT_MK.tekrar=0;
   rpc("ult_ch_doluluk",{}).then(d=>{if(Array.isArray(d)){const k=d.join();if(k!==(ULT_SRV.doluK||"")){ULT_SRV.dolu=new Set(d);ULT_SRV.doluK=k;render(true)}}}).catch(()=>{});
@@ -7105,7 +7105,7 @@ function ultMkTablo(o){ULT_MK.c=ULT_MK.c||{};const key="t"+o;if(ULT_MK.c[key])re
 function ultMkKral(o){if(o<=-2){const r=(ULT_ON.L||[]).find(x=>x.k==="mk|"+ultMkWk(o-1));if(r)return r.p}const t=ultMkTablo(o-1);return t.ok[0]?t.ok[0].id:null}
 // haftalık ödül (geçen haftanın ilk 3'ü, pazartesi 12:00'den sonra, bir kez) ve sıra değişimi uyarıları
 function ultMkKontrol(){const st=ultSt(),me=myPid();if(!ULT_MK.ev)return;const now=new Date(ultNow());st.mkOd=st.mkOd||[];let deg=0;
-  // son iki hafta: ertesi hafta Ultimate'e girmeyen oyuncunun ödülü kaybolmasın (sunucu 16 gün geriye veri veriyor)
+  // son iki hafta: ertesi hafta Ultimate'e girmeyen oyuncunun ödülü kaybolmasın (sunucu 23 gün geriye veri veriyor)
   const ws=new Date(now);ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-((ws.getDay()+6)%7)-14);
   for(const o of[-2,-1]){const gwk=ultMkWk(o);if(o===-1&&now.getDay()===1&&now.getHours()<12)continue;if(o===-2&&now-ws>ULT_MK_GUN*864e5-36e5)continue;// verinin tamamı gelmiyorsa o hafta hesaplanmaz
   if(!st.mkOd.includes(gwk)){const t=ultMkTablo(o),i=t.ok.findIndex(x=>x.id===me);st.mkOd=st.mkOd.concat([gwk]).slice(-20);deg=1;if(t.ok[0]){const dd=new Date(ultNow());dd.setDate(dd.getDate()-(dd.getDay()||7)+(o+1)*7);ultOnYaz("mk|"+gwk,t.ok[0].id,{sz:ultSzT(ymd(dd)),puan:t.ok[0].p})}
