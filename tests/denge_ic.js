@@ -18,7 +18,9 @@
  {const A=obj(A0),x=ultLine(A);A.x={s:x.str+21*.3,ch:x.ch.map(()=>3),bg:"0".repeat(49)};const B=obj(A0),y=ultLine(B);B.x={s:y.str,ch:y.ch.map(()=>0),bg:"0".repeat(49)};const r=run(A,B,"km");add("Tam kimya (21) – sıfır kimya",r,r.G-r.M>=20,"kimya güce +6,3 olarak yansır")}
  // yetenekler: bir karta yetenek, aynı kadroya karşı
  const SL=ultSL("2-2-2"),fv=SL.findIndex(s=>s[0]==="FV"),df=SL.findIndex(s=>s[0]==="DF");
- for(const[y,j,tk]of[["kaptan",fv],["bitirici",fv],["duvar",df],["penalti",fv],["kontraci",fv,"kontra"]]){const A=obj(A0);A[j]={...A[j],y};const B=obj(A0);if(tk){A.t=tk;B.t=tk}const r=run(A,B,"yt"+y);add(`Yetenek: ${y}`,r,r.G-r.M>=-4&&r.G-r.M<=14,"etkisi küçük ve olumlu olmalı")}
+ for(const[y,j,tk]of[["kaptan",fv],["bitirici",fv],["duvar",df],["penalti",fv],["kontraci",fv,"kontra"]]){const A=obj(A0);A[j]={...A[j],y};const B=obj(A0);if(tk){A.t=tk;B.t=tk}const r=run(A,B,"yt"+y);
+   // aynı tohumlarla yeteneksiz maç: fark yeteneğin kendi etkisidir (tohum şansı çıkarılır)
+   const A1=obj(A0);if(tk)A1.t=tk;const r0=run(A1,B,"yt"+y),et=(r.G-r.M)-(r0.G-r0.M);out.push({ad:`Yetenek: ${y}`,v:fmt(r)+` · etkisi ${et>=0?"+":""}${et}`,ok:et>=-3&&et<=14,not:"etkisi küçük ve olumlu olmalı (aynı tohumlu yeteneksiz maça göre)"})}
  {const D=obj(A0);D[fv]={...A0[df]};const J=obj(D);J[fv]={...J[fv],y:"joker"};const r=run(J,D,"jk");add("Yetenek: joker (mevki dışında)",r,r.G-r.M>=5,"mevki dışında tam oynamalı")}
  // belirlilik ve kayıt dondurma
  const ka=ultSnap(obj(ultAuto(ids[1]))),kb=ultSnap(obj(ultAuto(ids[3])));
