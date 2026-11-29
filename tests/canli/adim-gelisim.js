@@ -51,6 +51,26 @@ module.exports=async({E,shot})=>{
       if(Math.min(bek,2)!==got)hata.push(i+":"+kind+(ev?" ev":" dep")+(kadroda?"":" kadrosuz")+" lv"+lv+(once?" önce":"")+" beklenen "+bek+" çıkan "+got);else n++}
     return n+"/20 doğru · hücumcu gol adımı "+hg+" kez, "+gs+" gol"+(hata.length?"\\n"+hata.join("\\n"):"")})()`);
   console.log("Rastgele: "+rs);
+  // yedek görev ve görev metinleri
+  const yd=await E(`(()=>{const st=ultSt(),out=[],ok=(ad,v)=>out.push((v?"GEÇTİ ":"HATA  ")+ad);const F=ultBuild().F;if(!F.length)return "HATA  bitmiş maç yok";
+    const m=F[F.length-1],pts=S.mInfo[m.id].pts||{};const C=ultBuild().C.filter(c=>c.type==="temel");
+    const yok=C.find(c=>!pts[c.pid]),var_=C.find(c=>pts[c.pid]);
+    // maçı kaçıran oyuncu: gerçek adımda yedek görev hemen açılır
+    st.evos=[{pid:yok.pid,cid:yok.id,lv:1,prog:0,ls:Date.now()-1000,mi:F.length-1,pl:0}];ultEvoTick();const e=ultEvos()[0];
+    ok("maçı kaçırınca yedek görev açıldı",ultEvoAlt(e));
+    ultEvoUp(e);ok("adım geçince yedek işareti sıfırlandı",!e.kc&&!ultEvoAlt(e));
+    // maça çıkan oyuncu: yedek görev açılmaz (14 gün dolmadan)
+    st.evos=[{pid:var_.pid,cid:var_.id,lv:1,prog:0,ls:Date.now()-1000,mi:F.length-1,pl:0}];const won=plOf(m,"A").includes(var_.pid)?+m.score_a>+m.score_b:+m.score_b>+m.score_a;const x=pts[var_.pid];
+    ultEvoTick();const e2=ultEvos()[0];ok("maça çıkınca yedek görev yok",e2?!ultEvoAlt(e2):true);
+    // maç yokken 14 gün sonra yedek görev
+    st.evos=[{pid:var_.pid,cid:var_.id,lv:3,prog:0,ls:Date.now()-15*864e5,mi:F.length,pl:0}];ok("maç yokken 14 gün sonra yedek görev",ultEvoAlt(ultEvos()[0]));
+    // metinler oyuncunun adıyla
+    const ad=firstName(nameOf(yok.pid)),EV=ultEV(yok.pid);ok("gerçek görev metni adla: "+EV[1][1],EV[1][1].startsWith(ad));ok("son görev metni adla: "+EV[3][1],EV[3][1].includes(ultIn(ad)+" takımı"));
+    ok("ek: "+["Yafes","Mete","Onur","Barış","Ali"].map(ultIn).join(" "),["Yafes'in","Mete'nin","Onur'un","Barış'ın","Ali'nin"].join(" ")===["Yafes","Mete","Onur","Barış","Ali"].map(ultIn).join(" "));
+    st.evos=[{pid:yok.pid,cid:yok.id,lv:1,prog:0,ls:Date.now(),mi:F.length,pl:0,kc:1}];const h=ultGelisim();ok("ekranda yedek görev adla",h.includes("Yedek görev · "+ad+" maça çıkmadı"));
+    return out.join("\\n")})()`);
+  console.log(yd);
+
   // ekran: kart kadroda değil uyarısı görünsün
   await E(`(()=>{const st=ultSt(),me=myPid();st.kadro=Array.from(ultAuto(me));const c=ultCard(st.kadro.find(id=>{const c=ultCard(id);return c&&c.type==="temel"}));
     const y=ultBuild().C.find(x=>x.type==="temel"&&x.pid!==c.pid&&!st.kadro.includes(x.id));st.kadro=st.kadro.map(id=>id===c.id?y.id:id);
