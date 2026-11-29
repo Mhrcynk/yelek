@@ -4977,7 +4977,11 @@ const ultSnapPids=sn=>new Set((sn&&sn.c||[]).filter(Boolean).map(c=>c.pid));
 function ultFlip(P0){const o={ev:P0.ev.map(e=>{const x={...e,us:!e.us,from:e.from?[e.from[0],100-e.from[1]]:e.from};if(e.ms)x.ms={a:e.ms.b,b:e.ms.a};return x}),a:P0.b,b:P0.a,A:P0.B,B:P0.A};if(P0.v)o.v=P0.v;if(P0.en)o.en={a:P0.en.b,b:P0.en.a,g:P0.en.g?{a:P0.en.g.b,b:P0.en.g.a}:undefined};return o}
 const ultNow=()=>Date.now()+(ULT_SRV.dt||0);
 function ultDvSon(d){if(String(d.k).startsWith("ch|"))return Date.parse(d.created_at)+216e5;const wend=((ULT_SRV.lig?ULT_SRV.lig.start:0)+(+String(d.k).split("|")[1])+1)*7-3;return Math.min(Date.parse(d.created_at)+864e5,wend*864e5)}
-const ultSure=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+" sa"+(m%60?" "+m%60+" dk":""):m+" dk"};
+// Meydan sayaçları: data-uls bitiş anı, data-ult toplam süre (çubuk için)
+const ultDvTop=k=>String(k).startsWith("ch|")?216e5:864e5;
+const ultKalH=(son,top)=>`<span class="num" data-uls="${son}">${ultSure(son-ultNow())}</span>`;
+const ultBar=(son,top,g)=>`<div class="ultb${g?" g":""}"><i data-uls="${son}" data-ult="${top}" style="width:${Math.max(3,Math.min(100,(son-ultNow())/top*100))}%"></i></div>`;
+const ultSure=ms=>{const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+" sa"+(m%60?" "+m%60+" dk":""):m+" dk"};
 // aktif kitle: sanal lig, meydan okuma ve efsane yarışı yalnızca uygulama üyelerinden (kartlar ise herkesten)
 // aktif kitle: fantezi kadrodaki gibi; yedek, misafir ve arşivdekilerin kartları var ama lig, meydan okuma ve efsane yarışında yoklar
 const ultUye=id=>{const p=typeof P==="function"?P(id):null;if(p&&(p.yedek||p.guest||p.archived))return false;return typeof ULT_SRV==="undefined"||!ULT_SRV.uye||ULT_SRV.uye.has(id)};
@@ -5389,7 +5393,8 @@ const ultMusait=id=>ULT_CM.on.has(id)&&!ULT_CM.mc.has(id);
 function ultMactayim(){const sh=S.sheet;return !!(sh&&sh.type==="ult"&&(sh.v==="cmoda"||(sh.v==="mac"&&ULT.run&&!ULT.run.done)))}
 const ULT_GUN=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
 const ultCmSaatAd=m=>String(Math.floor(m/60)).padStart(2,"0")+"."+String(m%60).padStart(2,"0");
-const ultCmGeri=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,"0");return h>=24?Math.floor(h/24)+" gün "+p(h%24)+":"+p(m):(h?p(h)+":":"")+p(m)+":"+p(s%60)};
+// geri sayım: 1 saatten uzunsa "1 gün 5 sa" / "5 sa 12 dk" (saat:dakika maç saatiyle karışıyordu), son saatte dk:sn
+const ultCmGeri=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,"0");return h>=24?Math.floor(h/24)+" gün"+(h%24?" "+h%24+" sa":""):h?h+" sa "+m+" dk":p(m)+":"+p(s%60)};
 const ultCmZaman=t=>{const d=new Date(t+3*36e5);return ULT_GUN[(d.getUTCDay()+6)%7]+" "+ultCmSaatAd(d.getUTCHours()*60+d.getUTCMinutes())};
 const ultCmBekle1=ms=>new Promise(z=>setTimeout(z,ms));
 // canlı maç günlüğü: kopmaların nedeni sonradan görülebilsin (sürüm, giriş, çıkış, gecikme). Maçı etkilemez; ulaşmazsa sessizce geçilir
@@ -5453,7 +5458,7 @@ function ultCmYon(kind,k){const t0=ultCmT0(kind,k);if(!t0)return false;if(ultCmO
   if(ultNow()<t0-6e5){toast(`Bu maç ${ultCmZaman(t0)} saatinde başlar`);return true}ultCmAc(kind,k);return true}
 // maç kartı: geri sayım, bekleme odası, süren maç
 function ultCmKart(kind,k,izl){const t0=ultCmT0(kind,k),kal=t0-ultNow(),z=ultCmZaman(t0),bt=t=>`<button class="btn primary ult-w" data-act="ultCmAc" data-k="${kind}" data-v="${esc(k)}">${t}</button>`;
-  if(kal>6e5)return `<div class="ulcm"><small>Maç Saati · ${z}</small><b class="num" data-cmt="${t0}">${ultCmGeri(kal)}</b><p class="ult-n">${izl?"Maç saatinde başlar; iki tarafın kararlarını canlı izleyebilirsin.":"Saatinde gelirsen kararları canlı verirsin. Gelemezsen takımın Maç Planınla oynar; maç ertelenmez."}</p></div>`;
+  if(kal>6e5)return `<div class="ulcm"><small>Maç Saati · ${z}</small><b class="num" data-cmt="${t0}">${ultCmGeri(kal)}</b><span class="ulcm-k">kaldı</span><p class="ult-n">${izl?"Maç saatinde başlar; iki tarafın kararlarını canlı izleyebilirsin.":"Saatinde gelirsen kararları canlı verirsin. Gelemezsen takımın Maç Planınla oynar; maç ertelenmez."}</p></div>`;
   if(kal>0)return `<div class="ulcm on"><small>Başlama Vuruşuna</small><b class="num" data-cmt="${t0}">${ultCmGeri(kal)}</b>${bt(izl?"Canlı İzlemeye Gir":"Bekleme Odasına Gir")}</div>`;
   return `<div class="ulcm on"><small>${kal>-ULT_CM_SON?"Maç Başladı":"Maç Oynandı"} · ${z}</small>${bt(kal>-ULT_CM_SON?(izl?"Canlı İzle":"Maça Katıl"):"Sonucu Gör")}</div>`}
 // haftanın diğer lig maçları: saatinde canlı izlenir, sonra tekrarı açılır
@@ -5523,7 +5528,8 @@ function ultCmOdaIc(o){const me=myPid(),[a,b]=ultCmTaraf(o.kind,o.k),D=o.D,t0=D&
 function ultCmOdaSheet(){const o=ULT_CM.oda,kind=S.sheet.kind,k=S.sheet.k,ad=kind==="sk"?"Süper Kupa":kind==="lig"?"Sanal Lig":kind==="kp"?ultKpAd(String(k).split("|")[1])+" · "+ULT_KP_TUR[+String(k).split("|")[2]-1]:"Meydan Okuma";
   return `<div class="ch"><div><div class="eyebrow">${esc(ad)}</div><h2>Bekleme Odası</h2></div><button class="btn sm" data-act="close">Çık</button></div><section class="card ulsec ulduk" id="ulCmOda">${o&&o.k===k?ultCmOdaIc(o):""}</section>${(()=>{const me=myPid(),[a,b]=ultCmTaraf(kind,k);if(me!==a&&me!==b)return"";const M=ultOnceP(me===a?b:a,kind);return M.rakip+(kind==="ch"?"":M.taktik)})()}`}
 // saniyede bir: geri sayımlar; eşikler geçilince ekran yenilenir
-function ultCmSay(){if(typeof document==="undefined")return;const els=document.querySelectorAll("[data-cmt]");const now=ultNow();let yen=0;
+function ultKalTik(){const now=ultNow();let bit=0;document.querySelectorAll("[data-uls]").forEach(el=>{const son=+el.dataset.uls,kal=son-now;if(kal<=0&&+el.dataset.o>0)bit=1;el.dataset.o=kal;if(el.dataset.ult)el.style.width=Math.max(3,Math.min(100,kal/+el.dataset.ult*100))+"%";else{const t=ultSure(kal);if(el.textContent!==t)el.textContent=t}});if(bit&&!S.sheet)render(true)}
+function ultCmSay(){if(typeof document==="undefined")return;ultKalTik();const els=document.querySelectorAll("[data-cmt]");const now=ultNow();let yen=0;
   els.forEach(el=>{const t=+el.dataset.cmt;if(!t)return;const kal=t-now,o=+el.dataset.o||kal;el.dataset.o=kal;el.textContent=ultCmGeri(kal);if(el.parentElement.classList.contains("ulring"))el.parentElement.style.setProperty("--p",Math.max(0,Math.min(1,kal/6e5)));if((o>6e5&&kal<=6e5)||(o>0&&kal<=0))yen=1});
   if(yen){if(ULT_CM.oda)ultCmOdaTik();else if(!S.sheet)render(true)}
   const g=document.querySelector("[data-cgs]");if(g){const ms=+g.dataset.cgs-Date.now(),kal=Math.ceil(ms/1000);g.firstElementChild.textContent=String(Math.max(0,kal));g.style.setProperty("--p",Math.max(0,ms/(+g.dataset.cgt||60000)));g.classList.toggle("az",kal<=10);if(kal<=0&&S.sheet&&S.sheet.v==="cmgelen"){ULT_CM.red[S.sheet.k]=1;S.sheet=null;ULT_SRV.at=0;ultLoad(true);render(true)}}}
@@ -7153,7 +7159,7 @@ function ultLigBtn(lg,err){const me=myPid(),d=ULT_SRV.dv&&ULT_SRV.dv[lg.key],on=
   if(!d)return b("Maça davet et",err,1);
   const kal=ultDvSon(d)-ultNow();
   if(d.a===me){if(d.accepted_at)return b("Maça çık",0,1)+`<p class="ult-n">${on} daveti kabul etti.</p>`;if(kal<=0)return b("Maça çık",0,1)+`<p class="ult-n">Süre doldu, maç otomatik onaylandı.</p>`;
-    return b("Rakibin onayı bekleniyor",1)+`<p class="ult-n ulbt">Otomatik onay · <b class="num">${ultSaat(kal)}</b></p>`}
+    return b("Rakibin onayı bekleniyor",1)+`<p class="ult-n ulbt">Otomatik onaya <b>${ultKalH(ultDvSon(d))}</b></p>`}
   return b("Kabul Et, Maça Çık",err,1)+`<p class="ult-n"><b>${on}</b> seni maça davet etti. ${kal>0?`<b>${ultSure(kal)}</b> içinde kabul etmezsen kayıtlı kadronla otomatik oynanır.`:"Süre doldu; maç kayıtlı kadronla oynanacak."}</p>`}
 // meydan okumalar: gelen davetler, bekleyenler, oynananlar (son 3 gün)
 function ultChIade(){const st=ultSt(),me=myPid();st.chIade=st.chIade||{};let ch=0;for(const d of Object.values(ULT_SRV.dv||{})){if(!String(d.k).startsWith("ch|")||ultChAyak(d.k)>1||d.a!==me||d.accepted_at||st.chIade[d.k])continue;if(!(d.red_at||ultNow()>=ultDvSon(d)))continue;st.chIade[d.k]=1;ch=1;if(d.ka&&d.ka.pen<0)st.kimya=(st.kimya||0)+1;for(const c of(d.ka&&d.ka.c)||[]){if(!c)continue;const y=(st.yz||[]).find(y=>y.id===c.id);if(y)y.left++;if(/^kira-\d+$/.test(c.id)){const k=st.kira[+c.id.split("-")[1]];if(k)k.left++}}}if(ch)ultSave()}
@@ -7339,7 +7345,7 @@ function ultChTab(err,my,kim){setTimeout(ultHiGit,120);const st=ultSt(),me=myPid
   for(const d of gelen){const kal=ultDvSon(d)-ultNow(),o=d.a,os=ultLine(ultFromSnap(d.ka)).str;
     h+=`<section class="card ulsec ulinv${ultHi(d.k)}"><div class="ulsec-h"><h3>Sana Meydan Okundu</h3><span class="ulplan-s">3 maçlık seri</span></div><div class="ulinv-w">${avatar(P(o)||{id:o,name:"?"},"")}<span class="ulinv-t"><b>${nm(o)}</b><small>Kabul edersen ilk maç hemen oynanır</small></span></div>
       <div class="ulinv-c"><span><b class="num">${my.n?fN(my.str):"–"}</b><small>Senin gücün</small></span><em>vs</em><span><b class="num">${fN(os)}</b><small>Rakibin gücü</small></span></div>
-      <div class="ultb"><i style="width:${Math.max(3,Math.min(100,kal/864e5*100))}%"></i></div><p class="ultb-t"><span>Cevap süresi</span><span class="num">${ultSaat(kal)}</span></p>
+      ${ultBar(ultDvSon(d),ultDvTop(d.k))}<p class="ultb-t"><span>Cevap süresi</span>${ultKalH(ultDvSon(d))}</p>
       <div class="ulinv-b"><button class="btn ulred" data-act="ultChRed" data-v="${esc(d.k)}">Reddet</button><button class="btn primary" data-act="ultChGo" data-v="${esc(d.k)}"${err||ultChKabul()>=3?" disabled":""}>${ultChKabul()>=3?"Bugünkü Kabul Hakkın Doldu":"Kabul Et, Oyna"}</button></div></section>`}
   // süren seriler
   for(const s of suren){const leg=(x,i)=>x?`<button class="${x.g>x.y?"w":x.g<x.y?"l":"d"}" data-act="ultChIz" data-v="${esc(x.e.k)}" aria-label="${ultAyakAd(i+1)} ${x.g}-${x.y}, izle"><small>${ultAyakAd(i+1)} · ${x.g>x.y?"G":x.g<x.y?"M":"B"}</small><b class="num">${x.g} – ${x.y}</b></button>`:i+1===s.nx?`<div class="nx"><small>${ultAyakAd(i+1)}</small><b>${s.ld?(s.ld.b===me&&!s.ld.accepted_at?"Seni bekliyor":s.ld.accepted_at?"Hazır":"Onay bekliyor"):s.home===me?"Seni bekliyor":"Onu bekliyor"}</b></div>`:`<div class="off"><small>${ultAyakAd(i+1)}</small><b>${!s.R[0]&&i===0?"Hazır":"–"}</b></div>`;
@@ -7348,7 +7354,7 @@ function ultChTab(err,my,kim){setTimeout(ultHiGit,120);const st=ultSt(),me=myPid
     else{const ad=ultAyakAd(s.nx),ld=s.ld,okal=s.otoAt-ultNow();
       if(!ld){if(okal<=0){nt=`${ad} başlatılmadı, kayıtlı kadrolarla oynanır`;bt=`<button class="btn primary" data-act="ultSeriOto" data-v="${esc(s.nk)}">Maça çık</button>`}
         else if(s.home===me){nt="Başlatmazsan otomatik oynanır";pr=okal;bt=`<button class="btn primary" data-act="ultSeriGo" data-v="${esc(s.nk)}">${ad}a çık</button>`}
-        else{nt=`${ad}ı ${nm(s.opp)} başlatacak`;pr=okal}}
+        else{nt=`${nm(s.opp)} başlatmazsa otomatik oynanır`;pr=okal}}
       else{const lk=ultDvSon(ld)-ultNow();
         if(ld.accepted_at||lk<=0){nt=`${ad} hazır`;bt=`<button class="btn primary" data-act="ultChGo" data-v="${esc(ld.k)}">Maça çık</button>`}
         else if(ld.b===me){nt="Kabul etmezsen otomatik oynanır";pr=lk;bt=`<button class="btn primary" data-act="ultChGo" data-v="${esc(ld.k)}">Kabul Et, Oyna</button>`}
@@ -7356,11 +7362,11 @@ function ultChTab(err,my,kim){setTimeout(ultHiGit,120);const st=ultSt(),me=myPid
     h+=`<section class="card ulsec ulser${ultHi(s.d.k)}"><div class="ulsec-h"><h3>Süren Seri</h3><span class="ulplan-s">${bt?"Sıra sende":"Rakip bekleniyor"}</span></div>
       <div class="ulser-t"><span>${avatar(P(me),"")}<b>Sen</b></span><i><b class="num">${s.w} – ${s.l}</b><small>Seri</small></i><span>${avatar(P(s.opp)||{id:s.opp,name:"?"},"")}<b>${nm(s.opp)}</b></span></div>
       <div class="ulser-l">${[0,1,2].map(i=>leg(s.R[i],i)).join("")}</div>
-      ${pr>0?`<div class="ultb g"><i style="width:${Math.max(3,Math.min(100,pr/864e5*100))}%"></i></div><p class="ultb-t"><span>${nt}</span><span class="num">${ultSaat(pr)}</span></p>`:`<p class="ult-n">${nt}</p>`}
+      ${pr>0?`${ultBar(ultNow()+pr,216e5,1)}<p class="ultb-t"><span>${nt}</span>${ultKalH(ultNow()+pr)}</p>`:`<p class="ult-n">${nt}</p>`}
       ${bt?`<div class="ulinv-b"><button class="btn" data-act="ultTab" data-v="takim">Kadro</button>${bt}</div>`:""}</section>`}
   h+=mo;
   // gönderdiklerin, Meydan Kralı, ezeli rakip, bitenler
-  if(giden.length)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>Gönderdiklerin</h3><span class="ulplan-s">Onay bekliyor</span></div>${giden.map(d=>`<div class="ulfin">${avatar(P(d.b)||{id:d.b,name:"?"},"sm")}<span class="ulfin-t"><b>${nm(d.b)}</b><small>Cevap bekleniyor · <span class="num">${ultSaat(ultDvSon(d)-ultNow())}</span></small></span></div>`).join("")}</section>`;
+  if(giden.length)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>Gönderdiklerin</h3><span class="ulplan-s">Onay bekliyor</span></div>${giden.map(d=>`<div class="ulfin">${avatar(P(d.b)||{id:d.b,name:"?"},"sm")}<span class="ulfin-t"><b>${nm(d.b)}</b><small>Cevap bekleniyor · ${ultKalH(ultDvSon(d))}</small></span></div>`).join("")}</section>`;
   h+=ultMkH()+ultEzH();
   if(biten.length)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>Biten Seriler</h3><span class="ulplan-s">Son günler</span></div>${biten.slice(0,8).map(({d,s})=>{const o=d.a===me?d.b:d.a;let t,tg,cl;
       if(s){t=`<span class="ulsk-l"><b class="ulsk s">Seri ${s.w}-${s.l}</b>${s.R.filter(Boolean).map(x=>`<b class="ulsk ${x.g>x.y?"w":x.g<x.y?"l":"d"}">${x.g}-${x.y}</b>`).join("")}${s.pen?`<b class="ulsk p">Pen ${s.pen.g}-${s.pen.y}</b>`:""}</span>`;tg=s.son>0?"Kazandın":s.son<0?"Kaybettin":"Berabere";cl=s.son>0?"w":s.son<0?"l":"d"}

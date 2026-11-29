@@ -6978,3 +6978,4 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulmk-pt.sf,.ulch3-i .ulmk-pt.sf{color:var(--c-ink3)}
 .ulmk-pt.bos{visibility:hidden}
 .ulr>.ulmk-pt{flex:none;min-width:44px;text-align:center;font:800 .75rem Inter,sans-serif;overflow:visible}
+.ulcm>.ulcm-k{font:700 .75rem/1 Inter,sans-serif;color:var(--c-ink3);margin-top:-2px}
