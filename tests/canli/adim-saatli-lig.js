@@ -8,7 +8,7 @@ module.exports=async({pg,E,W,shot})=>{
  await E("document.querySelector('[data-act=ultCmAc]').click();1");await pg.waitForTimeout(1500);console.log("LIG oda:",await E("(document.getElementById('ulCmOda')||{textContent:'ODA YOK'}).textContent.replace(/\\s+/g,' ').slice(0,160)"));await shot("lig-oda");
  await oyna("canlı:");await shot("lig-son");
  console.log("LIG --- 2: geç geldim (maç 70 sn önce başladı)");
- await E("S.sheet=null;ULT.run=null;__sifirla(-70);render(true);1");await pg.waitForTimeout(400);await E("ultCmAc('lig',__K);1");await oyna("geç gelen:");
+ await E("S.sheet=null;ULT.run=null;__sifirla(-70);window.__kl={};render(true);1");await pg.waitForTimeout(400);await E("ultCmAc('lig',__K);1");await oyna("geç gelen:");
  console.log("LIG --- 3: rakip gelmedi");
  await E("S.sheet=null;ULT.run=null;FS.bot.var=false;__sifirla(8);render(true);1");await pg.waitForTimeout(400);await E("ultCmAc('lig',__K);1");await oyna("rakipsiz:");
 };
