@@ -6965,18 +6965,16 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulonce-d{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ulonce-t button.one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 0 1.5px #F5C542}.ulonce-t button i{font:800 .6875rem/1 Inter,sans-serif;font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:#F5C542}.ulonce-t button.on i{color:#2A1F00}
 .ulonce-b{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}.ulonce-b .btn{min-width:130px}
-<<<<<<< Updated upstream
 
 /* Motor 15: yorgunluk */
 .ulvr-p li>.ulen{flex:none;width:20px;font:700 .6875rem/1 Inter,sans-serif;font-style:normal;color:#7DF3BF}
 .ulvr-p li>.ulen.o{color:#FFD95C}.ulvr-p li>.ulen.d{color:#FF9A4D}
 .ulvr-p{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .ulm-p.yor::after{content:"";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:#FF8A3D;box-shadow:0 0 0 1.5px #160F2E}
-=======
+
 /* Meydan Oku: rakibi yenersen alacağın puan */
 .ulmk-pt,.ulch3-i .ulmk-pt{display:inline-block;font:800 .75rem Inter,sans-serif;line-height:1.5;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--c-ink);white-space:nowrap;flex:none}
 .ulmk-pt.hi,.ulch3-i .ulmk-pt.hi{background:rgba(245,196,81,.18);color:var(--ug)}
 .ulmk-pt.sf,.ulch3-i .ulmk-pt.sf{color:var(--c-ink3)}
 .ulmk-pt.bos{visibility:hidden}
 .ulr>.ulmk-pt{flex:none;min-width:44px;text-align:center;font:800 .75rem Inter,sans-serif;overflow:visible}
->>>>>>> Stashed changes
