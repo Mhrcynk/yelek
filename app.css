@@ -6978,3 +6978,11 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulmk-pt.sf,.ulch3-i .ulmk-pt.sf{color:var(--c-ink3)}
 .ulmk-pt.bos{visibility:hidden}
 .ulr>.ulmk-pt{flex:none;min-width:44px;text-align:center;font:800 .75rem Inter,sans-serif;overflow:visible}
+/* dik tutulan telefonda maç ekranı döndürülmüşken bildirim yazısı da maçla aynı yönde, ortada */
+body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48px);transform:translate(-50%,-50%) rotate(90deg);animation:tInZ .4s var(--spring);z-index:10001}
+@keyframes tInZ{from{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(.96)}}
+/* maç sonu sonuç kartı dar panelde sıkışmasın: sonuç yazısı ve maçın adamı gerekirse alt alta */
+.ulmac.bitti .ulres{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:8px}
+.ulmac.bitti .ulres>small{white-space:nowrap}
+.ulmac.bitti .ulres-m{min-width:0;max-width:100%}
+.ulmac.bitti .ulres-m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

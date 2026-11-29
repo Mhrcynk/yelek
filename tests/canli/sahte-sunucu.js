@@ -24,6 +24,8 @@
    if(fn==="ult_nabiz")return{ok:true,now:iso(n),on:FS.on||[],mc:FS.mc||[],ak:FS.ak||[],cg:FS.cg||[]};
    if(fn==="ult_davet_gonder"){FS.dv={k:a.p_k,a:me,b:a.p_b,ka:a.p_ka,created_at:iso(n),accepted_at:null,red_at:null};return{ok:true,dv:FS.dv}}
    if(fn==="ult_cm_cagir"){if(FS.cagriYok)return{ok:false,error:"cevrimdisi"};const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:null,my:ben,ka:FS.dv.ka,kb:FS.dv.kb,pra:true,prb:true,cgAt:n};FS.row["j"+ben]=n;return view(FS.row,false)}
+   // tek taraflı canlı Meydan maçı: FS.tekVar varsa rakip başlatmış (bu taraf katılmamış, izler); yoksa bu taraf başlatır, rakip planla oynar
+   if(fn==="ult_cm_tek"){if(FS.tekVar&&FS.row)return view(FS.row,true);const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:n+3000,my:ben,ka:FS.dv.ka,kb:FS.dv.kb||botSnap(),pra:ben==="a",prb:ben==="b"};FS.row["j"+ben]=n;return view(FS.row,true)}
    if(fn==="ult_cm_sk"){FS.sk=(FS.sk||0)+1;return{ok:true}}
    if(fn==="ult_ozel_yaz"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const q of["a","b"])if(r["c1"+q]!=null)kr[q]=[r["c1"+q],r["c2"+q]||{}];const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,aw:r.b,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:"sk",k:a.p_k,gelen:a.p_payload,p});return{ok:true,k:a.p_k,p,at:iso(n)}}
    if(fn==="ult_cm_iptal"){FS.iptal=(FS.iptal||0)+1;FS.row=null;return{ok:true}}
