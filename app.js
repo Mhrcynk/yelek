@@ -5661,7 +5661,7 @@ async function ultCmKabul(k){if(ULT_CM.kb)return;ULT_CM.kb=1;try{ULT_CM.red[k]=1
 // ---------- maç öncesi: rakibin son taktikleri, önerilen taktik, kadro uyumu ve eksikler tek ekranda; Başla buradan ----------
 const ULT_ONCE_AD={ch:"Meydan Okuma",lig:"Lig Maçı",kp:"Kupa Maçı",sk:"Süper Kupa",hz:"Hazırlık Maçı",dr:"Draft Maçı"};
 // ortak parçalar: m = {my, ox, stats (güç/kimya farkı), rakip, taktik, hazir}; kind "dr" gibi kadrosu sabit maçlarda hazırlık yok
-function ultOnceP(o,kind){const st=ultSt(),tk=st.tk||"dengeli",my=ultLine(ultMy()),ox=ultLine(ULT_SRV.ok?ultRakipKadro(o):ultAuto(o));ultKsYukle(o);
+function ultOnceP(o,kind){const st=ultSt(),tk=st.tk||"dengeli",my=ultLine(kind==="hz"?ultHzL():ultMy()),ox=ultLine(ULT_SRV.ok?ultRakipKadro(o):ultAuto(o));ultKsYukle(o);
   const K=ULT_KS[o],H=(K&&K.l||[]).filter(q=>ULT_TK[q.t]),say={};for(const q of H)say[q.t]=(say[q.t]||0)+1;const T=Object.entries(say).sort((a,b)=>b[1]-a[1]),F={};for(const q of H)if(q.f)F[ultFb(q.f)]=(F[ultFb(q.f)]||0)+1;const fz=Object.entries(F).sort((a,b)=>b[1]-a[1])[0];
   const kt=(()=>{const c={};for(const q of H)for(const t of(Array.isArray(q.kt)?q.kt:[]))if(ULT_TK[t])c[t]=(c[t]||0)+1;const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>=2?e[0]:null})(),g=H.filter(q=>q.gf>q.ga).length,m=H.filter(q=>q.gf<q.ga).length,RK={dengeli:"#A99CD6",hucum:"#FF5CA8",savunma:"#7C9BFF",kontra:"#F5C542",pres:"#3FD0FF"};
   // önerilen: rakibin geçmişteki taktik dağılımına (maç içi kararlar dahil) karşı en iyi sonuç, kadro uyumu küçük katkı
@@ -5683,7 +5683,7 @@ function ultOnceP(o,kind){const st=ultSt(),tk=st.tk||"dengeli",my=ultLine(ultMy(
       ${sat("hedef","Maç Planı ve Yedek",`${pv?"Plan var":"Plan yok"} · Yedek ${Math.min(2,yn)}/2`,"ultOncePlan","Düzenle",!pv||!yn)}</section>`}}
 function ultOnceSheet(){const sh=S.sheet,me=myPid(),o=sh.o,M=ultOnceP(o,sh.kind);
   return `<div class="ch"><div><div class="eyebrow">${ULT_ONCE_AD[sh.kind]||"Maç"}</div><h2>Maç Öncesi</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
-    <section class="card ulsec ulonce-v">${ultVkH({a:{id:me,ad:"Sen",alt:`Güç ${M.f1(M.my.str)} · Kimya ${M.my.chem}`},b:{id:o,ad:shortName(nameOf(o)),alt:`Güç ${M.f1(M.ox.str)} · Kimya ${M.ox.chem}`}})}${M.fark}</section>
+    <section class="card ulsec ulonce-v">${ultVkH({a:{id:me,ad:"Sen",alt:`Güç ${M.f1(M.my.str)} · Kimya ${M.my.chem}`},b:{id:o,ad:shortName(nameOf(o)),alt:`Güç ${M.f1(M.ox.str)} · Kimya ${M.ox.chem}`}})}${sh.kind==="hz"?`<div class="ulseg ulhz-k" role="group" aria-label="Hazırlık kadrosu"><button class="${ULT.hzK!=="guc"?"on":""}" data-act="ultHzK" data-v="kadro" aria-pressed="${ULT.hzK!=="guc"}">Kadrom</button><button class="${ULT.hzK==="guc"?"on":""}" data-act="ultHzK" data-v="guc" aria-pressed="${ULT.hzK==="guc"}">En Güçlü</button></div><div class="ulcip"><span>Tavan yok</span><span>Özel kart sınırı yok</span><span>Ödülsüz · lige etki yok</span></div>`:""}${M.fark}</section>
     ${M.rakip}${M.taktik}${M.hazir}
     <div class="ulonce-b"><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="ultOnceBasla">Maça Başla</button></div>`}
 // Oyna'ya basılan maçta önce Maç Öncesi açılır (saatli maç bekleme odasına gider, orada gösterilir)
@@ -5745,18 +5745,18 @@ function ultLine(L){const B=ultBuild();const f=L.f||"2-2-2",SL=ultSL(f);const cs
   if(kj>-1){let k=0;for(let i=0;i<cs.length&&k<2;i++){if(i===kj||!cs[i]||ch[i]>=3||!yer(cs[i],i)||!(ultBag(cs[kj].pid,cs[i].pid)>0))continue;ch[i]++;k++}}
   const n=cs.filter(Boolean).length;const avg=n?cs.reduce((t,c,i)=>t+(c?(c.r+(sah&&c.pid===sah?2:0))*(yer(c,i)?1:.88):0),0)/n:0;const chem=ch.reduce((a,b)=>a+b,0);
   return{cs,ch,chem,sah,ta,str:avg+chem*.3,n,sp:cs.filter(c=>c&&ultSPS(c.type)).length,spT:cs.filter(c=>c&&ULT_SP.includes(c.type)).length,sl:SL,f,t:L.t||"dengeli"}}
-function ultAuto1(pid,f,ex){const SL=ultSL(f);const B=ultBuild(),kur=ultKural()[0];const pool=(pid===myPid()?ultCards():B.C).filter(c=>ultIzin(c,pid)&&(kur!=="temel"||c.type==="temel")).sort((a,b)=>b.r-a.r);const L=[null,null,null,null,null,null,null],used=new Set(ex||[]);let sp=0;
+function ultAuto1(pid,f,ex){const SL=ultSL(f);const B=ultBuild(),kur=ULT.srb?"serbest":ultKural()[0];const pool=(pid===myPid()?ultCards():B.C).filter(c=>ultIzin(c,pid)&&(kur!=="temel"||c.type==="temel")).sort((a,b)=>b.r-a.r);const L=[null,null,null,null,null,null,null],used=new Set(ex||[]);let sp=0;
   const own=pool.find(c=>c.pid===pid)||ultBest(pid);if(own&&!used.has(pid)){let i=SL.findIndex(s=>s[0]===ultRole(pid));if(i<0)i=3;L[i]=own.id;used.add(pid);if(ultSPS(own.type))sp++}
-  SL.forEach(([r],i)=>{if(L[i])return;const uy=c=>!used.has(c.pid)&&ultRoles(c.pid).includes(r)&&(!ultSPS(c.type)||sp<3);let c=pool.find(uy);{const t=pool.find(x=>uy(x)&&ultTam(x.pid,SL[i]));if(c&&t&&t.r>=c.r-3)c=t}c=c||pool.find(c=>!used.has(c.pid)&&!ultSPS(c.type));if(c){L[i]=c.id;used.add(c.pid);if(ultSPS(c.type))sp++}});L.f=f;L.o=pid;
+  SL.forEach(([r],i)=>{if(L[i])return;const uy=c=>!used.has(c.pid)&&ultRoles(c.pid).includes(r)&&(ULT.srb||!ultSPS(c.type)||sp<3);let c=pool.find(uy);{const t=pool.find(x=>uy(x)&&ultTam(x.pid,SL[i]));if(c&&t&&t.r>=c.r-3)c=t}c=c||pool.find(c=>!used.has(c.pid)&&(ULT.srb||!ultSPS(c.type)));if(c){L[i]=c.id;used.add(c.pid);if(ultSPS(c.type))sp++}});L.f=f;L.o=pid;
   // tavan: aşıyorsa en yüksek kartlar aynı mevkiden daha düşük kartlarla değişir (kendi kartın yerinde kalır)
-  const cap=ultTavan(),cd=id=>pool.find(c=>c.id===id)||ultCard(id);let g=0;
+  const cap=ULT.srb?9999:ultTavan(),cd=id=>pool.find(c=>c.id===id)||ultCard(id);let g=0;
   while(ultPuan(L.map(cd))>cap&&g++<30){let bi=-1,bc=null,bl=1e9;L.forEach((id,i)=>{const c=id&&cd(id);if(!c||c.pid===pid)return;const r=SL[i][0],u=new Set(L.map((x,j)=>j!==i&&x?(cd(x)||{}).pid:null).filter(Boolean));
       const a=pool.find(x=>x.r<c.r&&!u.has(x.pid)&&ultRoles(x.pid).includes(r))||pool.slice().reverse().find(x=>x.r<c.r&&!u.has(x.pid));if(a){if(-c.r<bl){bl=-c.r;bi=i;bc=a}}});if(bi<0)break;L[bi]=bc.id}
   return ultIyilestir(L,pool,pid,SL,cap,kur)}
 // otomatik kadro, güç + kimya toplamını (maçta kullanılan güç) en yükseğe çıkarır: tek tek kart değiştirip ve yer değiştirip dener; tavan, özel kart sınırı, haftanın kuralı ve kendi kartın korunur
 function ultIyilestir(L,pool,pid,SL,cap,kur){const P=pool.slice(0,28),cd=id=>id&&(P.find(c=>c.id===id)||ultCard(id)),mk=T=>{const X=T.slice();X.f=L.f;X.t=L.t;X.o=L.o||pid;return X};
   const ok=T=>{const cs=T.map(cd);if(cs.some(c=>!c))return false;const ps=cs.map(c=>c.pid);if(new Set(ps).size<7)return false;if(ultBest(pid)&&!ps.includes(pid))return false;
-    if(cs.filter(c=>ultSPS(c.type)).length>3)return false;{const yt=cs.filter(c=>c.y).map(c=>c.y);if(yt.length>2||new Set(yt).size<yt.length)return false}if(cs.reduce((t,c)=>t+c.r,0)>cap)return false;if(kur==="mevki"&&cs.some((c,i)=>!c.u&&c.y!=="joker"&&!ultRoles(c.pid).includes(SL[i][0])))return false;return true};
+    if(!ULT.srb&&cs.filter(c=>ultSPS(c.type)).length>3)return false;{const yt=cs.filter(c=>c.y).map(c=>c.y);if(yt.length>2||new Set(yt).size<yt.length)return false}if(cs.reduce((t,c)=>t+c.r,0)>cap)return false;if(kur==="mevki"&&cs.some((c,i)=>!c.u&&c.y!=="joker"&&!ultRoles(c.pid).includes(SL[i][0])))return false;return true};
   if(!ok(L))return L;let cur=ultLine(mk(L)).str;
   for(let pass=0;pass<3;pass++){let imp=false;
     for(let i=0;i<7;i++)for(const c of P){if(L[i]===c.id)continue;const T=L.slice();const j=T.findIndex(id=>id&&(cd(id)||{}).pid===c.pid);if(j>-1&&j!==i){T[j]=T[i];T[i]=c.id}else if(j===i)T[i]=c.id;else T[i]=c.id;if(!ok(T))continue;const v=ultLine(mk(T)).str;if(v>cur+.01){L=mk(T);cur=v;imp=true}}
@@ -6470,13 +6470,18 @@ const ultHzDv=()=>Object.values(ULT_SRV.dv||{}).filter(d=>String(d.k).startsWith
 const ultHzAcik=d=>!d.accepted_at&&!d.red_at&&ultNow()<Date.parse(d.created_at)+864e5;
 const ultHzGelen=()=>ultHzDv().filter(d=>d.b===myPid()&&ultHzAcik(d)&&!(ULT_SRV.ev||[]).some(e=>e.k===d.k));
 const ultHzBekleyen=()=>ultHzDv().find(d=>d.a===myPid()&&ultHzAcik(d));
+// serbest hazırlık: bütün kartlarından tavansız ve özel kart sınırsız en güçlü 7 (kendi kartın dahil; plan, yedek ve taktik ana kadrodan)
+function ultSerbestK(){const me=myPid(),M=ultMy(),ck=ultCards().map(c=>c.id+c.r).join()+"|"+ultBuild().C.length+"|"+(M.t||"")+"|"+JSON.stringify(M.pl||null);if(ULT.srbC&&ULT.srbC.k===ck){const o=ULT.srbC.L.slice();Object.assign(o,{f:ULT.srbC.L.f,t:ULT.srbC.L.t,o:me,usta:1});if(ULT.srbC.L.pl)o.pl=ULT.srbC.L.pl;if(ULT.srbC.L.pen)o.pen=ULT.srbC.L.pen;return o}
+  const L0=(()=>{ULT.srb=1;try{let best=null,bs=-1;for(const ff of ultFKeys()){const L=ultAuto1(me,ff),x=ultLine(L);if(x.str>bs){bs=x.str;best=L}}if(!best)return M;best.t=M.t||ultSt().tk||"dengeli";if(M.pl)best.pl=M.pl;if(M.pen)best.pen=M.pen;best.usta=1;return best}finally{ULT.srb=0}})();if(L0!==M)ULT.srbC={k:ck,L:L0};return L0}
+const ultHzL=()=>ULT.hzK==="guc"?ultSerbestK():ultMy();
+const ultHzSnap=()=>{const sn=ultSnap(ultHzL());if(ULT.hzK==="guc"&&sn)sn.kur="serbest";return sn};
 async function ultHzGonder(opp){const err=ultOk(ultMy());if(err){toast(err);return}if(!ULT_SRV.ok){toast("Sunucuya ulaşılamadı");return}clearTimeout(ULT_SRV.t);await ultPush();
   const bk=ultHzBekleyen();if(bk){const r0=await rpc("ult_hz_iptal",{p_k:bk.k}).catch(()=>null);if(!r0||!r0.ok){toast(r0&&r0.error==="kabul"?"Bekleyen davetin kabul edildi, maç başladı":"Bekleyen davet iptal edilemedi");ULT_SRV.at=0;ultLoad(true);return}delete ULT_SRV.dv[bk.k]}
-  const r=await rpc("ult_hz_gonder",{p_b:opp,p_ka:ultSnap(ultMy())}).catch(()=>null);
+  const r=await rpc("ult_hz_gonder",{p_b:opp,p_ka:ultHzSnap()}).catch(()=>null);
   if(!r||!r.ok){toast(r&&r.error==="uye"?"Bu oyuncu aktif kadroda değil":r&&r.error==="aktif"?"Hazırlık maçı aktif kadroya açık":r&&r.error==="bekleyen"?"Bekleyen bir davetin var":"Davet gönderilemedi, tekrar dene");ULT_SRV.at=0;ultLoad(true);return}
   ULT_SRV.dv[r.dv.k]=r.dv;toast(`Hazırlık daveti gönderildi · ${shortName(nameOf(opp))} kabul edince maç oynanır`);render(true)}
 async function ultHzKabul(k){const d=(ULT_SRV.dv||{})[k];if(!d)return;if((ULT_SRV.ev||[]).some(e=>e.kind==="hz"&&e.k===k)){ultDvIzle("hz",k);return}const err=ultOk(ultMy());if(err){toast(err);return}clearTimeout(ULT_SRV.t);await ultPush();
-  const r=await rpc("ult_hz_kabul",{p_k:k,p_kb:ultSnap(ultMy())}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Davetin süresi dolmuş":r&&(r.error==="yok"||r.error==="red")?"Bu davet artık geçerli değil":"Kabul edilemedi, tekrar dene");ULT_SRV.at=0;ultLoad(true);return}
+  const r=await rpc("ult_hz_kabul",{p_k:k,p_kb:ultHzSnap()}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Davetin süresi dolmuş":r&&(r.error==="yok"||r.error==="red")?"Bu davet artık geçerli değil":"Kabul edilemedi, tekrar dene");ULT_SRV.at=0;ultLoad(true);return}
   ULT_SRV.dv[k]=r.dv;await ultDvOyna("hz",k,r.dv,true)}
 function ultHzTab(err,my){const me=myPid(),G=ultHzGelen(),bk=ultHzBekleyen(),O=S.players.filter(q=>q.id!==me&&!q.guest&&ultUye(q.id)).map(q=>q.id).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),"tr"));
   const sure=d=>{const m=Math.max(1,Math.floor((ultNow()-Date.parse(d.created_at))/6e4));return m<60?m+" dk önce":Math.floor(m/60)+" saat önce"};
@@ -7565,7 +7570,7 @@ function sheetUlt(){const v=S.sheet.v;const st=ultSt();const cl=`<button class="
       <button class="btn primary ult-w" data-act="${kc?"ultTab":"close"}"${kc?` data-v="takim"`:""}>${kc?"Kartı kadroya koy":"Tamam"}</button>`}
   if(v==="hzOnay"){const o=S.sheet.o,me=myPid(),p=P(o)||{id:o,name:"?"},M=ultOnceP(o,"hz"),bk=ultHzBekleyen();
     return `<div class="ch"><div><div class="eyebrow">Hazırlık Maçı</div><h2>${esc(shortName(p.name))}</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
-      <section class="card ulsec ulonce-v">${ultVkH({a:{id:me,ad:"Sen",alt:M.my.n?`Güç ${M.f1(M.my.str)} · Kimya ${M.my.chem}`:""},b:{id:o,ad:shortName(p.name),alt:`Güç ${M.f1(M.ox.str)} · Kimya ${M.ox.chem}`}})}${M.fark}</section>
+      <section class="card ulsec ulonce-v">${ultVkH({a:{id:me,ad:"Sen",alt:M.my.n?`Güç ${M.f1(M.my.str)} · Kimya ${M.my.chem}`:""},b:{id:o,ad:shortName(p.name),alt:`Güç ${M.f1(M.ox.str)} · Kimya ${M.ox.chem}`}})}<div class="ulseg ulhz-k" role="group" aria-label="Hazırlık kadrosu"><button class="${ULT.hzK!=="guc"?"on":""}" data-act="ultHzK" data-v="kadro" aria-pressed="${ULT.hzK!=="guc"}">Kadrom</button><button class="${ULT.hzK==="guc"?"on":""}" data-act="ultHzK" data-v="guc" aria-pressed="${ULT.hzK==="guc"}">En Güçlü</button></div><div class="ulcip"><span>Tavan yok</span><span>Özel kart sınırı yok</span><span>Ödülsüz · lige etki yok</span></div>${M.fark}</section>
       ${M.rakip}${M.taktik}${M.hazir}
       <div class="ulonce-b"><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="ultHzGonder" data-v="${esc(o)}">Davet Gönder</button></div>
       <p class="uldu-n">Kabul ederse maç hemen oynanır · davet 24 saatte düşer${bk&&bk.b!==o?` · <b>${esc(shortName(nameOf(bk.b)))} için bekleyen davetin iptal edilir</b>`:""}</p>`}
@@ -7686,6 +7691,7 @@ case"ultGeri":{const k=(ULT.gk||[]).pop();if(!k)break;st.kadro=k;ultSave();rende
 case"ultBf":ULT.bf=el.dataset.v||null;render(true);break;
     case"ultPlay":if(el.dataset.k==="ch"){S.sheet={type:"ult",v:"chOnay",o:el.dataset.v};render(true);break}ultStart(el.dataset.k,el.dataset.v);break;
     case"ultHzSec":{const o=el.dataset.v,bk=ultHzBekleyen();if(bk&&bk.b===o){toast("Bu oyuncuya bekleyen davetin var");break}S.sheet={type:"ult",v:"hzOnay",o};render(true);break}
+    case"ultHzK":ULT.hzK=el.dataset.v==="guc"?"guc":"kadro";render(true);break;
     case"ultHzGonder":{const o=el.dataset.v;S.sheet=null;render(true);ultHzGonder(o);break}
     case"ultHzKabul":ultHzKabul(el.dataset.v);break;
     case"ultHzIz":ultDvIzle("hz",el.dataset.v);break;

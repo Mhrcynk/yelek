@@ -7026,3 +7026,4 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ulmac.bitti .ulres>small{white-space:nowrap}
 .ulmac.bitti .ulres-m{min-width:0;max-width:100%}
 .ulmac.bitti .ulres-m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulhz-k{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 8px}
