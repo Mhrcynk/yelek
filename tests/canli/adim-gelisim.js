@@ -68,6 +68,8 @@ module.exports=async({E,shot})=>{
     const ad=firstName(nameOf(yok.pid)),EV=ultEV(yok.pid);ok("gerçek görev metni adla: "+EV[1][1],EV[1][1].startsWith(ad));ok("son görev metni adla: "+EV[3][1],EV[3][1].includes(ultIn(ad)+" takımı"));
     ok("ek: "+["Yafes","Mete","Onur","Barış","Ali"].map(ultIn).join(" "),["Yafes'in","Mete'nin","Onur'un","Barış'ın","Ali'nin"].join(" ")===["Yafes","Mete","Onur","Barış","Ali"].map(ultIn).join(" "));
     st.evos=[{pid:yok.pid,cid:yok.id,lv:1,prog:0,ls:Date.now(),mi:F.length,pl:0,kc:1}];const h=ultGelisim();ok("ekranda yedek görev adla",h.includes("Yedek görev · "+ad+" maça çıkmadı"));
+    // sunucuda geriye dönük 2/2 yapılan adım yüklemede geçilir
+    st.evos=[{pid:yok.pid,cid:yok.id,lv:0,prog:2,ls:Date.now()-1000,mi:F.length,pl:0}];ULT_SRV.ev=[];ultEvoTara();ok("geriye dönük 2/2 yüklemede adımı geçti",ultEvos()[0].lv===1&&ultEvos()[0].prog===0);
     return out.join("\\n")})()`);
   console.log(yd);
 

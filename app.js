@@ -5886,7 +5886,10 @@ function ultEvoMac(kind,k,p,at,ben){try{if(!ben||!p||!p.ka||!p.kb||!ultEvos().le
     if((p.v||1)<=ULT_MV){const R=ultResult(ultPlan(LA,LB,TID+(kind==="sk"?"":kind)+k,p.v||1));if(R.ga===+p.ga&&R.gb===+p.gb)G=R.gl}}catch(_){}
   ultEvoSanal(mine,w,e=>ultHuc(e.pid)?(G?G.filter(g=>(h?g.us:!g.us)&&g.s===e.pid).length:(w?1:0)):(w?1:0),at);ultSave()}catch(_){}}
 // izlenmeden kalan maçlar da sayılsın: yüklemede bütün kayıtlara bakılır (sayılan bir daha sayılmaz)
-function ultEvoTara(){const E=ultEvos();if(!E.length)return;const me=myPid(),t=Math.max(ULT_EVO_T0,Math.min(...E.map(e=>e.ls||0)));
+function ultEvoTara(){const E=ultEvos();if(!E.length)return;
+  // sunucuda geriye dönük tamamlanan sanal adım (2/2): adım burada geçilir (kadrodaki kart da gelişen kartla değişir)
+  let up=0;for(const e of E.slice())if((e.lv===0||e.lv===2||ultEvoAlt(e))&&(e.prog||0)>=2){ultEvoUp(e);up=1}if(up)ultSave();
+  const me=myPid(),t=Math.max(ULT_EVO_T0,Math.min(...E.map(e=>e.ls||0)));
   for(const e of ULT_SRV.ev||[]){if(!["lig","ch","kp","hz"].includes(e.kind)||!(e.a===me||e.b===me)||!e.p)continue;const at=Date.parse(e.created_at||e.at)||0;if(at>=t)ultEvoMac(e.kind,e.k,e.p,at,true)}
   const O=(typeof ULT_OZ!=="undefined"&&ULT_OZ.m)||{};for(const k in O){const p=O[k];if(!String(k).startsWith("sk|")||!p)continue;const at=Date.parse(p.at)||0;if(at>=t)ultEvoMac("sk",k,p,at,p.h===me||p.aw===me)}}
 function ultEvoTick(){const E=ultEvos();if(!E.length)return;const F=ultBuild().F;for(const e of E.slice()){for(let i=e.mi;i<F.length;i++){const m=F[i],x=(S.mInfo[m.id].pts||{})[e.pid];e.mi=i+1;if(!x){if(e.lv===1||e.lv===3)e.kc=1;continue}e.pl=1;const won=plOf(m,"A").includes(e.pid)?+m.score_a>+m.score_b:+m.score_b>+m.score_a;const r=ultRole(e.pid);
