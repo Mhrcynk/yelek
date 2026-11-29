@@ -5,13 +5,14 @@
  window.__setT0=sec=>{const ws=(ULT_SRV.lig.start*7-3)*864e5,t0=Date.now()+sec*1000;ULT_SRV.cfg={lig_d:0,lig_m:(t0-ws)/6e4+180,lig_since:"2020-01-01T00:00:00Z",kp_d:null,kp_m:null,kp_since:null};return t0};
  const iso=t=>new Date(t).toISOString(),FS=window.FS={row:null,evs:[],log:[],d1:150000,bot:{var:true,k1:2500,c1:{t:"pres"},k2:2000,c2:{t:"hucum"}}};
  window.__sifirla=sec=>{FS.row=null;FS.evs=[];ULT_SRV.ev=[];const st=ultSt();st.lig=st.lig.filter(x=>x.k!==__K);st.cmK=[];st.cmP={};st.izG=[];ULT.run=null;S.sheet=null;ULT_CM.oda=null;document.getElementById("ulKarar")?.remove();__setT0(sec);render(true)};
- const view=(r,tam)=>{const m=r.my;return{ok:true,now:iso(Date.now()),kind:r.kind,k:r.k,a:r.a,b:r.b,t0:r.t0?iso(r.t0):null,ja:!!r.ja,jb:!!r.jb,pa:!!r.ja&&r.pra,pb:!!r.jb&&r.prb,k1:{a:!!r.k1a,b:!!r.k1b},k2:{a:!!r.k2a,b:!!r.k2b},r1:r.r1?iso(r.r1):null,r2:r.r2?iso(r.r2):null,
+ const MV=r=>r.mv??ULT_MV,KRS=(c1,c2,mv)=>c1!=null?[c1,c2||{}]:mv>=16&&c2&&typeof c2==="object"&&(c2.t||Array.isArray(c2.s))?[{p:1},c2]:null;
+ const view=(r,tam)=>{const m=r.my;return{ok:true,now:iso(Date.now()),kind:r.kind,k:r.k,a:r.a,b:r.b,mv:MV(r),t0:r.t0?iso(r.t0):null,ja:!!r.ja,jb:!!r.jb,pa:!!r.ja&&r.pra,pb:!!r.jb&&r.prb,k1:{a:!!r.k1a,b:!!r.k1b},k2:{a:!!r.k2a,b:!!r.k2b},r1:r.r1?iso(r.r1):null,r2:r.r2?iso(r.r2):null,
    c1:r.r1?{a:r.c1a??null,b:r.c1b??null}:m?{[m]:r["c1"+m]??null}:{},c2:r.r2?{a:r.c2a??null,b:r.c2b??null}:m?{[m]:r["c2"+m]??null}:{},...(tam?{ka:r.ka||null,kb:r.kb||null}:{sa:!!r.ka,sb:!!r.kb})}};
  const coz=r=>{const n=Date.now();if(n<r.t0)return;const o=r.my==="a"?"b":"a";
-   if(FS.bot.var&&r.my){if(!r["k1"+o]&&r.bot1&&n>=r.bot1&&!r.r1){r["k1"+o]=n;r["c1"+o]=FS.bot.c1}if(r.r1&&!r.r2&&!r["k2"+o]&&r.bot2&&n>=r.bot2&&r["c1"+o]!=null){r["k2"+o]=n;r["c2"+o]=FS.bot.c2}}
+   if(FS.bot.var&&r.my){if(!r["k1"+o]&&r.bot1&&n>=r.bot1&&!r.r1){r["k1"+o]=n;r["c1"+o]=FS.bot.c1}if(r.r1&&!r.r2&&!r["k2"+o]&&r.bot2&&n>=r.bot2&&(r["c1"+o]!=null||MV(r)>=16)){r["k2"+o]=n;r["c2"+o]=FS.bot.c2}}
    const pa=!!r.ja&&r.pra,pb=!!r.jb&&r.prb;
    if(!r.r1&&(n>r.t0+FS.d1||((pa||pb)&&(!pa||r.k1a)&&(!pb||r.k1b)&&(r.k1a||r.k1b))))r.r1=n;
-   if(r.r1&&!r.r2){const la=r.c1a!=null,lb=r.c1b!=null;if((!la&&!lb)||n>r.r1+120000||(((la&&pa)||(lb&&pb))&&(!(la&&pa)||r.k2a)&&(!(lb&&pb)||r.k2b)))r.r2=n}};
+   if(r.r1&&!r.r2){const la=r.c1a!=null||(MV(r)>=16&&!!r.ja),lb=r.c1b!=null||(MV(r)>=16&&!!r.jb);if((!la&&!lb)||n>r.r1+120000||(((la&&pa)||(lb&&pb))&&(!(la&&pa)||r.k2a)&&(!(lb&&pb)||r.k2b)))r.r2=n}};
  const botSnap=()=>{const L=ultRakipKadro(__OPP);L.t="hucum";return ultSnap(L)};
  rpc=async(fn,a)=>{FS.log.push(fn);await new Promise(z=>setTimeout(z,50));const n=Date.now();
    if(fn==="ult_cm_gir"){const t0=ultCmT0(a.p_kind,a.p_k);if(!t0)return{ok:false,error:"saatsiz"};if(n<t0-6e5)return{ok:false,error:"erken"};
@@ -19,15 +20,15 @@
        if(FS.bot.var&&my){const L=ultRakipKadro(my==="a"?y:x);L.t="hucum";FS.row["k"+o]=ultSnap(L);FS.row["j"+o]=n}}
      const r=FS.row,m=r.my,o=m==="a"?"b":"a";if(m){if(a["p_k"+m]&&(!r["k"+m]||n<r.t0))r["k"+m]=a["p_k"+m];if(a["p_k"+o]&&!r["k"+o]&&n>=r.t0)r["k"+o]=a["p_k"+o];r["j"+m]=r["j"+m]||n}else for(const q of["a","b"])if(a["p_k"+q]&&!r["k"+q]&&n>=r.t0)r["k"+q]=a["p_k"+q];coz(r);return view(r,true)}
    if(fn==="ult_cm_durum"){const r=FS.row;if(!r)return{ok:false,error:"yok"};if(!r.t0&&FS.bot.kabul&&n>r.cgAt+3000){if(!r.kb)r.kb=botSnap();r.ja=r.ja||n;r.jb=r.jb||n;r.t0=n+4000}if(r.t0)coz(r);return view(r,a.p_tam)}
-   if(fn==="ult_cm_karar"){const r=FS.row,m=r.my;if(n<r.t0)return{ok:false,error:"yok"};if(a.p_n===1&&!r.r1&&!r["k1"+m]){r["k1"+m]=n;r["c1"+m]=a.p_c;r.bot1=n+FS.bot.k1}else if(a.p_n===2&&r.r1&&!r.r2&&r["c1"+m]!=null&&!r["k2"+m]){r["k2"+m]=n;r["c2"+m]=a.p_c;r.bot2=n+FS.bot.k2}coz(r);return view(r,false)}
-   if(fn==="ult_event"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const s of["a","b"])if(r["c1"+s]!=null)kr[s]=[r["c1"+s],r["c2"+s]||{}];const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:a.p_kind,k:a.p_k,gelen:a.p_payload,p});return{ok:true,id:1}}
+   if(fn==="ult_cm_karar"){const r=FS.row,m=r.my;if(n<r.t0)return{ok:false,error:"yok"};if(a.p_n===1&&!r.r1&&!r["k1"+m]){r["k1"+m]=n;r["c1"+m]=a.p_c;r.bot1=n+FS.bot.k1}else if(a.p_n===2&&r.r1&&!r.r2&&(r["c1"+m]!=null||MV(r)>=16)&&!r["k2"+m]){r["k2"+m]=n;r["c2"+m]=a.p_c;r.bot2=n+FS.bot.k2}coz(r);return view(r,false)}
+   if(fn==="ult_event"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const s of["a","b"]){const x=KRS(r["c1"+s],r["c2"+s],MV(r));if(x)kr[s]=x}const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:a.p_kind,k:a.p_k,gelen:a.p_payload,p});return{ok:true,id:1}}
    if(fn==="ult_nabiz")return{ok:true,now:iso(n),on:FS.on||[],mc:FS.mc||[],ak:FS.ak||[],cg:FS.cg||[]};
    if(fn==="ult_davet_gonder"){FS.dv={k:a.p_k,a:me,b:a.p_b,ka:a.p_ka,created_at:iso(n),accepted_at:null,red_at:null};return{ok:true,dv:FS.dv}}
    if(fn==="ult_cm_cagir"){if(FS.cagriYok)return{ok:false,error:"cevrimdisi"};const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:null,my:ben,ka:FS.dv.ka,kb:FS.dv.kb,pra:true,prb:true,cgAt:n};FS.row["j"+ben]=n;return view(FS.row,false)}
    // tek taraflı canlı Meydan maçı: FS.tekVar varsa rakip başlatmış (bu taraf katılmamış, izler); yoksa bu taraf başlatır, rakip planla oynar
-   if(fn==="ult_cm_tek"){if(FS.tekVar&&FS.row)return view(FS.row,true);const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:n+3000,my:ben,ka:FS.dv.ka,kb:FS.dv.kb||botSnap(),pra:ben==="a",prb:ben==="b"};FS.row["j"+ben]=n;return view(FS.row,true)}
+   if(fn==="ult_cm_tek"){if(FS.tekVar&&FS.row){const r=FS.row,m=r.my;r["j"+m]=r["j"+m]||n;r["pr"+m]=true;coz(r);return view(r,true)}const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:n+3000,my:ben,ka:FS.dv.ka,kb:FS.dv.kb||botSnap(),pra:ben==="a",prb:ben==="b"};FS.row["j"+ben]=n;return view(FS.row,true)}
    if(fn==="ult_cm_sk"){FS.sk=(FS.sk||0)+1;return{ok:true}}
-   if(fn==="ult_ozel_yaz"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const q of["a","b"])if(r["c1"+q]!=null)kr[q]=[r["c1"+q],r["c2"+q]||{}];const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,aw:r.b,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:"sk",k:a.p_k,gelen:a.p_payload,p});return{ok:true,k:a.p_k,p,at:iso(n)}}
+   if(fn==="ult_ozel_yaz"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const q of["a","b"]){const x=KRS(r["c1"+q],r["c2"+q],MV(r));if(x)kr[q]=x}const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,aw:r.b,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:"sk",k:a.p_k,gelen:a.p_payload,p});return{ok:true,k:a.p_k,p,at:iso(n)}}
    if(fn==="ult_cm_iptal"){FS.iptal=(FS.iptal||0)+1;FS.row=null;return{ok:true}}
    if(fn==="ult_davet_kabul"){FS.dv={k:a.p_k,a:__OPP,b:me,ka:botSnap(),kb:a.p_kb,created_at:iso(n-5000),accepted_at:iso(n),red_at:null};return{ok:true,dv:FS.dv}}
    if(fn==="ult_cm_kabul"){if(FS.kabulYok)return{ok:false,error:"yok"};const ben=FS.dv.a===me?"a":"b";FS.row={kind:"ch",k:a.p_k,a:FS.dv.a,b:FS.dv.b,t0:n+4000,my:ben,ka:FS.dv.ka,kb:FS.dv.kb,ja:n,jb:n,pra:true,prb:true};return view(FS.row,true)}

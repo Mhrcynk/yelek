@@ -1,4 +1,4 @@
-// Tek taraflı canlı Meydan maçı (Motor 15 ile): 1) rakip yokken başlatan oynar, rakibi planla; 2) rakip başlatmışken gelen taraf aynı dakikadan izler, karar veremez, ikinci kopya oynanmaz
+// Tek taraflı canlı Meydan maçı (Motor 16): 1) rakip yokken başlatan oynar, rakibi planla; 2) rakip başlatmışken devre arasından önce gelen taraf iki kararı da verir; 3) devre arasından sonra gelen yalnız ikinci kararı verir, ilk dakikalar değişmez; ikinci kopya oynanmaz
 module.exports=async({pg,E,W,shot})=>{
  const sifir=`FS.log=[];FS.evs=[];FS.row=null;FS.cg=[];FS.tekVar=0;ULT_SRV.ev=[];ULT_SRV.dv={};ultSt().ch=[];ULT.run=null;ULT_CM.red={};ULT_CM.cgr=null;ULT_CM.don=null;ULT_CM.birak={};S.sheet=null;window.__kl={};`;
  const bitir=async(ad,karar)=>{await W("!!(ULT.run&&ULT.run.cm)",25000);let kr=0,kac=0;const t=Date.now();while(Date.now()-t<200000){await pg.waitForTimeout(700);
@@ -6,12 +6,16 @@ module.exports=async({pg,E,W,shot})=>{
    if(await E("!!(ULT.run&&ULT.run.done)"))break}
   await pg.waitForTimeout(2500);await shot(ad);
   console.log("IZLE",ad,await E(`(()=>{const e=FS.evs[0];const r=ULT.run;if(!e)return JSON.stringify({kayit:"YOK",done:r&&r.done,ekran:r&&[r.sk.a,r.sk.b],izP:r&&r.izP,taraf:r&&r.cm&&r.cm.side,tek:FS.log.filter(f=>f==="ult_cm_tek").length});const p=e.p,LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);if(p.kr){LA.kr=p.kr.a;LB.kr=p.kr.b}const R=ultResult(ultPlan(LA,LB,ultCmSeed("ch",e.k),p.v));
-   return JSON.stringify({karar:${kr},kararEkrani:${kac},v:p.v,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],flip:r.cm.flip,taraf:r.cm.side,izP:!!r.izP,kr:p.kr,tek:FS.log.filter(f=>f==="ult_cm_tek").length,eskiYol:!!(r.htSor)})})()`))};
+   return JSON.stringify({karar:${kr},kararEkrani:${kac},v:p.v,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],flip:r.cm.flip,taraf:r.cm.side,izP:!!r.izP,kr:p.kr,ilk30Ayni:(()=>{const LP=ultFromSnap(p.kb);const LA2=ultFromSnap(p.ka);if(p.kr&&p.kr.a)LA2.kr=p.kr.a;const Q=ultPlan(LA2,LP,ultCmSeed('ch',e.k),p.v),f=P=>JSON.stringify(P.ev.filter(x=>x.dk<=30).map(x=>[x.dk,x.fx,x.us,x.j,x.t]));return p.kr&&p.kr.b&&p.kr.b[0]&&p.kr.b[0].p===1?f(Q)===f(ultPlan(LA,LB,ultCmSeed('ch',e.k),p.v)):null})(),tek:FS.log.filter(f=>f==="ult_cm_tek").length,eskiYol:!!(r.htSor)})})()`))};
  await E("ultCmGec=()=>40000;FS.on=[];FS.mc=[];FS.ak=[];FS.bot.kabul=false;FS.bot.var=false;ULT_SRV.cfg=null;"+sifir+"ultSt().tab='mac';ultSt().mt='ch';render(true);1");await pg.waitForTimeout(400);
  // 1) başlatan: davet kabul edilmiş, rakip çevrim dışı → maç sunucuda canlı başlar
  await E(sifir+"{const k=ultChKey(__OPP),me=myPid();FS.dv={k,a:me,b:__OPP,ka:ultSnap(ultMy()),kb:ultSnap(ultRakipKadro(__OPP)),created_at:new Date().toISOString(),accepted_at:new Date().toISOString(),red_at:null};ULT_SRV.dv[k]={...FS.dv};ultDvOyna('ch',k,ULT_SRV.dv[k],true)}1");
  await bitir("baslatan",true);
- // 2) izleyen: rakip 40 sn önce başlattı, bu taraf (b) katılmamış
- await E(sifir+"{const k=ultChKey(__OPP)+'|2',me=myPid(),n=Date.now();FS.dv={k,a:__OPP,b:me,ka:ultSnap(ultRakipKadro(__OPP)),kb:ultSnap(ultMy()),created_at:new Date(n-60000).toISOString(),accepted_at:new Date(n-50000).toISOString(),red_at:null};ULT_SRV.dv[k]={...FS.dv};FS.tekVar=1;FS.bot.var=true;FS.row={kind:'ch',k,a:__OPP,b:me,t0:n-40000,my:'b',ka:FS.dv.ka,kb:FS.dv.kb,ja:n-40000,pra:true,prb:false,bot1:n+15000};ultDvOyna('ch',k,ULT_SRV.dv[k],true)}1");
- await E("setTimeout(()=>{const r=FS.row;if(r&&!r.k1a){r.k1a=Date.now();r.c1a=FS.bot.c1}},20000);setInterval(()=>{const r=FS.row;if(r&&r.r1&&!r.k2a){r.k2a=Date.now();r.c2a=FS.bot.c2}},3000);1");
- await bitir("izleyen",true)};
+ // 2) geç gelen (devre arasından önce): rakip 20 sn önce başlattı, bu taraf (b) sonradan katılır, iki kararı da verir
+ await E(sifir+"{const k=ultChKey(__OPP)+'|2',me=myPid(),n=Date.now();FS.dv={k,a:__OPP,b:me,ka:ultSnap(ultRakipKadro(__OPP)),kb:ultSnap(ultMy()),created_at:new Date(n-60000).toISOString(),accepted_at:new Date(n-50000).toISOString(),red_at:null};ULT_SRV.dv[k]={...FS.dv};FS.tekVar=1;FS.bot.var=true;FS.row={kind:'ch',k,a:__OPP,b:me,mv:16,t0:n-20000,my:'b',ka:FS.dv.ka,kb:FS.dv.kb,ja:n-20000,pra:true,prb:false,bot1:n+15000};ultDvOyna('ch',k,ULT_SRV.dv[k],true)}1");
+ await E("window.__iv&&clearInterval(window.__iv);window.__iv=setInterval(()=>{const r=FS.row;if(!r)return;if(!r.k1a&&r.k1b){r.k1a=Date.now();r.c1a=FS.bot.c1}if(r.r1&&!r.k2a&&r.k2b){r.k2a=Date.now();r.c2a=FS.bot.c2}},1500);1");
+ await bitir("gec-once",true);
+ // 3) geç gelen (devre arası geçti): rakip ilk kararını vermiş, bu taraf ilk kararı kaçırdı; yalnız ikinci kararı verir
+ await E(sifir+"{const k=ultChKey(__OPP)+'|3',me=myPid(),n=Date.now();FS.dv={k,a:__OPP,b:me,ka:ultSnap(ultRakipKadro(__OPP)),kb:ultSnap(ultMy()),created_at:new Date(n-120000).toISOString(),accepted_at:new Date(n-110000).toISOString(),red_at:null};ULT_SRV.dv[k]={...FS.dv};FS.tekVar=1;FS.bot.var=true;FS.row={kind:'ch',k,a:__OPP,b:me,mv:16,t0:n-75000,my:'b',ka:FS.dv.ka,kb:FS.dv.kb,ja:n-75000,pra:true,prb:false,k1a:n-20000,c1a:FS.bot.c1,r1:n-19000};ultDvOyna('ch',k,ULT_SRV.dv[k],true)}1");
+ await bitir("gec-sonra",true);
+ await E("clearInterval(window.__iv);1")};
