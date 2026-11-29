@@ -6983,3 +6983,6 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulmk-pt.bos{visibility:hidden}
 .ulr>.ulmk-pt{flex:none;min-width:44px;text-align:center;font:800 .75rem Inter,sans-serif;overflow:visible}
 .ulcm>.ulcm-k{font:700 .75rem/1 Inter,sans-serif;color:var(--c-ink3);margin-top:-2px}
+/* Ultimate bildirimleri: yapılacak iş olanlar altın kenarlı */
+.bnu button.is{background:linear-gradient(90deg,rgba(245,197,66,.18),rgba(245,197,66,.05));box-shadow:inset 3px 0 0 #F5C542}
+.bnu .bn-ic{background:rgba(255,255,255,.06)}
