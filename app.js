@@ -5005,7 +5005,7 @@ async function ultLoad(force){if(!ultOn()||!myPid()||!S.session)return;if(ULT_SR
     else if(first||!ULT_SRV.busy&&String(r.upd)!==String(ULT_SRV.upd)){ULT.s=null;try{LS.set("y_ult4_"+TID,JSON.stringify(r.me))}catch(_){}ultSt().ep=ep;ULT_SRV.upd=r.upd;ULT.au={}}
     if(!ULT_SRV.lig||ULT_SRV.wk>=ULT_SRV.lig.start+(ULT_SRV.lig.len||7)){let pl=8,ps=null;try{const B=ultBuild(),n=B.F.filter(m=>String(m.season)===String(B.cur)).length;pl=Math.max(1,Math.min(8,sLen()-n+1));ps=+B.cur||null}catch(_){}
       const l=await rpc("ult_lig_start",{p_len:pl,p_sz:ps});if(l&&l.ok)ULT_SRV.lig={season:l.season,start:l.start,len:l.len,sz:l.sz,players:l.players}}
-    ultLigOto();await ultKpKur();await ultKpOto();ultCmOto();ultKpOdul();ultMkYukle();
+    ultLigOto();await ultKpKur();await ultKpOto();ultCmOto();ultKpOdul();ultMkYukle();ultEvoTara();
     {const K=ULT_SRV.kupa,stk=ultSt();if(K&&K.players.includes(myPid())&&stk.kpKura!==K.id&&ultNow()<Date.parse(K.start)+72*36e5&&S.pg&&S.pg.type==="ult"&&!S.sheet){stk.kpKura=K.id;ultSave();S.sheet={type:"ult",v:"kpKura"};render(true)}}
     // değişiklik yoksa ekran yeniden çizilmez (sürükleme ve kaydırma bozulmasın)
     ultYokla(true);ULT_SRV.sig=JSON.stringify([Object.values(ULT_SRV.dv).map(d=>d.k+(d.accepted_at?1:0)+(d.red_at?1:0)),ULT_SRV.ev.map(e=>e.id),r.upd,ULT_SRV.lig&&ULT_SRV.lig.season,ULT_SRV.kupa&&ULT_SRV.kupa.id]);
@@ -5219,7 +5219,7 @@ async function ultRvKur(){if(ULT.rvB||!ULT_OZ.ok)return;ULT.rvB=1;try{for(const 
     const ka=ultRvSnap(m,"A"),kb=ultRvSnap(m,"B");if(ka.c.filter(Boolean).length<5||kb.c.filter(Boolean).length<5)continue;const R0=ultResult(ultPlan(ultFromSnap(ka),ultFromSnap(kb),TID+k));if(await ultOzYaz(k,{ga:R0.ga,gb:R0.gb,ka,kb,v:ULT_MV}))render(true)}}catch(_){}ULT.rvB=0}
 function ultOzIzle(k){const p=ULT_OZ.m[k];if(!p)return;const st=ultSt(),me=myPid();st.ozG=st.ozG||[];const tekrar=st.ozG.includes(k);if(!tekrar){st.ozG=st.ozG.concat([k]).slice(-40);ultSave()}
   if(!p.ka||!p.kb){toast(`Tekrar izleme kapandı · sonuç ${p.ga} – ${p.gb}`);ultOzOdul();render(true);return}if((p.v||1)>ULT_MV){ultGuncelle();return}
-  const rv=k.startsWith("rv|");let un,on,flip=false,izle;if(rv){const m=S.matches.find(x=>x.id===k.slice(3));un=ultRvAd(m,"A");on=ultRvAd(m,"B");izle=(p.ka.c.find(Boolean)||{}).pid}else{flip=p.aw===me;un=p.h===me||flip?"Sen":shortName(nameOf(p.h));on=shortName(nameOf(flip?p.h:p.aw));izle=p.h===me||flip?null:p.h}
+  const rv=k.startsWith("rv|");if(!rv)ultEvoMac("sk",k,p,Date.parse(p.at)||Date.now(),p.h===me||p.aw===me);let un,on,flip=false,izle;if(rv){const m=S.matches.find(x=>x.id===k.slice(3));un=ultRvAd(m,"A");on=ultRvAd(m,"B");izle=(p.ka.c.find(Boolean)||{}).pid}else{flip=p.aw===me;un=p.h===me||flip?"Sen":shortName(nameOf(p.h));on=shortName(nameOf(flip?p.h:p.aw));izle=p.h===me||flip?null:p.h}
   const LA0=ultFromSnap(p.ka),LB0=ultFromSnap(p.kb);if(p.kr&&p.kr.a)LA0.kr=p.kr.a;if(p.kr&&p.kr.b)LB0.kr=p.kr.b;
   let P0=ultPlan(LA0,LB0,TID+k,p.v||1);if(flip)P0=ultFlip(P0);let R0=ultResult(P0);const sa=flip?+p.gb:+p.ga,sb=flip?+p.ga:+p.gb;let uy=0;if(R0.ga!==sa||R0.gb!==sb){uy=1;R0={...R0,ga:sa,gb:sb,gl:[]}}
   let rs=sa>sb?(un==="Sen"?"Kazandın":un+" kazandı"):sa<sb?(un==="Sen"?"Kaybettin":on+" kazandı"):"Berabere";
@@ -5573,9 +5573,9 @@ function ultCmDevam(r,n){const c=r.cm;document.getElementById("ulKarar")?.remove
   c.yer=null;r.lbl=null;setTimeout(ultTick,300)}
 async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await ultCmYaz(c.D);ultCmIz(c,e?"bitti":"yazilamadi");if(!e){c.kay=0;setTimeout(()=>{if(ULT.run===r)ultCmKayit(r)},4000);return}
   const st=ultSt(),kind=c.kind,k=c.k,p=e.p||{};st.izG=(st.izG||[]).concat([kind+":"+k]).slice(-80);
-  if(kind==="sk"){const me=myPid(),wn=shortName(nameOf(p.w));st.ozG=st.ozG||[];if(!st.ozG.includes(k))st.ozG=st.ozG.concat([k]).slice(-40);ultSave();
+  if(kind==="sk"){const me=myPid(),wn=shortName(nameOf(p.w));ultEvoMac("sk",k,p,Date.now(),p.h===me||p.aw===me);st.ozG=st.ozG||[];if(!st.ozG.includes(k))st.ozG=st.ozG.concat([k]).slice(-40);ultSave();
     r.rs=p.pa!=null?`${p.w===me?"Penaltılarla kazandın":wn+" penaltılarla kazandı"} · ${c.flip?p.pb+"-"+p.pa:p.pa+"-"+p.pb}`:p.w===me?"Süper Kupa senin":wn+" Süper Kupa'yı kazandı";ultOzOdul()}
-  else if(c.side){if(kind==="kp"){st.kpG=(st.kpG||[]).concat([k]).slice(-40);ultSave()}else r.odul=ultDvKayit(kind,k,e)}else ultSave();
+  else if(c.side){if(kind==="kp"){st.kpG=(st.kpG||[]).concat([k]).slice(-40);ultSave();ultEvoMac("kp",k,p,Date.now(),e.a===myPid()||e.b===myPid())}else r.odul=ultDvKayit(kind,k,e)}else ultSave();
   if(ULT.run===r&&p.ga!=null){const sa=c.flip?+p.gb:+p.ga,sb=c.flip?+p.ga:+p.gb;if(r.R0.ga!==sa||r.R0.gb!==sb)r.R0={...r.R0,ga:sa,gb:sb}}
   if(ULT.run===r&&r.done&&S.sheet&&S.sheet.v==="mac")render(true)}
 // ---------- Meydan: çevrim içi rakibe canlı çağrı ----------
@@ -5861,10 +5861,25 @@ function ultEvoUp(e){if(e.lv>=3)return ultEvoDone(e);const st=ultSt();e.lv++;e.p
   // ilk adımda kadrodaki temel kart gelişen kartla değişir; kadro özel kart sınırındaysa (3) dokunulmaz
   if(e.lv===1&&st.kadro.includes(e.cid)&&ultLine(ultMy()).sp<3)st.kadro=st.kadro.map(id=>id===e.cid?ultEvoId(e):id)}
 // sanal maç sonrası: w = kazandı mı, gl = bu kartın golü (hücumcu için 2. adım)
-function ultEvoSanal(cs,w,gl){for(const e of ultEvos().slice()){if(!ultEvoHas(e,cs))continue;
+function ultEvoSanal(cs,w,gl,at){for(const e of ultEvos().slice()){if(!ultEvoHas(e,cs)||(at&&(e.ls||0)>at))continue;
   if(e.lv===0){e.prog++;if(e.prog>=2)ultEvoUp(e)}
   else if(e.lv===2){e.prog+=gl==null?(w?1:0):gl(e);if(e.prog>=2)ultEvoUp(e)}
   else if(ultEvoAlt(e)){e.prog+=w?1:0;if(e.prog>=2)ultEvoUp(e)}}}
+// gelişimin sanal adımı: kart ilk 7'deyken oynanan her sanal maç sayılır (Meydan, Lig, Kupa, hazırlık, Süper Kupa; Draft hariç).
+// Meydan'ın haftalık 5 maç sınırı yalnız ödül ve puan için. Her maç bir kez sayılır; bu sürümden ve adım başladıktan önceki maçlar sayılmaz.
+const ULT_EVO_T0=Date.parse("2026-11-29T06:00:00Z");
+function ultEvoMac(kind,k,p,at,ben){try{if(!ben||!p||!p.ka||!p.kb||!ultEvos().length)return;at=at||Date.now();if(at<ULT_EVO_T0)return;
+  const st=ultSt(),me=myPid(),key=kind+":"+k;st.evoK=st.evoK||[];if(st.evoK.includes(key))return;st.evoK=st.evoK.concat([key]).slice(-300);
+  const h=p.h===me,mine=ultFromSnap(h?p.ka:p.kb);if(!ultEvos().some(e=>ultEvoHas(e,mine))){ultSave();return}
+  const ga=h?+p.ga:+p.gb,gb=h?+p.gb:+p.ga,w=p.w?p.w===me:ga>gb;
+  // gol: maç kayıttan yeniden oynatılır; skor tutmazsa golcü bilinmez, kazanmak sayılır
+  let G=null;try{const LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);if(p.ht&&p.ht.a!=null)LA.ht=p.ht.a;if(p.ht&&p.ht.b!=null)LB.ht=p.ht.b;if(p.kr&&Array.isArray(p.kr.a))LA.kr=p.kr.a;if(p.kr&&Array.isArray(p.kr.b))LB.kr=p.kr.b;
+    if((p.v||1)<=ULT_MV){const R=ultResult(ultPlan(LA,LB,TID+(kind==="sk"?"":kind)+k,p.v||1));if(R.ga===+p.ga&&R.gb===+p.gb)G=R.gl}}catch(_){}
+  ultEvoSanal(mine,w,e=>ultHuc(e.pid)?(G?G.filter(g=>(h?g.us:!g.us)&&g.s===e.pid).length:(w?1:0)):(w?1:0),at);ultSave()}catch(_){}}
+// izlenmeden kalan maçlar da sayılsın: yüklemede bütün kayıtlara bakılır (sayılan bir daha sayılmaz)
+function ultEvoTara(){const E=ultEvos();if(!E.length)return;const me=myPid(),t=Math.max(ULT_EVO_T0,Math.min(...E.map(e=>e.ls||0)));
+  for(const e of ULT_SRV.ev||[]){if(!["lig","ch","kp","hz"].includes(e.kind)||!(e.a===me||e.b===me)||!e.p)continue;const at=Date.parse(e.created_at||e.at)||0;if(at>=t)ultEvoMac(e.kind,e.k,e.p,at,true)}
+  const O=(typeof ULT_OZ!=="undefined"&&ULT_OZ.m)||{};for(const k in O){const p=O[k];if(!String(k).startsWith("sk|")||!p)continue;const at=Date.parse(p.at)||0;if(at>=t)ultEvoMac("sk",k,p,at,p.h===me||p.aw===me)}}
 function ultEvoTick(){const E=ultEvos();if(!E.length)return;const F=ultBuild().F;for(const e of E.slice()){for(let i=e.mi;i<F.length;i++){const m=F[i],x=(S.mInfo[m.id].pts||{})[e.pid];e.mi=i+1;if(!x)continue;e.pl=1;const won=plOf(m,"A").includes(e.pid)?+m.score_a>+m.score_b:+m.score_b>+m.score_a;const r=ultRole(e.pid);
     if(e.lv===1&&((x.g||0)+(x.a||0)>0||((r==="DF"||r==="KL")&&won))){ultEvoUp(e);e.mi=i+1}
     else if(e.lv===3&&((+x.pts||0)>=7||(won&&(+x.pts||0)>=6.5))){ultEvoDone(e);break}}}ultSave()}
@@ -6448,7 +6463,7 @@ function ultDvKayit(kind,k,e){const st=ultSt(),me=myPid(),L=kind==="lig"?st.lig:
   const p=e.p||{},h=p.h===me,opp=h?(e.a===me?e.b:e.a):p.h,day=ultDay(),wk=isoWeek(new Date());let mine=null;if(p.ka&&p.kb)mine=ultFromSnap(h?p.ka:p.kb);
   const ga=h?+p.ga:+p.gb,gb=h?+p.gb:+p.ga;const rec={d:day,wk,opp,ga,gb,chem:mine?ultLine(mine).chem:0,k};rec.p=kind==="ch"?st.ch.filter(x=>x.wk===wk&&x.p).length<5:true;
   if(kind==="ch"){rec.lg=ultChAyak(k);const s=ultSeri(ultChBaz(k));if(s&&s.son!=null&&ultChAyak(s.R.map(x=>x&&x.e.k).filter(Boolean).pop())===rec.lg)rec.sr=s.son}const kaz=kind==="ch"?rec.sr===1:ga>gb;
-  if(rec.p&&mine)ultEvoSanal(mine,ga>gb);
+  if(e.a===me||e.b===me)ultEvoMac(kind,k,p,Date.parse(e.created_at||e.at)||Date.now(),true);
   let od=null;if(kind==="ch"&&kaz){const o=ultOduncVer(k,ultChBaz(k))||ultSeriOdul(opp,ultChBaz(k));if(o){od={...o.c,odT:o.t,odN:o.n||1,odP:o.puan};rec.od=o.c.id;rec.ot=o.t}}
   // Formda kartı: maçı canlı yönetip kazandıysan
   if(ga>gb&&p.kr&&Array.isArray(p.kr[h?"a":"b"])){const f=ultFormdaVer(k);if(f&&ULT.run&&ULT.run.k===k)ULT.run.formda=f}
@@ -6456,7 +6471,7 @@ function ultDvKayit(kind,k,e){const st=ultSt(),me=myPid(),L=kind==="lig"?st.lig:
   if(kaz&&mine){const ac=ultKgIlerle(ultLine(mine));if(ac.length)setTimeout(()=>toast("Kadro görevi: "+ac.join(", ")+" · paket kazandın"),2500)}
   L.push(rec);ultSave();if(ultEvos().length)ultEvoTick();return od}
 const ultLigKayit=(k,e)=>ultDvKayit("lig",k,e);
-function ultDvIzle(kind,k){const e=(ULT_SRV.ev||[]).find(x=>x.kind===kind&&x.k===k);if(!e)return;const me=myPid(),p=e.p||{};let odul=null;if(kind==="hz"||kind==="kp"){const st=ultSt(),g=kind+"G";st[g]=st[g]||[];if(!st[g].includes(k)){st[g]=st[g].concat([k]).slice(-40);ultSave()}}else if(!p.cm||e.a===me||e.b===me)odul=ultDvKayit(kind,k,e);
+function ultDvIzle(kind,k){const e=(ULT_SRV.ev||[]).find(x=>x.kind===kind&&x.k===k);if(!e)return;const me=myPid(),p=e.p||{};let odul=null;if(kind==="hz"||kind==="kp"){const st=ultSt(),g=kind+"G";st[g]=st[g]||[];if(!st[g].includes(k)){st[g]=st[g].concat([k]).slice(-40);ultSave()}ultEvoMac(kind,k,p,Date.parse(e.created_at||e.at)||Date.now(),e.a===me||e.b===me)}else if(!p.cm||e.a===me||e.b===me)odul=ultDvKayit(kind,k,e);
   const aw=e.a===p.h?e.b:e.a,izle=(kind==="kp"||p.cm)&&me!==p.h&&me!==aw?p.h:null;const opp=izle?aw:p.h===me?(e.a===me?e.b:e.a):p.h;
   if(!p.ka||!p.kb){toast(p.ar?`Tekrar izleme 24 saat açık · sonuç ${p.h===me?p.ga+" – "+p.gb:p.gb+" – "+p.ga}`:`Maç otomatik oynandı: ${p.h===me?p.ga+" – "+p.gb:p.gb+" – "+p.ga}`);render(true);return}
   if((p.v||1)>ULT_MV){ultGuncelle();return}
@@ -6472,7 +6487,7 @@ function ultStart(kind,opp){if(kind==="lig"){ultLigAks(opp);return}if(kind==="ch
   const myL=ultRakipSiz(ultMy(),opp);const ex=new Set(myL.map(id=>id&&(ultCard(id)||{}).pid).filter(Boolean));const lgS=kind==="lig"?ultLigS():null;if(lgS&&!lgS.can){toast("Bu haftanın lig maçı oynandı");return}const opL=ULT_SRV.ok?ultRakipKadro(opp,ex):ultAuto(opp,null,ex);let boost=0;if(st.kimyaOn&&st.kimya>0){myL.pen=-1.5;st.kimya--;boost=1}st.kimyaOn=false;
   const seed=TID+kind+opp+(kind==="lig"?st.lig.length:st.ch.length)+day;const P0=ultPlan(myL,opL,seed);const R0=ultResult(P0);
   const rec={d:day,wk,opp,ga:R0.ga,gb:R0.gb,chem:P0.a.chem};if(lgS)rec.k=lgS.key;rec.p=kind==="ch"?st.ch.filter(x=>x.wk===wk&&x.p).length<5:true;
-  if(rec.p)ultEvoSanal(P0.a.cs,R0.ga>R0.gb,e=>ultHuc(e.pid)?R0.gl.filter(g=>!g.op&&g.s===e.pid).length:(R0.ga>R0.gb?1:0));
+  ultEvoSanal(P0.a.cs,R0.ga>R0.gb,e=>ultHuc(e.pid)?R0.gl.filter(g=>g.us&&g.s===e.pid).length:(R0.ga>R0.gb?1:0));
   if(st.ustaOn&&P0.a.cs.some(c=>c&&c.id===st.ustaOn.cid)){st.ustaOn.left--;if(st.ustaOn.left<=0)st.ustaOn=null}
   for(const c of P0.a.cs)if(c&&c.type==="kira"){const k=st.kira[+c.id.split("-")[1]];if(k)k.left--}
   st.kira=st.kira.filter(k=>k.left>0);ultKiraSil(()=>true);
@@ -6973,11 +6988,13 @@ function ultCanli(){const B=ultBuild(),me=myPid();const kid=r=>"seri-"+r.pid+"-"
 function ultGelisim(){const st=ultSt(),B=ultBuild(),E=ultEvos(),hak=ultEvoHak(),me=myPid();
   const bilgi=`<div class="ulgrid ulevo-k">${ultTile("u","g","+4","Kalıcı güç · kart senin")}${ultTile("c","cy",`${E.length}/${ULT_EVO_N}`,"Aynı anda gelişen")}${ultTile("d","pu",`${hak}/${ULT_EVO_SZ}`,"Bu sezon kalan hak")}${ultTile("t","iy",String(st.hiz||0),"Hızlandırma")}</div>`;
   const kart=e=>{const c=ultCard(ultEvoId(e))||ultCard(e.cid);const EV=ultEV(e.pid),alt=ultEvoAlt(e);
+    // sanal adımdaysa kart ilk 7'de olmalı
+    const sanal=e.lv===0||e.lv===2||alt,yok=sanal&&!(st.kadro||[]).some(id=>id===e.cid||id===ultEvoId(e));
     return `<section class="card ulsec ulevo-s"><div class="ulsec-h"><h3>${esc(shortName(nameOf(e.pid)))} · ${esc(ULT_EVN[ultRole(e.pid)]||"Gelişim")}</h3><span class="ulplan-s">${e.lv}/4 Tamam</span></div>
       <div class="ulevo">${c?ultCardH(c,{sm:1}):""}<div class="ulevo-x"><span class="ulevo-r"><b class="num">${c?c.base:"–"}</b><i>→</i><b class="num">${c?c.r:"–"}</b><i>→</i><b class="num ok">${c?Math.min(80,c.base+4):"–"}</b></span><small>Başlangıç · Şu an · Bitince</small><span class="ulbar"><i style="width:${e.lv/4*100}%"></i></span></div></div>
-      <div class="ult-path">${EV.map(([k,t],j)=>{const now=j===e.lv,ya=now&&alt;return `<div class="ult-lv${j<e.lv?" ok":now?" now":""}"><i>${j<e.lv?"✓":j+1}</i><span><b>${esc(ya?"Bu kartla 2 sanal maç kazan":t)}</b><small>${ya?"Yedek görev · oyuncu 2 haftadır maça çıkmadı":k+" görev"}${now&&(j%2===0||ya)?` · ${e.prog}/2`:""} · +1 güç</small></span></div>`}).join("")}</div>
-      ${e.lv===1||e.lv===3?`<p class="ult-n">${alt?"Gerçek maç görevi de hâlâ geçerli; hangisi önce olursa.":`Oyuncu 2 hafta maça çıkmazsa yerine sanal maç görevi açılır.`}</p>`:""}
-      <div class="ulevo-b">${st.hiz>0?`<button class="btn primary" data-act="ultHiz" data-v="${esc(e.pid)}">1 Adım İlerlet (${st.hiz})</button>`:""}<button class="btn" data-act="ultEvoStop" data-v="${esc(e.pid)}">Bırak</button></div></section>`};
+      <div class="ult-path">${EV.map(([k,t],j)=>{const now=j===e.lv,ya=now&&alt;return `<div class="ult-lv${j<e.lv?" ok":now?" now":""}"><i>${j<e.lv?"✓":j+1}</i><span><b>${esc(ya?"Bu kartla 2 sanal maç kazan":t)}</b><small>${ya?"Yedek görev · oyuncu 2 haftadır maça çıkmadı":now&&j%2===0?"Meydan · Lig · Kupa · Hazırlık":k+" görev"}${now&&(j%2===0||ya)?` · ${e.prog}/2`:""} · +1 güç</small></span></div>`}).join("")}</div>
+      ${yok?`<p class="ult-n">Kart ilk 7'de değil; sanal maçlar sayılmaz.</p>`:""}${e.lv===1||e.lv===3?`<p class="ult-n">${alt?"Gerçek maç görevi de hâlâ geçerli; hangisi önce olursa.":`Oyuncu 2 hafta maça çıkmazsa yerine sanal maç görevi açılır.`}</p>`:""}
+      <div class="ulevo-b">${yok?`<button class="btn primary" data-act="ultTab" data-v="takim">Kadroya Koy</button>`:""}${st.hiz>0?`<button class="btn primary" data-act="ultHiz" data-v="${esc(e.pid)}">1 Adım İlerlet (${st.hiz})</button>`:""}<button class="btn" data-act="ultEvoStop" data-v="${esc(e.pid)}">Bırak</button></div></section>`};
   let h=bilgi+E.map(kart).join("");
   const L=B.C.filter(c=>c.type==="temel"&&c.base<=72&&ultIzin(c,me)&&!E.some(e=>e.pid===c.pid)).sort((a,b)=>b.base-a.base);
   if(E.length<ULT_EVO_N)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>${E.length?"İkinci Gelişimi Başlat":"Gelişim Başlat"}</h3><span class="ulplan-s">72 ve altı temel kart</span></div>${!hak?`<p class="ult-n">Bu sezonki ${ULT_EVO_SZ} hakkın doldu; yeni sezonda yenilenir.</p>`:L.length?`<p class="ulgh-s">Kartı seç: 2 sanal, 2 gerçek maç görevi. Her adım +1, bitince +4 kalıcı.</p><div class="mzk">${L.map(c=>ultCardH(c,{act:"ultEvoPick"})).join("")}</div>`:`<p class="ult-n">Kulübünde 72 ve altı temel kart yok.</p>`}</section>`;
