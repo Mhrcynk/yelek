@@ -5404,7 +5404,8 @@ function ultCmIz(c,olay,bilgi,son){if(!c||!c.side||!ULT_SRV.ok||!S.session)retur
 // Öndeki telefon bekler, gerideki hızlanır; maça sonradan dönen kaldığı yere değil o anki dakikaya yetişir.
 // Her olayın ekrandaki süresi bellidir (1x hızda saniye); iki telefon aynı planı oynattığı için aynı çizelgeyi hesaplar.
 const ULT_CM_SN={muc:3.3,tac:2.1,faul:2.9,sari:2.9,yor:2.9,kirmizi:3.6,tak:3.2,deg:3.6},ULT_CM_BL=[["t0",1500],["r1",4000],["r2",3000]];
-const ultCmSn=e=>e.fx?(ULT_CM_SN[e.fx]||2.9):e.lost?6.6:e.goal?12:e.kind==="pen"?9:e.kind==="kor"?6.3:8.5;
+// ULT_SURE: oyunun akış hızı (29 Kasım: oyun yaklaşık 2 dakika; karar süreleri değişmez)
+const ULT_SURE=.5,ultCmSn=e=>ULT_SURE*(e.fx?(ULT_CM_SN[e.fx]||2.9):e.lost?6.6:e.goal?12:e.kind==="pen"?9:e.kind==="kor"?6.3:8.5);
 function ultCmGec(r,i){const c=r.cm,as=Math.max(1,Math.min(3,c.as)),B=ULT_CM_BL[as-1],b0=Date.parse(c.D[B[0]]||"");if(!isFinite(b0))return 0;const ev=r.P0.ev;
   let i0=0;if(as>1){i0=ev.findIndex(e=>as===2?ultD(e.dk)>45:ultD(e.dk)>=70);if(i0<0)i0=ev.length}
   let t=0;for(let q=i0;q<i&&q<ev.length;q++)t+=ultCmSn(ev[q]);return ultNow()-(b0+B[1]+t*1100)}
@@ -5535,14 +5536,16 @@ function ultCmSay(){if(typeof document==="undefined")return;ultKalTik();const el
   const g=document.querySelector("[data-cgs]");if(g){const ms=+g.dataset.cgs-Date.now(),kal=Math.ceil(ms/1000);g.firstElementChild.textContent=String(Math.max(0,kal));g.style.setProperty("--p",Math.max(0,ms/(+g.dataset.cgt||60000)));g.classList.toggle("az",kal<=10);if(kal<=0&&S.sheet&&S.sheet.v==="cmgelen"){ULT_CM.red[S.sheet.k]=1;S.sheet=null;ULT_SRV.at=0;ultLoad(true);render(true)}}}
 if(typeof window!=="undefined")setInterval(ultCmSay,1000);
 // maç başlar: iki taraf için aynı plan; geç gelen hızlı izleyerek yetişir
-function ultCmBasla(D){document.getElementById("ulKarar")?.remove();const me=myPid(),kind=D.kind,k=D.k,side=me===D.a?"a":me===D.b?"b":null,flip=side==="b",st=ultSt();
+function ultCmBasla(D){document.getElementById("ulKarar")?.remove();const me=myPid(),kind=D.kind,k=D.k,
+  // tek taraflı başlamış Meydan maçına sonradan gelen taraf katılmamıştır (ja/jb yok): karar veremez, maçı kendi tarafından canlı izler
+  izP=kind==="ch"&&((me===D.a&&D.ja===false)||(me===D.b&&D.jb===false)),side=izP?null:me===D.a?"a":me===D.b?"b":null,flip=side?side==="b":izP&&me===D.b,st=ultSt();
   const A=ultFromSnap(ultSnapA(D.ka)),B=ultFromSnap(ultSnapA(D.kb)),c={kind,k,D,side,A,B,seed:ultCmSeed(kind,k),flip,as:1,bek:0,mv:D.mv||ULT_MV};ultCmKrUy(c);
   // maç daha yeni bir motorla oynanıyorsa uygulama güncellenir; oyuncu güncellenince maça kendiliğinden döner
   if(c.mv>ULT_MV){if(side){st.cmA={kind,k,at:Date.now()};ultSave()}ultGuncelle();return}
   if(side&&kind!=="ch"){st.cmK=st.cmK||[];if(!st.cmK.includes(k)){st.cmK=st.cmK.concat([k]).slice(-12);ultKilitYan(side==="a"?A:B);ultSave()}}
   let P0=ultPlan(A,B,c.seed,c.mv);if(flip)P0=ultFlip(P0);const gec=ultNow()-Date.parse(D.t0)>20000;
-  if(side)ultKsYukle(side==="a"?D.b:D.a);ULT.run={kind,k,opp:side==="a"?D.b:side==="b"?D.a:D.b,izle:side?undefined:D.a,odul:null,P0,R0:ultResult(P0),cm:c,i:0,sk:{a:0,b:0},hiz:gec?4:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};
-  S.sheet={type:"ult",v:"mac"};render(true);if(gec&&side)toast("Maça geç katıldın · hızlı izleyerek yetişiyorsun");
+  if(side)ultKsYukle(side==="a"?D.b:D.a);ULT.run={kind,k,opp:side==="a"?D.b:side==="b"?D.a:izP?(me===D.a?D.b:D.a):D.b,izle:side?undefined:flip?D.b:D.a,izP,...(izP?{un:"Sen"}:{}),odul:null,P0,R0:ultResult(P0),cm:c,i:0,sk:{a:0,b:0},hiz:gec?4:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};
+  S.sheet={type:"ult",v:"mac"};render(true);if(gec&&side)toast("Maça geç katıldın · hızlı izleyerek yetişiyorsun");else if(izP)ultFeed("·","Rakibin bu maçı canlı oynuyor · sen izliyorsun","e");
   if(side){st.cmA={kind,k,at:Date.now()};ultSave();ultCmIz(c,"basla",{v:typeof APP_V==="string"?APP_V:"",mv:ULT_MV,gec:Math.round((ultNow()-Date.parse(D.t0))/1000)})}setTimeout(ultTick,500);setTimeout(()=>ultCmNabiz(ULT.run),4000)}
 // maç boyunca sunucuya "buradayım" der; rakibin durumunu tazeler
 async function ultCmNabiz(r){if(!r||ULT.run!==r||r.done||!r.cm||r.cm.as>=3&&r.cm.kay)return;const c=r.cm;
@@ -5640,7 +5643,7 @@ async function ultCmKabul(k){if(ULT_CM.kb)return;ULT_CM.kb=1;try{ULT_CM.red[k]=1
   const c=await rpc("ult_cm_kabul",{p_k:k}).catch(()=>null);
   if(c&&c.ok&&c.t0){if(c.now)ULT_SRV.dt=Date.parse(c.now)-Date.now();if(ters)ULT_SRV.dv[k]={...(dv||{k,a:c.a,b:c.b,ka:c.ka}),kb:c.kb,accepted_at:(dv&&dv.accepted_at)||new Date().toISOString()};
     ULT_CM.oda={kind:"ch",k,D:c,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:"ch",k};render(true);ultCmOdaTik();return}
-  S.sheet=null;if(ters){toast("Rakibin maça başlamış · sonucu Meydan'da görürsün");ULT_SRV.at=0;ultLoad(true);render(true);return}
+  S.sheet=null;if(ters){if(dv&&dv.accepted_at){await ultDvOyna("ch",k,dv,true);return}toast("Rakibin maça başlamış · sonucu Meydan'da görürsün");ULT_SRV.at=0;ultLoad(true);render(true);return}
   toast("Rakibin ayrılmış · maç planına karşı oynanıyor");await ultDvOyna("ch",k,dv,true)}finally{ULT_CM.kb=0}}
 // ---------- maç öncesi: rakibin son taktikleri, önerilen taktik, kadro uyumu ve eksikler tek ekranda; Başla buradan ----------
 const ULT_ONCE_AD={ch:"Meydan Okuma",lig:"Lig Maçı",kp:"Kupa Maçı",sk:"Süper Kupa",hz:"Hazırlık Maçı",dr:"Draft Maçı"};
@@ -6312,7 +6315,12 @@ async function ultDvAks(kind,k,opp){const me=myPid();ULT_SRV.dv=ULT_SRV.dv||{};i
   toast("Rakibin onayı bekleniyor")}
 async function ultDvOyna(kind,k,d,canli){const me=myPid(),a=d.a,b=d.b;let kb=d.kb;
   if(!kb)kb=ultSnap(me===b?ultMy():ultRakipKadro(b));
-  if(canli&&(me===a||me===b)&&!(ULT_SRV.ev||[]).some(e=>e.kind===kind&&e.k===k)){ultCanliBasla(kind,k,d,ultSnapA(d.ka),kb);return}
+  if(canli&&(me===a||me===b)&&!(ULT_SRV.ev||[]).some(e=>e.kind===kind&&e.k===k)){
+    // Meydan: maç sunucuda canlı maç olarak başlar; rakip sonradan gelirse aynı dakikadan izler (iki ayrı kopya oynanmaz)
+    if(kind==="ch"){const D=await rpc("ult_cm_tek",{p_k:k}).catch(()=>null);
+      if(D&&D.ok&&D.t0){if(D.now)ULT_SRV.dt=Date.parse(D.now)-Date.now();ULT_CM.oda={kind:"ch",k,D,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:"ch",k};render(true);ultCmOdaTik();return}
+      if(D&&D.error==="oynandi"){ULT_SRV.at=0;await ultLoad(true);ultDvIzle(kind,k);return}}
+    ultCanliBasla(kind,k,d,ultSnapA(d.ka),kb);return}
   let pay;if(kind==="kp")pay=ultKpPay(k,d,d.ka,kb);else{const ka=ultSnapA(d.ka);const R0=ultResult(ultPlan(ultFromSnap(ka),ultFromSnap(kb),TID+kind+k));pay={h:a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:ULT_MV}}
   const r=await rpc("ult_event",{p_kind:kind,p_b:me===a?b:a,p_k:k,p_payload:pay}).catch(()=>null);
   if(!r||!r.ok){toast(r&&r.error==="erken"?"Rakibin onayı ya da 24 saat bekleniyor":"Maç kaydedilemedi, tekrar dene");return}
@@ -6571,7 +6579,7 @@ const ultP=(r,us,j)=>r.pos&&r.pos[(us?"a":"b")+j]||ultXY(us,j,us?r.P0.a:r.P0.b);
 const ULT_KN={kor:"Korner",sv:"Serbest vuruş",uz:"Uzaktan şut",pen:"Penaltı",kon:"Kontra atak"};
 // ===== maç akışı: 90 dakika, iki devre, uzatma; top sürme, şut çizgisi, file, kaleci, duran top animasyonları =====
 // motorun dakikası 0-40; ekranda 0-90'a yayılır (gol sayısı ve sonuç aynı kalır)
-const ULT_TM=3.2;// süre çarpanı: 1x hızda maç yaklaşık 3 dakika
+const ULT_TM=3.2*ULT_SURE;// süre çarpanı: 1x hızda oyun yaklaşık 2 dakika (ULT_SURE)
 const ultD=dk=>Math.max(1,Math.min(90,Math.round(dk*90/40)));
 function ultBub(p,txt,cls,ms){const c=document.getElementById("ulCam");if(!c||!p)return;const el=document.createElement("span");el.className="ulbub "+(cls||"");
   // yatayda saha döndüğü için "üst" ekranda yana düşer: etiket oyuncunun üstüne binmesin diye ekranın üstüne (kenardaysa altına) alınır
