@@ -7018,3 +7018,11 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulevo-2 b em{font-style:normal;color:#00E58A}
 .ulevo-2 .ulevo-b0{grid-column:span 2;font:500 .75rem Inter,sans-serif;color:var(--c-ink3)}
 .ulyol-b .btn{flex:none;padding-left:18px;padding-right:18px}
+/* dik tutulan telefonda maç ekranı döndürülmüşken bildirim yazısı da maçla aynı yönde, ortada */
+body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48px);transform:translate(-50%,-50%) rotate(90deg);animation:tInZ .4s var(--spring);z-index:10001}
+@keyframes tInZ{from{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(.96)}}
+/* maç sonu sonuç kartı dar panelde sıkışmasın: sonuç yazısı ve maçın adamı gerekirse alt alta */
+.ulmac.bitti .ulres{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:8px}
+.ulmac.bitti .ulres>small{white-space:nowrap}
+.ulmac.bitti .ulres-m{min-width:0;max-width:100%}
+.ulmac.bitti .ulres-m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
