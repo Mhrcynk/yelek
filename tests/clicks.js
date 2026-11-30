@@ -178,6 +178,10 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     // Yeni Sezon Desteği: alt yarıdaki +%50
     await E(pu,`const t=ultSt().ter;t.onc={sz:'X',top:300};t.dst={eski:'X',bit:Date.now()+864e5,ok:null};ULT_SRV.pubs={a:{ter:{sz:'X',top:900}},b:{ter:{sz:'Y',top:50,o:{sz:'X',top:1200}}},c:{ter:{sz:'X',top:100}}};ultTerDstHesap()`);
     ok(await E(pu,"ultSt().ter.dst.ok")===1,"destek hesaplanmadı");const b0=await E(pu,"ultSt().ter.bak");await E(pu,"ultTer(30,'Deneme',1)");ok(await E(pu,"ultSt().ter.bak")-b0===45,"destek +%50 vermedi")});
+  await T("Büyük an",async()=>{await E(pu,`S.sheet=null;ULT.anBu=0;ultAn({id:'tMk',k:'mk',b:1,ic:'kupa',ey:'x',t:'Meydan Kralı oldun',od:[['ter','+150 Ter','']],git:'kulup~bugun'});ultAn({id:'tSv',k:'sv',b:0,ic:'grafik',t:'Seviye 4',od:[]});render(true)`);await pu.waitForTimeout(500);
+    ok(await E(pu,"S.sheet&&S.sheet.v")==="an","büyük an açılmadı");ok(await pu.locator(".ulan h2").innerText()==="Meydan Kralı oldun","başlık yanlış");await click(pu,'.ulan [data-act="ultAnGit"]');
+    ok(await E(pu,"!S.sheet&&ultSt().tab==='kulup'"),"ödüle gitmedi");ok(await pu.locator(".ulsy2").count()===1,"Sen yokken yok");await click(pu,'.ulsy2 [data-act="ultAnTamam"]');ok(await pu.locator(".ulsy2").count()===0,"Sen yokken kapanmadı");
+    await E(pu,"S.sheet=null;render(true)");ok(await E(pu,"ultPop()")===false,"ikinci büyük an açıldı")});
   await T("Ultimate üç sekme",async()=>{await pu.waitForTimeout(400);
     const labels=await pu.evaluate(()=>[...document.querySelectorAll("#navIn button")].map(b=>b.innerText.replace(/\s+/g," ").trim()));
     ok(labels.includes("Bugün")&&labels.includes("Takımım")&&labels.includes("Rekabet"),"üç sekme yok: "+labels.join("|"));

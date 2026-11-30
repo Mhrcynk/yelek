@@ -7103,3 +7103,32 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ulpg-i svg{width:26px;height:26px;flex:none;padding:7px;border-radius:50%;background:rgba(245,197,66,.14);fill:#F5C542}
 .ulpg-m{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#C9B8FF;font:700 .8125rem Inter,sans-serif;cursor:pointer}
 .ulkpk{margin:0 0 12px}
+/* Büyük an: ödül nedeniyle tam sayfa */
+.ulan{position:relative;display:grid;justify-items:center;text-align:center;padding:26px 4px 6px;overflow:hidden;--a:#F5C542}
+.ulan.r-y{--a:#7FE9FF}.ulan.r-c{--a:#3DDC84}.ulan.r-p{--a:#C9B8FF}
+.ulan-gl{position:absolute;left:50%;top:-40px;width:340px;height:340px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 34%,transparent),transparent 65%);pointer-events:none;animation:ulanGl 2.6s ease-in-out infinite}
+@keyframes ulanGl{0%,100%{opacity:.75;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+.ulan-ey{position:relative;font:800 .75rem Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+.ulan-ic{position:relative;width:92px;height:92px;margin:14px 0 12px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 30%,#24165A),#1A1140);box-shadow:0 14px 40px color-mix(in srgb,var(--a) 35%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--a) 70%,transparent);animation:ulanIc .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ulanIc{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.ulan h2{position:relative;margin:0;font:800 2.125rem/1.05 var(--display)}
+.ulan-n{position:relative;margin:8px 0 0;max-width:300px;font:500 .875rem/1.45 Inter,sans-serif;color:var(--c-ink2)}
+.ulan-od{position:relative;width:100%;display:grid;gap:6px;margin:20px 0 0;text-align:left}
+.ulan-od>small{font:800 .6875rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink3);margin:0 0 2px 4px}
+.ulan-od>div{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);animation:ulanOd .45s ease-out both;animation-delay:calc(.35s + var(--d)*.12s)}
+.ulan-od>div>span:first-child{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 16%,transparent)}
+.ulan-od b{display:block;font:800 1rem/1.2 var(--display)}.ulan-od small{display:block;font:600 .75rem/1.35 Inter,sans-serif;color:var(--c-ink3)}
+@keyframes ulanOd{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.ulan-b{position:relative;width:100%;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}.ulan-b .btn{min-height:48px}.ulan-b .btn:only-child{grid-column:1/-1}
+.ulan-k{position:relative;margin:12px 0 0;font:600 .75rem Inter,sans-serif;color:var(--c-ink3)}
+@media (prefers-reduced-motion:reduce){.ulan-gl,.ulan-ic,.ulan-od>div{animation:none}}
+/* Sen yokken */
+.ulsy2 .ulpg-i em{font-style:normal;color:var(--c-ink3);font-size:1.25rem}
+.ulsy2-c{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(245,197,66,.14)}.ulsy2-c.r-c{background:rgba(61,220,132,.14)}.ulsy2-c.r-y{background:rgba(127,233,255,.14)}
+/* Bilgi pencereleri: özet + numaralı maddeler */
+.ulbl-oz{display:flex;gap:12px;align-items:flex-start;margin:2px 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(245,197,66,.12),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(245,197,66,.25)}
+.ulbl-oz>span{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:rgba(245,197,66,.16)}
+.ulbl-oz p{margin:0;font:500 .875rem/1.45 Inter,sans-serif;color:var(--c-ink2)}.ulbl-oz b{display:block;font:800 .9375rem var(--display);color:#fff;margin-bottom:2px}
+.ulbl-l{counter-reset:bl}.ulbl-l li{counter-increment:bl;padding-left:44px}
+.ulbl-l li::before{content:counter(bl);left:10px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 .75rem var(--display);color:#2A1F00;background:#F5C542}
+.ulpg-i>.ulsy2-c{flex:none}.ulsy2 .ulpg-i b{white-space:normal}
