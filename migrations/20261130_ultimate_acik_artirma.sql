@@ -1,4 +1,4 @@
--- Yelek Ultimate · Haftanın Açık Artırması (Ter ile)
+-- Yelek Ultimate · Haftanın Açık Artırması (Ter ile). CANLIYA UYGULANDI 30 Kasım 2026.
 -- Kart: son gerçek maçın maçın adamının Yıldız kartı. Pencere Çar 12.00 – Per 12.00 TSİ.
 -- İlk açan istemci kartı önerir; herkes aynı veriden aynı kartı hesaplar, ilk yazan geçerli.
 -- Ter bakiyesi istemcinin kaydında (ult_state.data.ter.bak); teklif bu bakiyeyle sınanır.
@@ -77,3 +77,26 @@ end $function$;
 
 revoke all on function public.ult_art(text,uuid,int,int,timestamptz,timestamptz), public.ult_art_teklif(text,int) from public, anon;
 grant execute on function public.ult_art(text,uuid,int,int,timestamptz,timestamptz), public.ult_art_teklif(text,int) to authenticated;
+
+-- 30 Kasım: canlıya uygulandı (ultimate_acik_artirma). Ardından 1 saat kala hatırlatma (ultimate_acik_artirma_hatirlat):
+alter table private.ult_art add column if not exists h1 boolean not null default false;
+create or replace function private.ult_art_hatirlat() returns void language plpgsql security definer set search_path to '' as $$
+declare a private.ult_art; kim text; ub uuid[];
+begin
+  for a in select * from private.ult_art x where not x.h1 and x.kap>now() and x.kap<=now()+interval '60 minutes' for update skip locked loop
+    update private.ult_art x set h1=true where x.team_id=a.team_id and x.wk=a.wk;
+    begin
+      select split_part(trim(name),' ',1) into kim from public.players where id=a.pid;
+      select array_agg(distinct m.user_id) into ub from private.members m
+        where m.team_id=a.team_id and m.status='onayli'
+          and m.player_id in (select t.player_id from private.ult_art_tk t where t.team_id=a.team_id and t.wk=a.wk);
+      if ub is not null then
+        perform private.push_send(ub,'Açık artırma 1 saatte bitiyor',
+          coalesce(kim,'Haftanın')||' Yıldız · en yüksek teklif '||coalesce(a.top,0)||' Ter',
+          private.team_url(a.team_id,'#mac/ultimate'),'ult-art-son-'||a.wk);
+      end if;
+    exception when others then null; end;
+  end loop;
+end $$;
+revoke all on function private.ult_art_hatirlat() from public, anon, authenticated;
+select cron.schedule('yelek-ult-artirma','*/5 * * * *','select private.ult_art_hatirlat()');

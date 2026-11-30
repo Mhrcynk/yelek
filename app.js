@@ -7062,15 +7062,16 @@ function ultArtH(){const d=ULT_ART.d,P=ultArtPen(),n=ultNow(),me=myPid(),bas=`<d
   return `<section class="card ulart ulsec on">${bas}<div class="ulart-g">${kart(a.pid,a.r,a.base)}<div class="ulart-x"><b>${nm} · Yıldız</b><small>2 hafta · +9 güç</small><span class="ulart-z">${a.top?`${fTer(a.top)} Ter · ${esc(shortName(nameOf(a.kim)))}`:"Henüz teklif yok · açılış 400"}</span><small class="ulart-s">Bitişe ${ultArtSure(kap-n)} · ${a.n||0} teklif</small></div></div>
     <div class="ulart-bb">${btn(alt)}${btn(Math.max(ust,alt+75))}</div>${not?`<p class="ulart-not${ben?" on":""}">${not}</p>`:""}</section>`}
 function ultTerPkWk(){const t=ultTerSt(),wk=isoWeek(new Date(ultNow()));return t.pkW&&t.pkW.k===wk?t.pkW.n:0}
-function ultTransfer(){const st=ultSt(),t=ultTerSt(),tt=st.trf==="sat"?"sat":"vit",w=ultTerPkWk();ultArtYukle();
-  const bar=`<div class="ulso ulmt" role="tablist">${[["vit","Vitrin"],["sat","Sat"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}</button>`).join("")}</div>`;
+function ultTransfer(){const st=ultSt(),t=ultTerSt(),tt=st.trf==="sat"||st.trf==="art"?st.trf:"vit",w=ultTerPkWk();ultArtYukle();
+  const ah=ultArtH(),canli=ah.includes("ulart ulsec on");
+  const bar=`<div class="ulso ulmt" role="tablist">${[["vit","Vitrin"],["sat","Sat"],["art","Açık Artırma"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}${v==="art"&&canli?`<i class="ulmt-n" aria-label="açık"></i>`:""}</button>`).join("")}</div>`;
+  if(tt==="art")return bar+ah;
   if(tt==="sat"){const me=myPid(),L=(st.kulup||[]).map(id=>ultCard(id)).filter(c=>c&&c.pid!==me).sort((a,b)=>b.r-a.r);
     return bar+`<section class="card ulsec"><div class="ulsec-h"><h3>Kart Sat</h3><span class="ulplan-s">Fiyatın yarısı Ter</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>
       ${L.length?`<div class="mzk ulsat">${L.map(c=>{const ok=ultTerSatilir(c),f=Math.round(ultTerFiyat(c)/2);return `<div class="ulsat-i${ok?"":" kil"}">${ultCardH(c,{sm:1,act:"none"})}<button class="btn sm${ok?"":" dis"}" ${ok?`data-act="ultTerSat" data-v="${esc(c.id)}"`:"disabled"}>${ok?`${ULT_TER_IC(14,"k")} ${fTer(f)}`:"Kadroda"}</button></div>`}).join("")}</div>`:`<p class="ult-n">Satılacak kartın yok.</p>`}</section>`}
   const pk=ULT_TER_PK.map(([n,f,ad,alt])=>{const ok=ultTerHarcanir()>=f&&w<ULT_TER_PKW;return `<div class="ultp ${n>2?"b":""}"><span class="ultp-k">${n}</span><span class="ultp-x"><b>${ad}</b><small>${alt}</small><em>${n>2?"Özel kart en az 1 · Yıldız %6":"Kart başına Yıldız %2"}</em></span><button class="btn primary ultp-b${ok?"":" dis"}" ${ok?`data-act="ultTerAl" data-v="${n}"`:"disabled"} aria-label="${ad} · ${f} Ter">${ULT_TER_IC(18,"k")}<b class="num">${fTer(f)}</b></button></div>`}).join("");
-  const ah=ultArtH(),ust=ah.includes("ulart ulsec on");
-  return bar+(ust?ah:"")+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w}/${ULT_TER_PKW}</b> paket</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>${pk}
-  ${ust?"":ah}`}
+  return bar+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w}/${ULT_TER_PKW}</b> paket</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>${pk}
+`}
 // ----- Kulüp: kim olduğun, bugün ne yapacağın, çantan, hedeflerin
 // kulüp: sezon yolu, şans puanı ve aktif yıldız kartlar
 function ultSyH(){const st=ultSt(),sy=ultSy(),sn=ultSans(),yeni=[];for(let n=1;n<=sy.lv;n++)if(!sy.al.includes(n))yeni.push(n);const nx=Math.min(20,sy.lv+1),pc=sy.lv>=20?100:Math.round((sy.xp%ULT_SY_XP)/ULT_SY_XP*100);

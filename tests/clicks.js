@@ -169,7 +169,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(pu,'[data-act="ultTerAl"][data-v="2"]');ok(await E(pu,"ultSt().ter.bak")===600,"paket Ter düşmedi");ok(await E(pu,"S.sheet&&S.sheet.v")==="pack","paket açılmadı");await E(pu,"S.sheet=null;render(true)");
     await click(pu,'[data-act="ultTrf"][data-v="sat"]');ok(await E(pu,"ultSt().trf")==="sat","Sat sekmesi açılmadı");
     // açık artırma: teklif, ayrılan Ter, kazanınca bir kez düşme ve süreli Yıldız
-    await E(pu,`ultSt().trf='vit';ultTerSt().bak=1000;ULT_ART.yk=1;window.__A={wk:ultArtPen().wk,pid:S.players[1].id,r:82,base:73,ac:new Date(ultNow()-9e6).toISOString(),kap:new Date(ultNow()+9e6).toISOString(),top:450,kim:S.players[2].id,n:2};ULT_ART.d={ok:true,art:__A,engel:false,kaz:[]};render(true)`);
+    await E(pu,`ultSt().trf='art';ultTerSt().bak=1000;ULT_ART.yk=1;window.__A={wk:ultArtPen().wk,pid:S.players[1].id,r:82,base:73,ac:new Date(ultNow()-9e6).toISOString(),kap:new Date(ultNow()+9e6).toISOString(),top:450,kim:S.players[2].id,n:2};ULT_ART.d={ok:true,art:__A,engel:false,kaz:[]};render(true)`);
     RPC.ult_art_teklif={ok:true,art:{...(await E(pu,"__A")),top:475,kim:await E(pu,"myPid()"),n:3}};RPC.ult_art={ok:true,art:RPC.ult_art_teklif.art,engel:false,kaz:[]};
     await E(pu,"ULT_ART.yk=0");await click(pu,'[data-act="ultArtTk"][data-v="475"]');await pu.waitForTimeout(400);ok(calls.some(c=>c[0]==="ult_art_teklif"&&/475/.test(c[1])),"teklif gitmedi");
     ok(await E(pu,"ultArtAyr()")===475,"ayrılan Ter yok");ok(await E(pu,"ultTerHarcanir()")===525,"harcanabilir Ter yanlış");
