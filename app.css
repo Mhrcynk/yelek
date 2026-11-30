@@ -6909,7 +6909,7 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulmac.ulyat .ulyat-s>*{flex:none;margin:0}
 .ulmac.ulyat .ulyat-s>.ulsb2{padding-top:8px;padding-bottom:8px}
 .ulmac.ulyat .ulyat-s>.ulvr{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:8px 10px}
-.ulmac.ulyat .ulyat-s>#ulCtl{margin-top:0}
+.ulmac.ulyat .ulyat-s>#ulCtl{margin-top:0;position:static;padding-bottom:0}/* yan sütun zaten sığar; Safari döndürülmüş ekranda yapışkan öğeyi yanlış yere koyup bilgi kartının üstüne bindiriyordu */
 .ulvr-p li{height:28px;font-size:.8125rem}
 .ulvr-p li>b{min-width:38px;height:22px;font-size:.8125rem}
 .ulvr-s li{height:25px;gap:8px}
