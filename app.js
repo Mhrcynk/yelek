@@ -5603,7 +5603,10 @@ async function ultCmBekle(r,n){const c=r.cm;c.bek=n;if(!document.getElementById(
 // kararlardan sonra plan yeniden kurulur: ekrandaki skor, sıra ve oyundaki oyuncular yeni planla birebir aynı olmalı
 // (önce: sıra eski plandan kalıyordu, skor eski plandan sayılıyordu, oyundan çıkan oyuncu yeni planda tekrar sahada görünüyordu)
 function ultPlanYenile(r,P,n){r.P0=P;r.R0=ultResult(P);const ev=P.ev;let i=n===1?ev.findIndex(e=>ultD(e.dk)>45):n===2?ev.findIndex(e=>ultD(e.dk)>=70):r.i;if(i<0)i=ev.length;
-  if(i!==r.i&&r.cm)ultCmIz(r.cm,"kayma",{n,eski:r.i,yeni:i});r.i=i;r.vi=i;const sk={a:0,b:0};for(let q=0;q<i;q++){const e=ev[q];if(e.goal){if(e.us)sk.a++;else sk.b++}if(e.fx==="deg")ultDegUygula(r,e)}r.sk=sk}
+  if(i!==r.i&&r.cm)ultCmIz(r.cm,"kayma",{n,eski:r.i,yeni:i});r.i=i;r.vi=i;const sk={a:0,b:0};for(let q=0;q<i;q++){const e=ev[q];if(e.goal){if(e.us)sk.a++;else sk.b++}if(e.fx==="deg")ultDegUygula(r,e)}r.sk=sk;
+  // gol listesi, zaman çizelgesi ve skor tabelasındaki goller de yeni plandan yeniden çizilir (eski plandan kalan, maçta olmayan goller görünüyordu)
+  if(typeof document!=="undefined"){const yen=(sel,h)=>{const el=document.querySelector(sel);if(el&&h!=null){const t=document.createElement("div");t.innerHTML=h;const n=t.firstElementChild;if(n)el.replaceWith(n);else el.remove()}};
+    try{yen("#ulSc",ultScH(r));yen(".ulsb2-gs",ultSbG(r));const tl=document.getElementById("ulTl");if(tl){const v=(tl.className.match(/ultl-(\w+)/)||[])[1];yen("#ulTl",ultTlH(r,v))}}catch(_){}}}
 function ultCmDevam(r,n){const c=r.cm;document.getElementById("ulKarar")?.remove();ultCmKrUy(c);if(c.as<=n)c.as=n+1;let P=ultPlan(c.A,c.B,c.seed,c.mv);if(c.flip)P=ultFlip(P);ultPlanYenile(r,P,n);c.bek=0;
   if(c.as>=3)ultCmKayit(r);
   if(c.yer==="ht"){c.yer=null;ultHt(r,false);if(!r.P0.ev[r.i]){ultTick();return}r.lbl=null;r.ds=45;ultSantra(r,false);ultFeed("46'","İkinci yarı başladı","");ultDraw();setTimeout(ultTick,800*ULT_TM/r.hiz);return}
@@ -6756,7 +6759,10 @@ function ultSut(a,b,cls){const g=document.getElementById("ulTr");if(!g)return;g.
 // saat: olaylar arasında da dakika ilerler
 setInterval(()=>{const r=ULT.run,d=document.getElementById("ulDk");if(!r||!d)return;if(r.done){d.textContent="MS";return}if(r.lbl){d.textContent=r.lbl;return}const t=ultD(r.dk||0);r.ds=r.ds||0;if(r.ds<t-2)r.ds=t-2;else if(r.ds<t)r.ds=Math.min(t,r.ds+.12*(r.onem?6:r.hiz));else if(r.ds>t)r.ds=t;d.textContent=(Math.floor(r.ds)||1)+"'"},100);
 const R2=()=>Math.random();
-function ultFinish(){const r=ULT.run;if(!r)return;r.done=true;try{for(let q=r.vi||0;q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e&&e.fx==="deg")ultDegUygula(r,e)}}catch(_){}if(toast.q&&toast.q.length){const q=toast.q;toast.q=[];q.forEach((m,i)=>setTimeout(()=>toast(m),1500+i*3000))}r.sk={a:r.R0.ga,b:r.R0.gb};r.dk=40;r.lbl=null;r.stl={sa:r.R0.st.sa,sb:r.R0.st.sb,ka:r.R0.st.ka,ka2:r.R0.st.ka2,kb2:r.R0.st.kb2,fa:r.R0.st.fa,fb:r.R0.st.fb};if(!r.son)ultFeed("90+"+((r.uz||[0,2])[1])+"'","Maç bitti","e");ultHt(r,false);ultTrail(null);ultDraw();
+function ultFinish(){const r=ULT.run;if(!r)return;r.done=true;try{for(let q=r.vi||0;q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e&&e.fx==="deg")ultDegUygula(r,e)}}catch(_){}if(toast.q&&toast.q.length){const q=toast.q;toast.q=[];q.forEach((m,i)=>setTimeout(()=>toast(m),1500+i*3000))}
+  // ekranda oynanan skor ile kayıttaki sonuç farklıysa maç günlüğüne yazılır (gerçek maçlarda izlemek için)
+  if(r.cm&&!r.skip&&r.sk&&(r.sk.a!==r.R0.ga||r.sk.b!==r.R0.gb))ultCmIz(r.cm,"fark",{ekran:[r.sk.a,r.sk.b],sonuc:[r.R0.ga,r.R0.gb],i:r.i,n:r.P0.ev.length});
+  r.sk={a:r.R0.ga,b:r.R0.gb};r.dk=40;r.lbl=null;r.stl={sa:r.R0.st.sa,sb:r.R0.st.sb,ka:r.R0.st.ka,ka2:r.R0.st.ka2,kb2:r.R0.st.kb2,fa:r.R0.st.fa,fb:r.R0.st.fb};if(!r.son)ultFeed("90+"+((r.uz||[0,2])[1])+"'","Maç bitti","e");ultHt(r,false);ultTrail(null);ultDraw();
   const f=document.getElementById("ulFin"),m=document.querySelector(".ulmac");if(m)m.classList.add("bitti");ultMtSec("mac");if(f){f.hidden=false;if(m&&!m.classList.contains("ulyat"))setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),60)}const c=document.getElementById("ulCtl");if(c)c.hidden=true;
   // canlı kararlar sonucu değiştirir: maç sonu özeti güncel sonuçla yeniden çizilir
   if((r.cm||r.htSor)&&S.sheet&&S.sheet.v==="mac"){render(true);const m2=document.querySelector(".ulmac");if(m2&&!m2.classList.contains("ulyat"))setTimeout(()=>m2.scrollIntoView({behavior:"smooth",block:"start"}),60)}}
