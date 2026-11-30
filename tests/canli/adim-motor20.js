@@ -1,5 +1,6 @@
 // Motor 20 tek taraflı canlı maç: maç içi taktik ve değişiklik hamlesi ekranda görülen geçmişi değiştirmez, kayda girer; kayıt = yeniden kurulum = ekran (iki taraftan)
 module.exports=async({pg,E,W,shot})=>{
+ await E("Object.assign(ULT20,{dk:350,ht:700});1");// maç 2 dk saatle akar; denemede kısaltılır
  await E(`(()=>{const o=rpc;window.__rpc0=window.__rpc0||o;rpc=async(fn,a)=>{if(fn==="ult_event"&&!FS.row){FS.evs.push({kind:a.p_kind,k:a.p_k,p:a.p_payload});return{ok:true,id:FS.evs.length}}return window.__rpc0(fn,a)};return 1})()`);
  await E("{const st=ultSt(),me=myPid(),var_=new Set((st.kadro||[]).map(id=>(ultCard(id)||{}).pid));st.yd=ultCards().filter(c=>c.type===\"temel\"&&ultIzin(c,me)&&!var_.has(c.pid)).slice(0,2).map(c=>c.id);ultSave()}1");
  console.log("M20 yedek",await E("JSON.stringify(ultYdSec().length)"));

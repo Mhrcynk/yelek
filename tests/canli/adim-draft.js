@@ -1,6 +1,7 @@
 // Draft maçı canlı (Motor 20): sonuç maç başında yazılmaz; taktik paneli çalışır, kayıt = yeniden kurulum = ekran.
 // Başlamış maç yeniden açılırsa (çıkıp gelen) ikinci şans yok: Maç Planı ile biter.
 module.exports=async({pg,E,W,shot})=>{
+ await E("Object.assign(ULT20,{dk:350,ht:700});1");// maç 2 dk saatle akar; denemede kısaltılır
  await E(`(()=>{window.DR={bas:null,mac:[],log:[]};const o=rpc;rpc=async(fn,a)=>{const d=ultSt().dr;
    if(fn==="ult_dr")return{ok:true,wk:ultDrWk(),me:{pick:d.pick,ms:DR.mac.map(m=>m)},o:[]};
    if(fn==="ult_dr_kur")return{ok:true,wk:ultDrWk(),pick:d.pick,ms:DR.mac};

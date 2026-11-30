@@ -5455,10 +5455,11 @@ function ultCmIz(c,olay,bilgi,son){if(!c||!c.side||!ULT_SRV.ok||!S.session)retur
 // saat eşitleme: iki telefon da aynı dakikayı aynı anda görür. Maç üç bölümdür; her bölüm sunucudaki başlangıç anına göre akar.
 // Öndeki telefon bekler, gerideki hızlanır; maça sonradan dönen kaldığı yere değil o anki dakikaya yetişir.
 // Her olayın ekrandaki süresi bellidir (1x hızda saniye); iki telefon aynı planı oynattığı için aynı çizelgeyi hesaplar.
-// senkron canlı (Motor 20): maç sunucu saatine göre dakika dakika akar, 1x 5 dakika (dakika 7,5 sn, devre arası 25 sn).
+// canlı maç (Motor 20): maç saate göre dakika dakika akar; maç 2 dakika (dakika 2,75 sn, devre arası 10 sn). Hız ve ileri sarma yok (30 Kasım kararı).
+// Senkron maçta saat sunucunun, tek taraflı maçta (Hazırlık, Draft) maçın başladığı an; tek taraflıda Durdur saati de durdurur.
 // Ekran sunucunun 2 sn gerisinden gelir; hamle en az 3 sn sonra başlayan dakikadan geçerli olur, böylece iki telefona da zamanında ulaşır.
 // Aynı dakikadaki olaylar dakikaya eşit aralıkla dağılır. Sunucudaki private.ult20_dk ile aynı hesap.
-const ULT20={dk:7500,ht:25000,gec:2000,ileri:3000};
+const ULT20={dk:2750,ht:10000,gec:2000,ileri:3000};
 const ult20Bas=m=>m<=20?(m-1)*ULT20.dk:20*ULT20.dk+ULT20.ht+(m-21)*ULT20.dk;
 const ult20Sk=c=>!!(c&&c.mv>=20&&c.D&&Array.isArray(c.D.gi));
 // sunucudaki girdi günlüğü (gi) → iki takımın maç içi hamleleri
@@ -5474,8 +5475,9 @@ function ultCm20Yeni(r){const c=r.cm,gi=c.D.gi||[];if(!Array.isArray(gi)||gi.len
 const ULT_CM_SN={muc:3.3,tac:2.1,faul:2.9,sari:2.9,yor:2.9,kirmizi:3.6,tak:3.2,deg:3.6},ULT_CM_BL=[["t0",1500],["r1",4000],["r2",3000]];
 // ULT_SURE: oyunun akış hızı (29 Kasım: oyun yaklaşık 2 dakika; karar süreleri değişmez)
 const ULT_SURE=.5,ultCmSn=e=>ULT_SURE*(e.fx?(ULT_CM_SN[e.fx]||2.9):e.lost?6.6:e.goal?12:e.kind==="pen"?9:e.kind==="kor"?6.3:8.5);
-function ultCmGec(r,i){if(ult20Sk(r.cm)){const c=r.cm,ev=r.P0.ev,e=ev[i],t0=Date.parse(c.D.t0);if(!e||!isFinite(t0))return 0;const d=e.dk|0;let k=0,n=0;for(const x of ev)if((x.dk|0)===d){if(x===e)k=n;n++}
-    return ultNow()-(t0+ULT20.gec+ult20Bas(d)+Math.floor(k*ULT20.dk/Math.max(1,n)))}
+function ult20Gec(r,i,t0,gec){const ev=r.P0.ev,e=ev[i];if(!e||!isFinite(t0))return 0;const d=e.dk|0;let k=0,n=0;for(const x of ev)if((x.dk|0)===d){if(x===e)k=n;n++}
+  return Date.now()-(t0+gec+ult20Bas(d)+Math.floor(k*ULT20.dk/Math.max(1,n)))}
+function ultCmGec(r,i){if(ult20Sk(r.cm)){const c=r.cm;return ult20Gec(r,i,Date.parse(c.D.t0)-(Date.now()-ultNow()),ULT20.gec)}
   const c=r.cm,as=Math.max(1,Math.min(3,c.as)),B=ULT_CM_BL[as-1],b0=Date.parse(c.D[B[0]]||"");if(!isFinite(b0))return 0;const ev=r.P0.ev;
   let i0=0;if(as>1){i0=ev.findIndex(e=>as===2?ultD(e.dk)>45:ultD(e.dk)>=70);if(i0<0)i0=ev.length}
   let t=0;for(let q=i0;q<i&&q<ev.length;q++)t+=ultCmSn(ev[q]);return ultNow()-(b0+B[1]+t*1100)}
@@ -6789,7 +6791,7 @@ function ultHt(r,on){const o=document.getElementById("ulHt");if(!o)return;if(!on
   o.innerHTML=`<small>Devre arası</small><b class="num">${r.sk.a} – ${r.sk.b}</b><span>Şut ${r.stl.sa}-${r.stl.sb} · Korner ${r.stl.ka2}-${r.stl.kb2}</span>`;o.hidden=false}
 function ultSessiz(r,e){r.dk=e.dk;r.vi=r.i+1;if(e.fx){if(e.fx==="deg"){ultDegUygula(r,e);return}if(e.fx!=="tac"&&e.fx!=="yor"&&e.fx!=="tak"&&e.fx!=="muc"){if(e.us)r.stl.fa++;else r.stl.fb++}return}if(e.lost){if(e.us)r.stl.ka+=e.kp.filter(Boolean).length;return}if(e.kind==="kor"&&e.from){if(e.us)r.stl.ka2++;else r.stl.kb2++}if(e.us){r.stl.sa++;r.stl.ka+=e.kp.filter(Boolean).length}else r.stl.sb++}
 function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind==="hz"||r.kind==="dr")){setTimeout(ultTick,200);return}if(r.cm&&r.cm.bek)return;if(r.ai&&document.getElementById("ulKarar")){ultKarar(null);return}if(r.htSor&&!r.htSor.kayit){if(r.htSor.bek||document.getElementById("ulKarar"))return;if(r.skip||!r.P0.ev[r.i]){ultKarar(null);return}}if(r.skip){ultFinish();return}
-  const RM2=matchMedia("(prefers-reduced-motion: reduce)").matches,m20s=r.P0&&r.P0.v>=20&&!r.cm&&!(typeof navigator!=="undefined"&&navigator.webdriver)?2.5:1,T=ms=>(RM2?Math.min(ms,250):ms*ULT_TM*m20s)/r.hiz;
+  const RM2=matchMedia("(prefers-reduced-motion: reduce)").matches,m20s=1,T=ms=>(RM2?Math.min(ms,250):ms*ULT_TM*m20s)/r.hiz;
   if(!r.uz){const n=r.P0.ev.length;r.uz=[1+n%3,2+Math.floor(n/3)%3]}
   // başlama düdüğü: santra
   if(!r.bas){r.bas=1;ultMtSec("mac");ultSantra(r,true);ultFeed("1'","Hakem düdüğü çaldı, maç başladı","");ultDraw();setTimeout(ultTick,T(900));return}
@@ -6797,6 +6799,7 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
   if(!e&&r.cm&&r.cm.as<3){ultCmAn(r,r.cm.as);return}
   if(!e&&r.cm&&ult20Sk(r.cm)&&!r.cm.kay)ultCmKayit(r);
   if(!e){if(!r.son){r.son=1;r.lbl="90+"+r.uz[1]+"'";ultFeed(r.lbl,"Son düdük","e");ultDraw();setTimeout(()=>{if(ULT.run!==r)return;if(!r.skip&&ultPenVar(r))ultPenOyna(r);else ultFinish()},T(1100));return}ultFinish();return}
+  if(!r.cm&&!r.skip&&r.P0&&r.P0.v>=20){if(!r.t0l)r.t0l=Date.now();const g=ult20Gec(r,r.i,r.t0l,0);if(g<-400){r.hiz=1;setTimeout(ultTick,Math.min(-g,1200));return}r.hiz=g<=500?1:Math.min(6,1+g/2000)}
   if(r.cm&&!r.skip){const g=ultCmGec(r,r.i);r.cm.gec=g;if(g<-400){r.hiz=1;setTimeout(ultTick,Math.min(-g,1200));return}r.hiz=ult20Sk(r.cm)?(g<=500?1:Math.min(6,1+g/2000)):g<=2500?1:g<30000?Math.min(1.5,1+(g-2500)/12000):6}
   // 70. dakika: canlı izleyenin ikinci kararı
   if(r.cm&&r.cm.as===2&&!r.k70&&r.ht&&ultD(e.dk)>=70){r.k70=1;r.lbl="70'";ultFeed(`${ultD(e.dk)}'`,"Teknik ekip kenarda: karar anı","e");ultDraw();ultCmAn(r,2);return}
@@ -7006,7 +7009,7 @@ function ult20Cur(r){let t=r.P0.a.t||"dengeli";for(let q=0;q<(r.i||0)&&q<r.P0.ev
 const ULT20_IK={tak:'<path d="M4 17 10 11l4 4 6-8"/><path d="M15 7h5v5"/>',deg:'<path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>'};
 const ult20Nok=(n,top)=>`<span class="ul20nk" aria-hidden="true">${Array.from({length:top},(_,i)=>`<i${i<n?' class="on"':""}></i>`).join("")}</span>`;
 function ult20Ctl(r){if(r.done)return"";const{ham,deg}=ult20Say(r),hiz=r.hiz===4?4:r.hiz===2?2:1,dur=r.kind==="hz"||r.kind==="dr",yon=!!ult20Ben(r),cur=ult20Cur(r),kal=Math.max(0,3-ham);
-  return `${yon?`<div class="ul20t"><button data-act="ult20Pan" data-v="tak"${kal?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.tak}</svg>${esc(ULT_TK[cur][0])}</b><small>Taktik</small></button><button data-act="ult20Pan" data-v="deg"${kal&&deg<3?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.deg}</svg>${deg}/3</b><small>Değişiklik</small></button><div class="ul20h">${ult20Nok(kal,3)}<small>Hamle ${kal}/3</small></div></div>`:""}${r.cm?"":`<div class="ul20hiz" role="group" aria-label="Hız"><button class="${hiz===1?"on":""}" data-act="ultHizM" data-v="1">1x</button><button class="${hiz===2?"on":""}" data-act="ultHizM" data-v="2">2x</button><button class="${hiz===4?"on":""}" data-act="ultHizM" data-v="4">4x</button>${dur?`<button data-act="ult20Dur">${r.dur?"Devam":"Durdur"}</button>`:""}<button data-act="ultSkip">Sona Atla</button></div>`}`}
+  return `${yon?`<div class="ul20t"><button data-act="ult20Pan" data-v="tak"${kal?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.tak}</svg>${esc(ULT_TK[cur][0])}</b><small>Taktik</small></button><button data-act="ult20Pan" data-v="deg"${kal&&deg<3?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.deg}</svg>${deg}/3</b><small>Değişiklik</small></button><div class="ul20h">${ult20Nok(kal,3)}<small>Hamle ${kal}/3</small></div></div>`:""}${r.cm?"":`${dur?`<div class="ul20hiz" role="group" aria-label="Maç"><button data-act="ult20Dur">${r.dur?"Devam":"Durdur"}</button></div>`:""}`}`}
 // o anki kadro: başlangıç + ekranda gösterilmiş değişiklikler
 function ult20Kadro(r){const CS=(r.P0.a.cs0||r.P0.a.cs).slice(),out=new Set();for(let q=0;q<(r.i||0)&&q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e.us&&e.fx==="deg")CS[e.j]=e.c;if(e.us&&e.fx==="kirmizi")out.add(e.j)}return{CS,out}}
 function ult20Enj(r,j){const v=ultEn(r.P0,"a",j,r.dk||0);return v==null?100:v}
@@ -8081,7 +8084,7 @@ case"ultBf":ULT.bf=el.dataset.v||null;render(true);break;
     case"ult20O":if(ULT.run&&ULT.run.pz){const L=ult20Cik(ULT.run).map(x=>x.j),i=L.indexOf(ULT.run.pz.o);ULT.run.pz.o=L[(i+1)%L.length];render(true)}break;
     case"ult20Y":if(ULT.run&&ULT.run.pz){const v=+el.dataset.v;ULT.run.pz.y=ULT.run.pz.y===v?-1:v;render(true)}break;
     case"ult20Uy":if(ULT.run)ult20Uygula(ULT.run);break;
-    case"ult20Dur":if(ULT.run&&(ULT.run.kind==="hz"||ULT.run.kind==="dr")){ULT.run.dur=!ULT.run.dur;render(true)}break;
+    case"ult20Dur":if(ULT.run&&(ULT.run.kind==="hz"||ULT.run.kind==="dr")){const r=ULT.run;r.dur=!r.dur;if(r.dur)r.durAt=Date.now();else if(r.durAt){if(r.t0l)r.t0l+=Date.now()-r.durAt;r.durAt=0}render(true)}break;
     case"ultDrForm":{if(el.tagName==="SELECT")break;const d=ultDr(),v=el.dataset.v;if(d&&ULT_F[v]){d.f=v;ultSave();render(true)}}break;
     case"ultDrCap":{const d=ultDr();if(d){d.cap=+el.dataset.v||0;ultSave();render(true)}}break;
     case"ultLigReset":{const lg=ultLig();if(!lg.yeni){toast("Yeni lig sezonu 7 hafta dolunca başlar");break}st.lig=[];st.ligW0=ultWk();st.ligN=(st.ligN||0)+1;ULT.au={};ultSave();render(true);break}
