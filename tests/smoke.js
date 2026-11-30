@@ -7,7 +7,9 @@ const root=path.join(__dirname,"..");
 const T=["text/html","text/css","application/javascript","application/json","image/png","image/svg+xml"];
 const typ=f=>({".html":T[0],".css":T[1],".js":T[2],".webmanifest":T[3],".png":T[4],".svg":T[5]})[path.extname(f)]||"application/octet-stream";
 const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split("?")[0]);if(f.endsWith("/"))f+="index.html";const p=path.join(root,f);
-  if(!p.startsWith(root)||!fs.existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{"Content-Type":typ(p)});fs.createReadStream(p).pipe(r)});
+  if(!p.startsWith(root)||!fs.existsSync(p)){r.writeHead(404);return r.end()}
+  if(f==="/app.js"){r.writeHead(200,{"Content-Type":typ(p)});return r.end(fs.readFileSync(p,"utf8").replace("function compute(){","window.__E=s=>eval(s);function compute(){"))}
+  r.writeHead(200,{"Content-Type":typ(p)});fs.createReadStream(p).pipe(r)});
 
 // uydurma veri
 const uid=i=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0");
@@ -52,6 +54,9 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
   const rg=await pg.evaluate(async()=>{document.querySelector('.nav [data-tab="kartlar"]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#view [data-act="open"]').click();await new Promise(r=>setTimeout(r,500));
     location.hash="#lig/x";await new Promise(r=>setTimeout(r,1200));const cur=document.querySelector('.nav [aria-current="page"]');return document.querySelector("#modal .sheet")?"pencere kapanmadı":cur&&cur.dataset.tab==="lig"?"":"yönlenme sonrası sekme "+(cur&&cur.dataset.tab)});
   if(rg)fails.push("yönlenme: "+rg);
+  const un=await pg.evaluate(()=>{window.__E(`S.session={access_token:'x',user:{id:'u'}};S.mem={status:'onayli',player_id:S.players[0].id};S.me=S.players[0].id;ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};const st=ultSt();st.tab='bugun';if(!(st.kulup||[]).length)st.kulup=['x'];render(true)`);return {t:document.body.innerText,a:window.__E("ultAna()"),b:document.querySelector('[data-act="ultBilgi"][data-v="kulup"]')?'i':''}});
+  if(!/Bugün/.test(un.t)||!/Takımım/.test(un.t)||!/Rekabet/.test(un.t))fails.push("üç sekme yok");
+  if(un.a!=="bugun"||un.b!=="i")fails.push("Bugün sekmesi açılmadı");
   if(errs.length)fails.push("JS hatası: "+errs.join(" | "));
   await b.close();srv.close();
   if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: bütün ekranlar açılıyor.");

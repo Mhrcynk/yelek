@@ -161,6 +161,26 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(p4,'[data-act="tog"][data-k="ncOpen"]');ok(await p4.locator("#ncName").count()===1,"yeni kart formu açılmadı")});
   if(p4.errs.length)fails.push("JS hatası (katılım): "+p4.errs.join(" | "));await p4.ctx.close();
 
+  const pu=await page(DB1);
+  await E(pu,`S.session={access_token:'x',user:{id:'u'}};S.mem={status:'onayli',player_id:S.players[4].id};S.me=S.players[4].id;ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};const st=ultSt();st.tab='kulup';st.ks='bugun';if(!(st.kulup||[]).length)st.kulup=['x'];render(true)`);
+  await T("Ultimate üç sekme",async()=>{await pu.waitForTimeout(400);
+    const labels=await pu.evaluate(()=>[...document.querySelectorAll("#navIn button")].map(b=>b.innerText.replace(/\s+/g," ").trim()));
+    ok(labels.includes("Bugün")&&labels.includes("Takımım")&&labels.includes("Rekabet"),"üç sekme yok: "+labels.join("|"));
+    ok(!labels.includes("Kulüp")&&!labels.includes("Maçlar"),"eski menü duruyor");
+    await click(pu,'#navIn [data-v="takim"]');
+    ok(await E(pu,"ultAna()")==="takim","Takımım açılmadı");
+    ok(await pu.locator('[data-act="ultBilgi"][data-v="takim"]').count()>=1,"takım bilgi düğmesi yok");
+    await click(pu,'#view [data-v="kart"]');
+    ok(await E(pu,"ultSt().tab")==="kart","Kartlar sekmesi koptu");
+    await click(pu,'#navIn [data-v="bugun"]');
+    ok(await E(pu,"ultAna()")==="bugun","Bugün açılmadı");
+    ok(await pu.locator('[data-act="ultBilgi"][data-v="kulup"]').count()>=1,"kulüp bilgi düğmesi yok");
+    await click(pu,'#navIn [data-v="rekabet"]');
+    ok(await E(pu,"ultAna()")==="rekabet"&&/Meydan/.test(await pu.evaluate(()=>document.body.innerText)),"Rekabet açılmadı");
+    await E(pu,`ultSt().tab='mac';ultSt().mt='lig';render(true)`);
+    ok(await E(pu,"ultAna()")==="rekabet","eski lig bağlantısı Rekabet'e düşmedi")});
+  if(pu.errs.length)fails.push("JS hatası (ultimate): "+pu.errs.join(" | "));await pu.ctx.close();
+
   await b.close();srv.close();
   if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: tıklama testlerinin hepsi geçti.");
 })().catch(e=>{console.error(e);process.exit(1)});
