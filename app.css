@@ -7073,3 +7073,12 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ultp-y{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--c-card);opacity:.8}.ultp-y>span:last-child{display:grid;gap:2px}.ultp-y b{font:800 1rem var(--display)}.ultp-y small{font:600 .75rem Inter,sans-serif;color:var(--c-ink2)}
 .ulsat{row-gap:12px}.ulsat-i{display:grid;gap:6px;justify-items:center}.ulsat-i .btn{min-height:40px;width:100%;display:flex;align-items:center;justify-content:center;gap:4px}.ulsat-i.kil .mzc{opacity:.5}
 .ulsat-o{display:grid;justify-items:center;gap:10px;margin:8px 0 14px}
+/* Haftanın Açık Artırması */
+.ulart{margin-top:2px}.ulart.on{box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.55)}
+.ulart-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.ulart-h b{font:800 1.125rem var(--display)}
+.ulart-g{display:flex;gap:14px;align-items:center}.ulart-g .mzc{flex:none}
+.ulart-bos{width:76px;height:96px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--c-card2)}
+.ulart-x{display:grid;gap:4px;min-width:0}.ulart-x b{font:800 1.125rem/1.1 var(--display)}.ulart-x small{font:600 .75rem/1.35 Inter,sans-serif;color:var(--c-ink2)}
+.ulart-z{font:800 1rem var(--display);color:#F5C542}.ulart-s{color:var(--c-ink3)!important}
+.ulart-bb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ulart-b{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px}.ulart-b b{font:800 1rem var(--display)}
+.ulart-not{margin:10px 0 0;font:600 .75rem/1.4 Inter,sans-serif;color:var(--c-ink2)}.ulart-not.on{color:#F5C542}
