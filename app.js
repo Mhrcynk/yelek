@@ -5436,7 +5436,9 @@ const ultCmIzle=(kind,k)=>kind==="sk"?ultOzIzle(k):ultDvIzle(kind,k);
 function ultCmT0(kind,k){const c=ULT_SRV.cfg;if(!c||!k)return null;const p=String(k).split("|");
   if(kind==="sk"){const s=ultSk();return s&&s.k===k?ultSkT0(s):null}
   if(kind==="lig"){const L=ULT_SRV.lig;if(!L||c.lig_d==null||!c.lig_since||+p[0]!==+L.season)return null;const ws=((L.start+(+p[1]))*7-3)*864e5;if(ws<Date.parse(c.lig_since))return null;return ws+c.lig_d*864e5+(c.lig_m-180)*6e4}
-  if(kind==="kp"){const K=ULT_SRV.kupa;if(!K||c.kp_d==null||!c.kp_since||p[1]!==K.id)return null;const s0=Date.parse(K.start);if(s0<Date.parse(c.kp_since))return null;let e0=(ultWkOf(s0)*7-3)*864e5+c.kp_d*864e5+(c.kp_m-180)*6e4;if(e0<s0+36e5)e0+=7*864e5;return e0+(+p[2]-1)*7*864e5}
+  if(kind==="kp"){const K=ULT_SRV.kupa;if(!K||c.kp_d==null||!c.kp_since||p[1]!==K.id)return null;const s0=Date.parse(K.start),ks=Date.parse(c.kp_since),r=+p[2];
+    // ayardan önce başlamış kupa: 2. turdan itibaren ayardan sonraki ilk kupa akşamından başlayarak haftada bir tur canlı; final yarı finalle aynı akşam 30 dk sonra (yeni ayın kurasından önce bitsin; sunucudaki ult_cm_t0 ile aynı)
+    const eski=s0<ks;if(eski&&r<2)return null;const b0=eski?ks:s0;let e0=(ultWkOf(b0)*7-3)*864e5+c.kp_d*864e5+(c.kp_m-180)*6e4;if(e0<b0+36e5)e0+=7*864e5;return eski?e0+(Math.min(r,3)-2)*7*864e5+(r===4?18e5:0):e0+(r-1)*7*864e5}
   return null}
 // iki taraf: [ev sahibi, deplasman]
 function ultCmTaraf(kind,k){const p=String(k).split("|");if(kind==="sk"){const s=ultSk();return s&&s.k===k?[s.a,s.b]:[]}if(kind==="lig")return +p[1]%2?[p[3],p[2]]:[p[2],p[3]];
