@@ -6,6 +6,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split("?")[0]
 const uid=i=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0");
 const players=[1,2,3,4,5,6,7,8].map(i=>({id:uid(i),name:"Oyuncu Test"+i,pos:"Defans",attrs:{hiz:70,sut:70,pas:70,dri:70,def:70,fiz:70},status:{type:"hazir"},status_log:[],created_at:"2026-01-01T00:00:00Z",archived:false,photo_v:0,guest:false,yedek:false}));
 const settings=[{id:1,group_name:"Test FC",field_name:"Saha",day:1,time:"21:00",team_a_name:"A",team_b_name:"B",season_len:8,season_closed:0,gate:true}];
+let fails=0;
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port;const b=await chromium.launch();
   for(const mode of ["gecerli","suresi_dolmus"]){
   const ctx=await b.newContext({viewport:{width:390,height:844}});const log=[];
@@ -25,5 +26,11 @@ const settings=[{id:1,group_name:"Test FC",field_name:"Saha",day:1,time:"21:00",
   const snaps=[];for(let i=0;i<8;i++){await pg.waitForTimeout(250);snaps.push(await pg.evaluate(()=>{const t=document.getElementById("view").innerText;return /İlk düdük|Önce kadroyu|Giriş yap/.test(t)?"BOŞ":(t.length>30?"dolu":"?")}))}
   const toast=await pg.evaluate(()=>document.body.innerText.includes("Giriş servisi yüklenemedi"));
   console.log(mode,"| ekran:",snaps.join(" "),"| hata:",errs.length?errs:"yok","| servis hatası:",toast);console.log("  istekler:",log.slice(0,9).join(" · "));
+  if(errs.length){console.log("HATA: sayfa hatası");fails++}
+  if(toast){console.log("HATA: giriş servisi yüklenemedi");fails++}
+  if(log.some(x=>x.startsWith("CDN "))){console.log("HATA: kütüphane CDN'den istendi");fails++}
+  if(mode==="gecerli"&&snaps.includes("BOŞ")){console.log("HATA: geçerli oturumda ekran boşaldı");fails++}
+  if(mode==="suresi_dolmus"&&!snaps.includes("dolu")){console.log("HATA: süresi dolmuş oturum toparlanamadı");fails++}
   await ctx.close()}
-  await b.close();srv.close()})();
+  await b.close();srv.close();
+  if(fails){console.log(fails+" açılış kontrolü başarısız.");process.exitCode=1}else console.log("Tamam: açılış kontrolleri geçti.")})();

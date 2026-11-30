@@ -1,0 +1,11 @@
+{
+  "name": "yelek",
+  "private": true,
+  "description": "Halı saha ekibi için oyuncu kartları ve Yelek Ultimate.",
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

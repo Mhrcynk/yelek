@@ -29,4 +29,18 @@
  const eski=window.ultBag;window.ultBag=()=>2;for(const x of Object.values(S.stats||{}))if(x){x.goals=(x.goals||0)*10+5;x.ast=(x.ast||0)*7+3}ultEgilim.c=null;
  const s3=seri();window.ultBag=eski;out.push({ad:"Gerçek veri değişince kayıtlı maç aynı",v:s1===s3?"evet":"hayır",ok:s1===s3});
  out.push({ad:"Kadro kaydı boyutu",v:JSON.stringify(ka).length+" karakter",ok:JSON.stringify(ka).length<=3000,not:"sınır 3000"});
+ // regresyon: motor 17 bitirici, 40. dakika, kural sızıntısı, paket tohumu, TSİ gün sınırı
+ {let uc=0,g40=0,gAll=0,n=0;const tk=["dengeli","hucum","savunma","kontra","pres"];
+  for(let i=0;i<200;i++){const A=obj(ultAuto(ids[i%ids.length],"2-2-2"));A.t=tk[i%5];const B=obj(ultAuto(ids[(i+3)%ids.length],"2-2-2"));B.t=tk[(i+2)%5];
+   const P=ultPlan(A,B,"rg"+i);n++;let son=null,run=0,dkG={};
+   for(const e of P.ev){if(!e.path||!e.path.length||e.fx)continue;const sh=(e.us?"a":"b")+":"+e.path[e.path.length-1];if(sh===son){run++;if(run>=2)uc++}else{son=sh;run=0}if(e.goal){gAll++;dkG[e.dk]=(dkG[e.dk]||0)+1}}
+   g40+=dkG[40]||0}
+  const ort=gAll/40;out.push({ad:"Üst üste 3 bitirici yok",v:uc+" / "+n+" maç",ok:uc===0});
+  out.push({ad:"40. dakika gol yığılması",v:g40+" gol, dakika ort. "+ort.toFixed(1),ok:!ort||g40<=ort*1.3+3,not:"40. dk ortalamanın 1,3 katını aşmasın"})}
+ {const g=ultKural()[0],yaban=g==="kimya"?"temel":"kimya";
+  out.push({ad:"Haftalık kural rakip kaydından sızmaz",v:ultMacKur({},{kur:yaban})+" / "+ultMacKur({kur:"kimya"},{kur:"kimya"}),ok:ultMacKur({},{kur:yaban})===g&&ultMacKur({kur:"kimya"},{kur:"kimya"})==="kimya"&&ultMacKur({kur:"temel"},{kur:"dar"})===g})}
+ {const sA=ultRng(TID+"|"+ids[0]+"|p0")(),sB=ultRng(TID+"|"+ids[1]+"|p0")();
+  out.push({ad:"Paket tohumu oyuncuya özel",v:sA===sB?"aynı":"farklı",ok:sA!==sB&&ultPkTohum("p0")===TID+"|"+myPid()+"|p0"})}
+ {const a=Date.parse("2026-11-29T23:30:00+03:00"),b=Date.parse("2026-11-30T00:30:00+03:00"),c=Date.parse("2026-11-30T04:00:00+03:00");
+  out.push({ad:"Gün ve hafta TSİ 00:00",v:ultTarih(b)+" hafta "+ultHafta(b),ok:ultHafta(b)===ultHafta(c)&&ultHafta(b)===ultHafta(a)+1&&ultTarih(a)==="2026-11-29"&&ultTarih(b)==="2026-11-30"})}
  return JSON.stringify(out)})()

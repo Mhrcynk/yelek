@@ -1,4 +1,4 @@
-module.exports=async({E})=>{console.log("SAC",await E(`(()=>{const me=myPid(),opps=S.players.filter(p=>p.id!==me&&!p.archived).map(p=>p.id).slice(0,11);
+module.exports=async({E})=>{const raw=await E(`(()=>{const me=myPid(),opps=S.players.filter(p=>p.id!==me&&!p.archived).map(p=>p.id).slice(0,11);
  const sq=[ultMy(),...opps.map(o=>ultRakipKadro(o))].filter(L=>L&&[0,1,2,3,4,5,6].every(q=>L[q])).map(L=>ultSnap(L));const TK=["dengeli","hucum","savunma","kontra","pres"];
  const T={mac:0,olay:0,kendinePas:0,kirmiziliOynadi:0,kirmiziliMucadele:0,kirmiziliSavundu:0,cikanOynadi:0,kaleciKapti:0,kaleciBaski:0,kornerAyniKisi:0,ayniDkCokGol:0,penKaleci:0,ustUsteAyniOlay:0,ayniOyuncuUstUste3:0,golSonrasiAyniDkGol:0,kirmiziErken:0,degisenKirmizili:0,ornek:[]};
  const not=(k,x)=>{T[k]++;if(T.ornek.length<8)T.ornek.push(k+": "+x)};
@@ -20,4 +20,5 @@ module.exports=async({E})=>{console.log("SAC",await E(`(()=>{const me=myPid(),op
     if(e.kind==="pen"&&Pp[Pp.length-1]===0)not("penKaleci","");
     if(e.goal){dkG[e.dk]=(dkG[e.dk]||0)+1;if(dkG[e.dk]===3)not("ayniDkCokGol","dk"+e.dk)}
     const sh=k+Pp[Pp.length-1];if(sh===son){ayni++;if(ayni===2)T.ayniOyuncuUstUste3++}else{son=sh;ayni=0}}}}
- return JSON.stringify(T)})()`))};
+ return JSON.stringify(T)})()`);console.log("SAC",raw);
+ const T=JSON.parse(raw);if(T.ayniOyuncuUstUste3)console.log("HATA  aynı oyuncu üst üste 3 atağı bitirdi: "+T.ayniOyuncuUstUste3)};
