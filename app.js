@@ -5195,12 +5195,20 @@ function ultDrOdul(){const st=ultSt(),d=st.dr;if(!d||d.od||d.ms.length<4)return;
   if(g<=2)st.pBonus+=g+1;if(g===2)ultSansEkle(2);if(g>=3){st.mkPk=st.mkPk||[];st.mkPk.push({k:"dr"+d.w,why:`Draft · ${g} galibiyet`})}if(g===4)ultYzOdul("yildiz",ultRng(ultDrTohum()+"y"),"Draft · 4'te 4");
   ultSonOd(ULT_DR_OD[g].join(" · "),"Hemen",g>=3?"Kulüp · Bugün":"Çanta");toast(`Draft bitti · ${g} galibiyet: ${ULT_DR_OD[g].join(" ve ")}`)}
 async function ultDrOyna(){if(ULT.drB)return;ULT.drB=1;try{if(!(await ultDrKilit()))return;await ultDrYukle(true);const d=ultDr();if(!d||d.pick.length<7||d.ms.length>=4){render(true);return}const n=d.ms.length,o=ultDrRakip(n);
-  const mv=ultMvYeni(),P0=ultPlan(ultDrL(d.pick),ultDrL(o.c),ultDrTohum()+"m"+n,mv),R0=ultResult(P0);
-  const r=await rpc("ult_dr_mac",{p_opp:o.opp,p_payload:{n,ga:R0.ga,gb:R0.gb,v:mv,motor_v:mv}}).catch(()=>null);
-  if(!r||!r.ok){toast(r&&r.error==="guncelle"?"Uygulamayı güncelle, sonra tekrar dene":r&&r.error==="dolu"?"Bu haftanın 4 Draft maçını oynadın":"Maç kaydedilemedi, tekrar dene");if(r&&r.ms){d.ms=ultDrMs(r.ms);ultSave()}render(true);return}
-  d.ms=ultDrMs(r.ms);if(r.dup){ultSave();toast("Bu maç daha önce oynanmış; o sonuç geçerli");render(true);return}
-  ULT.run={kind:"dr",opp:o.opp,on:o.ad,P0,R0,i:0,sk:{a:0,b:0},hiz:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};S.sheet={type:"ult",v:"mac"};
-  if(d.ms.length>=4)ultDrOdul();ultSave();render(true);setTimeout(ultTick,500)}finally{ULT.drB=0}}
+  // canlı: sonuç maç başında yazılmaz; sunucu başlangıcı işaretler. Başlamış maç yeniden açılırsa ikinci şans yok, Maç Planı ile biter
+  const b=await rpc("ult_dr_basla",{p_opp:o.opp,p_n:n}).catch(()=>null);
+  if(!b||!b.ok){toast(b&&b.error==="dolu"?"Bu haftanın 4 Draft maçını oynadın":"Maç başlatılamadı, tekrar dene");if(b&&b.ms){d.ms=ultDrMs(b.ms);ultSave()}render(true);return}
+  if(b.dup){d.ms=ultDrMs(b.ms);ultSave();toast("Bu maç daha önce oynanmış; o sonuç geçerli");render(true);return}
+  const mv=ultMvYeni(),A=ultDrL(d.pick),B=ultDrL(o.c),seed=ultDrTohum()+"m"+n,P0=ultPlan(A,B,seed,mv);
+  ULT.run={kind:"dr",opp:o.opp,on:o.ad,P0,R0:ultResult(P0),htSor:{side:"a",A,B,seed,mv,flip:false,kayit:0,asama:1,dr:{n,opp:o.opp}},i:0,sk:{a:0,b:0},hiz:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};S.sheet={type:"ult",v:"mac"};
+  if(!b.yeni){ULT.run.skip=true;toast("Bu maçtan çıkmıştın · takımın Maç Planı ile bitirdi")}
+  render(true);setTimeout(ultTick,500)}finally{ULT.drB=0}}
+// Draft maçının sonucu: maç bitince (ya da çıkınca) maç içi hamlelerle yazılır
+async function ultDrKayit(r){const h=r.htSor,d=ultDr();let P=ultPlan(h.A,h.B,h.seed,h.mv);const R0=ultResult(P);
+  let res=null;for(let dn=0;dn<3&&!(res&&res.ok);dn++){if(dn)await new Promise(z=>setTimeout(z,1200));res=await rpc("ult_dr_mac",{p_opp:h.dr.opp,p_payload:{n:h.dr.n,ga:R0.ga,gb:R0.gb,v:h.mv,motor_v:h.mv}}).catch(()=>null)}
+  if(!res||!res.ok){h.kayit=0;return false}
+  if(d){d.ms=ultDrMs(res.ms);if(d.ms.length>=4)ultDrOdul();ultSave()}return true}
+
 // Takım ekranındaki sahanın aynısı: aynı kartlar, aynı kimya çizgileri. onz: sıradaki yere önizlenen kart
 function ultDrSaha(pick,sira,onz){const P2=pick.slice();if(onz&&sira>=0)P2[sira]=onz;const x=ultLine(ultDrL(P2)),lines=[];
   for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){if(!x.cs[i]||!x.cs[j])continue;const v=ultBag(x.cs[i].pid,x.cs[j].pid);if(!v)continue;const[,x1,y1]=x.sl[i],[,x2,y2]=x.sl[j],mx=(x1+x2)/2+(y2-y1)*.18,my=(y1+y2)/2-(x2-x1)*.18;
@@ -5319,7 +5327,7 @@ function ultCanliBasla(kind,k,d,ka,kb){document.getElementById("ulKarar")?.remov
   const mv=ultMvYeni();let P0=ultPlan(A,B,seed,mv);if(flip)P0=ultFlip(P0);
   ultKsYukle(me===d.a?d.b:d.a);ULT.run={kind,k,opp:me===d.a?d.b:d.a,odul:null,P0,R0:ultResult(P0),htSor:{side,A,B,seed,mv,ka,kb,d,flip,kayit:0,asama:my.kr?2:1},i:0,sk:{a:0,b:0},hiz:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};S.sheet={type:"ult",v:"mac"};render(true);setTimeout(ultTick,500)}
 // maçı sunucuya yazar: canlı kararlar (kr) varsa onlarla, yoksa maç planıyla. Aynı maç daha önce yazıldıysa o kayıt geçerlidir
-async function ultCanliKayit(r){const h=r.htSor;if(!h||h.kayit)return true;h.kayit=1;const{kind,k}=r,d=h.d,me=myPid(),my=h.side==="a"?h.A:h.B,kr=my.kr?{[h.side]:my.kr}:null;
+async function ultCanliKayit(r){const h=r.htSor;if(!h||h.kayit)return true;h.kayit=1;if(r.kind==="dr")return ultDrKayit(r);const{kind,k}=r,d=h.d,me=myPid(),my=h.side==="a"?h.A:h.B,kr=my.kr?{[h.side]:my.kr}:null;
   const mv=h.mv||ultMvYeni(),m20=(h.A.m20in||h.B.m20in)?{a:h.A.m20in||[],b:h.B.m20in||[]}:null;let P=ultPlan(h.A,h.B,h.seed,mv),R0=ultResult(P),pay={h:d.a,ga:R0.ga,gb:R0.gb,ka:h.ka,kb:h.kb,dv:1,v:mv,motor_v:mv};if(kr)pay.kr=kr;if(m20)pay.m20=m20;if(kind==="kp")pay=ultKpPay(k,d,h.ka,h.kb,0,null,kr,mv,m20);
   let res=null;for(let dn=0;dn<3&&!(res&&res.ok);dn++){if(dn)await new Promise(z=>setTimeout(z,1200));res=await rpc("ult_event",{p_kind:kind,p_b:me===d.a?d.b:d.a,p_k:k,p_payload:pay}).catch(()=>null);if(res&&!res.ok&&res.error!=="surum")break}
   if(!res||!res.ok){h.kayit=0;return false}
@@ -6306,10 +6314,10 @@ function ultEn(P0,k,j,dk){const E=P0&&P0.en&&P0.en[k];if(!E||!E[j])return null;c
 // Kesim, takvim değil: maç kurulurken yüklü istemci (ya da aynı hesabı yapan Edge Function) motor_v yazar. Tekrar o numarayı oynatır. Etiket yoksa motor 1; eski skor kaymaz.
 function ultMvOku(p){const raw=p&&(p.motor_v!=null&&p.motor_v!==""?p.motor_v:(p.v!=null&&p.v!==""?p.v:null));if(raw==null)return 1;const n=+raw;return n>0?n:1}
 function ultMvYeni(){return ULT_MV}
-function ultM20Takim(L,line){const yd=(L.yd||[]).slice(0,3).map(id=>{const c=typeof id==="string"?ultCard(id):id;if(!c)return null;const rl=(typeof ultRoles==="function"?ultRoles(c.pid):null)||["OS"];return {pid:c.pid,r:Math.round(c.r||70),rol:rl[0]||"OS",rl,y:c.y||""}}).filter(Boolean);
+function ultM20Takim(L,line){const yd=(L.yd||[]).slice(0,3).map(id=>{const c=typeof id==="string"?ultCard(id):id;if(!c)return null;const rl=(typeof ultRoles==="function"?ultRoles(c.pid):null)||["OS"];return {pid:c.pid,r:Math.round(c.r||70),a:ultAt(c).map(v=>Math.round(v)),rol:rl[0]||"OS",rl,y:c.y||""}}).filter(Boolean);
   const uy={};if(typeof ultTkUyum==="function")for(const t of Object.keys(ULT_TK)){try{const u=ultTkUyum(line,t);uy[t]=u&&u.k>0?1:u&&u.k<0?-1:0}catch(_){}}
   return {str:Math.round((line.str||70)*10),tac:line.t||L.t||"dengeli",pen:Math.round((L.pen||0)*10),kr:Array.isArray(L.kr)?L.kr:null,ht:L.ht||null,pl:L.pl||null,uy,
-    oy:(line.cs||[]).slice(0,7).map((c,j)=>{const rol=(line.sl&&line.sl[j]&&line.sl[j][0])||"OS",rl=c&&c.pid&&typeof ultRoles==="function"?ultRoles(c.pid):[rol];return {pid:c&&c.pid||"",r:Math.round((c&&c.r)||70),rol,rl,yer:c&&(c.y==="joker"||rl.includes(rol))?1:0,k:(line.ch&&line.ch[j])|0,y:c&&c.y||"",cap:L.cap===j?1:0}}),yd}}
+    oy:(line.cs||[]).slice(0,7).map((c,j)=>{const rol=(line.sl&&line.sl[j]&&line.sl[j][0])||"OS",rl=c&&c.pid&&typeof ultRoles==="function"?ultRoles(c.pid):[rol];return {pid:c&&c.pid||"",r:Math.round((c&&c.r)||70),a:c?ultAt(c).map(v=>Math.round(v)):null,rol,rl,yer:c&&(c.y==="joker"||rl.includes(rol))?1:0,k:(line.ch&&line.ch[j])|0,y:c&&c.y||"",cap:L.cap===j?1:0}}),yd}}
 // maç içi hamleler (taktik, değişiklik) kadronun yanında taşınır: kayıt ve tekrar aynı maçı kurar
 function ultPlan20(myL,opL,seed){const a=ultLineX(myL),b=ultLineX(opL),A=ultM20Takim(myL,a),B=ultM20Takim(opL,b),ins=(L,sd)=>(Array.isArray(L.m20in)?L.m20in:[]).map(x=>({...x,side:sd}));
   A.in=ins(myL,"a");B.in=ins(opL,"b");
