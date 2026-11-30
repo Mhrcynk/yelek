@@ -1,7 +1,7 @@
 // Senkron canlı maç (Motor 20): maç sunucu saatine göre akar, karar arası yok, hamle sunucudaki girdi günlüğüne yazılır.
 // Rakibin (bot) hamlesi de günlükten gelir; biri gecikmeli gelir (ekranın gösterdiği bir dakikaya düşer) ve ekran geri sarıp yetişir. Kayıt = günlükten bağımsız yeniden kurulum = ekran olmalı.
 module.exports=async({pg,E,W})=>{
- const sifir=`FS.log=[];FS.evs=[];FS.row=null;FS.cg=[];FS.gir=[];FS.kabulYok=0;FS.cagriYok=0;ULT_SRV.ev=[];ULT_SRV.dv={};ultSt().ch=[];ULT.run=null;ULT_CM.red={};ULT_CM.cgr=null;ULT_CM.don=null;ULT_CM.birak={};S.sheet=null;`;
+ const sifir=`FS.log=[];FS.evs=[];FS.gol=[];FS.row=null;FS.cg=[];FS.gir=[];FS.kabulYok=0;FS.cagriYok=0;ULT_SRV.ev=[];ULT_SRV.dv={};ultSt().ch=[];ULT.run=null;ULT_CM.red={};ULT_CM.cgr=null;ULT_CM.don=null;ULT_CM.birak={};S.sheet=null;`;
  await E("FS.sn=1;Object.assign(ULT20,{dk:2500,ht:3000,gec:700,ileri:1000});FS.bot.gi=[{at:20000,it:[{tip:'tak',t:'pres'}]},{at:55000,geri:4,it:[{tip:'tak',t:'savunma'}]}];FS.on=S.players.map(p=>p.id);FS.mc=[];FS.ak=[];FS.bot.kabul=true;FS.bot.var=true;ULT_SRV.cfg=null;"+sifir+"ultSt().tab='mac';ultSt().mt='ch';render(true);ultNabizTik();1");
  await pg.waitForTimeout(500);
  await E("S.sheet={type:'ult',v:'chOnay',o:__OPP};render(true);1");await pg.waitForTimeout(300);await E("document.querySelector('[data-act=ultChOnay]').click();1");
@@ -15,7 +15,7 @@ module.exports=async({pg,E,W})=>{
  await W("FS.evs.length>0",20000);await pg.waitForTimeout(500);
  console.log("GECIKME (dk)",JSON.stringify(lag.filter(x=>x!=null).filter((x,i)=>i%6===0)));console.log("SENKRON",ctl,"tıklanan dk",dk0,await E(`(()=>{const e=FS.evs[0],p=e.p,LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);LA.m20in=p.m20.a;LB.m20in=p.m20.b;const R=ultResult(ultPlan(LA,LB,ultCmSeed("ch",e.k,p.tuz),p.v));
    const r=ULT.run,ev=r.P0.ev.filter(x=>x.fx==="tak"||x.fx==="deg").map(x=>(x.us?"ben":"rakip")+":"+x.fx+(x.t?"-"+x.t:"")+"@"+x.dk);
-   const SV=Motor20.skorHesap({kind:"ch",k:e.k,a:FS.row.a,b:FS.row.b,ka:FS.row.ka,kb:FS.row.kb,gi:FS.row.gi,tuz:FS.row.tuz},TID);return JSON.stringify({sunucu:[SV.ga,SV.gb],tuz:p.tuz,skorCagri:FS.skor||0,gonderilen:[e.gelen.ga,e.gelen.gb],m:!!(p.ka.m&&p.kb.m),karar:${karar},geriSarma:r.cm.geri||0,v:p.v,m20:p.m20,girdi:FS.gir.length,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],hamle:ev,sonuc:!document.getElementById("ulFin").hidden})})()`));
+   const SV=Motor20.skorHesap({kind:"ch",k:e.k,a:FS.row.a,b:FS.row.b,ka:FS.row.ka,kb:FS.row.kb,gi:FS.row.gi,tuz:FS.row.tuz},TID);return JSON.stringify({golBildirim:FS.gol.length+"/"+(p.ga+p.gb),sonGol:FS.gol.length?[FS.gol[FS.gol.length-1].p_ga,FS.gol[FS.gol.length-1].p_gb]:null,sunucu:[SV.ga,SV.gb],tuz:p.tuz,skorCagri:FS.skor||0,gonderilen:[e.gelen.ga,e.gelen.gb],m:!!(p.ka.m&&p.kb.m),karar:${karar},geriSarma:r.cm.geri||0,v:p.v,m20:p.m20,girdi:FS.gir.length,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],hamle:ev,sonuc:!document.getElementById("ulFin").hidden})})()`));
  // 40 rastgele senaryo: sunucunun skor hesabı (Motor20.skorHesap) = uygulamanın kayıt hesabı (ultCmPay); Kupa/Süper Kupa beraberlikte penaltı dahil
  console.log("SUNUCU-SKOR",await E(`(()=>{const R=FS.row,K=["ch","lig","kp","sk"],T=["dengeli","hucum","savunma","kontra","pres"];let es=0,fark=[],pen=0;
    for(let i=0;i<40;i++){const kind=K[i%4],k=kind==="kp"?"kp|2026-11|1|"+i:kind==="sk"?"sk|"+(100+i):"x|"+i,gi=[];

@@ -90,7 +90,9 @@ function createMatch(opt){
   const yet=(si,y)=>{for(const j of canli(si))if(T[si].oy[j].yt===y)return j;return -1};
   const dkNow=()=>clamp(1+dv(tik,DKT),1,DK);
   const fy=y=>clamp(dv(y*100,L),2,98);
-  function olay(e){ev.push(e);mix(e.dk|0);mix(e.j!=null?e.j:(e.path?e.path[e.path.length-1]:9));mix(e.goal?1:0);mix(tik)}
+  // poz: ekrandaki oynatıcı için olay anındaki konumlar (yüzde; a0..a6, b0..b6, top; sahada olmayan -1). Hesaba ve özete girmez.
+  const pozAl=()=>{const a=[];for(let si=0;si<2;si++)for(let j=0;j<7;j++){const p=T[si].oy[j];if(p&&!p.out&&p.pid)a.push(dv(p.x*100,W),dv(p.y*100,L));else a.push(-1,-1)}a.push(dv(clamp(B.x,0,W)*100,W),dv(clamp(B.y,0,L)*100,L));return a};
+  function olay(e){if(o.poz)e.ps=pozAl();ev.push(e);mix(e.dk|0);mix(e.j!=null?e.j:(e.path?e.path[e.path.length-1]:9));mix(e.goal?1:0);mix(tik)}
   function tDeg(si,t,dk){if(!t||TACS.indexOf(t)<0||tac[si]===t)return;tac[si]=t;olay({fx:"tak",us:si===0,dk,t})}
   function degis(si,j,yd,dk){const Tm=T[si],old=Tm.oy[j];if(!yd||j<1||j>6||!old||old.out&&!old.sakat||subN[si]>=3)return false;if(Tm.oy.some(q=>q&&!q.out&&q.pid===yd.pid))return false;
     const rol=old.rol;Tm.oy[j]={i:j,pid:yd.pid,r:yd.r,a:yd.a.slice(),rol,rl:yd.rl,yt:yd.yt,cap:0,yer:yd.rl.indexOf(rol)>=0||yd.yt==="joker"?1:0,k:0,out:0,x:old.x,y:old.y,en:100000,sari:0,sakat:0,bek:0,yor:0,kos:0,surT:0,hx:0,hy:0};
