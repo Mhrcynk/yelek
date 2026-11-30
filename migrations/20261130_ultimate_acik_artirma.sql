@@ -100,3 +100,7 @@ begin
 end $$;
 revoke all on function private.ult_art_hatirlat() from public, anon, authenticated;
 select cron.schedule('yelek-ult-artirma','*/5 * * * *','select private.ult_art_hatirlat()');
+
+-- 30 Kasım (ultimate_acik_artirma_uzama_siniri): ult_art_teklif içindeki uzama satırı şöyle değişti
+--   kap=least(greatest(x.kap, now()+interval '5 minutes'), x.ac+interval '24 hours 5 minutes')
+-- Son 5 dakikadaki teklif süreyi uzatır, ama en geç Perşembe 12.05'te kesin kapanır; o anda en yüksek (son) teklif kazanır.
