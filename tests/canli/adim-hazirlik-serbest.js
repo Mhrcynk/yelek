@@ -9,7 +9,7 @@ module.exports=async({E,shot})=>{
     ok("En Güçlü kadro gücü ("+fN(x.str)+") ana kadrodan ("+fN(my.str)+") düşük değil",x.str>=my.str-.01);
     ok("ana kadroya dokunulmadı",JSON.stringify(st.kadro)===ana);
     const sn=ultHzSnap();ok("kayıtta kural serbest",sn.kur==="serbest"&&sn.c.filter(Boolean).length===7);
-    ULT.hzK="kadro";const sn2=ultHzSnap();ok("Kadrom: ana kadro, haftanın kuralı",JSON.stringify(sn2.c.map(c=>c&&c.id))===JSON.stringify(ultSnap(ultMy()).c.map(c=>c&&c.id))&&sn2.kur===ultKural()[0]);
+    ULT.hzK="kadro";const sn2=ultHzSnap();ok("Kadrom: ana kadro, kural normal",JSON.stringify(sn2.c.map(c=>c&&c.id))===JSON.stringify(ultSnap(ultMy()).c.map(c=>c&&c.id))&&sn2.kur===ultKural()[0]);
     // kulübe çok özel kart: serbest kadro 3'ten fazla özel kart ve tavanın üstü kullanabilir, ana kadro sınırda kalır
     const SP=ultBuild().C.filter(c=>ultSPS(c.type)&&c.pid!==me).sort((a,b)=>b.r-a.r);const kp=new Set(),ek=[];for(const c of SP){if(kp.has(c.pid))continue;kp.add(c.pid);ek.push(c.id);if(ek.length>=6)break}
     st.kulup=(st.kulup||[]).concat(ek);ULT.au={};ULT.srbC=null;st.kadro=Array.from(ultAuto(me));const xa=ultLine(ultMy());ULT.hzK="guc";const xs=ultLine(ultHzL());

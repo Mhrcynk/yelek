@@ -37,8 +37,8 @@
    g40+=dkG[40]||0}
   const ort=gAll/40;out.push({ad:"Üst üste 3 bitirici yok",v:uc+" / "+n+" maç",ok:uc===0});
   out.push({ad:"40. dakika gol yığılması",v:g40+" gol, dakika ort. "+ort.toFixed(1),ok:!ort||g40<=ort*1.3+3,not:"40. dk ortalamanın 1,3 katını aşmasın"})}
- {const g=ultKural()[0],yaban=g==="kimya"?"temel":"kimya";
-  out.push({ad:"Haftalık kural rakip kaydından sızmaz",v:ultMacKur({},{kur:yaban})+" / "+ultMacKur({kur:"kimya"},{kur:"kimya"}),ok:ultMacKur({},{kur:yaban})===g&&ultMacKur({kur:"kimya"},{kur:"kimya"})==="kimya"&&ultMacKur({kur:"temel"},{kur:"dar"})===g})}
+ {const g=ultKural()[0],yaban="kimya";
+  out.push({ad:"Haftalık kural dönüşü yok, eski kayıt durur",v:g+" / "+ultMacKur({kur:"kimya"},{kur:"kimya"}),ok:g==="normal"&&ultKuralH()===""&&ultMacKur({},{kur:yaban})===g&&ultMacKur({kur:"kimya"},{kur:"kimya"})==="kimya"&&ultMacKur({kur:"temel"},{kur:"dar"})===g})}
  {const sA=ultRng(TID+"|"+ids[0]+"|p0")(),sB=ultRng(TID+"|"+ids[1]+"|p0")();
   out.push({ad:"Paket tohumu oyuncuya özel",v:sA===sB?"aynı":"farklı",ok:sA!==sB&&ultPkTohum("p0")===TID+"|"+myPid()+"|p0"})}
  {const a=Date.parse("2026-11-29T23:30:00+03:00"),b=Date.parse("2026-11-30T00:30:00+03:00"),c=Date.parse("2026-11-30T04:00:00+03:00");
