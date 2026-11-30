@@ -1,5 +1,5 @@
 // tests/denge.js tarafından sayfanın içinde çalıştırılır; sonuçları JSON olarak döndürür
-(()=>{const N=1500,ids=S.players.filter(p=>!p.guest).map(p=>p.id),out=[];
+(()=>{const __P=ultPlan;ultPlan=function(a,b,s,v){return __P(a,b,s,v==null?17:v)};const N=1500,ids=S.players.filter(p=>!p.guest).map(p=>p.id),out=[];
  const obj=L=>{const X=Array.from(L,id=>id?{...(typeof id==="object"?id:ultCard(id))}:null);X.f=L.f;X.t=L.t;if(L.x)X.x=L.x;return X};
  const run=(A,B,tag)=>{let w=0,d=0,g=0,y=0;for(let i=0;i<N;i++){const r=ultResult(ultPlan(A,B,(tag||"t")+i));g+=r.ga;y+=r.gb;if(r.ga>r.gb)w++;else if(r.ga===r.gb)d++}return{G:Math.round(w/N*100),B:Math.round(d/N*100),M:Math.round((N-w-d)/N*100),g:(g/N).toFixed(1),y:(y/N).toFixed(1)}};
  const fmt=r=>`G${r.G} B${r.B} M${r.M} · gol ${r.g}-${r.y}`;
@@ -43,4 +43,11 @@
   out.push({ad:"Paket tohumu oyuncuya özel",v:sA===sB?"aynı":"farklı",ok:sA!==sB&&ultPkTohum("p0")===TID+"|"+myPid()+"|p0"})}
  {const a=Date.parse("2026-11-29T23:30:00+03:00"),b=Date.parse("2026-11-30T00:30:00+03:00"),c=Date.parse("2026-11-30T04:00:00+03:00");
   out.push({ad:"Gün ve hafta TSİ 00:00",v:ultTarih(b)+" hafta "+ultHafta(b),ok:ultHafta(b)===ultHafta(c)&&ultHafta(b)===ultHafta(a)+1&&ultTarih(a)==="2026-11-29"&&ultTarih(b)==="2026-11-30"})}
+ {const iz=P=>P.ev.map(e=>[e.us?1:0,e.dk,e.fx||e.kind||"",e.goal?1:0,(e.path||[]).join(".")].join("/")).join("|");
+  const A=obj(ultAuto(ids[0],"2-2-2")),B=obj(ultAuto(ids[3],"2-3-1")),seed="eski-mac-16";
+  const P=__P(A,B,seed,16),R=ultResult(P),kayit={ga:R.ga,gb:R.gb,v:16,motor_v:16};
+  const v=ultMvOku(kayit),P2=__P(A,B,seed,v),R2=ultResult(P2);
+  const et=ultMvOku({ga:R.ga,gb:R.gb}),P3=__P(A,B,seed,et);
+  let fark=false;for(let i=0;i<80&&!fark;i++){const a=obj(ultAuto(ids[i%ids.length],"2-2-2")),b=obj(ultAuto(ids[(i+4)%ids.length],"2-2-2"));if(iz(__P(a,b,"k"+i,16))!==iz(__P(a,b,"k"+i,17)))fark=true}
+  out.push({ad:"Eski kayıt aynı tekrar",v:R2.ga+"-"+R2.gb+" motor "+v+(fark?" · 17 ayrı":" · 17 aynı"),ok:v===16&&iz(P2)===iz(P)&&R2.ga===R.ga&&R2.gb===R.gb&&et===1&&iz(P3)===iz(__P(A,B,seed,1))&&ultMvYeni("2026-11-29")===16&&ultMvYeni("2026-11-30")===17&&fark})}
  return JSON.stringify(out)})()

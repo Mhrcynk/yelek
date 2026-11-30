@@ -5,7 +5,7 @@ module.exports=async({E})=>{const raw=await E(`(()=>{const me=myPid(),opps=S.pla
  for(let i=0;i<sq.length;i++)for(let j=0;j<sq.length;j++){if(i===j)continue;for(let s=0;s<3;s++){const A=JSON.parse(JSON.stringify(sq[i])),B=JSON.parse(JSON.stringify(sq[j]));const LA=ultFromSnap(A),LB=ultFromSnap(B);
    const don=sq[(i+2)%sq.length===j?(i+3)%sq.length:(i+2)%sq.length].c.find(c=>c&&!A.c.some(q=>q&&q.pid===c.pid));if(don){const c=JSON.parse(JSON.stringify(don));delete c.type;LA.yd=[c]}
    LA.kr=[{t:TK[(i+s)%5]},{s:[4+(s%3),0]}];LB.kr=[{t:TK[(j+s+2)%5]},{}];
-   const P=ultPlan(LA,LB,"sc"+i+"_"+j+"_"+s);T.mac++;const red=P.ev.find(e=>e.fx==="kirmizi"),out={a:{},b:{}};let son=null,ayni=0,dkG={};
+   const P=ultPlan(LA,LB,"sc"+i+"_"+j+"_"+s,ultMvYeni());T.mac++;const red=P.ev.find(e=>e.fx==="kirmizi"),out={a:{},b:{}};let son=null,ayni=0,dkG={};
    if(red&&red.dk<8)T.kirmiziErken++;
    for(const e of P.ev){const k=e.us?"a":"b",o=e.us?"b":"a";const rd=(side,jj,dk)=>red&&((red.us?"a":"b")===side)&&red.j===jj&&dk>red.dk;
     if(e.fx==="deg"){out[k][e.j]=e.dk;if(rd(k,e.j,e.dk))not("degisenKirmizili","dk"+e.dk);continue}
