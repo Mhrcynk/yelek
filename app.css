@@ -6757,7 +6757,7 @@ section.uldr:not(.card){margin:0 0 10px}
 .ulsrt{display:grid;grid-auto-flow:column;grid-auto-columns:76px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:2px 12px 4px;scrollbar-width:none}.ulsrt::-webkit-scrollbar{display:none}.ulsrt>.ulvt-i{scroll-snap-align:start}
 .ulpn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)}.ulpn>div{display:grid;gap:4px;min-width:0}.ulpn>div>b{font:800 1rem/1.2 var(--display);color:#fff}.ulpn small{font:500 .75rem/1.35 Inter,sans-serif;color:var(--c-ink2)}.ulpn small b{color:#fff}.ulpn .btn,.ulpn .ulcn-s{flex:none;align-self:center}
 .ulpn.yk>div{gap:6px}.ulcl-y .ulcn-d{margin-top:8px}
-.ulcl.ulrv .ulcl-h .ulbas-i{margin:-8px -6px -8px 0}
+.ulrv .ulpn b em{font-style:normal;color:var(--cl);margin:0 4px}
 .ulcl::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(50% 60% at 50% 50%,color-mix(in srgb,var(--cl) 30%,transparent),transparent 70%);animation:ulclg 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes ulclg{0%,100%{transform:translateX(-18%);opacity:.55}50%{transform:translateX(18%);opacity:1}}
 .ulcl>*{position:relative}
