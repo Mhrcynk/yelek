@@ -26,6 +26,39 @@ const a=M.createMatch({a:team(76),b:team(76),seed:"ayna",lite:1}).play();
 const b=M.createMatch({a:team(76),b:team(76),seed:"ayna",lite:1}).play();
 if(a.hash!==b.hash||JSON.stringify(a.ev)!==JSON.stringify(b.ev))hata.push("aynı tohum farklı sonuç");
 if(M.isqrt(10)!==3)hata.push("karekök");
+// her kart ve her karar etkili (gol farkı, 2.000 maç)
+function T2(o){o=o||{};const R2=["KL","DF","DF","OS","OS","FV","FV"],oy=[];for(let i=0;i<7;i++)oy.push({pid:"p"+i,r:(o.r&&o.r[i])||74,rol:R2[i],rl:[R2[i]],y:(o.y&&o.y[i])||"",k:1});return {str:740,tac:o.tac||"dengeli",pen:0,oy,yd:o.yd||[],pl:o.pl,ht:o.ht,uy:o.uy}}
+function gfark(fa,fb,n,inp){let g=0;for(let i=0;i<(n||2000);i++){const I=M.createMatch({a:fa(),b:fb(),seed:"e"+i,lite:1,inputs:inp?inp(i):[]}).play().istat;g+=I.ga-I.gb}return g/(n||2000)}
+const E0=()=>T2(),etki=[
+  ["kaleci +12",gfark(()=>T2({r:[86]}),E0),.3,2],
+  ["defans +12",gfark(()=>T2({r:[74,86,86]}),E0),.2,2],
+  ["forvet +8",gfark(()=>T2({r:[74,74,74,74,74,82,82]}),E0),.25,2],
+  ["yedek 82, 21. dk",gfark(()=>T2({yd:[{pid:"y",r:82,rol:"FV",rl:["FV"]}]}),E0,2000,()=>[{tip:"deg",side:"a",dk:21,j:5,yd:0}]),.08,1],
+  ["taze yedek 74, 21. dk",gfark(()=>T2({yd:[{pid:"y",r:74,rol:"FV",rl:["FV"]}]}),E0,2000,()=>[{tip:"deg",side:"a",dk:21,j:5,yd:0}]),.03,1],
+  ["planlı yedek",gfark(()=>T2({yd:[{pid:"y",r:78,rol:"OS",rl:["OS"]},{pid:"z",r:78,rol:"FV",rl:["FV"]}]}),E0),.06,1],
+  ["devre arası Kontra (rakip Hücum)",gfark(()=>T2(),()=>T2({tac:"hucum"}),2000,()=>[{tip:"tak",side:"a",dk:21,t:"kontra"}])-gfark(()=>T2(),()=>T2({tac:"hucum"})),.25,2],
+  ["plan: devre arası Kontra",gfark(()=>T2({ht:"kontra"}),()=>T2({tac:"hucum"}))-gfark(()=>T2(),()=>T2({tac:"hucum"})),.25,2],
+  ["uyum +1",gfark(()=>T2({tac:"hucum",uy:{hucum:1}}),()=>T2({tac:"hucum"})),.1,1],
+  ...["bitirici","duvar","kaptan","penalti"].map(y=>["yetenek "+y,gfark(()=>T2({y:y==="duvar"?["","duvar"]:["","","","",y==="penalti"?"penalti":"",y==="bitirici"?"bitirici":y==="kaptan"?"kaptan":""]}),E0),.06,1]),
+  ["yetenek kontracı (Kontra'da)",gfark(()=>T2({tac:"kontra",y:["","","","","","kontraci"]}),()=>T2({tac:"kontra"})),.06,1]];
+for(const[ad,v,lo,hi]of etki)if(v<lo||v>hi)hata.push(ad+" "+v.toFixed(2)+" ("+lo+"–"+hi+")");
+// taktik: Dengeli ödülsüz, her taktik birini yener birine yenilir
+const TK=["dengeli","hucum","savunma","kontra","pres"],YEN={kontra:"hucum",hucum:"savunma",savunma:"pres",pres:"kontra"};
+for(const a of TK){let ort=0;for(const b of TK){if(a===b)continue;const v=gfark(()=>T2({tac:a}),()=>T2({tac:b}),1500);ort+=v/4;
+  if(YEN[a]===b&&(v<.4||v>1.1))hata.push(a+" > "+b+" "+v.toFixed(2)+" (0,4–1,1)");if(YEN[a]!==b&&YEN[b]!==a&&Math.abs(v)>.25)hata.push(a+" – "+b+" "+v.toFixed(2)+" (±0,25)")}
+  if(Math.abs(ort)>.15)hata.push(a+" ortalama "+ort.toFixed(2))}
+// taraf avantajı yok
+{let w=0,l=0;for(let i=0;i<20000;i++){const I=M.createMatch({a:T2(),b:T2(),seed:"t"+i,lite:1}).play().istat;if(I.ga>I.gb)w++;else if(I.ga<I.gb)l++}if(Math.abs(w-l)/200>1.5)hata.push("taraf avantajı "+((w-l)/200).toFixed(1)+" puan")}
+// kaleci gol atmaz; golleri herkes atabilir
+{const by={};for(let i=0;i<2000;i++)for(const e of M.createMatch({a:T2(),b:T2(),seed:"g"+i,lite:1}).play().ev)if(e.goal&&e.us){const r=["KL","DF","DF","OS","OS","FV","FV"][e.path[e.path.length-1]];by[r]=(by[r]||0)+1}
+  const t=Object.values(by).reduce((x,y)=>x+y,0);if(by.KL)hata.push("kaleci gol attı");if((by.DF||0)/t<.06||(by.OS||0)/t<.2||(by.FV||0)/t>.65)hata.push("golcü dağılımı "+JSON.stringify(by))}
+// maç içi hamle: o dakikadan önceki olaylar değişmez (ekranda görülen geçmiş yerinde kalır); plan ve yedekli rastgele 300 maç
+{let bozuk=0;const TKs=["dengeli","hucum","savunma","kontra","pres"];for(let i=0;i<300;i++){const yd=[{pid:"y1",r:70+i%15,rol:"OS",rl:["OS"]},{pid:"y2",r:72+i%9,rol:"FV",rl:["FV"]}];
+  const A=()=>Object.assign(T2({tac:TKs[i%5],yd,pl:{g:"hucum",o:"savunma",b:TKs[(i+1)%5]},ht:TKs[(i+2)%5]}));const d=2+(i*7)%38;
+  const inp=i%2?[{tip:"tak",side:"a",dk:d,t:TKs[(i+3)%5]}]:[{tip:"deg",side:"a",dk:d,j:1+i%6,yd:i%2}];
+  const P1=M.createMatch({a:A(),b:T2({tac:TKs[(i+4)%5]}),seed:"h"+i,lite:1}).play(),P2=M.createMatch({a:A(),b:T2({tac:TKs[(i+4)%5]}),seed:"h"+i,lite:1,inputs:inp}).play();
+  const f=P=>JSON.stringify(P.ev.filter(e=>e.dk<d));if(f(P1)!==f(P2))bozuk++}
+  if(bozuk)hata.push("hamle öncesi olaylar değişti: "+bozuk+"/300")}
 const yaz=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==="number"?+v.toFixed(2):v]));
 console.log("eşit",JSON.stringify(yaz(esit)));
 console.log("+4",JSON.stringify(yaz(fark)));
