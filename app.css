@@ -7032,3 +7032,18 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ulmac.bitti .ulres-m{min-width:0;max-width:100%}
 .ulmac.bitti .ulres-m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ulhz-k{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 8px}
+
+/* Motor 20: tek taraflı maç dikey saha. Telefon dönmez. */
+.ulmac.ul20{display:flex;flex-direction:column;gap:8px}
+.ulmac.ul20 .ulm2{height:auto;width:100%;aspect-ratio:3/4;max-height:46vh}
+.ulmac.ul20 #ulCtl{position:sticky;bottom:0;z-index:8;background:#160d2e;padding:8px 0 4px}
+.ulmac.ul20 .ul20p{position:sticky;bottom:108px;z-index:9;background:#1c1240;border-radius:16px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ulmac.ul20 .ulm-cam{position:absolute;inset:0;width:auto;height:auto;transform:none}
+.ulmac.ul20 .ulsp{display:block}
+.ul20bar,.ul20hiz,.ul20p-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ul20hiz{margin-top:6px}
+.ul20bar button,.ul20hiz button,.ul20p button,.ul20p-r button{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:700 .75rem Inter,sans-serif;padding:0 10px;cursor:pointer}
+.ul20bar>button,.ul20hiz>button{flex:1}
+.ul20bar span{flex:none;font:700 .75rem Inter,sans-serif;color:#F5C542}
+.ul20p{display:grid;gap:8px;margin-top:8px}
+.ul20p-r button.on{background:#F5C542;color:#1B1300}

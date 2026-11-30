@@ -21,5 +21,5 @@ ${gd?`<script>window.YD_REAL=${esc(JSON.stringify({players:JSON.parse(fs.readFil
 fs.writeFileSync(path.join(out,"index.html"),page);
 for(const d of ["fonts"])for(const f of fs.readdirSync(path.join(root,d))){fs.mkdirSync(path.join(out,d),{recursive:true});fs.copyFileSync(path.join(root,d,f),path.join(out,d,f))}
 fs.mkdirSync(path.join(out,"vendor"),{recursive:true});fs.copyFileSync(path.join(root,"vendor/html2canvas-1.4.1.min.js"),path.join(out,"vendor/html2canvas-1.4.1.min.js"));
-for(const f of ["icon.svg","icon-192.png","sw.js"])fs.copyFileSync(path.join(root,f),path.join(out,f));
+for(const f of ["icon.svg","icon-192.png","sw.js","motor20.js","motor20-worker.js"])if(fs.existsSync(path.join(root,f)))fs.copyFileSync(path.join(root,f),path.join(out,f));
 console.log("tamam",(page.length/1024|0)+" KB");
