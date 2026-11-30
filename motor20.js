@@ -52,11 +52,15 @@ function createMatch(opt){
   const kopya=Lr=>Array.isArray(Lr)?Lr.map(c=>c&&typeof c==="object"?Object.assign({},c,Array.isArray(c.s)?{s:c.s.slice()}:null):c):null;
   const KR=[kopya(o.a&&o.a.kr),kopya(o.b&&o.b.kr)],krN=[0,0];
   const inputs=[].concat((o.a&&o.a.in)||[],(o.b&&o.b.in)||[],o.inputs||[]).map(x=>Object.assign({},x)).sort((x,y)=>(x.dk|0)-(y.dk|0));
-  const elT=[99,99],elS=[99,99];
-  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")elT[si]=Math.min(elT[si],d);else if(x.tip==="deg")elS[si]=Math.min(elS[si],d)}
+  // Maç Planı ne zaman işler: kullanıcı o türde (taktik / değişiklik) bir hamle yapana kadar; "ai" girdisi (maçtan 60 sn ayrı kalan taraf) planı o dakikadan yeniden açar.
+  // Aynı dakikada kullanıcı hamlesi "ai"den önce gelir. Bir girdi yalnız kendi dakikasından sonrasını etkiler.
+  const LT=[[],[]],LS=[[],[]];
+  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")LT[si].push([d,0]);else if(x.tip==="deg")LS[si].push([d,0]);else if(x.tip==="ai"){LT[si].push([d,1]);LS[si].push([d,1])}}
   for(let si=0;si<2;si++){const Lr=KR[si];if(!Lr||!Lr.length)continue;const c1=Lr[0],c2=Lr[1];
-    if(c1&&typeof c1==="object"&&c1.p!==1){elT[si]=Math.min(elT[si],21);elS[si]=Math.min(elS[si],21)}
-    else if(c2&&typeof c2==="object"){if(c2.t)elT[si]=Math.min(elT[si],31);if(Array.isArray(c2.s))elS[si]=Math.min(elS[si],31)}}
+    if(c1&&typeof c1==="object"&&c1.p!==1){LT[si].push([21,0]);LS[si].push([21,0])}
+    else if(c2&&typeof c2==="object"){if(c2.t)LT[si].push([31,0]);if(Array.isArray(c2.s))LS[si].push([31,0])}}
+  for(const L of [LT[0],LT[1],LS[0],LS[1]])L.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+  const planAcik=(L,dk)=>{let son=null;for(const x of L){if(x[0]>dk)break;son=x}return !son||son[1]===1};
   const gap=clamp((T[0].str-T[1].str)-T[0].pen+T[1].pen,-150,150);
   const avt=si=>eslesme(tac[si],tac[si^1])+((T[si].uy[tac[si]]|0)-(T[si^1].uy[tac[si^1]]|0))*K.uy;// taktik eşleşmesi + kadronun taktiğe uyumu
   const tac=[T[0].tac,T[1].tac],ham=[0,0],subN=[0,0],ydK=[[],[]],sk=[0,0],planT=[0,0];
@@ -97,9 +101,9 @@ function createMatch(opt){
   function kararAn(si,dk){const Lr=KR[si];if(!Lr)return;const n=dk>=31?1:0;if(krN[si]>n)return;krN[si]=n+1;const c=Lr[n];if(!c||typeof c!=="object"||c.p===1)return;
     if(c.t)tDeg(si,c.t,dk);if(Array.isArray(c.s)){const yi=+c.s[1];if(ydK[si].indexOf(yi)<0&&degis(si,+c.s[0],T[si].yd[yi],dk))ydK[si].push(yi)}}
   function plan(si,dk){const Tm=T[si];
-    if(dk<elT[si]){if(dk===21&&Tm.ht&&!planT[si]){planT[si]=1;tDeg(si,Tm.ht,dk)}
+    if(planAcik(LT[si],dk)){if(dk===21&&Tm.ht&&!planT[si]){planT[si]=1;tDeg(si,Tm.ht,dk)}
       else if(dk===27&&Tm.pl&&planT[si]<2){planT[si]=2;const df=sk[si]-sk[si^1],t=df>0?Tm.pl.o:df<0?Tm.pl.g:Tm.pl.b;if(t)tDeg(si,t,dk)}}
-    if(dk<elS[si]&&dk>=29&&(dk-29)%3===0&&subN[si]<3){
+    if(planAcik(LS[si],dk)&&dk>=29&&(dk-29)%3===0&&subN[si]<3){
       for(let yi=0;yi<Tm.yd.length;yi++){if(ydK[si].indexOf(yi)>=0)continue;const yd=Tm.yd[yi];let bj=-1,bv=1e9;
         for(let j=1;j<7;j++){const p=Tm.oy[j];if(!p||p.out&&!p.sakat||!p.pid)continue;if(yd.rl.indexOf(p.rol)<0&&yd.yt!=="joker")continue;if(yd.r<p.r-4)continue;const v=gc(p,5)-yd.r*10;if(v<bv){bv=v;bj=j}}
         ydK[si].push(yi);if(bj>=0&&bv<-15)degis(si,bj,yd,dk);break}}}

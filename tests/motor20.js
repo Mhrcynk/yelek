@@ -57,10 +57,14 @@ const gd=x=>x.gd/x.n;
   for(const t of TK)ar(t+" ortalaması",ort[t],-.3,.3);
   // aynı tohum aynı maç; maç içi hamle öncesini değiştirmez
   {const a=M.createMatch({a:E0(),b:E0(),seed:"ayna",lite:1}).play(),b=M.createMatch({a:E0(),b:E0(),seed:"ayna",lite:1}).play();if(a.hash!==b.hash||JSON.stringify(a.ev)!==JSON.stringify(b.ev))hata.push("aynı tohum farklı sonuç")}
-  {let bozuk=0;for(let i=0;i<60;i++){const yd=[{pid:"y1",r:70+i%15,rol:"OS",rl:["OS"]},{pid:"y2",r:72+i%9,rol:"FV",rl:["FV"]}],A=()=>T2({tac:TK[i%5],yd,pl:{g:"hucum",o:"savunma",b:TK[(i+1)%5]},ht:TK[(i+2)%5]}),d=2+(i*7)%38;
+  {let bozuk=0,aiF=0;for(let i=0;i<60;i++){const yd=[{pid:"y1",r:70+i%15,rol:"OS",rl:["OS"]},{pid:"y2",r:72+i%9,rol:"FV",rl:["FV"]}],A=()=>T2({tac:TK[i%5],yd,pl:{g:"hucum",o:"savunma",b:TK[(i+1)%5]},ht:TK[(i+2)%5]}),d=2+(i*7)%38;
     const inp=i%2?[{tip:"tak",side:"a",dk:d,t:TK[(i+3)%5]}]:[{tip:"deg",side:"a",dk:d,j:1+i%6,yd:i%2}];
     const P1=M.createMatch({a:A(),b:T2({tac:TK[(i+4)%5]}),seed:"h"+i,lite:1}).play(),P2=M.createMatch({a:A(),b:T2({tac:TK[(i+4)%5]}),seed:"h"+i,lite:1,inputs:inp}).play();
-    const ff=P=>JSON.stringify(P.ev.filter(e=>e.dk<d));if(ff(P1)!==ff(P2))bozuk++}if(bozuk)hata.push("hamle öncesi olaylar değişti: "+bozuk+"/60")}
+    const ff=P=>JSON.stringify(P.ev.filter(e=>e.dk<d));if(ff(P1)!==ff(P2))bozuk++;
+    // maçtan ayrılan taraf: "ai" girdisi kendi dakikasından öncesini değiştirmez, sonrasında Maç Planı yeniden işler
+    if(d<20){const P3=M.createMatch({a:A(),b:T2({tac:TK[(i+4)%5]}),seed:"h"+i,lite:1,inputs:inp.concat([{tip:"ai",side:"a",dk:d+1}])}).play(),f2=P=>JSON.stringify(P.ev.filter(e=>e.dk<=d));
+      if(f2(P2)!==f2(P3))bozuk++;if(JSON.stringify(P3.ev)!==JSON.stringify(P2.ev))aiF++}}
+  if(bozuk)hata.push("hamle öncesi olaylar değişti: "+bozuk);if(aiF<5)hata.push("ai girdisi Maç Planını açmıyor: "+aiF)}
   if(M.isqrt(10)!==3||M.isqrt(1e10)!==100000)hata.push("karekök");
   const yaz=v=>+v.toFixed(2);
   console.log("eşit",JSON.stringify({gol:yaz(f("gol")),sut:yaz(f("sut")),isabet:yaz(100*es.isb/es.sut),xg:yaz(es.xg/es.sut/1000),faul:yaz(f("faul")),sari:yaz(f("sari")),kir:yaz(f("kir")),kor:yaz(f("kor")),pen:yaz(f("pen")),pas:yaz(100*es.po/es.pas),D:yaz(100*es.d/es.n)}),"+4 kayıp",yaz(100*o.g4.l/o.g4.n));

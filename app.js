@@ -5428,10 +5428,25 @@ function ultCmIz(c,olay,bilgi,son){if(!c||!c.side||!ULT_SRV.ok||!S.session)retur
 // saat eşitleme: iki telefon da aynı dakikayı aynı anda görür. Maç üç bölümdür; her bölüm sunucudaki başlangıç anına göre akar.
 // Öndeki telefon bekler, gerideki hızlanır; maça sonradan dönen kaldığı yere değil o anki dakikaya yetişir.
 // Her olayın ekrandaki süresi bellidir (1x hızda saniye); iki telefon aynı planı oynattığı için aynı çizelgeyi hesaplar.
+// senkron canlı (Motor 20): maç sunucu saatine göre dakika dakika akar, 1x 5 dakika (dakika 7,5 sn, devre arası 25 sn).
+// Ekran sunucunun 2 sn gerisinden gelir; hamle en az 3 sn sonra başlayan dakikadan geçerli olur, böylece iki telefona da zamanında ulaşır.
+// Aynı dakikadaki olaylar dakikaya eşit aralıkla dağılır. Sunucudaki private.ult20_dk ile aynı hesap.
+const ULT20={dk:7500,ht:25000,gec:2000,ileri:3000};
+const ult20Bas=m=>m<=20?(m-1)*ULT20.dk:20*ULT20.dk+ULT20.ht+(m-21)*ULT20.dk;
+const ult20Sk=c=>!!(c&&c.mv>=20&&c.D&&Array.isArray(c.D.gi));
+// sunucudaki girdi günlüğü (gi) → iki takımın maç içi hamleleri
+function ultCmGiUy(c){const gi=Array.isArray(c.D.gi)?c.D.gi:[],f=s=>gi.filter(x=>x&&x.s===s).map(x=>{const y={...x};delete y.s;return y});c.A.m20in=f("a");c.B.m20in=f("b");c.giN=gi.length}
+// yeni hamle geldi: maç aynı tohumla yeniden kurulur. Hamle ekranda gösterilmiş bir dakikaya düştüyse (bağlantı gecikmesi) ekran o dakikaya geri sarar.
+function ultCm20Yeni(r){const c=r.cm,gi=c.D.gi||[];if(!Array.isArray(gi)||gi.length===c.giN)return;const eski=c.giN||0;ultCmGiUy(c);
+  const yeni=gi.slice(eski),dmin=yeni.length?Math.min(...yeni.map(x=>x.dk|0)):99;let P=ultPlan(c.A,c.B,c.seed,c.mv);if(c.flip)P=ultFlip(P);r.P0=P;r.R0=ultResult(P);
+  const ix=P.ev.findIndex(e=>(e.dk|0)>=dmin);if(ix>=0&&!r.done&&r.i>ix){c.geri=(c.geri||0)+1;r.i=ix;r.vi=Math.min(r.vi||0,ix);let a=0,b=0;for(let q=0;q<ix;q++){const e=P.ev[q];if(!e.fx&&e.goal){if(e.us)a++;else b++}}r.sk={a,b};ultDraw()}
+  const q=document.getElementById("ulCtl");if(q&&!r.done)q.innerHTML=ult20Ctl(r)}
 const ULT_CM_SN={muc:3.3,tac:2.1,faul:2.9,sari:2.9,yor:2.9,kirmizi:3.6,tak:3.2,deg:3.6},ULT_CM_BL=[["t0",1500],["r1",4000],["r2",3000]];
 // ULT_SURE: oyunun akış hızı (29 Kasım: oyun yaklaşık 2 dakika; karar süreleri değişmez)
 const ULT_SURE=.5,ultCmSn=e=>ULT_SURE*(e.fx?(ULT_CM_SN[e.fx]||2.9):e.lost?6.6:e.goal?12:e.kind==="pen"?9:e.kind==="kor"?6.3:8.5);
-function ultCmGec(r,i){const c=r.cm,as=Math.max(1,Math.min(3,c.as)),B=ULT_CM_BL[as-1],b0=Date.parse(c.D[B[0]]||"");if(!isFinite(b0))return 0;const ev=r.P0.ev;
+function ultCmGec(r,i){if(ult20Sk(r.cm)){const c=r.cm,ev=r.P0.ev,e=ev[i],t0=Date.parse(c.D.t0);if(!e||!isFinite(t0))return 0;const d=e.dk|0;let k=0,n=0;for(const x of ev)if((x.dk|0)===d){if(x===e)k=n;n++}
+    return ultNow()-(t0+ULT20.gec+ult20Bas(d)+Math.floor(k*ULT20.dk/Math.max(1,n)))}
+  const c=r.cm,as=Math.max(1,Math.min(3,c.as)),B=ULT_CM_BL[as-1],b0=Date.parse(c.D[B[0]]||"");if(!isFinite(b0))return 0;const ev=r.P0.ev;
   let i0=0;if(as>1){i0=ev.findIndex(e=>as===2?ultD(e.dk)>45:ultD(e.dk)>=70);if(i0<0)i0=ev.length}
   let t=0;for(let q=i0;q<i&&q<ev.length;q++)t+=ultCmSn(ev[q]);return ultNow()-(b0+B[1]+t*1100)}
 // maç saati: sunucudaki private.ult_cm_t0 ile aynı hesap. Ayar yoksa ya da maç ayardan önce başlayan dönemdeyse null (eski düzen)
@@ -5458,9 +5473,10 @@ const ultCmKrS=(D,s)=>{const c1=D.r1&&D.c1?D.c1[s]:null,c2=D.r2&&D.c2?D.c2[s]:nu
 const ultCmKr=D=>{const f=s=>D.r2?ultCmKrS(D,s):D.r1&&D.c1&&D.c1[s]!=null?[D.c1[s],{}]:null,a=f("a"),b=f("b");return a||b?{...(a?{a}:{}),...(b?{b}:{})}:null};
 // açılan kararları kadrolara işler; karar aşaması: 1 devre arası bekleniyor, 2 yetmişinci dakika bekleniyor, 3 kararlar kapandı
 function ultCmKrUy(c){const D=c.D;for(const s of["a","b"]){const L=s==="a"?c.A:c.B,kr=ultCmKrS(D,s);if(kr)L.kr=kr;else delete L.kr}c.as=D.r2?3:D.r1?2:1}
-function ultCmPay(D){const kr=ultCmKr(D),d={a:D.a,b:D.b},mv0=Math.min(D.mv!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni(),ULT_MV);if(D.kind==="kp")return ultKpPay(D.k,d,D.ka,D.kb,0,null,kr,mv0);
+function ultCmM20(D,mv){if(!(mv>=20)||!Array.isArray(D.gi))return null;const f=s=>D.gi.filter(x=>x&&x.s===s).map(x=>{const y={...x};delete y.s;return y});return{a:f("a"),b:f("b")}}
+function ultCmPay(D){const kr=ultCmKr(D),d={a:D.a,b:D.b},mv0=Math.min(D.mv!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni(),ULT_MV);if(D.kind==="kp")return ultKpPay(D.k,d,D.ka,D.kb,0,null,kr,mv0,ultCmM20(D,mv0));
   const ka=ultSnapA(D.ka),kb=ultSnapA(D.kb),LA=ultFromSnap(ka),LB=ultFromSnap(kb);if(kr&&kr.a)LA.kr=kr.a;if(kr&&kr.b)LB.kr=kr.b;
-  const mv=mv0,R0=ultResult(ultPlan(LA,LB,ultCmSeed(D.kind,D.k,D.tuz),mv)),pay={h:D.a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:mv,motor_v:mv};if(kr)pay.kr=kr;
+  const mv=mv0,m20=ultCmM20(D,mv);if(m20){LA.m20in=m20.a;LB.m20in=m20.b}const R0=ultResult(ultPlan(LA,LB,ultCmSeed(D.kind,D.k,D.tuz),mv)),pay={h:D.a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:mv,motor_v:mv};if(kr)pay.kr=kr;if(m20)pay.m20=m20;
   if(D.kind==="sk"){delete pay.dv;pay.aw=D.b;let w=R0.ga>R0.gb?D.a:R0.ga<R0.gb?D.b:null;if(!w){const pn=ultPenSeri(D.k,{p:pay},D.a);pay.pa=pn.a;pay.pb=pn.b;w=pn.a>pn.b?D.a:D.b}pay.w=w}
   return pay}
 // kararlar kapandıktan sonra maçı sunucuya yazar (ilk yazan geçerli; kadro ve kararları sunucu kendi kaydından koyar)
@@ -5566,7 +5582,7 @@ if(typeof window!=="undefined")setInterval(ultCmSay,1000);
 function ultCmBasla(D){document.getElementById("ulKarar")?.remove();const me=myPid(),kind=D.kind,k=D.k,
   // tek taraflı başlamış Meydan maçına sonradan gelen taraf katılmamıştır (ja/jb yok): karar veremez, maçı kendi tarafından canlı izler
   izP=kind==="ch"&&((me===D.a&&D.ja===false)||(me===D.b&&D.jb===false)),side=izP?null:me===D.a?"a":me===D.b?"b":null,flip=side?side==="b":izP&&me===D.b,st=ultSt();
-  const A=ultFromSnap(ultSnapA(D.ka)),B=ultFromSnap(ultSnapA(D.kb)),c={kind,k,D,side,A,B,seed:ultCmSeed(kind,k,D.tuz),flip,as:1,bek:0,mv:D.mv!=null||D.motor_v!=null?ultMvOku(D):ultMvYeni()};ultCmKrUy(c);
+  const A=ultFromSnap(ultSnapA(D.ka)),B=ultFromSnap(ultSnapA(D.kb)),c={kind,k,D,side,A,B,seed:ultCmSeed(kind,k,D.tuz),flip,as:1,bek:0,mv:D.mv!=null||D.motor_v!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni()};ultCmKrUy(c);if(ult20Sk(c)){c.as=3;ultCmGiUy(c)}
   // maç daha yeni bir motorla oynanıyorsa uygulama güncellenir; oyuncu güncellenince maça kendiliğinden döner
   if(c.mv>ULT_MV){if(side){st.cmA={kind,k,at:Date.now()};ultSave()}ultGuncelle();return}
   if(side&&kind!=="ch"){st.cmK=st.cmK||[];if(!st.cmK.includes(k)){st.cmK=st.cmK.concat([k]).slice(-12);ultKilitYan(side==="a"?A:B);ultSave()}}
@@ -5576,8 +5592,8 @@ function ultCmBasla(D){document.getElementById("ulKarar")?.remove();const me=myP
   if(side){st.cmA={kind,k,at:Date.now()};ultSave();ultCmIz(c,"basla",{v:typeof APP_V==="string"?APP_V:"",mv:ULT_MV,gec:Math.round((ultNow()-Date.parse(D.t0))/1000)})}setTimeout(ultTick,500);setTimeout(()=>ultCmNabiz(ULT.run),4000)}
 // maç boyunca sunucuya "buradayım" der; rakibin durumunu tazeler
 async function ultCmNabiz(r){if(!r||ULT.run!==r||r.done||!r.cm||r.cm.as>=3&&r.cm.kay)return;const c=r.cm;
-  if(!c.bek&&S.sheet&&S.sheet.v==="mac"){const res=await rpc("ult_cm_durum",{p_kind:c.kind,p_k:c.k,p_tam:false}).catch(()=>null);if(res&&res.ok&&ULT.run===r&&!c.bek){c.D={...c.D,...res};const q=document.getElementById("ulCmDr");if(q)q.innerHTML=ultCmDrH(r)}}
-  setTimeout(()=>ultCmNabiz(r),4000)}
+  if(!c.bek&&S.sheet&&S.sheet.v==="mac"){const res=await rpc("ult_cm_durum",{p_kind:c.kind,p_k:c.k,p_tam:false}).catch(()=>null);if(res&&res.ok&&ULT.run===r&&!c.bek){c.D={...c.D,...res};if(ult20Sk(c))ultCm20Yeni(r);const q=document.getElementById("ulCmDr");if(q)q.innerHTML=ultCmDrH(r)}}
+  setTimeout(()=>ultCmNabiz(r),ult20Sk(c)?1500:4000)}
 // ikinci karar: v16'da maça katılmış her taraf verir (ilk kararı kaçırsa da); öncesinde yalnız ilk kararı veren
 const ultCm2=(c,s)=>{const D=c.D;return(c.mv||ULT_MV)>=16?!!D["j"+s]:!!(D.c1&&D.c1[s]!=null)};
 const ultCmRakipYazi=(c,n)=>{const D=c.D,o=c.side==="a"?"b":"a",ad=esc(shortName(nameOf(o==="a"?D.a:D.b)));if(!D["j"+o]||(n===2&&!ultCm2(c,o)))return ultDurH("off",`${ad} Planla Oynuyor`);if(!D["p"+o])return ultDurH("bek",`${ad} · Bağlantı Bekleniyor`);return D["k"+n][o]?ultDurH("on",`${ad} Kararını Verdi`):ultDurH("ara",`${ad} Düşünüyor`)};
@@ -5609,7 +5625,7 @@ function ultCmDevam(r,n){const c=r.cm;document.getElementById("ulKarar")?.remove
   if(c.as>=3)ultCmKayit(r);
   if(c.yer==="ht"){c.yer=null;ultHt(r,false);if(!r.P0.ev[r.i]){ultTick();return}r.lbl=null;r.ds=45;ultSantra(r,false);ultFeed("46'","İkinci yarı başladı","");ultDraw();setTimeout(ultTick,800*ULT_TM/r.hiz);return}
   c.yer=null;r.lbl=null;setTimeout(ultTick,300)}
-async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await ultCmYaz(c.D);ultCmIz(c,e?"bitti":"yazilamadi");if(!e){c.kay=0;setTimeout(()=>{if(ULT.run===r)ultCmKayit(r)},4000);return}
+async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await ultCmYaz(c.D);ultCmIz(c,e?"bitti":"yazilamadi");if(!e){c.kay=0;setTimeout(async()=>{if(ULT.run!==r)return;if(ult20Sk(c)){const x=await rpc("ult_cm_durum",{p_kind:c.kind,p_k:c.k,p_tam:false}).catch(()=>null);if(x&&x.ok&&ULT.run===r)c.D={...c.D,...x}}if(ULT.run===r)ultCmKayit(r)},4000);return}
   const st=ultSt(),kind=c.kind,k=c.k,p=e.p||{};st.izG=(st.izG||[]).concat([kind+":"+k]).slice(-80);
   if(kind==="sk"){const me=myPid(),wn=shortName(nameOf(p.w));ultEvoMac("sk",k,p,Date.now(),p.h===me||p.aw===me);st.ozG=st.ozG||[];if(!st.ozG.includes(k))st.ozG=st.ozG.concat([k]).slice(-40);ultSave();
     r.rs=p.pa!=null?`${p.w===me?"Penaltılarla kazandın":wn+" penaltılarla kazandı"} · ${c.flip?p.pb+"-"+p.pa:p.pa+"-"+p.pb}`:p.w===me?"Süper Kupa senin":wn+" Süper Kupa'yı kazandı";ultOzOdul()}
@@ -6685,8 +6701,9 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
   if(!r.bas){r.bas=1;ultMtSec("mac");ultSantra(r,true);ultFeed("1'","Hakem düdüğü çaldı, maç başladı","");ultDraw();setTimeout(ultTick,T(900));return}
   const e=r.P0.ev[r.i];
   if(!e&&r.cm&&r.cm.as<3){ultCmAn(r,r.cm.as);return}
+  if(!e&&r.cm&&ult20Sk(r.cm)&&!r.cm.kay)ultCmKayit(r);
   if(!e){if(!r.son){r.son=1;r.lbl="90+"+r.uz[1]+"'";ultFeed(r.lbl,"Son düdük","e");ultDraw();setTimeout(()=>{if(ULT.run!==r)return;if(!r.skip&&ultPenVar(r))ultPenOyna(r);else ultFinish()},T(1100));return}ultFinish();return}
-  if(r.cm&&!r.skip){const g=ultCmGec(r,r.i);r.cm.gec=g;if(g<-400){r.hiz=1;setTimeout(ultTick,Math.min(-g,1200));return}r.hiz=g<=2500?1:g<30000?Math.min(1.5,1+(g-2500)/12000):6}
+  if(r.cm&&!r.skip){const g=ultCmGec(r,r.i);r.cm.gec=g;if(g<-400){r.hiz=1;setTimeout(ultTick,Math.min(-g,1200));return}r.hiz=ult20Sk(r.cm)?(g<=500?1:Math.min(6,1+g/2000)):g<=2500?1:g<30000?Math.min(1.5,1+(g-2500)/12000):6}
   // 70. dakika: canlı izleyenin ikinci kararı
   if(r.cm&&r.cm.as===2&&!r.k70&&r.ht&&ultD(e.dk)>=70){r.k70=1;r.lbl="70'";ultFeed(`${ultD(e.dk)}'`,"Teknik ekip kenarda: karar anı","e");ultDraw();ultCmAn(r,2);return}
   if(r.htSor&&!r.htSor.kayit&&r.htSor.asama===2&&!r.k70&&r.ht&&!(r.P0&&r.P0.v>=20)&&ultD(e.dk)>=70){r.k70=1;r.lbl="70'";ultFeed(`${ultD(e.dk)}'`,"Teknik ekip kenarda: karar anı","e");ultDraw();ultKararAc(r,2);return}
@@ -6875,14 +6892,14 @@ function ultScH(r){const L=[];for(const[ei,e]of r.P0.ev.entries()){const X=e.us?
   L.sort((a,b)=>a.dk-b.dk);if(!L.length)return `<div class="ulsc" id="ulSc"></div>`;
   const it=e=>`<span class="ulsc-i${r.done||e.ei<(r.vi??0)?" on":""}" data-dk="${e.dk}" data-ei="${e.ei}"><b class="num">${ultD(e.dk)}'</b> ${e.t} ${esc(e.n)}${e.pen?" (P)":""}</span>`;
   return `<div class="ulsc" id="ulSc"><div>${L.filter(e=>e.us).map(it).join("")}</div><div class="o">${L.filter(e=>!e.us).map(it).join("")}</div></div>`}
-const ult20Ben=r=>{const h=r&&r.htSor;return h&&!h.kayit?(h.side==="a"?h.A:h.B):null};
-function ult20Say(r){const L=(ult20Ben(r)||{}).m20in||[];return{ham:new Set(L.map((x,i)=>x.h!=null?"h"+x.h:"i"+i)).size,deg:L.filter(x=>x.tip==="deg").length}}
+const ult20Ben=r=>{if(r&&r.cm)return ult20Sk(r.cm)&&r.cm.side&&!r.done?(r.cm.side==="a"?r.cm.A:r.cm.B):null;const h=r&&r.htSor;return h&&!h.kayit?(h.side==="a"?h.A:h.B):null};
+function ult20Say(r){const L=((ult20Ben(r)||{}).m20in||[]).filter(x=>x.tip!=="ai");return{ham:new Set(L.map((x,i)=>x.h!=null?"h"+x.h:"i"+i)).size,deg:L.filter(x=>x.tip==="deg").length}}
 // o anki taktik (ekranda gösterilen olaylara göre)
 function ult20Cur(r){let t=r.P0.a.t||"dengeli";for(let q=0;q<(r.i||0)&&q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e&&e.fx==="tak"&&e.us)t=e.t}return ULT_TK[t]?t:"dengeli"}
 const ULT20_IK={tak:'<path d="M4 17 10 11l4 4 6-8"/><path d="M15 7h5v5"/>',deg:'<path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>'};
 const ult20Nok=(n,top)=>`<span class="ul20nk" aria-hidden="true">${Array.from({length:top},(_,i)=>`<i${i<n?' class="on"':""}></i>`).join("")}</span>`;
 function ult20Ctl(r){if(r.done)return"";const{ham,deg}=ult20Say(r),hiz=r.hiz===4?4:r.hiz===2?2:1,dur=r.kind==="hz"||r.kind==="dr",yon=!!ult20Ben(r),cur=ult20Cur(r),kal=Math.max(0,3-ham);
-  return `${yon?`<div class="ul20t"><button data-act="ult20Pan" data-v="tak"${kal?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.tak}</svg>${esc(ULT_TK[cur][0])}</b><small>Taktik</small></button><button data-act="ult20Pan" data-v="deg"${kal&&deg<3?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.deg}</svg>${deg}/3</b><small>Değişiklik</small></button><div class="ul20h">${ult20Nok(kal,3)}<small>Hamle ${kal}/3</small></div></div>`:""}<div class="ul20hiz" role="group" aria-label="Hız"><button class="${hiz===1?"on":""}" data-act="ultHizM" data-v="1">1x</button><button class="${hiz===2?"on":""}" data-act="ultHizM" data-v="2">2x</button><button class="${hiz===4?"on":""}" data-act="ultHizM" data-v="4">4x</button>${dur?`<button data-act="ult20Dur">${r.dur?"Devam":"Durdur"}</button>`:""}<button data-act="ultSkip">Sona Atla</button></div>`}
+  return `${yon?`<div class="ul20t"><button data-act="ult20Pan" data-v="tak"${kal?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.tak}</svg>${esc(ULT_TK[cur][0])}</b><small>Taktik</small></button><button data-act="ult20Pan" data-v="deg"${kal&&deg<3?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.deg}</svg>${deg}/3</b><small>Değişiklik</small></button><div class="ul20h">${ult20Nok(kal,3)}<small>Hamle ${kal}/3</small></div></div>`:""}${r.cm?"":`<div class="ul20hiz" role="group" aria-label="Hız"><button class="${hiz===1?"on":""}" data-act="ultHizM" data-v="1">1x</button><button class="${hiz===2?"on":""}" data-act="ultHizM" data-v="2">2x</button><button class="${hiz===4?"on":""}" data-act="ultHizM" data-v="4">4x</button>${dur?`<button data-act="ult20Dur">${r.dur?"Devam":"Durdur"}</button>`:""}<button data-act="ultSkip">Sona Atla</button></div>`}`}
 // o anki kadro: başlangıç + ekranda gösterilmiş değişiklikler
 function ult20Kadro(r){const CS=(r.P0.a.cs0||r.P0.a.cs).slice(),out=new Set();for(let q=0;q<(r.i||0)&&q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e.us&&e.fx==="deg")CS[e.j]=e.c;if(e.us&&e.fx==="kirmizi")out.add(e.j)}return{CS,out}}
 function ult20Enj(r,j){const v=ultEn(r.P0,"a",j,r.dk||0);return v==null?100:v}
@@ -6890,7 +6907,7 @@ function ult20Enj(r,j){const v=ultEn(r.P0,"a",j,r.dk||0);return v==null?100:v}
 function ult20Yd(r){const my=ult20Ben(r)||{},yd=(r.P0.m20a&&r.P0.m20a.yd)||[],{CS}=ult20Kadro(r),var_=new Set(CS.filter(Boolean).map(c=>c.pid)),kul=new Set((my.m20in||[]).filter(x=>x.tip==="deg").map(x=>x.yd));return yd.map((y,i)=>({...y,i})).filter(y=>!kul.has(y.i)&&!var_.has(y.pid))}
 function ult20Cik(r){const{CS,out}=ult20Kadro(r);return CS.map((c,j)=>({c,j})).filter(x=>x.j&&x.c&&!out.has(x.j)).sort((a,b)=>ult20Enj(r,a.j)-ult20Enj(r,b.j))}
 function ult20Pan(r){const{ham,deg}=ult20Say(r),cur=ult20Cur(r),kal=Math.max(0,3-ham),pz=r.pz||(r.pz={t:cur,o:(ult20Cik(r)[0]||{}).j,y:-1});
-  let one=null;try{const h=r.htSor,my=ult20Ben(r),op=h.side==="a"?h.B:h.A,opT=(()=>{let t=r.P0.b.t||"dengeli";for(let q=0;q<(r.i||0);q++){const e=r.P0.ev[q];if(e&&e.fx==="tak"&&!e.us)t=e.t}return t})();one=ultOneri({cur,opT,asama:(r.dk||0)>20?2:1,canli:true,sk:r.sk,opp:r.opp,x:ultLineX(my)})}catch(_){}
+  let one=null;try{const my=ult20Ben(r),opT=(()=>{let t=r.P0.b.t||"dengeli";for(let q=0;q<(r.i||0);q++){const e=r.P0.ev[q];if(e&&e.fx==="tak"&&!e.us)t=e.t}return t})();one=ultOneri({cur,opT,asama:(r.dk||0)>20?2:1,canli:true,sk:r.sk,opp:r.opp,x:ultLineX(my)})}catch(_){}
   const YD=ult20Yd(r),cik=r.P0.a.cs&&pz.o!=null?ult20Kadro(r).CS[pz.o]:null,bar=(v,k)=>`<i class="ul20br ${k}"><i style="width:${Math.max(4,Math.min(100,v))}%"></i></i>`,kart=(pid,v,k,ek)=>`${avatar(P(pid)||{id:pid,name:"?"},"")}<b>${esc(shortName(nameOf(pid)))}</b>${bar(v,k)}`;
   const degOk=deg<3&&YD.length&&cik,deg1=pz.y>=0&&degOk,ok=kal>0&&(pz.t!==cur||deg1);
   return `<div class="ul20s-bg" data-act="ult20Pan" data-v=""></div><div class="ul20s" role="dialog" aria-modal="true" aria-label="Canlı taktik"><div class="ul20s-h">${ultCanliH()}<span>Taktik · ${ultD(r.dk||0)}'</span>${ult20Nok(kal,3)}</div>
@@ -6899,12 +6916,19 @@ function ult20Pan(r){const{ham,deg}=ult20Say(r),cur=ult20Cur(r),kal=Math.max(0,3
     ${degOk?`<div class="ul20s-d"><button class="ul20o" data-act="ult20O" aria-label="Çıkacak oyuncu: dokun, değiştir">${kart(cik.pid,ult20Enj(r,pz.o),"d")}</button><span class="ul20ok" aria-hidden="true">→</span>${YD.map(y=>`<button class="ul20y${pz.y===y.i?" on":""}" data-act="ult20Y" data-v="${y.i}">${kart(y.pid,100,"y")}</button>`).join("")}</div>`:`<p class="ult-n">${deg>=3?"3 değişiklik hakkı kullanıldı.":"Sırada yedek yok."}</p>`}
     <button class="btn primary ul20s-u" data-act="ult20Uy"${ok?"":" disabled"}>Uygula</button></div>`}
 // hamle: girdi bir sonraki dakikaya yazılır; maç aynı tohumla yeniden kurulur, ekranda görülen olaylar aynen kalır; kayıt aynı girdilerle yapılır
-function ult20Uygula(r){const h=r&&r.htSor,my=ult20Ben(r),pz=r&&r.pz;if(!h||!my||!pz||typeof Motor20==="undefined")return;const{ham,deg}=ult20Say(r),cur=ult20Cur(r);if(ham>=3)return;
+function ult20Uygula(r){if(r&&r.cm){ult20CmUygula(r);return}const h=r&&r.htSor,my=ult20Ben(r),pz=r&&r.pz;if(!h||!my||!pz||typeof Motor20==="undefined")return;const{ham,deg}=ult20Say(r),cur=ult20Cur(r);if(ham>=3)return;
   const dk=Math.min(40,Math.max(1,Math.floor(r.dk||0)+1)),hn=ham+1,L=[];if(pz.t!==cur&&ULT_TK[pz.t])L.push({tip:"tak",dk,t:pz.t,h:hn});if(pz.y>=0&&deg<3&&pz.o!=null)L.push({tip:"deg",dk,j:pz.o,yd:pz.y,h:hn});if(!L.length)return;
   my.m20in=(my.m20in||[]).concat(L);let P=ultPlan(h.A,h.B,h.seed,h.mv);if(h.flip)P=ultFlip(P);
   r.P0=P;r.R0=ultResult(P);r.pan="";r.pz=null;toast(`${L.map(x=>x.tip==="tak"?ULT_TK[x.t][0]:"Değişiklik").join(" + ")} · ${ultD(dk)}. dakikadan geçerli`);render(true)}
-// TODO senkron: oyuncu çıkınca 60 sn dur, dönmezse yapay zekâ. Playwright (webdriver) eski yolu kullanır ki mevcut saatli test bozulmasın.
-function ult20Ayril(r){if(!r||!r.cm||(typeof navigator!=="undefined"&&navigator.webdriver)||!(r.P0&&r.P0.v>=20))return false;r.cm.bek=1;r.aiSon=Date.now()+60000;toast("60 saniye bekleniyor. Dönmezsen takımı yapay zekâ yönetir.");
+// senkron maçta hamle sunucuya gider; sunucu dakikayı kendisi koyar (en az 3 sn sonra başlayan dakika), iki telefon da aynı girdiyle maçı yeniden kurar
+async function ult20CmUygula(r){const c=r.cm,my=ult20Ben(r),pz=r.pz;if(!my||!pz||c.gond20)return;const{ham,deg}=ult20Say(r),cur=ult20Cur(r);if(ham>=3)return;
+  const L=[];if(pz.t!==cur&&ULT_TK[pz.t])L.push({tip:"tak",t:pz.t});if(pz.y>=0&&deg<3&&pz.o!=null)L.push({tip:"deg",j:pz.o,yd:pz.y});if(!L.length)return;
+  c.gond20=1;r.pan="";r.pz=null;render(true);
+  const res=await rpc("ult_cm_girdi",{p_kind:c.kind,p_k:c.k,p_in:L}).catch(()=>null);c.gond20=0;if(ULT.run!==r)return;
+  if(!res||!res.ok){toast(res&&res.error==="bitti"?"Maç bitmek üzere · hamle yapılamaz":res&&res.error==="hak"?"Hamle hakkın bitti":"Bağlantı sorunu · hamle ulaşmadı");return}
+  c.D={...c.D,...res};ultCm20Yeni(r);toast(`${L.map(x=>x.tip==="tak"?ULT_TK[x.t][0]:"Değişiklik").join(" + ")} · ${ultD(res.dk|0)}. dakikadan geçerli`);render(true)}
+// tek taraflı maçta: oyuncu çıkınca 60 sn dur, dönmezse yapay zekâ. Senkron maç durmaz: sunucu 60 sn sonra takımı Maç Planı'na bırakır. Playwright (webdriver) eski yolu kullanır ki mevcut saatli test bozulmasın.
+function ult20Ayril(r){if(r&&r.cm&&ult20Sk(r.cm)){if(r.cm.side&&!r.done)toast("60 saniye içinde dönmezsen takımın Maç Planı ile devam eder");return false}if(!r||!r.cm||(typeof navigator!=="undefined"&&navigator.webdriver)||!(r.P0&&r.P0.v>=20))return false;r.cm.bek=1;r.aiSon=Date.now()+60000;toast("60 saniye bekleniyor. Dönmezsen takımı yapay zekâ yönetir.");
   setTimeout(()=>{if(ULT.run!==r||!r.aiSon)return;r.cm.bek=0;r.ai=1;r.aiSon=0;toast("Yapay zekâ devraldı");ultTick()},60000);return true}
 function ultMacSheet(){const r=ULT.run;if(!r)return"";const a=r.P0.a,b=r.P0.b,R0=r.R0,on=r.on||shortName(nameOf(r.opp));if(r.rs&&!r.izle&&r.kind==="rv")r.izle=(a.cs.find(Boolean)||{}).pid;
   const tok=(X,us)=>X.cs.map((c,j)=>{if(!c)return"";const[x,y]=ultP(r,us,j);return `<span class="ulm-p ${us?"us":"op"}${(r.red||[]).includes((us?"a":"b")+j)?" out":""}" data-s="${us?"a":"b"}${j}" data-n="${esc(String(shortName(nameOf(c.pid))).split(" ")[0])}" data-r="${X.sl[j][0]}" style="left:${x}%;top:${y}%">${avatar(P(c.pid)||{id:c.pid,name:"?"},"sm")}</span>`}).join("");
@@ -6921,7 +6945,7 @@ function ultMacSheet(){const r=ULT.run;if(!r)return"";const a=r.P0.a,b=r.P0.b,R0
 
     <div class="ulvr" id="ulVr"${r.done&&(ULT.mt||"mac")==="mac"?" hidden":""}>${r.done&&(ULT.mt||"mac")==="mac"?"":ultVrH(r)}</div>
     <div class="ulst" id="ulSt" hidden></div>
-    <div class="ulsp" id="ulCtl"${r.done||r.cm?" hidden":""} role="group" aria-label="${m20?"Maç içi":"Hız"}">${m20?ult20Ctl(r):`<button class="${r.hiz===1&&!r.onem?"on":""}" data-act="ultHizM" data-v="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>1x</button><button class="${r.hiz>1&&!r.onem?"on":""}" data-act="ultHizM" data-v="2.5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12l8-6zM12 6v12l8-6z"/></svg>2x</button><button class="${r.onem?"on":""}" data-act="ultHizM" data-v="onem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Önemli Anlar</button><button data-act="ultSkip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12l9-6zM16 6h3v12h-3z"/></svg>Sona Atla</button>`}</div>${m20&&r.pan&&!r.done&&ult20Ben(r)?ult20Pan(r):""}
+    <div class="ulsp" id="ulCtl"${r.done||(r.cm&&!ult20Sk(r.cm))?" hidden":""} role="group" aria-label="${m20?"Maç içi":"Hız"}">${m20?ult20Ctl(r):`<button class="${r.hiz===1&&!r.onem?"on":""}" data-act="ultHizM" data-v="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>1x</button><button class="${r.hiz>1&&!r.onem?"on":""}" data-act="ultHizM" data-v="2.5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12l8-6zM12 6v12l8-6z"/></svg>2x</button><button class="${r.onem?"on":""}" data-act="ultHizM" data-v="onem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Önemli Anlar</button><button data-act="ultSkip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12l9-6zM16 6h3v12h-3z"/></svg>Sona Atla</button>`}</div>${m20&&r.pan&&!r.done&&ult20Ben(r)?ult20Pan(r):""}
     <div id="ulFin"${r.done&&(ULT.mt||"mac")==="mac"?"":" hidden"}><section class="ulres ${R0.ga>R0.gb?"w":R0.ga<R0.gb?"l":"d"}"><small>${res}</small><strong class="num">${R0.ga} – ${R0.gb}</strong>${kpPen?`<em class="ulres-s">${kpPen}</em>`:""}${(()=>{if(r.kind!=="ch"||!r.k)return"";const sr=ultSeri(ultChBaz(r.k));if(!sr||sr.son==null||ultChAyak(r.k)!==sr.R.filter(Boolean).length)return"";return `<em class="ulres-s">${sr.son>0?"Seriyi kazandın":"Seriyi kaybettin"} · ${sr.w}–${sr.l}${sr.pen?` · penaltılar ${sr.pen.g}-${sr.pen.y}`:""}</em>`})()}${mv?`<div class="ulres-m">${avatar(mv,"")}<span><small>Maçın adamı</small><b>${esc(shortName(mv.name))}</b></span></div>`:""}</section>${ultHikayeH(r)}${r.formda?ultOdulKart("Formda · "+shortName(nameOf(r.formda.pid))+(r.formda.puan?" "+r.formda.puan.toFixed(1).replace(".",","):"")+" · +2 güç","3 sanal maç","Takımım",ultCardH(r.formda,{act:"none",sm:1})):""}${r.odul?ultOdulKart(r.odul.odT==="temel"?"Yeni kart · "+shortName(nameOf(r.odul.pid)):r.odul.odT==="parca"?"+1 parça":(r.odul.odN>1?"Rakipten ödünç · ":"Kiralık · ")+shortName(nameOf(r.odul.pid)),r.odul.odT==="temel"?"Kalıcı":(r.odul.odN||1)+" sanal maç","Takımım",ultCardH(r.odul,{act:"none",sm:1})):""}
       ${m20?(()=>{let ia=0,ib=0,xa=0,xb=0;for(const e of r.P0.ev){if(e.fx||e.lost||!e.path)continue;const sot=e.goal||!e.miss;if(e.us){if(sot)ia++;xa+=+e.q||0}else{if(sot)ib++;xb+=+e.q||0}}const f=v=>fN(Math.round(v*10)/10);return `<div class="sum ult-sum"><div><b class="num">%${R0.st.pos}</b><small>Topla oynama</small></div><div><b class="num">${R0.st.sa} – ${R0.st.sb}</b><small>Şut (isabet ${ia}–${ib})</small></div><div><b class="num">${R0.st.ka2} – ${R0.st.kb2}</b><small>Korner</small></div><div><b class="num">${R0.st.fa} – ${R0.st.fb}</b><small>Faul</small></div><div><b class="num">${f(xa)} – ${f(xb)}</b><small>xG</small></div><div><b class="num">${r.P0.a.chem} – ${r.P0.b.chem}</b><small>Kimya</small></div></div>`})():`<div class="sum ult-sum"><div><b class="num">%${R0.st.pos}</b><small>Topla oynama</small></div><div><b class="num">${R0.st.sa} – ${R0.st.sb}</b><small>Şut</small></div><div><b class="num">${R0.st.ka2} – ${R0.st.kb2}</b><small>Korner</small></div><div><b class="num">${R0.st.fa} – ${R0.st.fb}</b><small>Faul</small></div><div><b class="num">${R0.st.ka}</b><small>Kimya pası</small></div><div><b class="num">${r.P0.a.chem} – ${r.P0.b.chem}</b><small>Kimya</small></div></div>`}
       ${r.uy?`<p class="ult-n">Bu maçın tekrarı artık birebir oluşturulamıyor; skor kayıttaki gibidir.</p>`:R0.gl.length?`<section class="card ulsec"><h3>Goller</h3><div class="ulr-l">${R0.gl.map(g=>`<div class="ulr${g.us?" me":""}"><b class="num">${ultD(g.dk)}'</b>${avatar(P(g.s)||{id:g.s,name:"?"},"sm")}<span>${esc(shortName(nameOf(g.s)))}${g.t==="pen"?` <small>· penaltı</small>`:g.a?` <small>· ${esc(shortName(nameOf(g.a)))}</small>`:g.t&&ULT_KN[g.t]?` <small>· ${ULT_KN[g.t].toLowerCase()}</small>`:""}</span><em>${g.us?esc(r.un||"Sen"):esc(on)}</em></div>`).join("")}</div></section>`:""}
