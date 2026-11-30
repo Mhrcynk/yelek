@@ -56,7 +56,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   const click=async(pg,sel)=>{const n=await pg.locator(sel).first();await n.click();await pg.waitForTimeout(350)};
   const ok=(c,m)=>{if(!c)fails.push(m)};
   const sheetOpen=pg=>pg.evaluate(()=>!!document.querySelector("#modal .sheet"));
-  const T=async(name,fn)=>{try{await fn()}catch(e){fails.push(name+": "+e.message.split("\n")[0])}};
+  const T=async(name,fn)=>{try{await fn()}catch(e){fails.push(name+": "+e.message.split("\n").slice(0,14).join(" / "))}};
 
   // --- yönetici, kurulu takım ---
   const pg=await page(DB1);await login(pg,OWNER,"yonetici");
@@ -163,6 +163,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   const pu=await page(DB1);
   await E(pu,`S.session={access_token:'x',user:{id:'u'}};S.mem={status:'onayli',player_id:S.players[4].id};S.me=S.players[4].id;ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};const st=ultSt();st.tab='kulup';st.ks='bugun';if(!(st.kulup||[]).length)st.kulup=['x'];render(true)`);
+  await T("Ter Yenilikler",async()=>{await pu.waitForTimeout(700);ok(await pu.locator(".ulyeni").count()===1,"Yenilikler açılmadı");await click(pu,'.ulyeni [data-act="close"]');ok(await E(pu,"!!ultSt().ter&&ultSt().ter.yeni===0"),"Yenilikler tekrar açılacak");
+    ok(await pu.locator(".ulter").count()===1,"Ter sayacı yok");await click(pu,".ulter");ok(await E(pu,"S.sheet&&S.sheet.v")==="ter","Ter penceresi açılmadı");await click(pu,'.sheet [data-act="close"]');
+    await E(pu,"ultSt().ter.bak=1000;render(true)");await click(pu,'#navIn [data-v="transfer"]');ok(await E(pu,"ultAna()")==="transfer","Transfer açılmadı");
+    await click(pu,'[data-act="ultTerAl"][data-v="2"]');ok(await E(pu,"ultSt().ter.bak")===600,"paket Ter düşmedi");ok(await E(pu,"S.sheet&&S.sheet.v")==="pack","paket açılmadı");await E(pu,"S.sheet=null;render(true)");
+    await click(pu,'[data-act="ultTrf"][data-v="sat"]');ok(await E(pu,"ultSt().trf")==="sat","Sat sekmesi açılmadı")});
   await T("Ultimate üç sekme",async()=>{await pu.waitForTimeout(400);
     const labels=await pu.evaluate(()=>[...document.querySelectorAll("#navIn button")].map(b=>b.innerText.replace(/\s+/g," ").trim()));
     ok(labels.includes("Bugün")&&labels.includes("Takımım")&&labels.includes("Rekabet"),"üç sekme yok: "+labels.join("|"));
