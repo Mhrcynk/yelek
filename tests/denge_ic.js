@@ -49,5 +49,5 @@
   const v=ultMvOku(kayit),P2=__P(A,B,seed,v),R2=ultResult(P2);
   const et=ultMvOku({ga:R.ga,gb:R.gb}),P3=__P(A,B,seed,et);
   let fark=false;for(let i=0;i<80&&!fark;i++){const a=obj(ultAuto(ids[i%ids.length],"2-2-2")),b=obj(ultAuto(ids[(i+4)%ids.length],"2-2-2"));if(iz(__P(a,b,"k"+i,16))!==iz(__P(a,b,"k"+i,17)))fark=true}
-  out.push({ad:"Eski kayıt aynı tekrar",v:R2.ga+"-"+R2.gb+" motor "+v+(fark?" · 17 ayrı":" · 17 aynı"),ok:v===16&&iz(P2)===iz(P)&&R2.ga===R.ga&&R2.gb===R.gb&&et===1&&iz(P3)===iz(__P(A,B,seed,1))&&ultMvYeni("2026-11-29")===16&&ultMvYeni("2026-11-30")===17&&fark})}
+  out.push({ad:"Eski kayıt aynı tekrar",v:R2.ga+"-"+R2.gb+" motor "+v+(fark?" · 17 ayrı":" · 17 aynı"),ok:v===16&&iz(P2)===iz(P)&&R2.ga===R.ga&&R2.gb===R.gb&&et===1&&iz(P3)===iz(__P(A,B,seed,1))&&ultMvYeni()===ULT_MV&&typeof ULT_KESIM==="undefined"&&fark})}
  return JSON.stringify(out)})()
