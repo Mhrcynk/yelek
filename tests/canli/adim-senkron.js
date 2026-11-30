@@ -15,5 +15,12 @@ module.exports=async({pg,E,W})=>{
  await W("FS.evs.length>0",20000);await pg.waitForTimeout(500);
  console.log("GECIKME (dk)",JSON.stringify(lag.filter(x=>x!=null).filter((x,i)=>i%6===0)));console.log("SENKRON",ctl,"tıklanan dk",dk0,await E(`(()=>{const e=FS.evs[0],p=e.p,LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);LA.m20in=p.m20.a;LB.m20in=p.m20.b;const R=ultResult(ultPlan(LA,LB,ultCmSeed("ch",e.k),p.v));
    const r=ULT.run,ev=r.P0.ev.filter(x=>x.fx==="tak"||x.fx==="deg").map(x=>(x.us?"ben":"rakip")+":"+x.fx+(x.t?"-"+x.t:"")+"@"+x.dk);
-   return JSON.stringify({karar:${karar},geriSarma:r.cm.geri||0,v:p.v,m20:p.m20,girdi:FS.gir.length,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],hamle:ev,sonuc:!document.getElementById("ulFin").hidden})})()`));
+   const SV=Motor20.skorHesap({kind:"ch",k:e.k,a:FS.row.a,b:FS.row.b,ka:FS.row.ka,kb:FS.row.kb,gi:FS.row.gi,tuz:null},TID);return JSON.stringify({sunucu:[SV.ga,SV.gb],m:!!(p.ka.m&&p.kb.m),karar:${karar},geriSarma:r.cm.geri||0,v:p.v,m20:p.m20,girdi:FS.gir.length,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:[r.sk.a,r.sk.b],hamle:ev,sonuc:!document.getElementById("ulFin").hidden})})()`));
+ // 40 rastgele senaryo: sunucunun skor hesabı (Motor20.skorHesap) = uygulamanın kayıt hesabı (ultCmPay); Kupa/Süper Kupa beraberlikte penaltı dahil
+ console.log("SUNUCU-SKOR",await E(`(()=>{const R=FS.row,K=["ch","lig","kp","sk"],T=["dengeli","hucum","savunma","kontra","pres"];let es=0,fark=[],pen=0;
+   for(let i=0;i<40;i++){const kind=K[i%4],k=kind==="kp"?"kp|2026-11|1|"+i:kind==="sk"?"sk|"+(100+i):"x|"+i,gi=[];
+     if(i%3)gi.push({s:"a",tip:"tak",t:T[i%5],dk:3+i%30,h:1});if(i%2)gi.push({s:"b",tip:"tak",t:T[(i+2)%5],dk:5+i%25,h:1});if(i%5===0)gi.push({s:"a",tip:"ai",dk:30});
+     const D={kind,k,a:R.a,b:R.b,ka:i%2?R.ka:R.kb,kb:i%2?R.kb:R.ka,gi,mv:20,tuz:i%4?"t"+i:null},S1=Motor20.skorHesap(D,TID),P=ultCmPay(D);
+     const ok=S1.ga===P.ga&&S1.gb===P.gb&&(kind==="ch"||kind==="lig"||(S1.w===P.w&&(S1.pa??null)===(P.pa??null)&&(S1.pb??null)===(P.pb??null)));if(S1.pa!=null)pen++;if(ok)es++;else fark.push({i,kind,s:[S1.ga,S1.gb,S1.w,S1.pa,S1.pb],u:[P.ga,P.gb,P.w,P.pa,P.pb]})}
+   return JSON.stringify({esit:es,toplam:40,penalti:pen,fark})})()`));
 };

@@ -280,6 +280,29 @@ function createMatch(opt){
   const played={ev,frames:null,hash:(hsh>>>0),istat,v:MV,en:{a:enS[0],b:enS[1],g:{a:enG[0],b:enG[1]}}};
   return {play(){return played},events(){return ev},hash(){return hsh>>>0},istat(){return istat}};
 }
-root.Motor20={createMatch,MV,isqrt,YEN,TK,K};
+// kayıtlı kadrodan (sunucudaki ka/kb) motor takımı. Uygulama ve sunucudaki skor hesabı (Edge Function ult-skor) aynı fonksiyonu kullanır.
+// sn: {c:[7 kart {pid,r,a,y}], x:{s,ch}, t, pen, pl, yd:[{pid,r,a,rl,y}], m:{r:[7 mevki], l:[7 mevki listesi], u:{taktik:uyum}}}
+function snapTakim(sn){sn=sn||{};const c=(Array.isArray(sn.c)?sn.c:[]).slice(0,7);while(c.length<7)c.push(null);const m=sn.m||{},x=sn.x||{},R=Math.round;
+  const aa=q=>Array.isArray(q.a)&&q.a.length>=5?q.a.map(v=>R(+v||0)):null;
+  return {str:R((isFinite(+x.s)&&x.s!=null?+x.s:70)*10),tac:sn.t||"dengeli",pen:R((+sn.pen||0)*10),kr:null,ht:null,pl:sn.pl&&typeof sn.pl==="object"?sn.pl:null,uy:m.u&&typeof m.u==="object"?m.u:{},
+    oy:c.map((q,j)=>{const rol=(Array.isArray(m.r)&&m.r[j])||"OS",rl=Array.isArray(m.l)&&Array.isArray(m.l[j])&&m.l[j].length?m.l[j]:[rol];
+      return {pid:q&&q.pid||"",r:R((q&&q.r)||70),a:q?aa(q):null,rol,rl,yer:q&&(q.y==="joker"||rl.indexOf(rol)>=0)?1:0,k:(Array.isArray(x.ch)?x.ch[j]:0)|0,y:q&&q.y||"",cap:0}}),
+    yd:(Array.isArray(sn.yd)?sn.yd:[]).slice(0,3).filter(q=>q&&q.pid).map(q=>{const rl=Array.isArray(q.rl)&&q.rl.length?q.rl:["OS"];return {pid:q.pid,r:R(q.r||70),a:aa(q),rol:rl[0],rl,y:q.y||""}})}}
+// penaltı serisi (Kupa ve Süper Kupa'da beraberlik): uygulamadaki ultPenSeri ile aynı hesap (aynı tohum, aynı sayı üreteci)
+function penSeri(tohum,ka,kb){let a=7;for(const ch of String(tohum)+"pen")a=(a*31+ch.charCodeAt(0))|0;
+  const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const kl=sn=>{const c=sn&&Array.isArray(sn.c)?sn.c[0]:null;return c&&typeof c==="object"&&c.r||72},pu=sn=>(sn&&Array.isArray(sn.c)?sn.c:[]).some(c=>c&&c.y==="penalti")?.08:0;
+  const klA=kl(ka),klB=kl(kb),pa=Math.min(.94,Math.max(.55,.76-(klB-72)*.012)+pu(ka)),pb=Math.min(.94,Math.max(.55,.76-(klA-72)*.012)+pu(kb));
+  let A=0,B=0,i=0,n=0;for(;i<5;i++){const x=R()<pa;if(x)A++;if(A>B+(5-i)||B>A+(4-i)){n++;break}const y=R()<pb;if(y)B++;n++;if(A>B+(4-i)||B>A+(4-i))break}
+  while(A===B&&n<20){const x=R()<pa,y=R()<pb;if(x)A++;if(y)B++;n++}if(A===B)A++;return{a:A,b:B}}
+// sunucudaki senkron maçın skoru: kayıtlı kadrolar (ka, kb), girdi günlüğü (gi), tohum tuzu. D: ult_cm_durum cevabı; tid: takım numarası
+function skorHesap(D,tid){const gi=Array.isArray(D.gi)?D.gi:[],f=s=>gi.filter(x=>x&&x.s===s).map(x=>{const y=Object.assign({},x);delete y.s;y.side=s;return y});
+  const A=snapTakim(D.ka),B=snapTakim(D.kb);A.in=f("a");B.in=f("b");const kind=D.kind,k=D.k;
+  const seed=(kind==="sk"?String(tid)+k:String(tid)+kind+k)+(D.tuz?String(D.tuz):"");const m=createMatch({a:A,b:B,seed,lite:1}).play();
+  let ga=0,gb=0;for(const e of m.ev)if(!e.fx&&e.goal){if(e.us)ga++;else gb++}
+  const o={ga,gb,hash:m.hash,v:MV};
+  if(kind==="kp"||kind==="sk"){if(ga===gb){const pn=penSeri(String(tid)+k,D.ka,D.kb);o.pa=pn.a;o.pb=pn.b;o.w=pn.a>pn.b?D.a:D.b}else o.w=ga>gb?D.a:D.b}
+  return o}
+root.Motor20={createMatch,MV,isqrt,YEN,TK,K,snapTakim,penSeri,skorHesap};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.Motor20;
 })(typeof globalThis!=="undefined"?globalThis:this);

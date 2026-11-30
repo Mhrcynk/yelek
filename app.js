@@ -4974,7 +4974,7 @@ function ultPlOk(pl){if(!pl||typeof pl!=="object")return null;const o={};for(con
 // yeni kayıtlarda özellikler ve güç/kimya da saklanır (maç motoru 2)
 // maç kaydı alınırken kendi kadronda boş yer varsa en uygun kartla doldurulur: hiçbir maç 7'den az kişiyle oynanmaz
 function ultSnap(L){if(L&&L.usta&&Array.from(L).some(id=>!id||!ultCard(id))){const st=ultSt();let deg=0;for(let i=0;i<7;i++)if(!st.kadro[i]||!ultCard(st.kadro[i])){const id=ultDoldur(i);if(id){st.kadro[i]=id;deg=1}}if(deg){ultSave();const M=ultMy();M.pen=L.pen;M.kur=L.kur;if(L.x)M.x=L.x;L=M}}return ultSnapA(ultSnapH(L))}
-function ultFromSnap(sn){const L=(sn&&sn.c||[]).map(c=>c||null);while(L.length<7)L.push(null);L.f=sn&&sn.f||"2-2-2";L.t=sn&&sn.t||"dengeli";if(sn&&sn.pen)L.pen=sn.pen;if(sn&&sn.kur)L.kur=sn.kur;if(sn&&sn.x)L.x=sn.x;if(sn&&sn.pl)L.pl=sn.pl;if(sn&&Array.isArray(sn.yd))L.yd=sn.yd;return L}
+function ultFromSnap(sn){const L=(sn&&sn.c||[]).map(c=>c||null);while(L.length<7)L.push(null);L.f=sn&&sn.f||"2-2-2";L.t=sn&&sn.t||"dengeli";if(sn&&sn.pen)L.pen=sn.pen;if(sn&&sn.kur)L.kur=sn.kur;if(sn&&sn.x)L.x=sn.x;if(sn&&sn.pl)L.pl=sn.pl;if(sn&&Array.isArray(sn.yd))L.yd=sn.yd;if(sn&&sn.m)L.m=sn.m;return L}
 function ultCakisma(L,ex){let o=L;for(const pid of ex)o=ultRakipSiz(o,pid);return o}
 const ultSnapPids=sn=>new Set((sn&&sn.c||[]).filter(Boolean).map(c=>c.pid));
 function ultFlip(P0){const o={ev:P0.ev.map(e=>{const x={...e,us:!e.us,from:e.from?[e.from[0],100-e.from[1]]:e.from};if(e.ms)x.ms={a:e.ms.b,b:e.ms.a};return x}),a:P0.b,b:P0.a,A:P0.B,B:P0.A};if(P0.v)o.v=P0.v;if(P0.en)o.en={a:P0.en.b,b:P0.en.a,g:P0.en.g?{a:P0.en.g.b,b:P0.en.g.a}:undefined};if(P0.m20a){o.m20a=P0.m20b;o.m20b=P0.m20a;o.m20seed=P0.m20seed;o.hash=P0.hash;o.istat=P0.istat}return o}
@@ -5474,7 +5474,7 @@ const ultCmKr=D=>{const f=s=>D.r2?ultCmKrS(D,s):D.r1&&D.c1&&D.c1[s]!=null?[D.c1[
 // açılan kararları kadrolara işler; karar aşaması: 1 devre arası bekleniyor, 2 yetmişinci dakika bekleniyor, 3 kararlar kapandı
 function ultCmKrUy(c){const D=c.D;for(const s of["a","b"]){const L=s==="a"?c.A:c.B,kr=ultCmKrS(D,s);if(kr)L.kr=kr;else delete L.kr}c.as=D.r2?3:D.r1?2:1}
 function ultCmM20(D,mv){if(!(mv>=20)||!Array.isArray(D.gi))return null;const f=s=>D.gi.filter(x=>x&&x.s===s).map(x=>{const y={...x};delete y.s;return y});return{a:f("a"),b:f("b")}}
-function ultCmPay(D){const kr=ultCmKr(D),d={a:D.a,b:D.b},mv0=Math.min(D.mv!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni(),ULT_MV);if(D.kind==="kp")return ultKpPay(D.k,d,D.ka,D.kb,0,null,kr,mv0,ultCmM20(D,mv0));
+function ultCmPay(D){const kr=ultCmKr(D),d={a:D.a,b:D.b},mv0=Math.min(D.mv!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni(),ULT_MV);if(D.kind==="kp")return ultKpPay(D.k,d,D.ka,D.kb,0,null,kr,mv0,ultCmM20(D,mv0),ultCmSeed(D.kind,D.k,D.tuz));
   const ka=ultSnapA(D.ka),kb=ultSnapA(D.kb),LA=ultFromSnap(ka),LB=ultFromSnap(kb);if(kr&&kr.a)LA.kr=kr.a;if(kr&&kr.b)LB.kr=kr.b;
   const mv=mv0,m20=ultCmM20(D,mv);if(m20){LA.m20in=m20.a;LB.m20in=m20.b}const R0=ultResult(ultPlan(LA,LB,ultCmSeed(D.kind,D.k,D.tuz),mv)),pay={h:D.a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:mv,motor_v:mv};if(kr)pay.kr=kr;if(m20)pay.m20=m20;
   if(D.kind==="sk"){delete pay.dv;pay.aw=D.b;let w=R0.ga>R0.gb?D.a:R0.ga<R0.gb?D.b:null;if(!w){const pn=ultPenSeri(D.k,{p:pay},D.a);pay.pa=pn.a;pay.pb=pn.b;w=pn.a>pn.b?D.a:D.b}pay.w=w}
@@ -6042,6 +6042,9 @@ function ultSnapA(sn){if(!sn||!sn.c)return sn;const gL=ultEgilim("g"),aL=ultEgil
   if(!o.x){const x=ultLine(ultFromSnap(sn));o.x={s:Math.round(x.str*100)/100,ch:x.ch}}
   // bağlar o anki hâliyle: 7×7 rakam (0 yok, 1 bağ, 2 güçlü bağ)
   if(!o.x.bg){let g="";for(let i=0;i<7;i++)for(let j=0;j<7;j++){const A=o.c[i],B=o.c[j];g+=A&&B&&i!==j?String(ultBag(A.pid,B.pid)||0):"0"}o.x={...o.x,bg:g}}
+  // motor için mevkiler ve taktik uyumu o anki hâliyle: sunucu skoru bu kayıttan hesaplar (Motor20.snapTakim)
+  if(!o.m){try{const L0=ultFromSnap(o),line=ultLineX(L0),u={};for(const t of Object.keys(ULT_TK)){const x=ultTkUyum(line,t);u[t]=x&&x.k>0?1:x&&x.k<0?-1:0}
+    o.m={r:(line.sl||[]).slice(0,7).map(s=>(s&&s[0])||"OS"),l:o.c.slice(0,7).map(c=>c&&c.pid?ultRoles(c.pid):null),u}}catch(_){}}
   return o}
 function ultLineX(L){const x=ultLine(L);if(L.x&&isFinite(L.x.s)&&Array.isArray(L.x.ch)){x.str=L.x.s;x.ch=L.x.ch;x.chem=L.x.ch.reduce((a,b)=>a+(+b||0),0)}if(L.x&&typeof L.x.bg==="string"&&L.x.bg.length===49)x.bg=L.x.bg;return x}
 // taktik: tek başına hiçbiri üstün değil; döngü: Kontra > Hücum > Savunma > Pres > Kontra
@@ -6330,7 +6333,8 @@ function ultEn(P0,k,j,dk){const E=P0&&P0.en&&P0.en[k];if(!E||!E[j])return null;c
 // Kesim, takvim değil: maç kurulurken yüklü istemci (ya da aynı hesabı yapan Edge Function) motor_v yazar. Tekrar o numarayı oynatır. Etiket yoksa motor 1; eski skor kaymaz.
 function ultMvOku(p){const raw=p&&(p.motor_v!=null&&p.motor_v!==""?p.motor_v:(p.v!=null&&p.v!==""?p.v:null));if(raw==null)return 1;const n=+raw;return n>0?n:1}
 function ultMvYeni(){return ULT_MV}
-function ultM20Takim(L,line){const yd=(L.yd||[]).slice(0,3).map(id=>{const c=typeof id==="string"?ultCard(id):id;if(!c)return null;const rl=(typeof ultRoles==="function"?ultRoles(c.pid):null)||["OS"];return {pid:c.pid,r:Math.round(c.r||70),a:ultAt(c).map(v=>Math.round(v)),rol:rl[0]||"OS",rl,y:c.y||""}}).filter(Boolean);
+function ultM20Takim(L,line){if(L.m&&L.x&&typeof Motor20!=="undefined"&&Motor20.snapTakim){const T=Motor20.snapTakim({c:Array.from(L),x:L.x,t:L.t,pen:L.pen,pl:L.pl,yd:L.yd,m:L.m});T.kr=Array.isArray(L.kr)?L.kr:null;T.ht=L.ht||null;return T}
+  const yd=(L.yd||[]).slice(0,3).map(id=>{const c=typeof id==="string"?ultCard(id):id;if(!c)return null;const rl=(typeof ultRoles==="function"?ultRoles(c.pid):null)||["OS"];return {pid:c.pid,r:Math.round(c.r||70),a:ultAt(c).map(v=>Math.round(v)),rol:rl[0]||"OS",rl,y:c.y||""}}).filter(Boolean);
   const uy={};if(typeof ultTkUyum==="function")for(const t of Object.keys(ULT_TK)){try{const u=ultTkUyum(line,t);uy[t]=u&&u.k>0?1:u&&u.k<0?-1:0}catch(_){}}
   return {str:Math.round((line.str||70)*10),tac:line.t||L.t||"dengeli",pen:Math.round((L.pen||0)*10),kr:Array.isArray(L.kr)?L.kr:null,ht:L.ht||null,pl:L.pl||null,uy,
     oy:(line.cs||[]).slice(0,7).map((c,j)=>{const rol=(line.sl&&line.sl[j]&&line.sl[j][0])||"OS",rl=c&&c.pid&&typeof ultRoles==="function"?ultRoles(c.pid):[rol];return {pid:c&&c.pid||"",r:Math.round((c&&c.r)||70),a:c?ultAt(c).map(v=>Math.round(v)):null,rol,rl,yer:c&&(c.y==="joker"||rl.includes(rol))?1:0,k:(line.ch&&line.ch[j])|0,y:c&&c.y||"",cap:L.cap===j?1:0}}),yd}}
@@ -6427,7 +6431,7 @@ function ultKpBen(K){const me=myPid();if(!K||!K.players.includes(me))return null
   for(let r=1;r<=4;r++){const c=ultKpCift(K,r,s),k=ultKpKey(K.id,r,s);if(!c.ok){Y.push({r,s,k,bek:1,c});break}const op=c.a===me?c.b:c.a;if(!op){Y.push({r,s,k,bay:1});s>>=1;continue}
     const e=ultKpEv(k);if(!e||!e.p||!e.p.w){Y.push({r,s,k,op,c,su:1});break}const w=e.p.w===me;Y.push({r,s,k,op,c,e,w});if(!w)break;s>>=1}
   return Y}
-function ultKpPay(k,d,ka,kb,oto,ht,kr,mv,m20){ka=ultSnapA(ka);kb=ultSnapA(kb);const LA=ultFromSnap(ka),LB=ultFromSnap(kb),V=mv==null?ultMvYeni():mv;if(m20){LA.m20in=m20.a;LB.m20in=m20.b}if(ht&&ht.a!=null)LA.ht=ht.a;if(ht&&ht.b!=null)LB.ht=ht.b;if(kr&&Array.isArray(kr.a))LA.kr=kr.a;if(kr&&Array.isArray(kr.b))LB.kr=kr.b;const R0=ultResult(ultPlan(LA,LB,TID+"kp"+k,V)),pay={h:d.a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:V,motor_v:V};if(ht&&(ht.a!=null||ht.b!=null))pay.ht=ht;if(kr&&(kr.a||kr.b))pay.kr=kr;if(m20)pay.m20=m20;if(oto)pay.oto=1;
+function ultKpPay(k,d,ka,kb,oto,ht,kr,mv,m20,tohum){ka=ultSnapA(ka);kb=ultSnapA(kb);const LA=ultFromSnap(ka),LB=ultFromSnap(kb),V=mv==null?ultMvYeni():mv;if(m20){LA.m20in=m20.a;LB.m20in=m20.b}if(ht&&ht.a!=null)LA.ht=ht.a;if(ht&&ht.b!=null)LB.ht=ht.b;if(kr&&Array.isArray(kr.a))LA.kr=kr.a;if(kr&&Array.isArray(kr.b))LB.kr=kr.b;const R0=ultResult(ultPlan(LA,LB,tohum||TID+"kp"+k,V)),pay={h:d.a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:V,motor_v:V};if(ht&&(ht.a!=null||ht.b!=null))pay.ht=ht;if(kr&&(kr.a||kr.b))pay.kr=kr;if(m20)pay.m20=m20;if(oto)pay.oto=1;
   let w=R0.ga>R0.gb?d.a:R0.ga<R0.gb?d.b:null;if(!w){const pn=ultPenSeri(k,{p:pay},d.a);pay.pa=pn.a;pay.pb=pn.b;w=pn.a>pn.b?d.a:d.b}pay.w=w;return pay}
 const ultKpAy=()=>new Date(ultNow()+3*36e5).toISOString().slice(0,7);
 async function ultKpKur(){const K=ULT_SRV.kupa,ay=ultKpAy();if(K&&(K.id===ay||ultNow()<Date.parse(K.start)+240*36e5))return;if(ULT.kpTry===ay)return;ULT.kpTry=ay;
