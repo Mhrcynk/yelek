@@ -8,16 +8,17 @@ module.exports=async({pg,E,W,shot})=>{
   await W("!!(ULT.run&&ULT.run.P0&&ULT.run.P0.v>=20)",10000);
   await E("ULT.run.hiz=4;1");
   await W("ULT.run&&ULT.run.dk>=8",120000);
-  const once=await E(`(()=>{const r=ULT.run;window.__d1=Math.floor(r.dk)+1;window.__g1=JSON.stringify(r.P0.ev.filter(e=>e.dk<window.__d1));r.pan="tak";render(true);return document.querySelectorAll('[data-act=ult20Git][data-v=tak]:not([disabled])').length})()`);
-  await E("document.querySelector('[data-act=ult20Git][data-v=tak]:not([disabled])').click();1");await pg.waitForTimeout(400);
+  const once=await E(`(()=>{const r=ULT.run;window.__d1=Math.floor(r.dk)+1;window.__g1=JSON.stringify(r.P0.ev.filter(e=>e.dk<window.__d1));document.querySelector('[data-act=ult20Pan][data-v=tak]').click();return 1})()`);await pg.waitForTimeout(300);
+  await E("document.querySelector('[data-act=ult20T]:not(.on)').click();1");await pg.waitForTimeout(200);await E("document.querySelector('[data-act=ult20Uy]').click();1");await pg.waitForTimeout(400);
   const ayni1=await E("JSON.stringify(ULT.run.P0.ev.filter(e=>e.dk<window.__d1))===window.__g1");
   await W("ULT.run&&ULT.run.dk>=18",120000);
-  const yd=await E(`(()=>{const r=ULT.run;window.__d2=Math.floor(r.dk)+1;window.__g2=JSON.stringify(r.P0.ev.filter(e=>e.dk<window.__d2));r.pan="deg";render(true);const b=document.querySelector('[data-act=ult20Git][data-v=deg]');if(b){b.click();return 1}return 0})()`);
+  await E(`(()=>{const r=ULT.run;window.__d2=Math.floor(r.dk)+1;window.__g2=JSON.stringify(r.P0.ev.filter(e=>e.dk<window.__d2));document.querySelector('[data-act=ult20Pan][data-v=deg]').click();return 1})()`);await pg.waitForTimeout(300);
+  const yd2=await E("(()=>{const b=document.querySelector('[data-act=ult20Y]');if(!b)return 0;b.click();return 1})()");await pg.waitForTimeout(200);if(yd2){await E("document.querySelector('[data-act=ult20Uy]').click();1")}
   await pg.waitForTimeout(400);
   const ayni2=await E("JSON.stringify(ULT.run.P0.ev.filter(e=>e.dk<window.__d2))===window.__g2");
   await shot("m20-"+taraf);
   await W("ULT.run&&ULT.run.done",200000);await pg.waitForTimeout(3000);
   console.log("M20",taraf,await E(`(()=>{const r=ULT.run,e=FS.evs[0];if(!e)return "KAYIT YOK";const p=e.p,LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);if(p.m20){LA.m20in=p.m20.a;LB.m20in=p.m20.b}const R=ultResult(ultPlan(LA,LB,TID+"ch"+e.k,ultMvOku(p)));const fl=r.htSor.flip;
-    return JSON.stringify({v:p.motor_v,hamle:${once}>0,ayniGecmis1:${ayni1},degisiklik:${yd},ayniGecmis2:${ayni2},m20:p.m20,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:fl?[r.sk.b,r.sk.a]:[r.sk.a,r.sk.b],tak:r.P0.ev.filter(x=>x.fx==="tak"&&x.us).map(x=>x.dk+":"+x.t),deg:r.P0.ev.filter(x=>x.fx==="deg"&&x.us).map(x=>x.dk)})})()`));
+    return JSON.stringify({v:p.motor_v,hamle:${once}>0,ayniGecmis1:${ayni1},degisiklik:${yd2},ayniGecmis2:${ayni2},m20:p.m20,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],ekran:fl?[r.sk.b,r.sk.a]:[r.sk.a,r.sk.b],tak:r.P0.ev.filter(x=>x.fx==="tak"&&x.us).map(x=>x.dk+":"+x.t),deg:r.P0.ev.filter(x=>x.fx==="deg"&&x.us).map(x=>x.dk)})})()`));
  }
 };
