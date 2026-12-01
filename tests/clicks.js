@@ -186,7 +186,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     const o=JSON.parse(r);ok(o.son===1&&o.sure==="g","seri süreyle bitmedi: "+r);ok(o.w,"Meydan tablosu seriyi saymadı");ok(o.son2==null&&o.nx2===3,"süre dolmadan bitti: "+r)});
   await T("Büyük an",async()=>{await E(pu,`ultAnGor();S.sheet=null;ULT.anBu=0;ultAn({id:'tMk',k:'mk',b:1,ic:'kupa',ey:'x',t:'Meydan Kralı oldun',od:[['ter','+150 Ter','']],git:'kulup~bugun'});ultAn({id:'tSv',k:'sv',b:0,ic:'grafik',t:'Seviye 4',od:[]});render(true)`);await pu.waitForTimeout(500);
     ok(await E(pu,"S.sheet&&S.sheet.v")==="an","büyük an açılmadı");ok(await pu.locator(".ulan h2").innerText()==="Meydan Kralı oldun","başlık yanlış: "+await pu.locator(".ulan h2").innerText()+" "+await E(pu,"JSON.stringify(ultAnYeni().map(a=>a.k+a.b))"));await click(pu,'.ulan [data-act="ultAnGit"]');
-    ok(await E(pu,"!S.sheet&&ultSt().tab==='kulup'"),"ödüle gitmedi");ok(await pu.locator(".ulsy2").count()===1,"Sen yokken yok");await click(pu,'.ulsy2 [data-act="ultAnTamam"]');ok(await pu.locator(".ulsy2").count()===0,"Sen yokken kapanmadı");
+    ok(await E(pu,"!S.sheet&&ultSt().tab==='kulup'"),"ödüle gitmedi");ok(await pu.locator(".ulsy2").count()===1,"Gelen kutusu yok");await click(pu,'.ulsy2 [data-act="ultAnTamam"]');ok(await E(pu,"ultAnYeni().length")===0,"okundu işaretlenmedi");
     await E(pu,"S.sheet=null;render(true)");ok(await E(pu,"ultPop()")===false,"ikinci büyük an açıldı")});
   await T("Ultimate üç sekme",async()=>{await pu.waitForTimeout(400);
     const labels=await pu.evaluate(()=>[...document.querySelectorAll("#navIn button")].map(b=>b.innerText.replace(/\s+/g," ").trim()));
