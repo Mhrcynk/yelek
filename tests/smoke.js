@@ -55,7 +55,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
     location.hash="#lig/x";await new Promise(r=>setTimeout(r,1200));const cur=document.querySelector('.nav [aria-current="page"]');return document.querySelector("#modal .sheet")?"pencere kapanmadı":cur&&cur.dataset.tab==="lig"?"":"yönlenme sonrası sekme "+(cur&&cur.dataset.tab)});
   if(rg)fails.push("yönlenme: "+rg);
   const un=await pg.evaluate(()=>{window.__E(`S.session={access_token:'x',user:{id:'u'}};S.mem={status:'onayli',player_id:S.players[0].id};S.me=S.players[0].id;ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};const st=ultSt();st.tab='bugun';if(!(st.kulup||[]).length)st.kulup=['x'];render(true)`);return {t:document.body.innerText,a:window.__E("ultAna()"),b:document.querySelector('[data-act="ultBilgi"][data-v="kulup"]')?'i':''}});
-  if(!/Bugün/.test(un.t)||!/Takımım/.test(un.t)||!/Maçlar/.test(un.t))fails.push("üç sekme yok");
+  if(!/Bugün/.test(un.t)||!/Takım/.test(un.t)||!/Maçlar/.test(un.t))fails.push("üç sekme yok");
   if(un.a!=="bugun"||un.b!=="i")fails.push("Bugün sekmesi açılmadı");
   if(errs.length)fails.push("JS hatası: "+errs.join(" | "));
   await b.close();srv.close();

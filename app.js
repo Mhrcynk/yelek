@@ -920,12 +920,12 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 // oyuna girince alt bar o oyunun bölümlerine dönüşür; ilk düğme "Çık" uygulamaya geri götürür
 const GI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const GNI={x:GI('<path d="M15 6l-6 6 6 6"/>'),trf:GI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'),ev:GI('<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>'),kart:GI('<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 8h6M9 16h6"/>'),forma:GI('<path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>'),top:GI('<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>'),sira:GI('<path d="M8 21V11M12 21V5M16 21v-7"/>'),kupa:GI('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/>'),kilic:GI('<path d="M5 19L19 5M15 5h4v4M9 19H5v-4"/>'),ret:GI('<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>'),ev2:GI('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/>')};
-GNI.pazar=GI('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>');GNI.menu=GI('<path d="M4 7h16M4 12h16M4 17h16"/>');
+GNI.pazar=GI('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>');GNI.menu=GI('<path d="M4 7h16M4 12h16M4 17h16"/>');GNI.kulup=GI('<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/>');
 // oyunlarda bekleyen iş: başlığın altında tek şerit (sekme sayıları alt bara taşınamadığı için)
 const gStrip=(t,act,v,b)=>`<button class="gstrip dvst" data-act="${act}" data-v="${esc(v||"")}"><b>${esc(t)}</b><em>${b} ›</em></button>`;
 function gameNav(){if(S.tab==="iddia"&&!S.fol&&!tahminYok()){const on=S.f.bt||"oyna";return{k:"t",on,L:[["tab","","Çık",GNI.x,' data-tab="mac"'],["tog1","oyna","Oyna",GNI.top,' data-k="bt"'],["tog1","kupon","Benim",GNI.kart,' data-k="bt"'],["tog1","herkes","Arkadaşlar",GNI.ev2,' data-k="bt"'],["tog1","sira","Sıralama",GNI.sira,' data-k="bt"']]}}
   if(S.tab!=="oyun"||!S.pg)return null;const t=S.pg.type,X=["pgBack","","Çık",GNI.x];
-  if(t==="ult"&&ultOn()){const on=ultAna();return{k:"u4",on,L:[X,["ultTab","bugun","Bugün",GNI.ev],["ultTab","takim","Takımım",GNI.forma],["ultTab","rekabet","Maçlar",GNI.top],["ultTab","transfer","Pazar",GNI.pazar],["ultMenu","menu","Menü",GNI.menu]]}}
+  if(t==="ult"&&ultOn()){const on=ultAna();return{k:"u4",on,L:[X,["ultTab","bugun","Bugün",GNI.ev],["ultTab","takim","Takım",GNI.forma],["ultTab","rekabet","Maçlar",GNI.top],["ultTab","transfer","Pazar",GNI.pazar],["ultTab","klp","Kulüp",GNI.kulup]]}}
   if(t==="fz"){const on=["sira","cup"].includes(S.pg.tab)?S.pg.tab:"kadro";return{k:"f"+(FZ.cup?1:0),on,L:[X,["fzTab","kadro","Kadro",GNI.forma],["fzTab","sira","Sıralama",GNI.sira]].concat(FZ.cup?[["fzTab","cup","Turnuva",GNI.kupa]]:[])}}
   if(t==="duello"){const on=S.pg.rtab||"duel";return{k:"d",on,L:[X,["duTab","","Düellolar",GNI.kilic],["duTab","red","Reddedilen",GNI.ret],["duTab","sira","Sıralama",GNI.sira]].map(r=>r[1]===""&&r[0]==="duTab"?[r[0],"",r[2],r[3]]:r)}}
   return null}
@@ -7062,8 +7062,8 @@ function ultKart(){if(!ultOn()||!myPid())return"";ultLoad();if(!ULT_SRV.ok)retur
   const dvB=lg.key&&ULT_SRV.dv&&ULT_SRV.dv[lg.key];const pill=dvB&&dvB.b===myPid()&&!dvB.accepted_at&&lg.can?"Lig maçı davetin var":chIn?"Sana meydan okundu":pk.yeni.length?pk.yeni.length+" paket hazır":lg.nx&&lg.can?"Lig maçı seni bekliyor":td<3?(3-td)+" meydan okuma hakkın var":"Kadronu güçlendir";
   const bt=pk.yeni.length?"Paketi aç":lg.nx&&lg.can?"Maça çık":"Ultimate'i aç";
   return th2Kart("thU",`<span class="ulk-i">ULT</span>`,"Yelek Ultimate",pill,[["Kulübün",ultGrp(ultCards().filter(c=>ultIzin(c,myPid()))).length+" kart"],["Lig sıran",(lg.rows.findIndex(r=>r.id===myPid())+1||"–")+"."]],`<button class="thk-c" data-act="ultGo">${bt}</button>`)}
-const ULT_TABS=[["bugun","Bugün"],["takim","Takımım"],["rekabet","Maçlar"],["transfer","Pazar"]];
-function ultAna(t){const x=t==null?ultSt().tab:t;if(x==="klp")return "menu";if(x==="takim"||x==="kart"||x==="album"||x==="kadro")return "takim";if(x==="mac"||x==="rekabet")return "rekabet";if(x==="transfer")return "transfer";return "bugun"}
+const ULT_TABS=[["bugun","Bugün"],["takim","Takım"],["rekabet","Maçlar"],["transfer","Pazar"],["klp","Kulüp"]];
+function ultAna(t){const x=t==null?ultSt().tab:t;if(x==="klp")return "klp";if(x==="takim"||x==="kart"||x==="album"||x==="kadro")return "takim";if(x==="mac"||x==="rekabet")return "rekabet";if(x==="transfer")return "transfer";return "bugun"}
 function ultIpucu(k,metin){const st=ultSt();st.ip=st.ip||{};if(st.ip[k])return "";return `<p class="ult-n">${esc(metin)} <button class="lnk" data-act="ultIpucu" data-v="${k}">Anladım</button></p>`}
 function ultOdulKart(ne,zaman,nereye,kart){if(!ne)return "";return `<section class="card ulsec ulodul${kart?" ulodul-an":""}"><div class="ulsec-h"><h3>Ödül</h3>${zaman?`<span class="ulplan-s">${esc(zaman)}</span>`:""}</div><div class="ulodul-r">${kart||""}<div><p class="ulgh-s"><b>${esc(ne)}</b></p>${nereye?`<p class="ulgh-s">${esc(nereye)}</p>`:""}</div></div></section>`}
 function ultSonOd(ne,zaman,nereye){if(ne)ULT.sonOd={ne,zaman:zaman||"Hemen",nereye:nereye||"Bugün"}}
@@ -7072,16 +7072,16 @@ function sheetUltPg(){if(!ultOn()||!myPid())return"";ultLoad();if(!ULT_SRV.ok){c
   const X=`<button class="oda-bk" data-act="pgBack" aria-label="Geri">${PG_BK}</button>`;
   const nn=ultNotes().length;const hd=`<header class="bjh gph gph-ult">${X}<h1>Yelek <span lang="en">Ultimate</span></h1><button class="bj-b" data-act="ultNotes" aria-label="Bildirimler${nn?`, ${nn} yeni`:""}">${GM_BELL}${nn?`<b class="num">${nn>9?"9+":nn}</b>`:""}</button><button class="bj-i ulay-b" data-act="ultAyar" aria-label="Ayarlar${ultAyarEksik()?", eksik var":""}">${GM_AYAR}${ultAyarEksik()?`<i aria-hidden="true"></i>`:""}</button>${(()=>{const t=ultTerSt(),sy=ultSy(),lv=Math.min(20,sy.lv),pc=lv>=20?100:Math.round((sy.xp%ULT_SY_XP)/ULT_SY_XP*100);return `<button class="bjh-v ulter" data-act="ultTerAc" aria-label="${fTer(t.bak)} Ter, seviye ${lv}, Ter penceresini aç">${ULT_TER_IC(22)}<span><b class="num">${fTer(t.bak)}</b><small>Ter · Sv ${lv}</small><i><em style="width:${pc}%"></em></i></span></button>`})()}</header>${ultTerBantH()}
     <div class="mzseg gtabs" role="tablist">${ULT_TABS.map(([v,l])=>`<button role="tab" data-act="ultTab" data-nav="1" data-v="${v}" class="${ana===v?"on":""}" aria-selected="${ana===v}">${l}</button>`).join("")}</div>${ultDonH()}`;
-  const kartta=tab==="kart"||tab==="album";const takimBar=(()=>{const kf=["kulub","album","canli","gelisim"].includes(st.kf)?st.kf:"kulub",on=kartta?(tab!=="album"&&kf==="gelisim"?"gelisim":"kulub"):"kadro",gWk=isoWeek(new Date()),gN=!ultEvos().length&&ultEvoHak()>0&&st.gorG!==gWk,cN=(V=>V&&V.acik&&V.E.some(e=>e.pid!==myPid()))(ultOlayVit())||ultRvYeni();return `<div class="ulso ulso-3 ulmt" role="tablist" aria-label="Takımım">${[["kadro","Kadro"],["kulub","Kartlar"],["gelisim","Gelişim"]].map(([v,l])=>`<button role="tab" class="${on===v?"on":""}" aria-selected="${on===v}" ${v==="kadro"?'data-act="ultTab" data-v="takim"':`data-act="ultKf" data-v="${v}"`}>${l}${v==="gelisim"&&gN?`<i class="ulmt-n" aria-label="Gelişim hakkın var">1</i>`:v==="kulub"&&cN?`<i class="ulmt-n" aria-label="Olay kartı seçebilirsin">1</i>`:""}</button>`).join("")}</div>`})();
-  const ic=ana==="takim"?(takimBar+(tab==="kart"||tab==="album"?ultKartlar():ultKadro())):ana==="rekabet"?ultMacTab():ana==="transfer"?ultTransfer():ana==="menu"?ultKulup("klp"):ultKulup();
+  const kartta=tab==="kart"||tab==="album";const takimBar=(()=>{const kf=["kulub","canli","gelisim"].includes(st.kf)?st.kf:"kulub",on=kartta?kf:"kadro",gWk=isoWeek(new Date()),gN=!ultEvos().length&&ultEvoHak()>0&&st.gorG!==gWk,cN=(V=>V&&V.acik&&V.E.some(e=>e.pid!==myPid()))(ultOlayVit())||ultRvYeni();return `<div class="ulso ulso-4 ulmt" role="tablist" aria-label="Takım">${[["kadro","Kadro"],["kulub","Kartlar"],["canli","Canlı"],["gelisim","Gelişim"]].map(([v,l])=>`<button role="tab" class="${on===v?"on":""}" aria-selected="${on===v}" ${v==="kadro"?'data-act="ultTab" data-v="takim"':`data-act="ultKf" data-v="${v}"`}>${l}${v==="gelisim"&&gN?`<i class="ulmt-n" aria-label="Gelişim hakkın var">1</i>`:v==="canli"&&cN?`<i class="ulmt-n" aria-label="Olay kartı seçebilirsin">1</i>`:""}</button>`).join("")}</div>`})();
+  const ic=ana==="takim"?(takimBar+(tab==="kart"||tab==="album"?ultKartlar():ultKadro())):ana==="rekabet"?ultMacTab():ana==="transfer"?ultTransfer():ana==="klp"?ultKulup("klp"):ultKulup();
   return hd+`<div class="ulpg-c${ultGel()}">${ic}</div>`}
 
 // ---------- tek adres: her yere tek yoldan gidilir; varınca bölüm kısa süre parlar ----------
-const ULT_GIT={bugun:["kulup",s=>{s.ks="bugun"}],kadro:["takim"],kartlar:["kart",s=>{s.kf="kulub"}],album:["kart",s=>{s.kf="album"}],canli:["kart",s=>{s.kf="canli"}],gelisim:["kart",s=>{s.kf="gelisim"}],
-  fikstur:["mac",s=>{s.mf="fx";ULT.md=null}],meydan:["mac",s=>{s.mf="ch";s.mt="ch";ULT.md=null}],sira:["mac",s=>{s.mf="sira";ULT.md=null}],lig:["mac",s=>{ULT.md="lig";s.mt="lig"}],kupa:["mac",s=>{ULT.md="kupa";s.mt="kupa";delete s.kt}],draft:["mac",s=>{ULT.md="dr";s.mt="dr"}],hazirlik:["mac",s=>{ULT.md="hz";s.mt="hz"}],
-  paket:["transfer",s=>{s.trf="vit"}],sat:["transfer",s=>{s.trf="sat"}],art:["transfer",s=>{s.trf="art"}],gorev:["klp",s=>{s.kk="gorev"}],odul:["klp",s=>{s.kk="odul"}],onur:["klp",s=>{s.kk="onur"}]};
+const ULT_GIT={bugun:["kulup",s=>{s.ks="bugun"}],kadro:["takim"],kartlar:["kart",s=>{s.kf="kulub"}],canli:["kart",s=>{s.kf="canli"}],gelisim:["kart",s=>{s.kf="gelisim"}],
+  fikstur:["mac",s=>{s.mt="ch"}],meydan:["mac",s=>{s.mt="ch"}],sira:["mac",s=>{s.mt="lig";ULT.hi="sira";ULT.hiT=Date.now()}],lig:["mac",s=>{s.mt="lig"}],kupa:["mac",s=>{s.mt="kupa";delete s.kt}],draft:["mac",s=>{s.mt="dr"}],hazirlik:["mac",s=>{s.mt="hz"}],
+  paket:["transfer",s=>{s.trf="vit"}],sat:["transfer",s=>{s.trf="sat"}],art:["transfer",s=>{s.trf="art"}],canta:["transfer",s=>{s.trf="can"}],gorev:["klp",s=>{s.kk="gorev"}],odul:["klp",s=>{s.kk="odul"}],album:["klp",s=>{s.kk="album"}],onur:["klp",s=>{s.kk="onur"}]};
 const ULT_GIT_AD={lig:"Lig",kupa:"Kupa",dr:"Draft",hz:"Hazırlık Maçı"};
-function ultGit(k){const d=ULT_GIT[k];if(!d)return false;const st=ultSt();if(ULT.md&&d[0]==="mac"&&k!=="fikstur"&&!["lig","kupa","draft","hazirlik"].includes(k))ULT.md=null;ULT.mdG=st.tab==="mac"&&!ULT.md?(st.mf==="ch"?"meydan":st.mf==="sira"?"sira":"fikstur"):ULT.mdG||"fikstur";st.tab=d[0];if(d[1])d[1](st);ULT.gel=Date.now();ultSave();S.sheet=null;if(S.tab!=="oyun"||!S.pg||S.pg.type!=="ult")pgOpen({type:"ult",mid:(lastFinM()||{}).id});render(true);window.scrollTo(0,0);return true}
+function ultGit(k){const d=ULT_GIT[k];if(!d)return false;const st=ultSt();ULT.md=null;st.tab=d[0];if(d[1])d[1](st);ULT.gel=Date.now();ultSave();S.sheet=null;if(S.tab!=="oyun"||!S.pg||S.pg.type!=="ult")pgOpen({type:"ult",mid:(lastFinM()||{}).id});render(true);window.scrollTo(0,0);return true}
 // ayrıntı sayfası başlığı: nerede olduğun ve geri
 const ultYolH=(ust,ad)=>`<div class="ulyl"><button class="ulyl-b" data-act="ultGit" data-v="${esc(ULT.mdG||"fikstur")}" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span><small>${ust} ›</small><b>${ad}</b></span></div>`;
 const ultGel=()=>Date.now()-(ULT.gel||0)<1500?" ulgel":"";
@@ -7156,15 +7156,16 @@ function ultArtH(){const d=ULT_ART.d,P=ultArtPen(),n=ultNow(),me=myPid(),bas=`<d
   return `<section class="card ulart ulsec on">${bas}<div class="ulart-g">${kart(a.pid,a.r,a.base)}<div class="ulart-x"><b>${nm} · Yıldız</b><small>2 hafta · +9 güç</small><span class="ulart-z">${a.top?`${fTer(a.top)} Ter · ${esc(shortName(nameOf(a.kim)))}`:"Henüz teklif yok · açılış 400"}</span><small class="ulart-s">Bitişe ${ultArtSure(kap-n)} · ${a.n||0} teklif</small></div></div>
     <div class="ulart-bb">${btn(alt)}${btn(Math.max(ust,alt+75))}</div>${not?`<p class="ulart-not${ben?" on":""}">${not}</p>`:""}</section>`}
 function ultTerPkWk(){const t=ultTerSt(),wk=isoWeek(new Date(ultNow()));return t.pkW&&t.pkW.k===wk?t.pkW.n:0}
-function ultTransfer(){const st=ultSt(),t=ultTerSt(),tt=st.trf==="sat"||st.trf==="art"?st.trf:"vit",w=ultTerPkWk();ultArtYukle();
+function ultTransfer(){const st=ultSt(),t=ultTerSt(),tt=["sat","art","can"].includes(st.trf)?st.trf:"vit",w=ultTerPkWk();ultArtYukle();
   const ah=ultArtH(),canli=ah.includes("ulart ulsec on");
-  const bar=`<div class="ulso ulmt" role="tablist">${[["vit","Paketler"],["sat","Sat"],["art","Açık Artırma"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}${v==="art"&&canli?`<i class="ulmt-n canli" aria-label="açık"></i>`:""}</button>`).join("")}</div>`;
+  const bar=`<div class="ulso ulso-4 ulmt" role="tablist">${[["vit","Paketler"],["sat","Sat"],["art","Artırma"],["can","Çanta"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}${v==="art"&&canli?`<i class="ulmt-n canli" aria-label="açık"></i>`:""}</button>`).join("")}</div>`;
   if(tt==="art")return bar+ah;
+  if(tt==="can")return bar+ultCantaSheet().replace(/^<div class="ch">[\s\S]*?<\/button><\/div>/,"");
   if(tt==="sat"){const me=myPid(),L=(st.kulup||[]).map(id=>ultCard(id)).filter(c=>c&&c.pid!==me).sort((a,b)=>b.r-a.r);
     return bar+`<section class="card ulsec"><div class="ulsec-h"><h3>Kart Sat</h3><span class="ulplan-s">Fiyatın yarısı Ter</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>
       ${L.length?`<div class="mzk ulsat">${L.map(c=>{const ok=ultTerSatilir(c),f=Math.round(ultTerFiyat(c)/2);return `<div class="ulsat-i${ok?"":" kil"}">${ultCardH(c,{sm:1,act:"none"})}<button class="btn sm${ok?"":" dis"}" ${ok?`data-act="ultTerSat" data-v="${esc(c.id)}"`:"disabled"}>${ok?`${ULT_TER_IC(14,"k")} ${fTer(f)}`:"Kadroda"}</button></div>`}).join("")}</div>`:`<p class="ult-n">Satılacak kartın yok.</p>`}</section>`}
   const pk=`<div class="ulvtr">${ULT_TER_PK.map(([n,f,ad,alt])=>{const ok=ultTerHarcanir()>=f&&w<ULT_TER_PKW;return `<div class="ulvtr-i">${ultFoil(n,n>2?"b":"n",n>2?"ÖZEL GARANTİ":"")}<b>${ad}</b><small>${alt}</small><em>${n>2?"Yıldız %6":"Kart başına Yıldız %2"}</em><button class="btn primary ultp-b${ok?"":" dis"}" ${ok?`data-act="ultTerAl" data-v="${n}"`:"disabled"} aria-label="${ad} · ${f} Ter">${ULT_TER_IC(18,"k")}<b class="num">${fTer(f)}</b></button></div>`}).join("")}</div>`;
-  return bar+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w}/${ULT_TER_PKW}</b> paket</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>${pk}${(()=>{const P=ultPacks(),Y=P.yeni.filter(p=>!(p.hos&&!(st.kulup||[]).length));return Y.length?`<button class="uldo2 hot ulkpk" data-act="ultPack" data-v="${esc(Y[0].k)}"><span class="uldo2-i">${dIcon("kupa","gold",20)}</span><span><b>${Y.length>1?Y.length+" paketin hazır":"Paketin hazır"}</b><small>${esc(Y[0].why||"")}</small></span><em>Aç</em></button>`:""})()}${ultCantaH()}
+  return bar+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w}/${ULT_TER_PKW}</b> paket</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span><button class="ulbas-i" data-act="ultBilgi" data-v="transfer" aria-label="Transfer nasıl çalışır"><span>i</span></button></div>${pk}${(()=>{const P=ultPacks(),Y=P.yeni.filter(p=>!(p.hos&&!(st.kulup||[]).length));return Y.length?`<button class="uldo2 hot ulkpk" data-act="ultPack" data-v="${esc(Y[0].k)}"><span class="uldo2-i">${dIcon("kupa","gold",20)}</span><span><b>${Y.length>1?Y.length+" paketin hazır":"Paketin hazır"}</b><small>${esc(Y[0].why||"")}</small></span><em>Aç</em></button>`:""})()}
 `}
 // ---------- Menajer masası: sıradaki maç tek kartta, önce acil olan ----------
 function ultKalanY(ms){const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d} gün ${h%24} sa`:h?`${h} sa ${m%60} dk`:`${m} dk`}
@@ -7248,22 +7249,23 @@ function ultKulup(md){const st=ultSt(),B=ultBuild(),me=myPid(),pk=ultPacks();con
   const hHedef=`<section class="card ulsec"><h3>Hedeflerin</h3><div class="ulgo2">${G.map(([t,s,n,m])=>`<div class="ulgo2-i${n>=m?" ok":""}"><div><b>${esc(t)}</b><em class="num">${n}<small>/${m}</small></em></div><small>${esc(s)}</small><span class="ulbar"><i style="width:${n/m*100}%"></i></span></div>`).join("")}</div></section>`;
   const ks=st.ks==="saha"?"bugun":["bugun","odul","onur"].includes(st.ks)?st.ks:"bugun",V=ultOlayVit(),rvM=ultRvMaclar(),rvK=rvM.length?"rv|"+rvM[rvM.length-1].id:"",skS=ultSk();
   const nOnur=(skS&&(skS.p?!(st.ozG||[]).includes(skS.k):me===skS.a||me===skS.b))?1:0,nOdul=(()=>{const sy=ultSy();let k=0;for(let n=1;n<=sy.lv;n++)if(!sy.al.includes(n))k++;return k})();
-  const kk=["gorev","odul","onur"].includes(st.kk)?st.kk:"gorev",nGv=ultGorev().filter(g=>g.ok&&!g.al).length;
+  const kk=["gorev","odul","album","onur"].includes(st.kk)?st.kk:"gorev",nGv=ultGorev().filter(g=>g.ok&&!g.al).length;
   if(md!=="klp")return h;
-  const bar=`<div class="ulso ulso-3 ulmt" role="tablist" aria-label="Kulüp">${[["gorev","Görevler",nGv],["odul","Ödüller",nOdul],["onur","Onur",nOnur]].map(([v,l,n])=>`<button role="tab" class="${kk===v?"on":""}" aria-selected="${kk===v}" data-act="ultGit" data-v="${v}">${l}${n?`<i class="ulmt-n" aria-label="${n} yeni">${n}</i>`:""}</button>`).join("")}</div>`;
+  const bar=`<div class="ulso ulso-4 ulmt" role="tablist" aria-label="Kulüp">${[["gorev","Görevler",nGv],["odul","Ödüller",nOdul],["album","Albüm",0],["onur","Onur",nOnur]].map(([v,l,n])=>`<button role="tab" class="${kk===v?"on":""}" aria-selected="${kk===v}" data-act="ultGit" data-v="${v}">${l}${n?`<i class="ulmt-n" aria-label="${n} yeni">${n}</i>`:""}</button>`).join("")}</div>`;
   if(kk==="odul")return bar+hSy;
   if(kk==="onur")return bar+hSk+hOnur;
+  if(kk==="album")return bar+ultAlbum();
   return bar+hGv.replace("@@HEDEF@@",hHedef.replace('<section class="card ulsec"><h3>Hedeflerin</h3>',"").replace(/<\/section>$/,""))}
 // çanta: tek satır özet (Pazar › Paketler)
 function ultCantaH(){const st=ultSt(),pk=ultPacks();
   const cz=[[st.kimya,"kimya"],[st.hiz,"hızlandırma"],[st.kira.length,"kiralık"],[st.koz.length+st.nadir.length,"çerçeve"],[Object.keys(st.open).length,"paket"]].filter(x=>x[0]);
   return `<button class="card ulcan2" data-act="ultCanta"><span class="ulcan2-x"><b>Çanta</b><span class="ulcan2-c">${cz.length?cz.slice().reverse().map(([n,l],i)=>`<i class="${i?"":"g"}">${n} ${l}</i>`).join(""):`<small>Henüz boş · paketlerden dolar</small>`}</span>${st.ter?"":`<span class="ulpz">${[0,1,2,3,4].map(i=>`<i class="${i<pk.parca?"on":""}"></i>`).join("")}<small>${pk.parca}/5 parça</small></span>`}</span><em>›</em></button>`}
 // ----- Kartlar: albüm, canlı seri, gelişim, rehber tek yerde
-function ultKartlar(){const st=ultSt();const f=["kulub","album","canli","gelisim"].includes(st.kf)?st.kf:"kulub";
+function ultKartlar(){const st=ultSt();const f=["kulub","canli","gelisim"].includes(st.kf)?st.kf:"kulub";
   const HR={kulub:["Kulübüm","Sahip olduğun kartlar · kadroya bunlar girer","c"],gelisim:["Gelişim","Zayıf bir kartı görevlerle kalıcı +4 güçlendir","u"],album:["Albüm","Oyuncuya dokun, bütün kart türlerini gör","a"],canli:["Canlı","Gerçek maçtan doğan kartlar: olaylar ve yükselenler","l"]}[f];
   const gWk=isoWeek(new Date());if(f==="gelisim"&&st.gorG!==gWk){st.gorG=gWk;ultSave()}const gN=!ultEvos().length&&ultEvoHak()>0&&st.gorG!==gWk,cN=(V=>V&&V.acik&&V.E.some(e=>e.pid!==myPid()))(ultOlayVit())||ultRvYeni();
   const chips=`<div class="ulso ulso-4 ulmt k-${f}" role="tablist">${[["kulub","Kulübüm"],["gelisim","Gelişim"],["album","Albüm"],["canli","Canlı"]].map(([v,l])=>`<button role="tab" class="k-${v}${f===v?" on":""}" aria-selected="${f===v}" data-act="ultKf" data-v="${v}">${l}${v==="gelisim"&&gN?`<i class="ulmt-n" aria-label="Gelişim hakkın var">1</i>`:v==="canli"&&cN?`<i class="ulmt-n" aria-label="Olay kartı seçebilirsin">1</i>`:""}</button>`).join("")}</div>`;
-  const ic2=f==="gelisim"?"":`<div class="ulso ulso-3 ulkic" role="group" aria-label="Kartlar">${[["kulub","Kartlarım"],["canli","Canlı"],["album","Albüm"]].map(([v,l])=>`<button class="${f===v?"on":""}" aria-pressed="${f===v}" data-act="ultKf" data-v="${v}">${l}${v==="canli"&&cN?`<i class="ulmt-n" aria-label="Olay kartı seçebilirsin">1</i>`:""}</button>`).join("")}</div>`;
+  const ic2="",_x=`<div class="ulso ulso-3 ulkic" role="group" aria-label="Kartlar">${[["kulub","Kartlarım"],["canli","Canlı"],["album","Albüm"]].map(([v,l])=>`<button class="${f===v?"on":""}" aria-pressed="${f===v}" data-act="ultKf" data-v="${v}">${l}${v==="canli"&&cN?`<i class="ulmt-n" aria-label="Olay kartı seçebilirsin">1</i>`:""}</button>`).join("")}</div>`;
   return ic2+(f==="kulub"?ultKulubum():f==="canli"?ultCanli():f==="gelisim"?ultGelisim():ultAlbum())}
 // kulübüm: sahip olduğun kartlar; kadroya sadece bunlar girer
 function ultKulubum(){const st=ultSt(),me=myPid();const all=ultGrp(ultCards().filter(c=>ultIzin(c,me)));const km=["KL","DF","OS","FV"].includes(st.km)?st.km:"";
@@ -7538,28 +7540,24 @@ function ultChIade(){const st=ultSt(),me=myPid();st.chIade=st.chIade||{};let ch=
 const ultKuralH=()=>"";
 function ultMacTab(){const st=ultSt(),me=myPid(),B=ultBuild();const lg=ultLig();const err=ultOk(ultMy());const day=ultDay(),wk=isoWeek(new Date());
   const my=ultLine(ultMy());const TKN=t=>(ULT_TK[t]||ULT_TK.dengeli)[0];
-  const md=["lig","kupa","dr","hz"].includes(ULT.md)?ULT.md:null,mf=md?"":["fx","ch","sira"].includes(st.mf)?st.mf:"fx",mt=md||"ch";
+  const mt=["ch","lig","kupa","hz","dr"].includes(st.mt)?st.mt:"ch";
   const kpN=ultKpGelen(),hzN=ultHzGelen().length,chN=Object.values(ULT_SRV.dv||{}).filter(d=>String(d.k).startsWith("ch|")&&d.b===me&&!d.accepted_at&&!d.red_at&&ultNow()<ultDvSon(d)).length,lgN=lg.key&&ULT_SRV.dv&&ULT_SRV.dv[lg.key]&&ULT_SRV.dv[lg.key].b===me&&!ULT_SRV.dv[lg.key].accepted_at&&lg.can?1:0;
   const drD=ultDr();if(st.mt==="dr"&&st.gorD!==wk){st.gorD=wk;ultSave()}const drN=(st.kulup||[]).length&&(!drD||drD.ms.length<4)&&st.gorD!==wk?1:0;
   const HERO={ch:["Meydan Okuma","3 maçlık seriler · günde 3 davet","g"],lig:["Sanal Lig","Haftada 1 maç · gerçek sezon boyunca","h"],kupa:["Yelek Kupası","Ayda bir · 4 turluk eleme","s"],hz:["Hazırlık Maçı","Sınırsız ve puansız · hiçbir şeye etkisi yok","t"],efs:["Efsane Yarışı","Gerçek maçlarla · dönemin birincisine kart","c"],dr:["Draft","Kura kadrosuyla 4 maç · haftada 1","a"]}[mt];
-  const fxN=lgN+kpN+hzN;const sub=`<div class="ulso ulso-3 ulmt" role="tablist">${[["fikstur","Fikstür",fxN,"fx"],["meydan","Meydan",chN,"ch"],["sira","Sıralama",0,"sira"]].map(([v,l,n,k])=>`<button role="tab" class="${mf===k?"on":""}" aria-selected="${mf===k}" data-act="ultGit" data-v="${v}">${l}${n?`<i class="ulmt-n" aria-label="${n} bekleyen">${n}</i>`:""}</button>`).join("")}</div>`;
-  const yol=md?ultYolH("Maçlar",ULT_GIT_AD[md]):"";
-  const hz4=`<div class="ulfq">${[["lig","Lig","top",lg.real?`${Math.min(lg.W+1,lg.len||8)}. hafta`:"Antrenman",lgN],["kupa","Kupa","kupa",ULT_SRV.kupa?"Sürüyor":"Ayda bir",kpN],["draft","Draft","kart",drD?`${drD.ms.length}/4 maç`:"Haftada 1",drN],["hazirlik","Hazırlık","duduk","Puansız",hzN]].map(([v,l,ic,a,n])=>`<button class="ulfq-i" data-act="ultGit" data-v="${v}"><span class="ulfq-ic">${dIcon(ic,"gold",20)}</span><b>${l}</b><small>${a}</small>${n?`<i class="ulmt-n" aria-label="${n} bekleyen">${n}</i>`:""}</button>`).join("")}</div>`;
-  if(mf==="fx")return sub+hz4+ultFxH(lg,{chN,hzN,kpN,lgN,drD,err});
-  if(mf==="sira")return sub+ultSiraH(lg);
+  const sub=`<div class="ulso ulso-4 ulmt" role="tablist">${[["ch","Meydan",chN+hzN],["lig","Lig",lgN],["kupa","Kupa",kpN],["dr","Draft",drN]].map(([v,l,n])=>`<button role="tab" class="${mt===v||(v==="ch"&&mt==="hz")?"on":""}" aria-selected="${mt===v||(v==="ch"&&mt==="hz")}" data-act="ultMt" data-v="${v}">${l}${n?`<i class="ulmt-n" aria-label="${n} bekleyen">${n}</i>`:""}</button>`).join("")}</div>`;
   const kim=st.kimya>0?`<button class="ultst" data-act="ultKim" role="switch" aria-checked="${!!st.kimyaOn}"><span><b>Kimya artışı · ${st.kimya} hak</b><small>${st.kimyaOn?"Sıradaki maçında kadron güçlü başlar":"Kullanırsan sıradaki maçında kadron güçlü başlar"}</small></span><span class="sw${st.kimyaOn?" on":""}"><i></i></span></button>`:"";
   const kr=ultKuralH();
   // her sekmenin başında tek satır durum
   {const li=lg.rows.findIndex(r=>r.id===me)+1,mkT=ULT_MK.ev?ultMkTablo(0):null,mi=mkT?mkT.ok.findIndex(x=>x.id===me)+1:0,td=ultChBugun().length;
    const ds=mt==="lig"?(lg.W?[`${lg.W}. hafta oynandı`,li?`Sıralaman ${li}.`:""]:["Lig ilk haftasında","Haftada 1 maç"]):mt==="kupa"?[ULT_SRV.kupa?"Kupa sürüyor":"Kura ayın ilk pazartesi 10.00",kpN?`${kpN} maçın hazır`:""]:mt==="dr"?[`Bu hafta ${drD?drD.ms.length:0}/4 maç`,"Galibiyet başına Ter"]:[`Bugün ${Math.max(0,3-td)} davet · ${Math.max(0,3-ultChKabul())} kabul hakkı`,mi?`Meydan'da ${mi}.`:""];
    ULT.ds=`<p class="ulds">${ds.filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</p>`}
-  const subD=(md?yol:sub)+ULT.ds;
+  const subD=sub+ULT.ds;
   if(mt==="ch")return subD+kr+ultChTab(err,my,kim);
-  if(mt==="hz")return yol+ultHzTab(err,my);
+  if(mt==="hz")return sub+`<button class="ulgeri" data-act="ultMt" data-v="ch">‹ Meydan</button>`+ultHzTab(err,my);
   if(mt==="dr")return subD+ultDrTab();
-  if(mt==="kupa"){const kt=st.kt==="agac"&&ULT_SRV.kupa?"agac":"mac";if(kt==="agac")return yol+kr+`<button class="ulgeri" data-act="ultKt" data-v="mac">‹ Maçlarım</button><section class="card ulsec ulkp-ag"><div class="ulsec-h"><h3>${esc(ultKpAd(ULT_SRV.kupa.id))}</h3><span class="ulplan-s">Kaydır</span></div>${ultKpAgacH(ULT_SRV.kupa)}</section>`;
+  if(mt==="kupa"){const kt=st.kt==="agac"&&ULT_SRV.kupa?"agac":"mac";if(kt==="agac")return sub+kr+`<button class="ulgeri" data-act="ultKt" data-v="mac">‹ Maçlarım</button><section class="card ulsec ulkp-ag"><div class="ulsec-h"><h3>${esc(ultKpAd(ULT_SRV.kupa.id))}</h3><span class="ulplan-s">Kaydır</span></div>${ultKpAgacH(ULT_SRV.kupa)}</section>`;
     const kh=ultKupaTab(err),ab=ULT_SRV.kupa?`<button class="ulyd-all uldo-m ulkp-ab" data-act="ultKt" data-v="agac">Turnuva ağacını gör ›</button>`:"";
-    return subD+kr+(ab&&/<\/section>/.test(kh)?kh.replace(/<\/section>/,"</section>"+ab):kh+ab)}
+    return subD+(ultSkH()||"")+kr+(ab&&/<\/section>/.test(kh)?kh.replace(/<\/section>/,"</section>"+ab):kh+ab)}
   const lt="mac";
   const sub2=`<div class="ulso ulso-2 ullt" role="tablist">${[["mac","Maçlarım"],["tablo","Puan Durumu"]].map(([v,l])=>`<button role="tab" class="${lt===v?"on":""}" aria-selected="${lt===v}" data-act="ultLt" data-v="${v}">${l}</button>`).join("")}</div>`;
   if(lt==="tablo"){const F=r=>`<span class="ulfm" aria-label="Son maçlar: ${(r.f||[]).slice(-5).join(" ")}">${(r.f||[]).slice(-5).map(x=>`<i class="${x}"></i>`).join("")}</span>`;
@@ -7573,7 +7571,7 @@ function ultMacTab(){const st=ultSt(),me=myPid(),B=ultBuild();const lg=ultLig();
   else if(lg.real&&lg.played)h+=`<section class="ulvs"><small>Sanal Lig · ${lg.sezon}. Sezon · ${lg.W+1}. Hafta / 7</small><b class="ulvs-f">Bu haftanın maçı oynandı</b><p class="ult-n">Sıradaki maç pazartesi açılır.</p></section>`;
   else if(lg.real)h+=`<section class="ulvs"><small>Sanal Lig · ${lg.sezon}. Sezon</small><b class="ulvs-f">Sezon bitti · ${lg.rows.findIndex(r=>r.id===me)+1}. oldun</b><p class="ult-n">Yeni sezon pazartesi oyuna katılan herkesle başlar.</p></section>`;
   else h+=`<section class="ulvs"><small>Antrenman ligi · puana sayılmaz</small><b class="ulvs-f">Sezon bitti · ${lg.rows.findIndex(r=>r.id===me)+1}. oldun</b>${lg.yeni?`<button class="btn ult-w" data-act="ultLigReset">Yeni lig sezonu başlat</button>`:`<p class="ult-n">Yeni lig sezonu 7 hafta dolunca başlar.</p>`}</section>`;
-  h+=kim+ultCmHaftaH(lg)+ultFikstur(lg)+`<button class="ulyd-all uldo-m" data-act="ultGit" data-v="sira">Puan durumu ›</button>`;setTimeout(ultHiGit,120);
+  h+=kim+ultSiraH(lg)+ultCmHaftaH(lg)+ultFikstur(lg);setTimeout(ultHiGit,120);
   return subD+kr+h}
 // Fikstür: bütün maçlar tek listede, önce şimdi yapılacaklar, sonra saat sırası
 function ultFxH(lg,o){const st=ultSt(),me=myPid(),now=ultNow(),R=[],nm=id=>esc(shortName(nameOf(id)));
@@ -7599,7 +7597,7 @@ function ultFxH(lg,o){const st=ultSt(),me=myPid(),now=ultNow(),R=[],nm=id=>esc(s
   if(!h)h=`<p class="ult-n">Şu an bekleyen maç yok.</p>`;return (o.err?`<p class="ult-n uyar"><span>${o.err}</span><button class="lnk" data-act="ultGit" data-v="kadro">Takıma git</button></p>`:"")+(ultSkH()||"")+h}
 // Sıralama: lig puan durumu ve bu haftanın Meydan yarışı
 function ultSiraH(lg){const me=myPid(),F=r=>`<span class="ulfm" aria-label="Son maçlar: ${(r.f||[]).slice(-5).join(" ")}">${(r.f||[]).slice(-5).map(x=>`<i class="${x}"></i>`).join("")}</span>`;
-  return `<section class="card ulsec${ultHi("sira")}">${ultLigBitis(lg)}<div class="ulsec-h"><h3>Sanal Lig</h3></div><div class="ullig ullig2"><div class="ulr-hd"><span>#</span><span></span><span>Oyuncu</span><small>O</small><small>G</small><small>B</small><small>M</small><small>AV</small><em>P</em></div>${ultRows(lg.rows.map(r=>({id:r.id,v:r.p,o:r.o,g:r.g,b:r.b,m:r.m,av:r.ag-r.yg,sub:r.f&&r.f.length?F(r):""})),me,[r=>r.o,r=>r.g,r=>r.b,r=>r.m,r=>(r.av>0?"+":"")+r.av])}</div></section>${ultOdulH("lig")}${ultMkH()}`}
+  return `<section class="card ulsec${ultHi("sira")}">${ultLigBitis(lg)}<div class="ulsec-h"><h3>Puan Durumu</h3></div><div class="ullig ullig2"><div class="ulr-hd"><span>#</span><span></span><span>Oyuncu</span><small>O</small><small>G</small><small>B</small><small>M</small><small>AV</small><em>P</em></div>${ultRows(lg.rows.map(r=>({id:r.id,v:r.p,o:r.o,g:r.g,b:r.b,m:r.m,av:r.ag-r.yg,sub:r.f&&r.f.length?F(r):""})),me,[r=>r.o,r=>r.g,r=>r.b,r=>r.m,r=>(r.av>0?"+":"")+r.av])}</div></section>${ultOdulH("lig")}`}
 // sanal ligde son oynanan maçın detayı: bu hafta ya da geçen hafta oynandıysa görünür (1 hafta)
 function ultSonLig(lg){if(!lg.real||!lg.fx)return"";const me=myPid();const f=[lg.fx[lg.W],lg.fx[lg.W-1]].find(x=>x&&x.e);if(!f)return"";const p=f.e.p||{};
   const hd=`<div class="ulsec-h"><h3>${f.w===lg.W?"Bu Haftanın Maçı":"Geçen Haftanın Maçı"}</h3><span class="ulplan-s">${f.w+1}. hafta</span></div>`;
@@ -7788,7 +7786,7 @@ function ultChTab(err,my,kim){setTimeout(ultHiGit,120);const st=ultSt(),me=myPid
   h+=mo;
   // gönderdiklerin, Meydan Kralı, ezeli rakip, bitenler
   if(giden.length)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>Gönderdiklerin</h3><span class="ulplan-s">Onay bekliyor</span></div>${giden.map(d=>`<div class="ulfin">${avatar(P(d.b)||{id:d.b,name:"?"},"sm")}<span class="ulfin-t"><b>${nm(d.b)}</b><small>Cevap bekleniyor · ${ultKalH(ultDvSon(d))}</small></span></div>`).join("")}</section>`;
-  h+=ultEzH();
+  h+=ultMkH()+ultEzH();
   if(biten.length)h+=`<section class="card ulsec"><div class="ulsec-h"><h3>Biten Seriler</h3><span class="ulplan-s">Son günler</span></div>${biten.slice(0,8).map(({d,s})=>{const o=d.a===me?d.b:d.a;let t,tg,cl;
       if(s){t=`<span class="ulsk-l"><b class="ulsk s">Seri ${s.w}-${s.l}</b>${s.sure?`<b class="ulsk d">Süre doldu</b>`:""}${s.R.filter(Boolean).map(x=>`<b class="ulsk ${x.g>x.y?"w":x.g<x.y?"l":"d"}">${x.g}-${x.y}</b>`).join("")}${s.pen?`<b class="ulsk p">Pen ${s.pen.g}-${s.pen.y}</b>`:""}</span>`;tg=s.son>0?"Kazandın":s.son<0?"Kaybettin":"Berabere";cl=s.son>0?"w":s.son<0?"l":"d"}
       else{t=d.red_at?(d.a===me?"Kabul etmedi · hakkın geri geldi":"Kabul etmedin"):"Süre doldu · maç olmadı";tg="Düştü";cl="d"}
@@ -7998,18 +7996,19 @@ function sheetUlt(){const v=S.sheet.v;const st=ultSt();const cl=`<button class="
 async function ultAct(a,el){const st=ultSt();{const ds=(el&&el.dataset)||{},g=ultOnceKap(a,ds);if(g){S.sheet={type:"ult",v:"once",o:g.o,kind:g.kind,a,ds:{...ds}};render(true);return}}const go=(tab,kf)=>{st.tab=tab;if(kf)st.kf=kf;ultSave();S.sheet=null;if(S.tab!=="oyun"||!S.pg||S.pg.type!=="ult")pgOpen({type:"ult",mid:(lastFinM()||{}).id});render(true);window.scrollTo(0,0)};
   switch(a){
     case"ultGo":pgOpen({type:"ult",mid:(lastFinM()||{}).id||(S.matches[0]||{}).id});render(true);break;
-    case"ultTab":{let v=el.dataset.v;if(v==="bugun")v="kulup";else if(v==="rekabet")v="mac";if(el.dataset.nav||v==="mac"){st.mf="fx";ULT.md=null}if(el.dataset.nav){st.ks="bugun";st.kf="kulub";st.mt="ch";st.lt="mac";st.trf="vit";st.kk="gorev";delete st.kt;ULT.tt="y";ULT.mkAc=0;ULT.gkA=0;ULT.hdA=0;ULT.pkTum=0}go(v);break}
+    case"ultTab":{let v=el.dataset.v;if(v==="bugun")v="kulup";else if(v==="rekabet")v="mac";ULT.md=null;if(el.dataset.nav){st.ks="bugun";st.kf="kulub";st.mt="ch";st.lt="mac";st.trf="vit";st.kk="gorev";delete st.kt;ULT.tt="y";ULT.mkAc=0;ULT.gkA=0;ULT.hdA=0;ULT.pkTum=0}go(v);break}
     case"ultGit":ultGit(el.dataset.v);break;
     case"ultCik":S.sheet=null;pgBack();break;
     case"ultMenu":S.sheet={type:"ult",v:"menu"};render(true);break;
     // bildirimden hedefe: sekme | alt sekme | vurgulanacak bölüm
     case"ultGit":{const[tb,sub,hi]=String(el.dataset.v||"").split("~");if(tb==="kulup")st.ks=sub||"bugun";if(tb==="kart")st.kf=sub||"kulub";if(tb==="mac"){st.mt=sub||"ch";st.lt="mac"}if(hi){ULT.hi=hi;ULT.hiT=Date.now()}go(tb);setTimeout(ultHiGit,200);break}
     case"ultKf":ultGit({kulub:"kartlar",album:"album",canli:"canli",gelisim:"gelisim"}[el.dataset.v]||"kartlar");break;
+    case"ultKk":ultGit(el.dataset.v);break;
     case"ultEvo":ultGit("gelisim");break;
     case"ultEfs":st.rk="efs";go("mac");break;
     case"ultRk":st.rk=el.dataset.v;ultSave();render(true);break;
     case"ultAsz":st.asz=+el.dataset.v;ultSave();render(true);break;
-    case"ultAp":st.ap=el.dataset.v||null;ultSave();S.sheet=null;st.tab="kart";st.kf="album";render(true);window.scrollTo(0,0);break;
+    case"ultAp":st.ap=el.dataset.v||null;ultSave();S.sheet=null;st.tab="klp";st.kk="album";render(true);window.scrollTo(0,0);break;
     case"ultLeg":S.sheet={type:"ult",v:"leg"};render(true);break;
     case"ultTur":S.sheet={type:"ult",v:"tur",t:el.dataset.v,p:el.dataset.p,y:el.dataset.y};render(true);break;
     case"ultBitti":toast("Süresi bitti · koleksiyonunda kalır");break;
@@ -8066,7 +8065,7 @@ async function ultAct(a,el){const st=ultSt();{const ds=(el&&el.dataset)||{},g=ul
     case"ultTest":st.test=!ultTest();ultSave();render(true);toast(st.test?"Test modu açık: sınır yok":"Gerçek kural: haftada 1 lig maçı, en fazla 2 paket");break;
     case"ultKim":if(st.kimya>0){st.kimyaOn=!st.kimyaOn;ultSave();toast(st.kimyaOn?"Kimya artışı sıradaki maçında kullanılacak":"Kimya artışı çıkarıldı")}render(true);break;
     case"ultGiy":st.giy=el.dataset.v||null;ultSave();render(true);break;
-    case"ultCanta":S.sheet={type:"ult",v:"canta"};render(true);break;
+    case"ultCanta":ultGit("canta");break;
     case"ultRakip":S.sheet={type:"ult",v:"rakip"};render(true);break;
     case"ultInfo":S.sheet={type:"ult",v:"info"};render(true);break;
     case"ultAyar":S.sheet={type:"ult",v:"ayar"};render(true);break;
