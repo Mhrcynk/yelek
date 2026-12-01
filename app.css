@@ -7149,3 +7149,8 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ulkrl-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}.ulkrl-s>span{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2)}
 .ulkrl-s b{font:800 1.25rem var(--display);color:#F5C542}.ulkrl-s small{font:600 .6875rem Inter,sans-serif;color:var(--c-ink2)}
 .ulkrl-n{margin:10px 0 0;font:500 .75rem/1.45 Inter,sans-serif;color:var(--c-ink2)}
+/* basılan düğme yanıt beklerken: hafif soluk, dönen halka, ikinci basış engellenir */
+[data-act].yuk{position:relative;pointer-events:none;opacity:.75}
+[data-act].yuk::after{content:"";position:absolute;right:10px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:yukDon .7s linear infinite}
+@keyframes yukDon{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){[data-act].yuk::after{animation-duration:2s}}
