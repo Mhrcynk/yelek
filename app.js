@@ -7174,11 +7174,7 @@ function ultIlkH(){const A=ultIlkAdim(),n=A.filter(a=>a.ok).length;if(n===A.leng
 function ultSyH(){const st=ultSt(),sy=ultSy(),sn=ultSans(),yeni=[];for(let n=1;n<=sy.lv;n++)if(!sy.al.includes(n))yeni.push(n);const nx=Math.min(20,sy.lv+1),pc=sy.lv>=20?100:Math.round((sy.xp%ULT_SY_XP)/ULT_SY_XP*100);
   const Y=(st.yz||[]).filter(y=>y.left>0);
   return `<section class="card ulsec ulsy"><div class="ulsec-h"><h3>Seviye Yolu</h3><span class="ulplan-s">${sy.lv}/20 seviye</span></div>
-<<<<<<< HEAD
-    <div class="ulsy-b"><i style="width:${pc}%"></i></div><p class="ultb-t"><span>${sy.lv>=20?"Seviye yolunu bitirdin · fazla Ter bakiyende":`${nx}. seviye · ${ultSyOdul(nx)[1]}`}</span><span class="num">${fTer(sy.xp)} Ter</span></p><p class="ulsy-h">${(h=>`Bu hafta <b class="num">${h.kul}/${ULT_SY_HT}</b> · galibiyet, görev ve ödül Ter'i sınırsız`)(ultSyHak())}</p>
-=======
-    <div class="ulsy-b"><i style="width:${pc}%"></i></div><p class="ultb-t"><span>${sy.lv>=20?"Seviye yolunu bitirdin · fazla Ter bakiyende":`Sıradaki: ${nx}. seviye · ${ultSyOdul(nx)[1]}`}</span><span class="num">${sy.lv>=20?fTer(sy.xp)+" Ter":`${ULT_SY_XP-sy.xp%ULT_SY_XP} Ter kaldı`}</span></p><p class="ulsy-h">${(h=>`Bu hafta <b class="num">${h.kul}/${ULT_SY_HT}</b> · galibiyet ve ödül Ter'i sınırsız`)(ultSyHak())}</p>
->>>>>>> a8bf4bd (Ultimate: menajer masası (sıradaki maç), gelen kutusu, ilk 3 adım, sayılı sekme rozetleri, birimler ve durum satırları, sade boş durumlar)
+    <div class="ulsy-b"><i style="width:${pc}%"></i></div><p class="ultb-t"><span>${sy.lv>=20?"Seviye yolunu bitirdin · fazla Ter bakiyende":`Sıradaki: ${nx}. seviye · ${ultSyOdul(nx)[1]}`}</span><span class="num">${sy.lv>=20?fTer(sy.xp)+" Ter":`${ULT_SY_XP-sy.xp%ULT_SY_XP} Ter kaldı`}</span></p><p class="ulsy-h">${(h=>`Bu hafta <b class="num">${h.kul}/${ULT_SY_HT}</b> · galibiyet, görev ve ödül Ter'i sınırsız`)(ultSyHak())}</p>
     ${yeni.length?`<button class="btn primary ult-w" data-act="ultSyAl">Ödülleri al (${yeni.length})</button>`:""}
 </section>${ultYzH(sn,Y)}`}
 // yıldız ve ikon vitrini: örnek yüz, şans, şans puanı, elindeki kartlar
