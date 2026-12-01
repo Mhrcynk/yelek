@@ -7310,3 +7310,14 @@ button.ulkt2-r{cursor:pointer}
 .ulmn-i b{font:700 .6875rem Inter,sans-serif;text-align:center;line-height:1.2}
 .ulmn-n{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#FF5A6E}
 .ulmn-c{margin-top:18px}
+.ulpg-c{display:contents}
+.ulsec-h>h3+.ulbas-i{margin-right:auto}
+.ulbg-s{font:600 .75rem Inter,sans-serif;color:var(--c-ink3)}
+.ulbg-ok{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font:600 .8125rem/1.35 Inter,sans-serif;color:var(--c-ink3)}
+.ulbg-ok i{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(61,220,132,.16);color:var(--c-green);display:grid;place-items:center;font:800 .75rem Inter,sans-serif;font-style:normal}
+.ulfq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ulfq-i{position:relative;display:grid;justify-items:center;gap:2px;min-height:84px;padding:10px 2px 8px;border:0;border-radius:16px;background:var(--c-card);color:#fff;font:inherit;cursor:pointer}
+.ulfq-i:active{background:var(--c-card2,#24165A)}
+.ulfq-ic{width:36px;height:36px;border-radius:12px;background:rgba(245,197,66,.12);display:grid;place-items:center;margin-bottom:2px}
+.ulfq-i b{font:800 .9375rem var(--display)}.ulfq-i small{font:600 .6875rem Inter,sans-serif;color:var(--c-ink3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulfq-i .ulmt-n{position:absolute;top:6px;right:6px}
