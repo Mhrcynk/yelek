@@ -7408,3 +7408,5 @@ button.ulkt2-r{cursor:pointer}
 .ulfq-ic{width:36px;height:36px;border-radius:12px;background:rgba(245,197,66,.12);display:grid;place-items:center;margin-bottom:2px}
 .ulfq-i b{font:800 .9375rem var(--display)}.ulfq-i small{font:600 .6875rem Inter,sans-serif;color:var(--c-ink3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ulfq-i .ulmt-n{position:absolute;top:6px;right:6px}
+/* canlı taktik paneli: uygulanacak hamle düğmede yazar (uzunsa kısalır) */
+.ul20s-u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

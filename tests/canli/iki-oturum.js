@@ -20,9 +20,9 @@ const bas=m=>BAS[m],ileri=(r,n)=>{const e=n-r.t0;for(let m=1;m<=40;m++)if(bas(m)
 function coz(r){const n=Date.now();if(n<r.t0)return;
   if(!r.r1&&n>=r.t0+bas(21)-ZAMAN.ht)r.r1=n;if(r.r1&&!r.r2&&n>=r.t0+bas(41))r.r2=n;if(r.r2)return;
   for(const s of["a","b"]){if(r.son[s]&&n-r.son[s]>AI_MS&&!r.aiVar[s]){const dk=ileri(r,n);if(dk){r.gi.push({tip:"ai",s,dk});r.aiVar[s]=1;r.aiLog.push({s,dk})}}}}
-const view=(r,tam)=>({ok:true,now:iso(Date.now()),kind:r.kind,k:r.k,a:r.a,b:r.b,mv:20,t0:iso(r.t0),ja:true,jb:true,pa:true,pb:true,k1:{a:false,b:false},k2:{a:false,b:false},
+const view=(r,tam)=>({ok:true,now:iso(Date.now()),kind:r.kind,k:r.k,a:r.a,b:r.b,mv:M.MV,t0:iso(r.t0),ja:true,jb:true,pa:true,pb:true,k1:{a:false,b:false},k2:{a:false,b:false},
   r1:r.r1?iso(r.r1):null,r2:r.r2?iso(r.r2):null,c1:{},c2:{},...(tam?{ka:r.ka,kb:r.kb}:{sa:true,sb:true}),gi:r.gi,...(Date.now()>=r.t0?{tuz:r.tuz}:{})});
-const skor=r=>M.skorHesap({kind:r.kind,k:r.k,a:r.a,b:r.b,ka:r.ka,kb:r.kb,gi:r.gi,tuz:r.tuz},1);
+const skor=r=>M.skorHesap({kind:r.kind,k:r.k,a:r.a,b:r.b,ka:r.ka,kb:r.kb,gi:r.gi,tuz:r.tuz,mv:M.MV,ja:true,jb:true},1);
 function ortak(pid,fn,a){if(fn==="push_prefs_set"){PREF[pid]=Array.isArray(a.p_off)?a.p_off.slice():[];return{ok:true,off:PREF[pid]}}const r=ROW,n=Date.now();if(!r||a.p_k!==r.k)return{ok:false,error:"yok"};const s=pid===r.a?"a":pid===r.b?"b":null;
   if(s){r.son[s]=n;if(r.aiVar[s]&&fn==="ult_cm_girdi")r.aiVar[s]=0}coz(r);
   if(fn==="ult_cm_durum")return view(r,a.p_tam);

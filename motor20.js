@@ -7,7 +7,7 @@
    Yön: a takımı y=0 kalesine (ekranın üstü) hücum eder, kendi kalesi y=L'de. */
 (function(root){
 "use strict";
-const MV=20,W=3000,L=5000,TICK=10,DKT=600,DK=40,NT=DK*DKT;
+const MV=21,W=3000,L=5000,TICK=10,DKT=600,DK=40,NT=DK*DKT;
 const GOAL=420,BOXW=1600,BOXD=900,PEN=700;
 const TACS=["dengeli","hucum","savunma","kontra","pres"];
 const YEN={kontra:"hucum",hucum:"savunma",savunma:"pres",pres:"kontra"};
@@ -58,7 +58,9 @@ function createMatch(opt){
   // Maç Planı ne zaman işler: kullanıcı o türde (taktik / değişiklik) bir hamle yapana kadar; "ai" girdisi (maçtan 60 sn ayrı kalan taraf) planı o dakikadan yeniden açar.
   // Aynı dakikada kullanıcı hamlesi "ai"den önce gelir. Bir girdi yalnız kendi dakikasından sonrasını etkiler.
   const LT=[[],[]],LS=[[],[]];
-  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")LT[si].push([d,0]);else if(x.tip==="deg")LS[si].push([d,0]);else if(x.tip==="ai"){LT[si].push([d,1]);LS[si].push([d,1])}}
+  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")LT[si].push([d,0]);else if(x.tip==="deg")LS[si].push([d,0]);else if(x.tip==="ai"){LT[si].push([d,1]);LS[si].push([d,1])}
+    // motor 21: "insan" = bu takımı maçta bir oyuncu yönetiyor; Maç Planı onun yedeklerini kullanmaz ("ai" gelene kadar)
+    else if(x.tip==="insan")LS[si].push([d,0])}
   for(let si=0;si<2;si++){const Lr=KR[si];if(!Lr||!Lr.length)continue;const c1=Lr[0],c2=Lr[1];
     if(c1&&typeof c1==="object"&&c1.p!==1){LT[si].push([21,0]);LS[si].push([21,0])}
     else if(c2&&typeof c2==="object"){if(c2.t)LT[si].push([31,0]);if(Array.isArray(c2.s))LS[si].push([31,0])}}
@@ -317,10 +319,10 @@ function penSeri(tohum,ka,kb){const R=rng(String(tohum)+"pen");// maçla aynı t
   while(A===B&&K.length<20){const x=at(pa),y=at(pb);if(x)A++;if(y)B++;K.push([x,y])}if(A===B)A++;return{a:A,b:B,K}}
 // sunucudaki senkron maçın skoru: kayıtlı kadrolar (ka, kb), girdi günlüğü (gi), tohum tuzu. D: ult_cm_durum cevabı; tid: takım numarası
 function skorHesap(D,tid){const gi=Array.isArray(D.gi)?D.gi:[],f=s=>gi.filter(x=>x&&x.s===s).map(x=>{const y=Object.assign({},x);delete y.s;y.side=s;return y});
-  const A=snapTakim(D.ka),B=snapTakim(D.kb);A.in=f("a");B.in=f("b");const kind=D.kind,k=D.k;
+  const A=snapTakim(D.ka),B=snapTakim(D.kb);A.in=f("a");B.in=f("b");if((D.mv|0)>=21){if(D.ja)A.in.unshift({tip:"insan",side:"a",dk:0});if(D.jb)B.in.unshift({tip:"insan",side:"b",dk:0})}const kind=D.kind,k=D.k;
   const seed=(kind==="sk"?String(tid)+k:String(tid)+kind+k)+(D.tuz?String(D.tuz):"");const m=createMatch({a:A,b:B,seed,lite:1}).play();
   let ga=0,gb=0;for(const e of m.ev)if(!e.fx&&e.goal){if(e.us)ga++;else gb++}
-  const o={ga,gb,hash:m.hash,v:MV};
+  const o={ga,gb,hash:m.hash,v:Math.min(MV,(D.mv|0)||MV)};
   if(kind==="kp"||kind==="sk"){if(ga===gb){const pn=penSeri(String(tid)+k,D.ka,D.kb);o.pa=pn.a;o.pb=pn.b;o.w=pn.a>pn.b?D.a:D.b}else o.w=ga>gb?D.a:D.b}
   return o}
 root.Motor20={createMatch,MV,isqrt,YEN,TK,K,snapTakim,penSeri,skorHesap};

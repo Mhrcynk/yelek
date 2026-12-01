@@ -20,7 +20,7 @@ module.exports=async({pg,E,W})=>{
  console.log("SUNUCU-SKOR",await E(`(async()=>{const R=FS.row,K=["ch","lig","kp","sk"],T=["dengeli","hucum","savunma","kontra","pres"];let es=0,fark=[],pen=0;
    for(let i=0;i<40;i++){const kind=K[i%4],k=kind==="kp"?"kp|2026-11|1|"+i:kind==="sk"?"sk|"+(100+i):"x|"+i,gi=[];
      if(i%3)gi.push({s:"a",tip:"tak",t:T[i%5],dk:3+i%30,h:1});if(i%2)gi.push({s:"b",tip:"tak",t:T[(i+2)%5],dk:5+i%25,h:1});if(i%5===0)gi.push({s:"a",tip:"ai",dk:30});
-     const D={kind,k,a:R.a,b:R.b,ka:i%2?R.ka:R.kb,kb:i%2?R.kb:R.ka,gi,mv:20,tuz:i%4?"t"+i:null},S1=Motor20.skorHesap(D,TID),P=await ultCmPay(D);
+     const D={kind,k,a:R.a,b:R.b,ka:i%2?R.ka:R.kb,kb:i%2?R.kb:R.ka,gi,mv:ULT_MV,ja:i%3!==0,jb:i%2===0,tuz:i%4?"t"+i:null},S1=Motor20.skorHesap(D,TID),P=await ultCmPay(D);
      const ok=S1.ga===P.ga&&S1.gb===P.gb&&(kind==="ch"||kind==="lig"||(S1.w===P.w&&(S1.pa??null)===(P.pa??null)&&(S1.pb??null)===(P.pb??null)));if(S1.pa!=null)pen++;if(ok)es++;else fark.push({i,kind,s:[S1.ga,S1.gb,S1.w,S1.pa,S1.pb],u:[P.ga,P.gb,P.w,P.pa,P.pb]})}
    return JSON.stringify({esit:es,toplam:40,penalti:pen,fark})})()`));
 };
