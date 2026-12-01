@@ -19,7 +19,7 @@ const TK={
   pres:   {blok:1550,ac:600,pres:2,pm:1500,kos:1,dir:0,sut:0,hiz:1}
 };
 const K={
-  ka:32,ka2:18,uy:10,yen:28,m:{"dengeli>hucum":-11,"dengeli>kontra":5,"dengeli>pres":5,"dengeli>savunma":-11,"hucum>kontra":33,"hucum>pres":11,"hucum>savunma":-23,"kontra>pres":22,"kontra>savunma":-15,"pres>savunma":6},gap:3,sutHiz:2300,pasHiz:1350,araHiz:1650,surt:24,kes:25,kontrol:70,mudahale:95,
+  ka:32,ka2:18,uy:10,yen:28,m:{"dengeli>hucum":-11,"dengeli>kontra":3,"dengeli>pres":6,"dengeli>savunma":-12,"hucum>kontra":33,"hucum>pres":11,"hucum>savunma":-23,"kontra>pres":24,"kontra>savunma":-16,"pres>savunma":6},gap:10,sutHiz:2300,pasHiz:1350,araHiz:1650,surt:24,kes:25,kontrol:70,mudahale:95,
   faul:66,dene:30,sari:105,kirmizi:2,glReak:2,ulas:5,kurt:[905,770,600,420,190],yorul:190,enerji:[20,24,17,20,28]
 };
 function fnv(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0||1}
@@ -84,6 +84,8 @@ function createMatch(opt){
   const B={x:W/2,y:L/2,vx:0,vy:0,sah:-1,sj:-1,son:-1,sonJ:-1,hedef:-1};
   let PR=null,DS=[-1,-1],possT=0,FB=[],tik=0,poss=0,karar=0,zincir=[],kpz=[],olu=0,durum=null,beklenen=null;const ilk=R()&1;
   function sec(Ls,w){let top=0;const A=[];for(const x of Ls){const v=Math.max(0,Math.floor(w(x)));if(v>0){A.push([x,v]);top+=v}}if(!top)return Ls.length?Ls[0]:-1;let r=R()%top;for(const[x,v]of A){if(r<v)return x;r-=v}return A[A.length-1][0]}
+  function zinc(j){const z=zincir[zincir.length-1]===j?zincir.slice(0,-1):zincir;return z.concat([j]).slice(-3)}
+  function zkp(j,n){const z=zincir[zincir.length-1]===j?kpz.slice(0,-1):kpz;return n>0?z.slice(-n):[]}
   function sahip(si,j){B.st=tik;B.sah=si;B.sj=j;B.vx=0;B.vy=0;B.hedef=-1;const p=T[si].oy[j];B.x=p.x;B.y=p.y;B.son=si;B.sonJ=j;
     if(poss!==si){poss=si;zincir=[];kpz=[];possT=tik}karar=tik+3+(R()%3)}
   function serbest(){B.sah=-1;B.sj=-1}
@@ -94,7 +96,7 @@ function createMatch(opt){
   const dkNow=()=>clamp(1+dv(tik,DKT),1,DK);
   const fy=y=>clamp(dv(y*100,L),2,98);
   // poz: ekrandaki oynatıcı için olay anındaki konumlar (yüzde; a0..a6, b0..b6, top; sahada olmayan -1). Hesaba ve özete girmez.
-  const pozAl=()=>{const a=[];for(let si=0;si<2;si++)for(let j=0;j<7;j++){const p=T[si].oy[j];if(p&&!p.out&&p.pid)a.push(dv(p.x*100,W),dv(p.y*100,L));else a.push(-1,-1)}a.push(dv(clamp(B.x,0,W)*100,W),dv(clamp(B.y,0,L)*100,L));return a};
+  const pozAl=()=>{const a=[];for(let si=0;si<2;si++)for(let j=0;j<7;j++){const p=T[si].oy[j];if(p&&!p.out&&p.pid)a.push(dv(clamp(p.x,0,W)*100,W),dv(clamp(p.y,0,L)*100,L));else a.push(-1,-1)}/* saha dışına taşan konum 0–100'e kırpılır: -1 yalnız sahada olmayan oyuncu */a.push(dv(clamp(B.x,0,W)*100,W),dv(clamp(B.y,0,L)*100,L));return a};
   function olay(e){if(o.poz){e.ps=pozAl();if(e.path&&e.path.length){const bas=Math.max(possT,tik-60)-1,F=[];for(const f of FB)if(f[0]>=bas)for(let q=1;q<f.length;q++)F.push(f[q]);if(F.length>=60){for(const v of e.ps)F.push(v);e.fr=F}}}ev.push(e);mix(e.dk|0);mix(e.j!=null?e.j:(e.path?e.path[e.path.length-1]:9));mix(e.goal?1:0);mix(tik)}
   function tDeg(si,t,dk){if(!t||TACS.indexOf(t)<0||tac[si]===t)return;tac[si]=t;olay({fx:"tak",us:si===0,dk,t})}
   function degis(si,j,yd,dk){const Tm=T[si],old=Tm.oy[j];if(!yd||j<1||j>6||!old||old.out&&!old.sakat||subN[si]>=3)return false;if(Tm.oy.some(q=>q&&!q.out&&q.pid===yd.pid))return false;
@@ -151,7 +153,7 @@ function createMatch(opt){
   function baski(si,x,y){let n=0;for(const j of canli(si^1)){const q=T[si^1].oy[j];const d=mesafe(q.x,q.y,x,y);if(d<160)n+=2;else if(d<320)n++}return Math.min(n,4)}
   function kararVer(si,j){const p=T[si].oy[j],t=TK[tac[si]],u=0,us=eslesme(tac[si],tac[si^1]),bas=baski(si,p.x,p.y),dk=dkNow(),geride=sk[si]<sk[si^1],onde=sk[si]>sk[si^1];
     const gs=si?-gap:gap,uy=T[si].uy[tac[si]]|0,S=[];
-    if(p.rol!=="KL"&&!ucuncu(si,j)){const q=xg(si,p,p.x,p.y,bas);const gd0=mesafe(p.x,p.y,W/2,si===0?0:L),e=dv(q*235,100)-445-t.sut*12+(gd0>1200&&gd0<2200?(p.rol==="OS"?160:60)+dv(gc(p,0)-660,1):0)+(geride&&dk>=30?40:0)-(onde&&dk>=34?30:0)+(p.yt==="bitirici"?30:0);if(q>=47)S.push(["sut",e,q])}
+    if(p.rol!=="KL"&&!ucuncu(si,j)){const q=xg(si,p,p.x,p.y,bas);const gd0=mesafe(p.x,p.y,W/2,si===0?0:L),e=dv(q*235,100)-452-t.sut*12+(gd0>1200&&gd0<2200?(p.rol==="OS"?160:60)+dv(gc(p,0)-660,1):0)+(geride&&dk>=30?40:0)-(onde&&dk>=34?30:0)+(p.yt==="bitirici"?30:0);if(q>=47)S.push(["sut",e,q])}
     const kapt=T[si].oy.some(q=>q&&!q.out&&(q.yt==="kaptan"||q.cap));
     for(const k of canli(si)){if(k===j)continue;const q=T[si].oy[k];const ileri=si===0?p.y-q.y:q.y-p.y;
       for(let ara=0;ara<2;ara++){if(ara&&!(ileri>200&&k>0))continue;
@@ -177,7 +179,7 @@ function createMatch(opt){
     if(s[0]==="sut")return sut(si,j,"ak");
     if(s[0]==="pas"){const[k,tx,ty,hiz,basari,ara]=s[2];st.pas[si]++;
       const hata=Math.max(10,dv((1100-gc(p,1))*(2+baski(si,p.x,p.y)),20)+dv(100000-p.en,2500)-avt(si)*2),ex=(R()%(2*hata+1))-hata,ey=(R()%(2*hata+1))-hata;
-      zincir.push(j);kpz.push(!!ara);if(zincir.length>4){zincir.shift();kpz.shift()}
+      if(zincir[zincir.length-1]===j)kpz[kpz.length-1]=!!ara;else{zincir.push(j);kpz.push(!!ara)}if(zincir.length>4){zincir.shift();kpz.shift()}/* top aynı oyuncuya geri döndüyse zincire ikinci kez yazılmaz: kendine pas yok */
       vur(si,j,clamp(tx+ex,260,W-260),ty+ey,hiz);B.hedef=k;if(o.dbg)o.dbg({t:tik,pas:1,si,j,k,from:[p.x,p.y],to:[tx,ty],q:[T[si].oy[k].x,T[si].oy[k].y],basari});beklenen={si,k,ok:basari};return}
     if(s[0]==="sur"||s[0]==="koru"){p.hx=s[2][0];p.hy=s[2][1];p.surT=karar;p.cal=s[0]==="koru"?1:0}}
   function sut(si,j,kind,ek){if(o.dbg)o.dbg({sut:1,t:tik,si,j,kind,P:T.map(Tm=>Tm.oy.map(q=>q.out?null:[q.x,q.y])),B:[B.x,B.y]});const p=T[si].oy[j],dk=dkNow(),bas=baski(si,p.x,p.y),gyy=si===0?0:L,q0=kind==="pen"?760:xg(si,p,p.x,p.y,bas);
@@ -200,7 +202,7 @@ function createMatch(opt){
         if(r1000()<kurt)sonuc="kur";else goal=true}}
     const q=q0;st.sut[si]++;st.xg[si]+=q;if(goal||sonuc==="kur")st.isb[si]++;
     let gdk=dk;if(goal){dkGol[dk]=(dkGol[dk]||0)+1;if(dkGol[dk]>2&&dk<DK){dkGol[dk]--;gdk=dk+1;dkGol[gdk]=(dkGol[gdk]||0)+1}st.gol[si]++;sk[si]++}
-    const path=(ek&&ek.path)||zincir.concat([j]).slice(-3),kp=(ek&&ek.kp)||kpz.slice(-(path.length-1));while(kp.length<path.length-1)kp.unshift(false);
+    const path=(ek&&ek.path)||zinc(j),kp=(ek&&ek.kp)||zkp(j,path.length-1);while(kp.length<path.length-1)kp.unshift(false);
     const e={us:si===0,dk:gdk,kind,path,kp,goal,miss:!goal&&sonuc!=="kur",q:dv(q,10)/100,from:[clamp(dv(p.x*100,W),4,96),fy(p.y)]};if(!goal)e.o=sonuc;
     olay(e);note(si,j);zincir=[];kpz=[];
     if(goal){olu=tik+40;durum={tip:"santra",si:si^1};return}
@@ -211,7 +213,7 @@ function createMatch(opt){
     const u=avt(dsi),gs=dsi?-gap:gap;
     const k=clamp(420+dv((gc(q,3)-gc(p,2))*9,10)+dv((gc(q,4)-gc(p,4))*2,10)+u+dv(gs*K.gap,10),120,800);
     const rr=r1000();
-    if(rr<k){if(dz(si,p.y)>L-1100&&zincir.length&&r1000()<350&&!ucuncu(si,j)){note(si,j);const path=zincir.concat([j]).slice(-3),kp=kpz.slice(-(path.length-1));while(kp.length<path.length-1)kp.unshift(false);olay({us:si===0,dk,kind:"ak",path,kp,lost:{how:"kes",j:dj},goal:false,miss:false})}
+    if(rr<k){if(dz(si,p.y)>L-1100&&zincir.length&&r1000()<350&&!ucuncu(si,j)){note(si,j);const path=zinc(j),kp=zkp(j,path.length-1);while(kp.length<path.length-1)kp.unshift(false);olay({us:si===0,dk,kind:"ak",path,kp,lost:{how:"kes",j:dj},goal:false,miss:false})}
       sahip(dsi,dj);kontraTetik(dsi,dj);return}
     let f=K.faul+(tac[dsi]==="pres"?40:0)+dv(Math.max(0,700-gc(q,3)),3)+dv(100000-q.en,1500)-(q.sari?40:0);if(dz(dsi,p.y)<BOXD+100&&Math.abs(p.x-W/2)<BOXW/2+100)f=dv(f*40,100);
     if(rr<k+dv(f*(1000-k),1000)){faul(si,j,dsi,dj);return}
@@ -287,7 +289,7 @@ function createMatch(opt){
       let best=null,bd=1e15;const ox=B.x-dv(B.vx,TICK),oy0=B.y-dv(B.vy,TICK),sl=isqrt(B.vx*B.vx+B.vy*B.vy)/TICK|0;for(let si=0;si<2;si++)for(const j of canli(si)){const p=T[si].oy[j];if(Math.abs(p.x-B.x)>sl+200||Math.abs(p.y-B.y)>sl+200)continue;if(B.son===si&&B.sonJ===j&&B.hedef!==j&&sl>30)continue;if(si!==B.son&&tik-B.t0<3&&mesafe(p.x,p.y,B.x,B.y)>45)continue;let d;if(sl>0){const ux=B.x-ox,uy=B.y-oy0;let tt=dv((p.x-ox)*ux+(p.y-oy0)*uy,sl);tt=clamp(tt,0,sl);d=mesafe(p.x,p.y,ox+dv(ux*tt,sl),oy0+dv(uy*tt,sl))}else d=mesafe(p.x,p.y,B.x,B.y);let rad=K.kontrol+(j===0?90:0)+dv(gc(p,si!==B.son&&j!==0?3:2)-600,10);if(si!==B.son&&sl>30&&j!==0)rad-=Math.min(dv(rad,2),dv(sl*K.kes,100));/* hızlı pası rakip daha zor keser */if(d<rad){const s=d*10-gc(p,2)-(B.hedef===j&&B.son===si?1200:0);if(s<bd){bd=s;best=[si,j]}}}
       if(best){const si=best[0],j=best[1],be=beklenen;beklenen=null;if(o.dbg)o.dbg({t:tik,si,j,be,bx:B.x,by:B.y,sl});
         if(be&&be.si===si)st.pasOk[si]++;
-        else if(be&&be.si!==si&&dz(be.si,B.y)>L-1100&&zincir.length&&r1000()<350&&!ucuncu(be.si,be.k)){note(be.si,be.k);const ps=zincir.slice(-2),path=ps.concat([be.k]).slice(-3),kp=kpz.slice(-(path.length-1));while(kp.length<path.length-1)kp.unshift(false);olay({us:be.si===0,dk,kind:"ak",path,kp,lost:{how:"ara",j},goal:false,miss:false})}
+        else if(be&&be.si!==si&&dz(be.si,B.y)>L-1100&&zincir.length&&r1000()<350&&!ucuncu(be.si,be.k)){note(be.si,be.k);const path=zinc(be.k),kp=zkp(be.k,path.length-1);while(kp.length<path.length-1)kp.unshift(false);olay({us:be.si===0,dk,kind:"ak",path,kp,lost:{how:"ara",j},goal:false,miss:false})}
         sahip(si,j);if(be&&be.si!==si)kontraTetik(si,j)}
       else if(isqrt(B.vx*B.vx+B.vy*B.vy)<30){B.vx=0;B.vy=0}
     }
