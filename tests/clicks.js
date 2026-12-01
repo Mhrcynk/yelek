@@ -184,6 +184,10 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       const e3=Object.assign({},ULT_SRV.ev[ULT_SRV.ev.length-1],{at:new Date(t-36e5).toISOString()});ULT_SRV.ev[ULT_SRV.ev.length-1]=e3;const s2=ultSeri(bk);
       ULT_SRV.ev=ULT_SRV.ev.filter(e=>!e.k.startsWith(bk));ULT_MK.c=null;ULT_MK.ev=[];delete ULT_SRV.dv[bk];return JSON.stringify({son:s.son,sure:s.sure,w:m&&m.W===me,son2:s2.son,nx2:s2.nx})})()`);
     const o=JSON.parse(r);ok(o.son===1&&o.sure==="g","seri süreyle bitmedi: "+r);ok(o.w,"Meydan tablosu seriyi saymadı");ok(o.son2==null&&o.nx2===3,"süre dolmadan bitti: "+r)});
+  await T("Paket açılışı",async()=>{await E(pu,`ultAnGor();ULT.anBu=1;const t=ultTerSt();t.pk.push({k:'tpclk',s:2,at:Date.now()});S.sheet={type:'ult',v:'pack',k:'tpclk'};render(true)`);await pu.waitForTimeout(300);
+    ok(await pu.locator(".ulpack.fo .ulfo").count()===1,"folyo paket yok");await click(pu,".ulpack.fo");await pu.waitForTimeout(1100);ok(await pu.locator(".ulrev").count()===1,"paket açılmadı");
+    await E(pu,`const st=ultSt(),c=ultCards()[0];st.open.tpyz={at:Date.now(),res:[{k:'yz',cid:c.id,lv:'yildiz'}]};ultSt().ter.pk.push({k:'tpyz',s:2,at:Date.now()});S.sheet={type:'ult',v:'pack',k:'tpyz',anim:1};render(true)`);await pu.waitForTimeout(200);
+    ok(await pu.locator(".ulwo").count()===1,"yıldız çıkışı yok");await click(pu,".ulwo");ok(await pu.locator(".ulwo").count()===0,"yıldız çıkışı geçilmedi");await E(pu,"S.sheet=null;render(true)")});
   await T("Büyük an",async()=>{await E(pu,`ultAnGor();S.sheet=null;ULT.anBu=0;ultAn({id:'tMk',k:'mk',b:1,ic:'kupa',ey:'x',t:'Meydan Kralı oldun',od:[['ter','+150 Ter','']],git:'kulup~bugun'});ultAn({id:'tSv',k:'sv',b:0,ic:'grafik',t:'Seviye 4',od:[]});render(true)`);await pu.waitForTimeout(500);
     ok(await E(pu,"S.sheet&&S.sheet.v")==="an","büyük an açılmadı");ok(await pu.locator(".ulan h2").innerText()==="Meydan Kralı oldun","başlık yanlış: "+await pu.locator(".ulan h2").innerText()+" "+await E(pu,"JSON.stringify(ultAnYeni().map(a=>a.k+a.b))"));await click(pu,'.ulan [data-act="ultAnGit"]');
     ok(await E(pu,"!S.sheet&&ultSt().tab==='kulup'"),"ödüle gitmedi");ok(await pu.locator(".ulsy2").count()===1,"Gelen kutusu yok");await click(pu,'.ulsy2 [data-act="ultAnTamam"]');ok(await E(pu,"ultAnYeni().length")===0,"okundu işaretlenmedi");
@@ -194,7 +198,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     ok(!labels.includes("Kulüp")&&!labels.includes("Maçlar"),"eski menü duruyor");
     await click(pu,'#navIn [data-v="takim"]');
     ok(await E(pu,"ultAna()")==="takim","Takımım açılmadı");
-    ok(await pu.locator('[data-act="ultBilgi"][data-v="takim"]').count()>=1,"takım bilgi düğmesi yok");
+    ok(await pu.locator(".ulkt2-r").count()>=4,"takım tablosu yok");
     ok(await pu.locator('#view .ulso-5 button').count()===5,"Takımım tek sıra 5 sekme değil");
     await click(pu,'#view .ulso-5 [data-act="ultKf"][data-v="gelisim"]');
     ok(await E(pu,"ultSt().tab")==="kart"&&await E(pu,"ultSt().kf")==="gelisim","Gelişim sekmesi koptu");
