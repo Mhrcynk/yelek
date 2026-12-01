@@ -58,6 +58,8 @@ Hamle: `{tip:"tak"|"deg"|"ai", side, dk, t | j+yd, h}`. `ai`: maçtan 60 sn ayr�
 - Pas: hedefe hızla atılır; yol boyunca rakip topa yetişirse keser. Rakibin kesme yarıçapı savunma niteliğiyle büyür, topun hızıyla küçülür (`K.kes`). Pasın asıl alıcısı topa önceliklidir.
 - Şut: kalite mesafe, açı ve baskıdan (`xg`). Kaleci kurtarışı topa yetişme süresinden, onda bir tik çözünürlükte (`K.kurt` tablosu arasında geçiş). Bu çözünürlük önemli: eskiden tek puanlık fark bütün şutlarda sıçrama yapıyordu.
 - Müdahale ve faul: ikili mücadele (savunma ↔ top sürme). Kutu içinde faul → penaltı.
+- Güç farkı: takım gücü farkı (`gap`, `str` farkı) pas başarısına, müdahaleye ve şuta `K.gap` ile girer. `K.gap` = 8: +4 güçte zayıf taraf maçların ~%11'ini kazanır.
+- Atak zinciri (`zincir`): top aynı oyuncuya geri dönerse zincire ikinci kez yazılmaz; olaylarda kendine pas görünmez (`zinc`, `zkp`).
 - Taktik eşleşmesi (`eslesme`, `K.yen`, `K.m`) ve kadro-taktik uyumu (`K.uy`) yalnızca uygulamada etkili: pas hatası, müdahale, kurtarış, kafa.
 
 ## Ayar (kalibrasyon)
@@ -68,13 +70,15 @@ Hedefler `tests/motor20.js` içinde. Eşit takımlarla 1.200 maç; etkiler 500, 
 |---|---|
 | Maç başı gol | 5–7 |
 | Şut | 24–34 |
-| İsabet | %40–52 |
+| İsabet | %40–50 |
 | Şut başı xG | 0,18–0,24 |
-| Beraberlik | %14–23 |
+| Beraberlik | %15–22 |
 | Pas isabeti | %72–82 |
 | Korner | 3–6,5 |
-| Penaltı | 0,15–0,45 |
-| +4 güçte kayıp | %8–20 |
+| Penaltı | 0,15–0,40 (zorla yukarı çekilmez) |
+| +4 güçte zayıfın kazanması | %9–14 (hedef %10–12) |
+| +1 güçte kazanma | %40–55 |
+| Kırmızı kart | 0,02–0,12 |
 | Taş-kâğıt-makas çiftleri (Kontra > Hücum > Savunma > Pres > Kontra) | 0,3–1,3 gol |
 | Diğer taktik çiftleri | ±0,4 |
 
@@ -82,20 +86,32 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 
 ## Uygulamada hesap
 
-- `ultPlanA(kadro, rakip, tohum, sürüm)` maçı arka plan işçisinde hesaplar; sonuç kısa süre saklanır (son 6 maç, kopya olarak verilir).
-- İşçi yüklenemezse ya da hata verirse aynı hesap ana iş parçacığında yapılır; sonuç aynıdır.
+- Motor 20 hesabı yalnız `ultPlanA(kadro, rakip, tohum, sürüm)` üzerinden, arka plan işçisinde yapılır; sonuç kısa süre saklanır (son 6 maç, kopya olarak verilir). Kayıt (`ultCmPay`, `ultKpPay`), gelişim sayımı (`ultEvoMac`), çevrimdışı lig (`ultLig`) ve "Bu Haftanın Maçı" (`ultSonLig`) da bu yolu kullanır.
+- Ana iş parçacığı yalnız işçi yüklenemezse ya da hata verirse devreye girer (`ultPlan20`); sonuç aynıdır. Bu yedek hesaplar `ULT_W.ana` ile sayılır, testler 0 bekler.
+- Bir maçın hesabı (Node, bu sunucu): ~150–250 ms; telefonda daha uzun. Bu yüzden ana iş parçacığında yapılmaz.
 - İşçi, sayfadaki `motor20.js?v=…` adresini aynen yükler; böylece telefondaki eski motorla yeni motor karışmaz.
 - Eşzamanlı yollar (canlı maç başlangıcı, hamle, geri sarma, tekrar izleme) `ultPlanCb` ile sonucu bekleyip devam eder.
 
 ## Senkron canlı maç
 
-- Lig, Kupa, Süper Kupa, Meydan çağrısı. Maç sunucu saatine göre 2 dakikada oynanır (`ULT20`), ileri sarma ve hızlandırma yok.
+- Canlı maç iki oyunculu ve gerçekten canlı: iki telefon ortak sunucu saatinde ilerler. Lig, Kupa, Süper Kupa, Meydan çağrısı.
+- Maç 2 dakikadır (`ULT20` = dakika 2,75 sn, devre arası 10 sn, ekran 2 sn geriden gelir). Hız düğmesi (2x/4x) ve sona sarma yok; `ULT20.dk` değişmez.
+- Ekran gösterdiği olayın sunucudaki anına göre akar: geride kalırsa hızlanır, bir olayın gösterimi bir sonraki olayın anını geçmez; devre arası sunucunun devre arası sırasında gösterilir. Ölçüm (iki oturum testi): en çok ~3 sn geride.
+- Maçtan çıkan taraf 60 sn sesini vermezse sunucu günlüğe `ai` girdisi ekler, takımını Maç Planı oynatır; diğer oyuncunun maçı kesintisiz sürer. Geri dönen oyuncu hızlı izleyerek canlıya yetişir.
 - Hamleler sunucuya yazılır (`ult_cm_girdi`, `ult_cm.gi`); iki telefon aynı günlükle maçı kurar.
 - Bitince `ult-skor` skoru hesaplar ve `ult_cm.sonuc`'a yazar; kayıt bu skorla yapılır. Tohum tuzu (`ult_cm.tuz`) başlama anında açılır.
 - Kupa ve Süper Kupa'da berabere biterse penaltı serisi `penSeri` ile; ekrandaki atışlar (`K`) aynı fonksiyondan gelir.
+- Kadro kaydı (`ultSnap`) 3 yedek taşır; motor da 3 yedek ve en fazla 3 değişiklik kabul eder.
+- Doğrulama: `tests/canli/iki-oturum.js` iki ayrı tarayıcı oturumunu aynı maçta oynatır (aynı anda taktik ve oyuncu değişikliği; bir taraf çıkar, 60 sn sonra yapay zekâ devralır, geri döner). İki ekranın olay listesi, motor özeti, skor, sunucu skoru (`skorHesap`) ve kayda giden skor eşit olmalı.
+
+## Gol bildirimi
+
+- Varsayılan kapalı. Ayar: Bildirim türleri › "Ultimate · gol". Sunucu (`ult_cm_gol`) yalnız `push_prefs.off` listesinde `ultgol` olan oyuncuya gönderir; bu türde listede olmak AÇIK demektir (diğer türlerin tersi, çünkü bu tür varsayılan kapalıdır).
+- Uygulamada bu ayarı yalnız `ultGolBildirim()` okur: ayar ekranı ve maç içi gol uyarısı (`ultGoal`). Eski `golB` bayrağı kaldırıldı.
 
 ## Bilinen sınırlar
 
-- Defans kartlarının etkisi forvetinkinden düşük (+12 defans ≈ +0,4–0,6 gol farkı, +8 forvet ≈ +1).
+- Defans kartlarının etkisi forvetinkinden düşük (+12 defans ≈ +0,5 gol farkı, +8 forvet ≈ +1).
+- Sunucudaki `ult-skor` motoru sabit bir commite bağlıdır. Motor her değiştiğinde yeniden yüklenmeden canlı skor istemcininkinden ayrılabilir (yayın adımı).
 - Pres ile Kontra eşleşmesi hedefin üst sınırına yakın.
 - Takım gücü telefonda kurulan kadro kaydından gelir; skor ve sonuç sunucuda değiştirilemez.
