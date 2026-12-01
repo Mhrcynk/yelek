@@ -7180,3 +7180,5 @@ body:has(.ulyat-z) .toast{left:50%;top:50%;bottom:auto;max-width:calc(100vh - 48
 .ulso.ulmt{overflow:visible}
 .ulso.ulmt .ulmt-n{top:-7px;right:0}.ulso.ulmt .ulmt-n.canli{top:6px;right:8px}
 .ulkh .ulsm-t{color:#fff}.ulkh .ulsm-v b{color:#fff}
+.ulsm-n{margin:8px 0 0;font:500 .8125rem/1.45 Inter,sans-serif;color:var(--c-ink2)}.ulsm-n b{color:#7FE9FF;font-weight:800;margin-right:4px}
+.ulkh .ulsm-n b{color:#7FE9FF}
