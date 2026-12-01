@@ -4977,7 +4977,9 @@ function ultSnap(L){if(L&&L.usta&&Array.from(L).some(id=>!id||!ultCard(id))){con
 function ultFromSnap(sn){const L=(sn&&sn.c||[]).map(c=>c||null);while(L.length<7)L.push(null);L.f=sn&&sn.f||"2-2-2";L.t=sn&&sn.t||"dengeli";if(sn&&sn.pen)L.pen=sn.pen;if(sn&&sn.kur)L.kur=sn.kur;if(sn&&sn.x)L.x=sn.x;if(sn&&sn.pl)L.pl=sn.pl;if(sn&&Array.isArray(sn.yd))L.yd=sn.yd;if(sn&&sn.m)L.m=sn.m;return L}
 function ultCakisma(L,ex){let o=L;for(const pid of ex)o=ultRakipSiz(o,pid);return o}
 const ultSnapPids=sn=>new Set((sn&&sn.c||[]).filter(Boolean).map(c=>c.pid));
-function ultFlip(P0){const o={ev:P0.ev.map(e=>{const x={...e,us:!e.us,from:e.from?[e.from[0],100-e.from[1]]:e.from};if(Array.isArray(e.ps)){const p=e.ps,f=i=>p[i]<0?-1:100-p[i],q=[];for(let k=14;k<28;k++)q.push(f(k));for(let k=0;k<14;k++)q.push(f(k));q.push(f(28),f(29));x.ps=q}if(e.ms)x.ms={a:e.ms.b,b:e.ms.a};return x}),a:P0.b,b:P0.a,A:P0.B,B:P0.A};if(P0.v)o.v=P0.v;if(P0.en)o.en={a:P0.en.b,b:P0.en.a,g:P0.en.g?{a:P0.en.g.b,b:P0.en.g.a}:undefined};if(P0.m20a){o.m20a=P0.m20b;o.m20b=P0.m20a;o.m20seed=P0.m20seed;o.hash=P0.hash;o.istat=P0.istat}return o}
+// konum karesi (a0..a6, b0..b6, top; yüzde) karşı taraftan bakınca: takımlar yer değiştirir, saha 180° döner
+function ultPsCevir(p){const f=i=>p[i]<0?-1:100-p[i],q=[];for(let k=14;k<28;k++)q.push(f(k));for(let k=0;k<14;k++)q.push(f(k));q.push(f(28),f(29));return q}
+function ultFlip(P0){const o={ev:P0.ev.map(e=>{const x={...e,us:!e.us,from:e.from?[e.from[0],100-e.from[1]]:e.from};if(Array.isArray(e.ps))x.ps=ultPsCevir(e.ps);if(Array.isArray(e.fr)){const q=[];for(let i=0;i+30<=e.fr.length;i+=30)q.push(...ultPsCevir(e.fr.slice(i,i+30)));x.fr=q}if(e.ms)x.ms={a:e.ms.b,b:e.ms.a};return x}),a:P0.b,b:P0.a,A:P0.B,B:P0.A};if(P0.v)o.v=P0.v;if(P0.en)o.en={a:P0.en.b,b:P0.en.a,g:P0.en.g?{a:P0.en.g.b,b:P0.en.g.a}:undefined};if(P0.m20a){o.m20a=P0.m20b;o.m20b=P0.m20a;o.m20seed=P0.m20seed;o.hash=P0.hash;o.istat=P0.istat}return o}
 const ultNow=()=>Date.now()+(ULT_SRV.dt||0);
 // Oyun takvimi Europe/Istanbul (TSİ, yaz saati yok). Telefon başka bölgedeyse de gün, hafta ve ödül saati aynı kalır.
 // Lig haftası (ULT_SRV.wk / private.ult_wk) sunucuda UTC pazartesi 00:00'da döner; fikstür ona bağlı olduğu için ona dokunulmaz.
@@ -6753,7 +6755,15 @@ function ultAk(us,js){document.querySelectorAll(".ulm-p.ak").forEach(x=>x.classL
 // Aynı döngü topun nerede ve kimde olduğunu ölçer (topla oynama, bölgeler); maçın hesabına dokunmaz.
 const ULT_AN={P:{},E:{},B:null,t:0,on:false};
 function ultAnKare(ts){const r=ULT.run,cam=document.getElementById("ulCam");if(!r||!cam||!S.sheet||S.sheet.v!=="mac"){ULT_AN.on=false;ULT_AN.P={};ULT_AN.E={};ULT_AN.B=null;ULT_AN.t=0;return}
-  requestAnimationFrame(ultAnKare);const dt=Math.min(.05,(ts-(ULT_AN.t||ts))/1000);ULT_AN.t=ts;if(!r.pos||!dt)return;if(!cam.parentElement.classList.contains("can"))cam.parentElement.classList.add("can");
+  requestAnimationFrame(ultAnKare);const dt=Math.min(.05,(ts-(ULT_AN.t||ts))/1000);ULT_AN.t=ts;
+  if(r.fr){const F=r.fr.F,n=Math.floor(F.length/30);if(n>=2){const u=Math.max(0,Math.min(1,(performance.now()-r.fr.t0)/r.fr.dur)),fi=u*(n-1),i0=Math.floor(fi),i1=Math.min(n-1,i0+1),w=fi-i0,V=q=>F[i0*30+q]<0?-1:F[i0*30+q]*(1-w)+(F[i1*30+q]<0?F[i0*30+q]:F[i1*30+q])*w;
+    if(!cam.parentElement.classList.contains("can"))cam.parentElement.classList.add("can");
+    // önceki yerden ilk kareye ışınlanma olmasın: ilk %20'lik dilimde eski yerden yumuşakça geçer
+    if(!r.fr.S){r.fr.S={};for(const k in ULT_AN.P)r.fr.S[k]=ULT_AN.P[k].slice();if(ULT_AN.B)r.fr.S._b=ULT_AN.B.slice()}const g=Math.min(1,u/.2),gg=g*g*(3-2*g),K=(k,x,y)=>{const o=r.fr.S[k];return o&&g<1?[o[0]+(x-o[0])*gg,o[1]+(y-o[1])*gg]:[x,y]};
+    for(let q=0;q<14;q++){const k=(q<7?"a":"b")+(q%7);let x=V(q*2),y=V(q*2+1);if(x>=0)[x,y]=K(k,x,y);if(x<0||(r.red||[]).includes(k))continue;let el=ULT_AN.E[k];if(!el||!el.isConnected)el=ULT_AN.E[k]=document.querySelector(`.ulm-p[data-s="${k}"]`);if(!el)continue;ULT_AN.P[k]=[x,y];el.style.left=Math.max(13,Math.min(87,x))+"%";el.style.top=Math.max(4,Math.min(96,y))+"%"}
+    let bx=V(28),by=V(29);if(bx>=0){[bx,by]=K("_b",bx,by);ULT_AN.B=[bx,by];r.bp=[bx,by];let bl=ULT_AN.E._b;if(!bl||!bl.isConnected)bl=ULT_AN.E._b=document.getElementById("ulBall");if(bl){bl.style.left=Math.max(11,Math.min(89,bx))+"%";bl.style.top=by+"%"}cam.style.setProperty("--cx",bx);cam.style.setProperty("--cy",by)}
+    if(u>=1){const pos={};for(const k in ULT_AN.P)pos[k]=ULT_AN.P[k].slice();r.pos=Object.assign(r.pos||{},pos);r.fr=null}return}r.fr=null}
+  if(!r.pos||!dt)return;if(!cam.parentElement.classList.contains("can"))cam.parentElement.classList.add("can");
   const hz=Math.min(6,r.hiz||1)*(r.onem?3:1),cl=(v,x,y)=>Math.max(x,Math.min(y,v)),T=ts/1000,bt=r.bp||[50,50],B=ULT_AN.B||(ULT_AN.B=bt.slice());
   {const dx=bt[0]-B[0],dy=bt[1]-B[1],d=Math.hypot(dx,dy);if(d>.05){const s=Math.min(d,(d>26?120:66)*hz*dt);B[0]+=dx/d*s;B[1]+=dy/d*s}}
   let bl=ULT_AN.E._b;if(!bl||!bl.isConnected)bl=ULT_AN.E._b=document.getElementById("ulBall");if(bl){bl.style.left=cl(B[0],11,89)+"%";bl.style.top=B[1]+"%"}
@@ -6768,7 +6778,7 @@ function ultPlace(r,pos){r.pos=pos;if(typeof requestAnimationFrame==="function"&
 // golden sonra santra: herkes kendi yarı sahasındaki yerine döner, gol yiyen takım ortadan başlar
 function ultSantra(r,kus){const pos={};for(const us of[true,false]){const X=us?r.P0.a:r.P0.b;X.cs.forEach((c,j)=>{if(!c)return;const[x,y]=ultXY(us,j,X);pos[(us?"a":"b")+j]=[x,us?55+(y-15)/71*37:8+(y-9)/66*37]})}
   const X=kus?r.P0.a:r.P0.b,j=X.cs.length-1;if(X.cs[j])pos[(kus?"a":"b")+j]=[50,kus?53:47];ultTrail(null);ultPlace(r,pos);ultBall([50,50])}
-const ultP=(r,us,j)=>r.pos&&r.pos[(us?"a":"b")+j]||ultXY(us,j,us?r.P0.a:r.P0.b);
+const ultP=(r,us,j)=>(r.fr&&ULT_AN.P[(us?"a":"b")+j])||r.pos&&r.pos[(us?"a":"b")+j]||ultXY(us,j,us?r.P0.a:r.P0.b);
 const ULT_KN={kor:"Korner",sv:"Serbest vuruş",uz:"Uzaktan şut",pen:"Penaltı",kon:"Kontra atak"};
 // ===== maç akışı: 90 dakika, iki devre, uzatma; top sürme, şut çizgisi, file, kaleci, duran top animasyonları =====
 // motorun dakikası 0-40; ekranda 0-90'a yayılır (gol sayısı ve sonuç aynı kalır)
@@ -6872,6 +6882,11 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
     else{const kl=e.us?r.P0.b.cs[0]:r.P0.a.cs[0];const T2=[44+Math.random()*12,e.us?6:94];ultSut(bp,T2,"kur");ultBall(T2);
       if(kt){const kx=T2[0];kt.style.left=kx+"%";kt.classList.add(kx<50?"dvL":"dvR");setTimeout(()=>kt.classList.remove("dvR","dvL"),900)}
       const nx=r.P0.ev[r.i+1],kn2=kl?shortName(nameOf(kl.pid)):"kaleci";if(e.o==="blok"){ultBub([bp[0],bp[1]+(e.us?-5:5)],"Blok!","bf");ultFeed(`${D}'`,`${sh} şut · savunmadan döndü`,"")}else if(e.o==="cizgi"){ultBub([50,e.us?5:95],"Çizgiden!","dr");ultFeed(`${D}'`,`${sh} şut · top çizgiden çıkarıldı`,"")}else ultFeed(`${D}'`,`${sh}${e.kind==="pen"?" penaltı":" şut"} · ${kn2} ${nx&&nx.ard&&nx.us===e.us?"kornere çeldi":e.kind==="ara"?"birebirde kurtardı":"kurtardı"}`,"")}});
+  if(Array.isArray(e.fr)&&e.fr.length>=60&&r.P0&&r.P0.v>=20&&!RM2&&steps.length>=2&&typeof requestAnimationFrame==="function"){
+    // motorun kareleri: oyuncular ve top atakta gerçekte nerede ise orada; süre adım sayısına göre (maç saatine sığar)
+    const fin=steps.pop(),ara=steps.slice(),dur=Math.max(T(700),ara.length*T(520));let a=0;r.fr={F:e.fr,t0:performance.now(),dur};if(!ULT_AN.on){ULT_AN.on=true;requestAnimationFrame(ultAnKare)}
+    const anlat=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(a<ara.length){const sp=r.pos;try{ara[a++]()}catch(_){}if(sp)r.pos=sp;ultDraw();setTimeout(anlat,dur/ara.length)}};anlat();
+    setTimeout(()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}r.fr=null;r.sonAdim=Date.now();fin();ultDraw();r.pres=null;r.vi=r.i+1;r.i++;setTimeout(ultTick,T(e.goal?1700:420))},dur+40);return}
   let k=0;const go=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(k<steps.length){r.sonAdim=Date.now();steps[k++]();ultDraw();setTimeout(go,T(520))}else{r.pres=null;r.vi=r.i+1;r.i++;setTimeout(ultTick,T(e.goal?1700:420))}};go()}
 // şut çizgisi: topun bulunduğu yerden kaleye
 function ultSut(a,b,cls){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";g.insertAdjacentHTML("beforeend",`<line class="sut ${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)}
