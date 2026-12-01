@@ -42,7 +42,7 @@ const gd=x=>x.gd/x.n;
   const t0=Date.now(),o=await kos(isler);
   const es=o.esit,f=k=>es[k]/es.n;
   ar("gol",f("gol"),5,7);ar("şut",f("sut"),24,34);ar("isabet %",100*es.isb/es.sut,40,52);ar("şut başı xG",es.xg/es.sut/1000,.18,.24);
-  ar("faul",f("faul"),6,12);ar("sarı",f("sari"),.8,1.6);ar("kırmızı",f("kir"),.02,.12);ar("korner",f("kor"),3,6.5);ar("penaltı",f("pen"),.15,.45);ar("pas isabeti %",100*es.po/es.pas,68,82);
+  ar("faul",f("faul"),6,12);ar("sarı",f("sari"),.8,1.6);ar("kırmızı",f("kir"),.02,.12);ar("korner",f("kor"),3,6.5);ar("penaltı",f("pen"),.15,.45);ar("pas isabeti %",100*es.po/es.pas,72,82);
   ar("beraberlik %",100*es.d/es.n,14,23);ar("+4 güçte kayıp %",100*o.g4.l/o.g4.n,8,20);ar("+1 güçte kazanma %",100*o.g1.w/o.g1.n,40,55);
   if(es.fin||o.g4.fin)hata.push("üst üste 3. bitirici: "+(es.fin+o.g4.fin));
   {const v=Object.values(es.dk),ort=v.reduce((a,b)=>a+b,0)/40,mx=Math.max(...v);ar("dakika yığılması",mx/ort,1,1.7)}

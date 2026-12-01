@@ -1,93 +1,101 @@
 # Motor 20 — devir notu
 
-Bu dal taslaktır. `main`'e alınmaz. Canlı Supabase'e migration uygulanmaz, Edge Function yayınlanmaz.
+Yelek Ultimate'ın canlı maç motoru. Bu belge motoru devralacak kişi içindir: ne yaptığı, nasıl ayarlandığı, neyi bozmamak gerektiği.
+
+Durum (1 Aralık 2026): kod `motor20-duzelt` dalında, uygulama henüz yayında değil. Sunucu tarafı (göçler, `ult-skor` Edge Function) kurulu ve eski uygulamaya zararsız. Deneme sayfası: `https://mhrcynk.github.io/yelek/deneme-m20/` (gerçek kayıtlara dokunmaz).
 
 ## Ne bu
 
-Yeni maçlar Motor 20 ile kurulur. Kayıtlı maç kendi `motor_v` (yoksa `v`, o da yoksa 1) ile tekrar açılır. Eski skor değişmez.
-
-Motor, sahadaki hareketten olayı üretir: pas, şut, faul, taç, korner, penaltı. Ofsayt yok. Kart ve sakatlık yalnız o maçın içindedir; sonraki maça taşınmaz.
+- 30 × 50 m dikey halı saha, 7'ye 7. Topun ve 14 oyuncunun konumu santimetre cinsinden tutulur; maç saniyenin onda biri adımlarla (10 Hz) ilerler.
+- Pas, şut, faul, taç, korner ve penaltı oyuncuların gerçek hareketinden çıkar; skor zarla belirlenmez.
+- Ofsayt yok. Kart ve sakatlık yalnız o maçın içindedir.
+- Aynı tohum ve aynı girdiler her yerde (telefon, işçi, sunucu) aynı maçı verir. Kayıtlı maç kendi `motor_v` sürümüyle açılır; eski maçların skoru değişmez.
 
 ## Dosyalar
 
 | Dosya | İş |
 |---|---|
-| `motor20.js` | Saf motor. DOM yok. `Motor20.createMatch({a,b,seed,inputs,kur,lite}).play()` |
-| `motor20-worker.js` | Aynı hesabı işçiye alma iskeleti. Canlı yol henüz onu çağırmaz. |
-| `app.js` | `ULT_MV=20`. `ultPlan` 20 ve üstünü `ultPlan20`'ye verir. Tek taraflı ekran `ul20`. |
-| `app.css` | Dikey saha (`.ulmac.ul20`). |
-| `tests/motor20.js` | 10.000 maç kalibrasyonu. |
-| `index.html` | `motor20.js`, `app.js`'ten önce yüklenir. |
+| `motor20.js` | Saf motor, DOM yok. `Motor20.createMatch({a,b,seed,inputs,lite,poz}).play()` → `{ev, hash, istat, en}` |
+| `motor20.mjs` | Aynı motorun ES modülü kopyası (sunucu için). `sh tools/skor-surum.sh` üretir; elle değiştirilmez. |
+| `motor20-worker.js` | Maç hesabını ana iş parçacığının dışında yapar. Uygulama `ultPlanA` / `ultPlanCb` ile çağırır. |
+| `app.js` | `ultPlan20` (girdileri kurar), `ultPlanA` (işçiyle, söz döndürür), `ultPlanCb` (bitince devam), canlı ekran `ultTick`, kare oynatıcı `ultAnKare`. |
+| `supabase/functions/ult-skor/index.ts` | Senkron maçın skorunu sunucuda aynı motorla hesaplar (`Motor20.skorHesap`). |
+| `tests/motor20.js` | Kalibrasyon ve "her kart, her karar etkili" testleri (~22 dk, işçilerle). |
+| `tests/canli/adim-motor20.js`, `adim-draft.js`, `adim-senkron.js` | Tarayıcıda uçtan uca akışlar. |
+| `tools/deneme-m20.py` | Deneme sayfasını kurar (bellekte depo + sahte sunucu). |
 
-`ultPlan(kadro, rakip, tohum, sürüm)` sürüm vermezse eski davranış durur (etiketsiz kayıt motor 1). Yeni maç `ultMvYeni()` ile 20 damgası alır. `ultResult` aynı olay şeklini okur; skor hesabı değişmedi.
+## Kararlılık kuralları (bozulursa maçlar telefonla sunucu arasında ayrışır)
 
-## Olay şekli
+- Motorda yalnız tam sayı. `Math.random`, `Math.pow`, `sin`, `cos`, `exp`, `hypot`, `log` yok. Karekök `isqrt`, bölme `dv`.
+- Rastgele sayı üreteci `rng(seed)` (xorshift32, `fnv` ile tohumlanır). Penaltı serisi `penSeri` de aynı üreteci kullanır (`tohum + "pen"`), olasılıklar binde.
+- Girdi kuralı: bir hamle yalnız kendi dakikasından sonrasını değiştirir (önceki olaylar aynen kalır). Geç gelen hamlede ekran o dakikaya geri sarar.
+- Motor değişince sunucudaki motor da değişmeli: `sh tools/skor-surum.sh` → commit ve push → betiği tekrar çalıştır (Edge Function içindeki commit adresini günceller) → `ult-skor`'u yeniden yükle → `{"dene":1}` ile `{motor:true, yazma:true}` gör.
 
-Şut: `{us, dk, kind, path, kp, goal, miss, q, from}`. `kind` `ak`, `kor` veya `pen`.
+## Girdiler
 
-Duran: `{fx, us, dk, j}`. `fx` `faul`, `sari`, `kirmizi`, `tac`, `tak`, `deg`.
+Takım (`pack`): `{str, tac, form, uy, ht, pl, oy:[7 oyuncu], yd:[≤3 yedek], in:[hamleler]}`. Oyuncu: `{pid, r, a:[şut, pas, top sürme, savunma, fizik, kalecilik], rol, rl, y (yetenek), cap, k (kimya)}`.
 
-Dakika 1–40'tır. Ekranda `ultD` bunu 1–90'a yayar. Devre, dakika 21'de.
+Eksik kayıt koruması: kalede kimse yoksa ve sahada 4'ten az oyuncu varsa boşluklara zayıf tamamlayıcılar (r 50) girer; motor durmaz.
 
-## Kararlılık
+Hamle: `{tip:"tak"|"deg"|"ai", side, dk, t | j+yd, h}`. `ai`: maçtan 60 sn ayrı kalan taraf için Maç Planı o dakikadan yeniden açılır.
 
-Rastgele sayı tam sayıdır (xorshift). Konum santimetredir. `Math.pow`, sinüs, kosinüs, exp ve `Math.random` motor dosyasında yoktur. Aynı tohum aynı olayı verir. Görüntüdeki `Math.random` yalnız topun çizgisidir; skora girmez.
+## Olaylar (`ev`)
 
-## Ekran
+- Atak / şut: `{us, dk, kind:"ak"|"kor"|"pen"|"sv", path, kp, goal, miss, lost, q}`
+- Duran: `{fx, us, dk, j}`; `fx`: `faul`, `sari`, `kirmizi`, `tac`, `tak`, `deg`.
+- `poz:1` verilince: `ps` = olay anındaki 14 oyuncu + top konumu (%, 30 sayı); `fr` = atağın son ≤6 sn'si, 2 tikte bir kare (her kare 30 sayı). Ekran `fr`'yi kare kare oynatır, ilk %20'de önceki yerden yumuşak geçer.
+- Dakika 1–40 (iç dakika). Ekran 1–90'a yayar; devre 21. dakikada.
 
-Tek taraflı maç (Hazırlık, Draft, ve senkron odaya düşmeyen Meydan / Lig / Kupa / Süper Kupa) dikey saha açar. Altta Taktik, Değişiklik 0/3, Hamle 3/3. Hız 1x, 2x, 4x. 1x yaklaşık 5 gerçek dakika (test tarayıcısında hızlandırılır).
+## Yerleşim (Buckland "Simple Soccer" düzeni)
 
-Durdurma yalnız Hazırlık ve Draft'ta.
+- Her oyuncunun dizilişte bir evi var; takım topa göre bütün hâlinde kayar. Topa sahip takım genişler ve derinleşir; savunan takım top ile kalesi arasında sıkışır.
+- Savunmacı adamını kale tarafından ve ~3 m mesafeyle tutar.
+- Topu tutana en yakın orta saha oyuncusu boş pas açısına koşar (destek). Forvetlerden biri son savunmacıya yaslanır, diğeri biraz geride.
+- Boştaki topa her takımdan yalnız en yakın oyuncu koşar. Takım arkadaşları en az 4 m ayrı durur. Kaleci top hattında kayar.
 
-Taktik ve değişiklik, o dakikadan sonrasını aynı tohumla yeniden kurar. Önceki olay yerinde kalır. Hamle hakkı 3, değişiklik hakkı 3.
+## Olayların fiziği (özet)
 
-Gol olunca yazıya "tribün coştu" eklenir. Tribün skoru değiştirmez. Gol bildirimi `ultSt().golB` ile açılır; varsayılan kapalıdır. Ayar ekranına bağlanmadı.
+- Pas: hedefe hızla atılır; yol boyunca rakip topa yetişirse keser. Rakibin kesme yarıçapı savunma niteliğiyle büyür, topun hızıyla küçülür (`K.kes`). Pasın asıl alıcısı topa önceliklidir.
+- Şut: kalite mesafe, açı ve baskıdan (`xg`). Kaleci kurtarışı topa yetişme süresinden, onda bir tik çözünürlükte (`K.kurt` tablosu arasında geçiş). Bu çözünürlük önemli: eskiden tek puanlık fark bütün şutlarda sıçrama yapıyordu.
+- Müdahale ve faul: ikili mücadele (savunma ↔ top sürme). Kutu içinde faul → penaltı.
+- Taktik eşleşmesi (`eslesme`, `K.yen`, `K.m`) ve kadro-taktik uyumu (`K.uy`) yalnızca uygulamada etkili: pas hatası, müdahale, kurtarış, kafa.
 
-Draft kadrosunda diziliş, kaptan (C) ve 2 yedeğe kadar seçim var. 4 maç, mevki başına 3 kart duruyor.
+## Ayar (kalibrasyon)
 
-## Senkron — yapılmadı
+Hedefler `tests/motor20.js` içinde. Eşit takımlarla 1.200 maç; etkiler 500, taktik çiftleri 400 maçla ölçülür.
 
-Lig, Kupa, Süper Kupa ve Meydan çağrısı hâlâ eski saatli odayı kullanır. Skor Motor 20'dendir; iki telefon aynı saatte oynamaz. Ekranda "Senkron canlı sonra bağlanacak" yazar.
+| Ölçü | Hedef |
+|---|---|
+| Maç başı gol | 5–7 |
+| Şut | 24–34 |
+| İsabet | %40–52 |
+| Şut başı xG | 0,18–0,24 |
+| Beraberlik | %14–23 |
+| Pas isabeti | %72–82 |
+| Korner | 3–6,5 |
+| Penaltı | 0,15–0,45 |
+| +4 güçte kayıp | %8–20 |
+| Taş-kâğıt-makas çiftleri (Kontra > Hücum > Savunma > Pres > Kontra) | 0,3–1,3 gol |
+| Diğer taktik çiftleri | ±0,4 |
 
-Çıkışta 60 saniye durup yapay zekâya bırakma kodu `ult20Ayril`. Playwright bunu çağırmaz; saatli testler eski yoldan biter. Gerçek cihazda senkron maçtan çıkınca 60 saniye bekler. Karar paneli yapay zekâda kendi kendine kapanır. İki tarafın girdisini birleştiren protokol yok.
+Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç), sonra taktik düzeltmeleri `K.m` (çift başına 400 maç, kazanç 3–4, birkaç tur), en son tam test. Taktik çiftleri gürültülüdür; tek bir ölçüme göre büyük adım atılmaz.
 
-Edge Function yok. Yayın notu: sunucu `motor20.js` ile aynı `createMatch` çağrısını yapıp skoru yazmalı. İstemci skoru tek başına kalıcı saymamalı. Bu dalda fonksiyon dosyası ve SQL yok; canlıya bir şey uygulanmadı.
+## Uygulamada hesap
 
-İşçi (`motor20-worker.js`) hazır, bağlı değil. 60 kare hedefi için hesabı oraya almak sonraki iş.
+- `ultPlanA(kadro, rakip, tohum, sürüm)` maçı arka plan işçisinde hesaplar; sonuç kısa süre saklanır (son 6 maç, kopya olarak verilir).
+- İşçi yüklenemezse ya da hata verirse aynı hesap ana iş parçacığında yapılır; sonuç aynıdır.
+- İşçi, sayfadaki `motor20.js?v=…` adresini aynen yükler; böylece telefondaki eski motorla yeni motor karışmaz.
+- Eşzamanlı yollar (canlı maç başlangıcı, hamle, geri sarma, tekrar izleme) `ultPlanCb` ile sonucu bekleyip devam eder.
 
-## Kalibrasyon (eşit takım, 6.000 maç)
+## Senkron canlı maç
 
-Hedef parantezde.
+- Lig, Kupa, Süper Kupa, Meydan çağrısı. Maç sunucu saatine göre 2 dakikada oynanır (`ULT20`), ileri sarma ve hızlandırma yok.
+- Hamleler sunucuya yazılır (`ult_cm_girdi`, `ult_cm.gi`); iki telefon aynı günlükle maçı kurar.
+- Bitince `ult-skor` skoru hesaplar ve `ult_cm.sonuc`'a yazar; kayıt bu skorla yapılır. Tohum tuzu (`ult_cm.tuz`) başlama anında açılır.
+- Kupa ve Süper Kupa'da berabere biterse penaltı serisi `penSeri` ile; ekrandaki atışlar (`K`) aynı fonksiyondan gelir.
 
-- Gol 6,21 (5–7)
-- Şut 30,8 (24–34)
-- İsabet %47,6 (40–50)
-- Şut başı xG 0,20 (0,18–0,24)
-- Faul 8,3 (6–12)
-- Sarı 0,95 (0,8–1,5), kırmızı 0,05 (0,03–0,08)
-- Korner 4,4 (3–6), penaltı 0,34 (0,2–0,4)
-- Pas isabeti %78 (72–82)
-- Beraberlik %15,8 (15–22)
-- +4 güçte kayıp %13,7 (yaklaşık %10, bant %10–20)
-- Üst üste 3 bitirici yok
-- Gol dakikası yığılması 1,21 (40. dakika yığılması yok)
+## Bilinen sınırlar
 
-Sayılar `node tests/motor20.js` ile yeniden çıkar. Takımda bir bitirici kartı vardır; bu yüzden gol, bitiricisiz denemeden biraz yüksektir ve hâlâ hedefin içindedir.
-
-## Nasıl denenir
-
-```
-node tests/motor20.js
-npm test
-```
-
-Ekran: `node tools/deneme.js /tmp/yelek-deneme` sonra deneme sayfasında Hazırlık veya Draft maçı. Tek taraflı maç dikey açılır.
-
-## Bilinçli eksikler
-
-- Senkron saat, ortak tohum, 60 sn sonra yapay zekânın taktiği seçmesi.
-- Edge Function ve skorun sunucuda mühürlenmesi.
-- İşçinin canlı yola bağlanması.
-- Gol bildiriminin ayar ekranındaki anahtarı.
-- Sakatlığın ekranda adı (motor oyuncuyu maçın kalanında keser, sonraki maça yazmaz).
-- Taktiklerin birbirine karşı %52 tavanı ayrıca test edilmedi. Eşleşme tablosu `motor20.js` içinde `ES`.
+- Defans kartlarının etkisi forvetinkinden düşük (+12 defans ≈ +0,4–0,6 gol farkı, +8 forvet ≈ +1).
+- Pres ile Kontra eşleşmesi hedefin üst sınırına yakın.
+- Takım gücü telefonda kurulan kadro kaydından gelir; skor ve sonuç sunucuda değiştirilemez.

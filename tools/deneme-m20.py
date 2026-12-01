@@ -16,7 +16,7 @@ sahte=open(os.path.join(kok,'tests/canli/sahte-sunucu.js'),encoding='utf-8').rea
 ult=open(os.path.join(kok,'tools/deneme-ult.js'),encoding='utf-8').read().replace('</script','<\\/script')
 h=bas+h+'<script>window.__YD_SAHTE='+json.dumps(sahte).replace('</','<\\/')+';</script><script>'+ult+'</script>\n</body></html>'
 open(os.path.join(cik,'index.html'),'w',encoding='utf-8').write(h)
-for f in ['sw.js','motor20.js','motor20-worker.js']:
+for f in ['sw.js']:
   try: os.remove(os.path.join(cik,f))
   except FileNotFoundError: pass
 print('tamam',len(h))

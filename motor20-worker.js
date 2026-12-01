@@ -1,4 +1,6 @@
-/* Motor 20 hesabı ana iş parçacığının dışında. Canlı ekran bugün senkron ultPlan kullanır.
-   TODO: oynatmadan önce bu işçiye devret; 60 kare ana iş parçacığında kalsın. */
-importScripts("motor20.js");
-onmessage=function(e){const m=Motor20.createMatch(e.data).play();postMessage({ev:m.ev,hash:m.hash,istat:m.istat,v:m.v})};
+/* Motor 20 hesabı ana iş parçacığının dışında: canlı maçta ekran donmasın.
+   Uygulama sayfadaki motor20.js adresini (sürüm ekiyle) ?m= ile verir; işçi tam olarak aynı motoru yükler, sonuç aynıdır.
+   Mesaj: {id, o} → {id, ok, ev, hash, istat, en}. Hata olursa {id, ok:false}; uygulama aynı hesabı kendisi yapar. */
+(function(){var m=null;try{m=new URL(self.location.href).searchParams.get("m")}catch(_){}
+  if(!m||!/^motor20\.js(\?[\w=.&-]*)?$/.test(m))m="motor20.js";importScripts(m)})();
+onmessage=function(e){var d=e.data||{};try{var r=Motor20.createMatch(d.o).play();postMessage({id:d.id,ok:true,ev:r.ev,hash:r.hash,istat:r.istat,en:r.en})}catch(err){postMessage({id:d.id,ok:false,hata:String(err&&err.message||err)})}};
