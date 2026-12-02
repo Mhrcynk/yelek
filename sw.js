@@ -4,9 +4,10 @@
 const C="yelek-v2";
 const LIB="vendor/supabase-2.117.3.js";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add(new URL(LIB,self.registration.scope).href)).catch(()=>{}))});
-self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C&&k.startsWith("yelek-"))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
   if(u.origin!==location.origin)return;// Supabase vb. dış istekler: dokunma
+  if(u.pathname.startsWith(new URL("ikimiz/",self.registration.scope).pathname))return;// İkimiz ayrı uygulama, kendi servis çalışanı var
   const PAGE=new URL("./",self.registration.scope).href;
   // sürümlü kütüphane, yazı tipleri ve ikonlar değişmez: önce telefondaki kopya
   if(/\/vendor\/|\/fonts\/|\/icon[-.]/.test(u.pathname)){e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r.url.split("?")[0]);if(hit)return hit;const res=await fetch(r);if(res&&res.ok)c.put(r.url.split("?")[0],res.clone());return res}));return}

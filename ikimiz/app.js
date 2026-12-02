@@ -1,0 +1,797 @@
+/* İkimiz — iki kişilik çift uygulaması.
+   Veri: Yelek'in Supabase projesi, ikimiz_ önekli tablolar (bkz. sql/001_ikimiz.sql).
+   ?demo=1 ile sunucusuz, örnek verili deneme modu açılır. */
+"use strict";
+const SB_URL = "https://tnjpxwxfqbhfxsphbqhq.supabase.co";
+const SB_KEY = "sb_publishable_ATJ8lPaPBzZEj-4k7Z5Ztw_YGevQCS3";
+const DEMO = new URLSearchParams(location.search).has("demo");
+const $app = document.getElementById("app");
+
+/* ---------------- küçük yardımcılar ---------------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const dayDiff = (a, b) => Math.round((parseD(dkey(b)) - parseD(dkey(a))) / 864e5);
+const fDay = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
+const fLong = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+const fTime = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
+const when = iso => { const d = new Date(iso), n = dayDiff(d, new Date());
+  return n === 0 ? "Bugün" : n === 1 ? "Dün" : fDay.format(d); };
+const whenT = iso => { const d = new Date(iso), n = dayDiff(d, new Date());
+  return n === 0 ? "bugün " + fTime.format(d) : n === 1 ? "dün" : fDay.format(d); };
+const uid4 = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+const ic = (d, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const P = {
+  home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  mark: "M6 3h12v18l-6-4-6 4z",
+  heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  chat: "M4 5h16v11H9l-5 4z",
+  plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6L6 18", arrow: "M5 12h14M13 6l6 6-6 6",
+  back: "M15 5l-7 7 7 7", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", check: "M5 12l5 5L20 7",
+  dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"
+};
+const bgHeart = `<svg class="bgHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
+
+/* ---------------- içerik: sorular ve fikirler ---------------- */
+const QUESTIONS = [
+  "Birlikte geçirdiğimiz en güzel pazar hangisiydi?", "Beni ilk gördüğünde aklından ne geçti?",
+  "Son zamanlarda seni en çok ne güldürdü?", "Bu hafta senin için yapabileceğim küçük bir şey ne olurdu?",
+  "Birlikte gitmek istediğin bir yer neresi?", "En sevdiğin ortak anımız hangisi?",
+  "Benim hangi huyum seni gülümsetiyor?", "Bir gün tamamen senin olsa nasıl geçirirdin?",
+  "Bu ay birlikte denemek istediğin yeni bir şey var mı?", "Çocukluğundan sevdiğin bir yemek hangisi?",
+  "Kendini en çok ne zaman sevilmiş hissediyorsun?", "Beş yıl sonra bir pazar sabahımızı anlat.",
+  "Son zamanlarda seni yoran bir şey var mı?", "Hangi şarkı sana bizi hatırlatıyor?",
+  "Birlikte izlediğimiz en iyi film hangisiydi?", "Benden duymayı en çok sevdiğin söz ne?",
+  "İlk buluşmamızdan aklında kalan bir ayrıntı ne?", "Hayalindeki tatil nasıl bir şey?",
+  "Bu yıl birlikte başardığımız bir şey ne?", "Seni en çok ne rahatlatır?",
+  "Evimizde en sevdiğin köşe neresi?", "Bir hafta sonu kaçamağı yapsak nereye giderdik?",
+  "Seni şaşırtan bir huyum var mı?", "Hangi küçük şey gününü güzelleştiriyor?",
+  "Birlikte öğrenmek istediğin bir şey var mı?", "En unutamadığın doğum günün hangisiydi?",
+  "Benimle ilgili hâlâ merak ettiğin bir şey var mı?", "Bugün seni ne mutlu etti?",
+  "Birlikte pişirmek istediğin bir yemek var mı?", "Hangi anımızı yeniden yaşamak isterdin?",
+  "Sana kendini iyi hissettiren bir iltifat hangisi?", "Bu kış birlikte ne yapalım?",
+  "Gelecek yıl için ikimizle ilgili bir dileğin ne?", "En sevdiğin mevsim hangisi, neden?",
+  "Beni bir kelimeyle anlat.", "Birlikteyken en çok neyi seviyorsun?"
+];
+const IDEAS = {
+  kucuk: [
+    ["Öğle arasında kısa bir mesaj", "Sebepsiz yere “aklıma geldin” yaz. İki dakika sürer."],
+    ["Kahvesini sen hazırla", "Sabah ondan önce kalk, kahvesi hazır olsun."],
+    ["Küçük bir not bırak", "Çantasına ya da aynaya iki satırlık bir not."],
+    ["Bir işini üstlen", "Sıradaki ev işini ona söylemeden sen hallet."],
+    ["Telefonsuz yarım saat", "Akşam telefonları bırakıp yalnızca konuşun."],
+    ["Eski bir fotoğraf gönder", "Birlikte bir fotoğraf bul, altına bir cümle yaz."],
+    ["Açıkça teşekkür et", "Son günlerde yaptığı bir şey için, adını koyarak."],
+    ["Uzun bir sarılma", "Gün içinde bir kez, sebep söylemeden."]
+  ],
+  orta: [
+    ["Akşam yemeğini sen hazırla", "Sevdiği yemeği yap, sofrayı güzel kur."],
+    ["Evde film gecesi", "Filmi o seçsin; battaniye ve atıştırmalık senden."],
+    ["Sürpriz tatlı", "Dönüşte sevdiği tatlıyla gel."],
+    ["Akşam yürüyüşü", "Yemekten sonra yarım saat, sahil ya da park."],
+    ["Bir demet çiçek", "Yanına iki satırlık bir kart."],
+    ["Elle yazılmış mektup", "Neden onu sevdiğini kâğıda yaz."],
+    ["Hafta sonu kahvaltısı", "Sabah erken kalk, kahvaltıyı hazırla."]
+  ],
+  buyuk: [
+    ["Baş başa akşam yemeği", "Güzel bir yerde rezervasyon; planın tamamı senden."],
+    ["Günübirlik kaçamak", "Sabah yakın bir yere çıkın, akşam dönün."],
+    ["İki gecelik tatil", "Her şeyi sen ayarla, ona sadece tarihi söyle."],
+    ["İlk buluştuğunuz yer", "Oraya yeniden gidin, o günü konuşun."],
+    ["Konser ya da tiyatro", "Sevdiği bir sanatçının etkinliğine bilet al."],
+    ["Fotoğraf albümü", "Ortak fotoğraflarınızdan küçük bir albüm bastır."]
+  ]
+};
+const KIND = { istedi: "İstedi", sevdi: "Sevdi", soz: "Söz verdim", sevmedi: "Sevmedi", tarih: "Önemli tarih" };
+const KIND_CLS = { istedi: "t-plum", sevdi: "t-plum", soz: "t-rose", sevmedi: "t-ink", tarih: "t-rose" };
+const DEFAULT_STEPS = [{ t: "Fikir seç", d: 21 }, { t: "Yer ayırt", d: 7 }, { t: "Çiçek ve not hazırla", d: 2 }];
+const dayIdx = () => Math.floor((today0() - new Date(2026, 0, 1)) / 864e5);
+const todayQ = () => QUESTIONS[((dayIdx() % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
+
+/* ---------------- durum ---------------- */
+const S = {
+  ready: false, user: null, me: null, couple: null, members: [],
+  notes: [], glog: [], days: [], msgs: [], todo: [], mem: [], urls: {},
+  q: { mine: false, partner: false, answers: [] },
+  ui: { filter: "Hepsi", size: "kucuk", ji: 0, pick: null, note: { kind: "istedi", rem: "yok", ideas: true } },
+  auth: { step: "email", email: "", busy: false, err: "" },
+  pair: { mode: null, busy: false, err: "", code: "" }
+};
+const partner = () => S.members.find(m => m.user_id !== S.user?.id) || null;
+const pName = () => partner()?.name || "O";
+const myName = () => S.me?.name || "";
+
+/* ---------------- veri katmanı ---------------- */
+function supaApi() {
+  const sb = window.supabase.createClient(SB_URL, SB_KEY, {
+    auth: { storageKey: "ikimiz_auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
+  });
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
+  const today = () => dkey(new Date());
+  return {
+    async user() { const { data } = await sb.auth.getSession(); return data.session?.user || null; },
+    onAuth(cb) { sb.auth.onAuthStateChange((_e, s) => cb(s?.user || null)); },
+    async sendCode(email) { ok(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } })); },
+    async verify(email, token) { ok(await sb.auth.verifyOtp({ email, token, type: "email" })); },
+    async signOut() { await sb.auth.signOut(); },
+    async load(uid) {
+      const [mem] = await Promise.all([sb.from("ikimiz_members").select("user_id,couple_id,name")]);
+      const members = ok(mem); const me = members.find(m => m.user_id === uid);
+      if (!me) return { members: [], me: null };
+      const d = today();
+      const r = await Promise.all([
+        sb.from("ikimiz_couples").select("id,invite_code").maybeSingle(),
+        sb.from("ikimiz_notes").select("*").order("created_at", { ascending: false }),
+        sb.from("ikimiz_gesture_log").select("*"),
+        sb.from("ikimiz_days").select("*").order("day"),
+        sb.from("ikimiz_msgs").select("*").order("created_at", { ascending: false }).limit(40),
+        sb.from("ikimiz_todo").select("*").order("created_at", { ascending: false }),
+        sb.from("ikimiz_memories").select("*").order("created_at", { ascending: false }).limit(60),
+        sb.rpc("ikimiz_q_status", { p_date: d }),
+        sb.from("ikimiz_answers").select("*").eq("qdate", d)
+      ]);
+      const [couple, notes, glog, days, msgs, todo, memo, qs, ans] = r.map(ok);
+      return { members, me, couple, notes, glog, days, msgs, todo, mem: memo, q: { ...(qs || {}), answers: ans } };
+    },
+    async create(name) { return ok(await sb.rpc("ikimiz_create", { p_name: name })); },
+    async join(code, name) { return ok(await sb.rpc("ikimiz_join", { p_code: code, p_name: name })); },
+    async rename(name) { ok(await sb.from("ikimiz_members").update({ name }).eq("user_id", S.user.id)); },
+    async addNote(n) { return ok(await sb.from("ikimiz_notes").insert(n).select().single()); },
+    async updNote(id, p) { ok(await sb.from("ikimiz_notes").update(p).eq("id", id)); },
+    async delNote(id) { ok(await sb.from("ikimiz_notes").delete().eq("id", id)); },
+    async logG(key, status) { ok(await sb.from("ikimiz_gesture_log").upsert({ user_id: S.user.id, key, status, created_at: new Date().toISOString() })); },
+    async addDay(d) { return ok(await sb.from("ikimiz_days").insert(d).select().single()); },
+    async updDay(id, p) { ok(await sb.from("ikimiz_days").update(p).eq("id", id)); },
+    async delDay(id) { ok(await sb.from("ikimiz_days").delete().eq("id", id)); },
+    async addMsg(body) { return ok(await sb.from("ikimiz_msgs").insert({ couple_id: S.couple.id, body }).select().single()); },
+    async delMsg(id) { ok(await sb.from("ikimiz_msgs").delete().eq("id", id)); },
+    async addTodo(title) { return ok(await sb.from("ikimiz_todo").insert({ couple_id: S.couple.id, title }).select().single()); },
+    async updTodo(id, p) { ok(await sb.from("ikimiz_todo").update(p).eq("id", id)); },
+    async delTodo(id) { ok(await sb.from("ikimiz_todo").delete().eq("id", id)); },
+    async answer(body) { ok(await sb.from("ikimiz_answers").upsert({ couple_id: S.couple.id, qdate: today(), user_id: S.user.id, body })); },
+    async addPhoto(blob) {
+      const path = `${S.couple.id}/${uid4()}.jpg`;
+      ok(await sb.storage.from("ikimiz").upload(path, blob, { contentType: "image/jpeg" }));
+      return ok(await sb.from("ikimiz_memories").insert({ couple_id: S.couple.id, path }).select().single());
+    },
+    async delPhoto(m) { await sb.storage.from("ikimiz").remove([m.path]); ok(await sb.from("ikimiz_memories").delete().eq("id", m.id)); },
+    async urls(paths) {
+      if (!paths.length) return {};
+      const data = ok(await sb.storage.from("ikimiz").createSignedUrls(paths, 3600));
+      return Object.fromEntries(data.filter(x => x.signedUrl).map(x => [x.path, x.signedUrl]));
+    }
+  };
+}
+
+function demoApi() {
+  const me = "u-me", her = "u-her", c = { id: "c1", invite_code: "KALP24" };
+  const ago = (d, h = 10) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const inDays = n => { const x = today0(); x.setDate(x.getDate() + n); return dkey(x); };
+  const sat = () => { const x = today0(); x.setDate(x.getDate() + ((6 - x.getDay() + 7) % 7 || 7) - 1); x.setHours(18); return x.toISOString(); };
+  const db = {
+    members: [{ user_id: me, couple_id: "c1", name: "Mihraç" }, { user_id: her, couple_id: "c1", name: "Hatice" }],
+    notes: [
+      { id: "n1", kind: "soz", body: "Cumartesi annesini birlikte ziyaret edeceğiz.", remind_at: sat(), use_for_ideas: false, done: false, created_at: ago(1) },
+      { id: "n2", kind: "istedi", body: "Şu yeni açılan tatlıcıya bir gün gidelim.", remind_at: null, use_for_ideas: true, done: false, created_at: ago(8) },
+      { id: "n3", kind: "sevdi", body: "Vitrindeki yeşil atkıyı beğendi, “pahalı” deyip geçti.", remind_at: null, use_for_ideas: true, done: false, created_at: ago(13) },
+      { id: "n4", kind: "sevmedi", body: "Kalabalık mekânlarda yemek yemeyi sevmiyor.", remind_at: null, use_for_ideas: false, done: false, created_at: ago(21) }
+    ],
+    glog: [],
+    days: [
+      { id: "d1", title: "Evlilik yıl dönümü", day: inDays(23).replace(/^\d{4}/, "2023"), repeat: "yillik", steps: DEFAULT_STEPS.map((s, i) => ({ ...s, done: i === 0 ? "AUTO" : null })) },
+      { id: "d2", title: "Hatice'nin doğum günü", day: inDays(71).replace(/^\d{4}/, "1996"), repeat: "yillik", steps: DEFAULT_STEPS },
+      { id: "d3", title: "İlk buluşmamız", day: inDays(140).replace(/^\d{4}/, "2021"), repeat: "yillik", steps: DEFAULT_STEPS }
+    ],
+    msgs: [
+      { id: "m1", user_id: her, body: "Dün bulaşıkları sen hallettin, fark ettim. Teşekkür ederim.", created_at: ago(0, 8) },
+      { id: "m2", user_id: me, body: "Akşam yemeği bende, sen dinlen.", created_at: ago(1, 17) }
+    ],
+    todo: [
+      { id: "t1", added_by: her, title: "Sahilde uzun yürüyüş", plan: null, done: false, created_at: ago(3) },
+      { id: "t2", added_by: me, title: "Evde film gecesi", plan: null, done: false, created_at: ago(4) },
+      { id: "t3", added_by: her, title: "Yeni açılan tatlıcı", plan: "Cumartesi 16.00", done: false, created_at: ago(5) }
+    ],
+    mem: [], urls: {},
+    ans: [{ user_id: her, body: "Geçen bahar Belgrad Ormanı'ndaki piknik. Hiç acelemiz yoktu.", qdate: dkey(new Date()) }]
+  };
+  // yıl dönümünün ilk adımı bu yılki tarihe işaretli olsun
+  { const d = db.days[0]; const occ = nextOcc(d); d.steps = d.steps.map(s => ({ ...s, done: s.done === "AUTO" ? occ : null })); }
+  let user = sessionStorage.getItem("ikimiz_demo_out") ? null : { id: me, email: "demo@ikimiz" };
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const find = (a, id) => a.find(x => x.id === id);
+  return {
+    async user() { return user; }, onAuth() {},
+    async sendCode() { await w(300); }, async verify() { await w(300); user = { id: me }; sessionStorage.removeItem("ikimiz_demo_out"); },
+    async signOut() { user = null; sessionStorage.setItem("ikimiz_demo_out", "1"); },
+    async load() {
+      const mine = db.ans.some(a => a.user_id === me);
+      return { members: db.members, me: db.members[0], couple: c, notes: [...db.notes], glog: [...db.glog], days: [...db.days], msgs: [...db.msgs], todo: [...db.todo], mem: [...db.mem],
+        q: { mine, partner: db.ans.some(a => a.user_id !== me), answers: mine ? db.ans : db.ans.filter(a => a.user_id === me) } };
+    },
+    async create() { return c.invite_code; }, async join() { return true; },
+    async rename(name) { db.members[0].name = name; },
+    async addNote(n) { const r = { id: uid4(), done: false, created_at: new Date().toISOString(), ...n }; db.notes.unshift(r); return r; },
+    async updNote(id, p) { Object.assign(find(db.notes, id), p); },
+    async delNote(id) { db.notes = db.notes.filter(x => x.id !== id); },
+    async logG(key, status) { db.glog = db.glog.filter(x => x.key !== key); db.glog.push({ key, status, created_at: new Date().toISOString() }); },
+    async addDay(d) { const r = { id: uid4(), ...d }; db.days.push(r); return r; },
+    async updDay(id, p) { Object.assign(find(db.days, id), p); },
+    async delDay(id) { db.days = db.days.filter(x => x.id !== id); },
+    async addMsg(body) { const r = { id: uid4(), user_id: me, body, created_at: new Date().toISOString() }; db.msgs.unshift(r); return r; },
+    async delMsg(id) { db.msgs = db.msgs.filter(x => x.id !== id); },
+    async addTodo(title) { const r = { id: uid4(), added_by: me, title, plan: null, done: false, created_at: new Date().toISOString() }; db.todo.unshift(r); return r; },
+    async updTodo(id, p) { Object.assign(find(db.todo, id), p); },
+    async delTodo(id) { db.todo = db.todo.filter(x => x.id !== id); },
+    async answer(body) { db.ans = db.ans.filter(a => a.user_id !== me); db.ans.push({ user_id: me, body, qdate: dkey(new Date()) }); },
+    async addPhoto(blob) { const path = "demo/" + uid4(); db.urls[path] = URL.createObjectURL(blob); const r = { id: uid4(), path, created_at: new Date().toISOString() }; db.mem.unshift(r); return r; },
+    async delPhoto(m) { db.mem = db.mem.filter(x => x.id !== m.id); },
+    async urls(paths) { return Object.fromEntries(paths.map(p => [p, db.urls[p]])); }
+  };
+}
+
+const API = DEMO ? demoApi() : supaApi();
+
+/* ---------------- hesaplar ---------------- */
+function nextOcc(d) {
+  const base = parseD(d.day), t = today0();
+  if (d.repeat === "yok") return d.day;
+  if (d.repeat === "aylik") {
+    let x = new Date(t.getFullYear(), t.getMonth(), Math.min(base.getDate(), 28));
+    if (x < t) x = new Date(t.getFullYear(), t.getMonth() + 1, Math.min(base.getDate(), 28));
+    return dkey(x);
+  }
+  let x = new Date(t.getFullYear(), base.getMonth(), base.getDate());
+  if (x < t) x = new Date(t.getFullYear() + 1, base.getMonth(), base.getDate());
+  return dkey(x);
+}
+function upcoming() {
+  return S.days.map(d => { const occ = nextOcc(d); return { ...d, occ, left: dayDiff(today0(), parseD(occ)) }; })
+    .filter(d => d.left >= 0).sort((a, b) => a.left - b.left);
+}
+const stepsOf = d => (Array.isArray(d.steps) && d.steps.length ? d.steps : DEFAULT_STEPS);
+const stepDone = (d, s) => s.done === d.occ;
+
+function remindAt(kind) {
+  const x = new Date();
+  if (kind === "aksam") { x.setHours(19, 0, 0, 0); if (x < new Date()) x.setDate(x.getDate() + 1); return x.toISOString(); }
+  if (kind === "haftasonu") { const t = today0(); t.setDate(t.getDate() + (((6 - t.getDay()) + 7) % 7 || 7)); t.setHours(10); return t.toISOString(); }
+  if (kind === "ozel") { const u = upcoming()[0]; if (!u) return null; const t = parseD(u.occ); t.setDate(t.getDate() - 7); if (t < today0()) t.setTime(today0().getTime()); t.setHours(10); return t.toISOString(); }
+  return null;
+}
+function remindLabel(n) {
+  if (n.done) return "Yapıldı";
+  if (!n.remind_at) return n.use_for_ideas && (n.kind === "istedi" || n.kind === "sevdi") ? "Jest fikirlerinde kullanılıyor" : "";
+  const d = new Date(n.remind_at), k = dayDiff(today0(), d);
+  if (k < 0) return "Hatırlatma geçti";
+  return "Hatırlatma: " + (k === 0 ? "bugün " + fTime.format(d) : fLong.format(d));
+}
+const dueNotes = () => { const end = today0(); end.setDate(end.getDate() + 1);
+  return S.notes.filter(n => !n.done && n.remind_at && new Date(n.remind_at) < end); };
+
+const glogMap = () => Object.fromEntries(S.glog.map(g => [g.key, g]));
+function ideas(size) {
+  const lg = glogMap(), fresh = k => { const g = lg[k]; return !g || (Date.now() - new Date(g.created_at)) > 30 * 864e5; };
+  const fromNotes = S.notes.filter(n => !n.done && n.use_for_ideas && (n.kind === "istedi" || n.kind === "sevdi") && !lg["n:" + n.id])
+    .map(n => ({ key: "n:" + n.id, note: n.id, src: fDay.format(new Date(n.created_at)) + " notundan",
+      title: n.kind === "istedi" ? "İstediğini gerçekleştir" : "Sevdiği şeyle sürpriz yap", desc: "“" + n.body + "”" }));
+  const lib = IDEAS[size].map(([title, desc], i) => ({ key: `l:${size}:${i}`, src: "Küçük fikir", title, desc })).filter(x => fresh(x.key));
+  const off = lib.length ? dayIdx() % lib.length : 0;
+  return [...fromNotes, ...lib.slice(off), ...lib.slice(0, off)];
+}
+
+/* ---------------- arayüz parçaları ---------------- */
+const TABS = [["bugun", "Bugün", P.home], ["aklimda", "Aklımda", P.mark], ["jestler", "Jestler", P.heart], ["gunler", "Günler", P.cal], ["ikimiz", "İkimiz", P.chat]];
+function tabs(on) {
+  return `<nav class="tabs" aria-label="Ana menü">${TABS.map(([k, l, d]) => k === on
+    ? `<a class="tab on" href="#/${k}" aria-current="page">${ic(d)}${l}</a>`
+    : `<a class="tab" href="#/${k}" aria-label="${l}">${ic(d)}</a>`).join("")}</nav>`;
+}
+function avatars() {
+  const p = partner();
+  return `<button class="avs" data-a="profile" aria-label="Profil ve ayarlar">
+    <span class="av" style="background:var(--plum)">${esc(myName().slice(0, 1).toUpperCase())}</span>
+    <span class="av" style="background:${p ? "var(--rose)" : "#E9C3D1"}">${p ? esc(p.name.slice(0, 1).toUpperCase()) : "?"}</span></button>`;
+}
+const actBtns = (a, b, c) => `<div class="actions">
+  <div class="cap"><button class="rb" data-a="${a}" aria-label="Geç">${ic(P.x)}</button>Geç</div>
+  <div class="cap"><button class="rb big" data-a="${b[0]}" aria-label="${b[1]}">${ic(P.heart, "fill")}</button>${b[1]}</div>
+  <div class="cap"><button class="rb" data-a="${c[0]}" aria-label="${c[1]}">${ic(P.arrow)}</button>${c[1]}</div></div>`;
+
+/* ---------------- ekranlar ---------------- */
+function vBugun() {
+  const idea = ideas("kucuk")[0];
+  const due = dueNotes();
+  const u = upcoming()[0];
+  const steps = u ? stepsOf(u) : [];
+  const q = S.q;
+  const qTxt = !partner() ? "Eşin katılınca başlar" : q.mine && q.partner ? "İkiniz de yazdınız" : q.mine ? `${esc(pName())} bekleniyor` : q.partner ? `${esc(pName())} yanıtladı` : "Henüz yanıt yok";
+  return `<main class="screen">
+    <header class="hdr"><div><p class="sub" style="font-weight:500">${esc(fLong.format(new Date()))}</p>
+      <h1>Merhaba ${esc(myName())}</h1></div>${avatars()}</header>
+    ${due.length ? `<section class="card" style="border:1.5px solid var(--rose)">
+      <div class="meta"><span class="t-rose">Unutma</span><span class="t-mute">${due.length > 1 ? due.length + " not" : ""}</span></div>
+      <p class="body">${esc(due[0].body)}</p>
+      <div style="display:flex;gap:8px"><button class="btn sm" data-a="noteDone" data-id="${due[0].id}">Tamam, hallettim</button>
+      <a class="btn sm ghost" href="#/aklimda">Hepsini gör</a></div></section>` : ""}
+    <div class="deck"><section class="hero slide">${bgHeart}
+      <span class="chip">Bugünün küçük jesti</span>
+      ${idea ? `<div style="display:flex;flex-direction:column;gap:8px"><p class="tag" style="color:var(--rose-l)">${esc(idea.src)}</p>
+        <h2>${esc(idea.title)}</h2><p class="lead">${esc(idea.desc)}</p></div>`
+      : `<div><h2>Bugünlük bu kadar</h2><p class="lead">Aklımda'ya not ekledikçe yeni fikirler gelir.</p></div>`}
+    </section></div>
+    ${idea ? actBtns("gSkip", ["gDo", "Yaptım"], ["goJest", "Başka fikir"]) : ""}
+    <div class="grid2">
+      <a class="stat" href="#/gunler" style="background:var(--plum-l)">
+        <span class="tag t-plum">${u ? esc(u.title) : "Özel günler"}</span>
+        <b>${u ? (u.left === 0 ? "Bugün" : u.left + " gün") : "Ekle"}</b>
+        <small>${u ? `Hazırlık ${steps.filter(s => stepDone(u, s)).length} / ${steps.length}` : "Yıl dönümü, doğum günü"}</small></a>
+      <a class="stat" href="#/ikimiz" style="background:#fff;box-shadow:var(--shadow)">
+        <span class="tag t-rose">Günün sorusu</span><b>${q.mine && q.partner ? "Açıldı" : q.partner ? "Sıra sende" : q.mine ? "Yazdın" : "Bugün"}</b>
+        <small>${qTxt}</small></a>
+    </div>
+    <a class="btn ghost" href="#/not">${ic(P.plus)} Az önce bir şey söyledi</a>
+  </main>${tabs("bugun")}`;
+}
+
+function vAklimda() {
+  const chips = ["Hepsi", ...Object.values(KIND)];
+  const f = S.ui.filter;
+  const list = S.notes.filter(n => f === "Hepsi" || KIND[n.kind] === f);
+  return `<main class="screen">
+    <header class="hdrCol"><h1>Aklımda</h1><p class="sub" style="display:flex;align-items:center;gap:6px">${ic(P.lock)}Burayı yalnızca sen görürsün</p></header>
+    <div class="pills scroll">${chips.map(c => `<button class="pill ${c === f ? "on" : ""}" data-a="filter" data-v="${c}">${c}</button>`).join("")}</div>
+    ${list.length ? list.map(n => `<button class="card" data-a="noteMenu" data-id="${n.id}" style="border:0;text-align:left;${n.done ? "opacity:.6" : ""}">
+      <div class="meta" style="width:100%"><span class="${KIND_CLS[n.kind]}">${KIND[n.kind]}</span><span class="t-mute">${when(n.created_at)}</span></div>
+      <p class="body">${esc(n.body)}</p>${remindLabel(n) ? `<p class="tag ${n.remind_at && !n.done ? "t-plum" : "t-mute"}">${esc(remindLabel(n))}</p>` : ""}</button>`).join("")
+    : `<p class="empty">${f === "Hepsi" ? `${esc(pName())} bir şey istediğinde, sevdiğinde ya da ona bir söz verdiğinde buraya yaz. Sonra sana zamanında hatırlatırım.` : "Bu türde not yok."}</p>`}
+  </main>
+  <a class="fab" href="#/not" aria-label="Yeni not ekle">${ic(P.plus)}</a>${tabs("aklimda")}`;
+}
+
+function vNot() {
+  const u = S.ui.note;
+  const rems = [["aksam", "Bu akşam"], ["haftasonu", "Hafta sonu"], ["ozel", "Özel günden önce"], ["yok", "Hatırlatma yok"]];
+  return `<main class="screen noTab">
+    <button class="back" data-a="back">${ic(P.back)}Vazgeç</button>
+    <header class="hdrCol"><h1>Ne dedi?</h1><p class="sub" style="font-size:14px">Duyduğun anda yaz, on saniye sürer.</p></header>
+    <div class="field"><label class="lbl" for="nb">${esc(pName())}'nin söylediği</label>
+      <textarea id="nb" class="inp" rows="3" maxlength="1000" placeholder="Örneğin: Kışlık botlarım eskidi, yenisini almam lazım.">${esc(u.body || "")}</textarea></div>
+    <div class="field"><p class="lbl">Bu ne?</p><div class="pills">${Object.entries(KIND).map(([k, l]) =>
+      `<button class="pill ${u.kind === k ? "on" : ""}" data-a="nKind" data-v="${k}">${l}</button>`).join("")}</div></div>
+    <div class="field"><p class="lbl">Ne zaman hatırlatayım?</p><div class="pills">${rems.map(([k, l]) =>
+      `<button class="pill ${u.rem === k ? "on" : ""}" data-a="nRem" data-v="${k}">${l}</button>`).join("")}</div>
+      ${u.rem === "ozel" && !upcoming().length ? `<p class="sub">Henüz özel gün eklemedin; Günler sekmesinden ekleyebilirsin.</p>` : ""}</div>
+    <label class="check"><input type="checkbox" id="nIdeas" ${u.ideas ? "checked" : ""}>
+      <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Jest ve hediye fikirlerinde kullan</span>
+      <span class="sub" style="font-size:12px">Uygun bir gün gelince sana öneririm</span></span></label>
+    <button class="btn" data-a="saveNote" style="margin-top:8px">Aklıma yaz</button>
+  </main>`;
+}
+
+function vJestler() {
+  const list = ideas(S.ui.size);
+  const i = Math.min(S.ui.ji, Math.max(list.length - 1, 0));
+  const it = list[i];
+  const sizes = [["kucuk", "Küçük"], ["orta", "Orta"], ["buyuk", "Büyük"]];
+  return `<main class="screen">
+    <header class="hdrCol"><h1>Jestler</h1><p class="sub">${esc(pName())}'nin söylediklerinden ve küçük fikirlerden çıkar.</p></header>
+    <div class="seg">${sizes.map(([k, l]) => `<button class="${S.ui.size === k ? "on" : ""}" data-a="size" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="deck"><section class="hero slide" style="min-height:330px">${bgHeart}
+      ${it ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">${esc(it.src)}</span>
+        <span class="tag">${i + 1} / ${list.length}</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:26px">${esc(it.title)}</h2><p class="lead">${esc(it.desc)}</p></div>`
+      : `<span class="chip">Hepsi tamam</span><div><h2>Bu boyda yeni fikir kalmadı</h2><p class="lead">Aklımda'ya not ekledikçe yenileri gelir.</p></div>`}
+    </section></div>
+    ${it ? actBtns("jSkip", ["jDo", "Bunu yap"], ["jNext", "Sonra"]) : ""}
+  </main>${tabs("jestler")}`;
+}
+
+function vGunler() {
+  const up = upcoming(), u = up[0];
+  const giftN = S.notes.filter(n => !n.done && (n.kind === "sevdi" || n.kind === "istedi")).length;
+  return `<main class="screen">
+    <header class="hdr"><h1>Özel günler</h1>
+      <button class="rb" style="width:44px;height:44px;margin:0;background:var(--ink);color:#fff" data-a="dayNew" aria-label="Özel gün ekle">${ic(P.plus)}</button></header>
+    ${u ? `<div class="deck"><section class="hero plum slide" style="min-height:0">${bgHeart}
+        <span class="chip">Sıradaki</span>
+        <div><h2>${esc(u.title)}</h2>
+        <p style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span style="font:700 46px var(--serif)">${u.left === 0 ? "Bugün" : u.left}</span>
+        <span class="lead">${u.left === 0 ? "" : "gün kaldı · "}${esc(fLong.format(parseD(u.occ)))}</span></p></div></section></div>
+      <section class="card steps"><p class="tag t-mute">Son güne bırakma: hazırlık adımları</p>
+        ${stepsOf(u).map((s, k) => `<label><input type="checkbox" data-a="step" data-id="${u.id}" data-k="${k}" ${stepDone(u, s) ? "checked" : ""}>
+          <span>${esc(s.t)} <span class="t-mute">· ${s.d === 0 ? "o gün" : s.d + " gün önce"}</span></span></label>`).join("")}
+        ${giftN ? `<a href="#/aklimda" data-a="filterGo" data-v="Sevdi" style="font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center">Notlarında ${giftN} hediye fikri var</a>` : ""}
+      </section>`
+    : `<div class="deck"><section class="hero plum">${bgHeart}<span class="chip">Başlayalım</span>
+        <div><h2>Yıl dönümünüzü ekle</h2><p class="lead">Geri sayım ve hazırlık adımlarıyla son güne kalmazsın.</p></div>
+        <button class="btn" style="background:#fff;color:var(--plum-d)" data-a="dayNew">Özel gün ekle</button></section></div>`}
+    ${up.length > 1 ? `<h3 style="font-size:17px;margin-top:4px">Diğer günler</h3>` + up.slice(1).map(d => `<button class="row" data-a="dayMenu" data-id="${d.id}" style="border:0;text-align:left">
+      <div><p class="t">${esc(d.title)}</p><p class="s">${esc(fDay.format(parseD(d.occ)))} · ${d.repeat === "yillik" ? "her yıl" : d.repeat === "aylik" ? "her ay" : "bir kez"}</p></div>
+      <span class="tag t-plum" style="font-size:13px">${d.left} gün</span></button>`).join("") : ""}
+    ${u ? `<button class="link" data-a="dayMenu" data-id="${u.id}" style="align-self:flex-start">“${esc(u.title)}” düzenle</button>` : ""}
+  </main>${tabs("gunler")}`;
+}
+
+function segIkimiz(on) {
+  return `<div class="seg"><a href="#/ikimiz" class="${on === "a" ? "on" : ""}">Aramızda</a><a href="#/birlikte" class="${on === "b" ? "on" : ""}">Birlikte yapalım</a></div>`;
+}
+function inviteCard() {
+  return `<section class="card" style="border:1.5px dashed var(--rose)">
+    <p class="tag t-rose">Eşini davet et</p><h3 style="font-size:19px">Davet kodun: <span style="letter-spacing:.12em">${esc(S.couple?.invite_code || "")}</span></h3>
+    <p class="sub" style="font-size:14px;line-height:1.45">Bu adresi telefonunda açsın, giriş yapıp “Davet kodum var” desin.</p>
+    <button class="btn sm" data-a="share">${ic(P.share)} Daveti gönder</button></section>`;
+}
+function vIkimiz() {
+  const q = S.q, p = partner();
+  const mine = q.answers.find(a => a.user_id === S.user.id), his = q.answers.find(a => a.user_id !== S.user.id);
+  return `<main class="screen">
+    <header class="hdr"><div class="hdrCol"><h1>İkimiz</h1><p class="sub">Burayı ikiniz de görür ve doldurursunuz.</p></div>${avatars()}</header>
+    ${segIkimiz("a")}
+    ${!p ? inviteCard() : ""}
+    <section class="card"><p class="tag t-rose">Günün sorusu</p><h2 style="font-size:20px;line-height:1.3">${esc(todayQ())}</h2>
+      ${!q.mine ? `${q.partner ? `<div class="lock">${ic(P.lock)}<p>${esc(pName())} yanıtladı. Sen yazınca açılır.</p></div>` : ""}
+        <label class="lbl" for="qa">Senin yanıtın</label>
+        <textarea id="qa" class="inp" rows="2" maxlength="1000" placeholder="Bir iki cümle yeter"></textarea>
+        <button class="btn" data-a="answer">${q.partner ? "Gönder ve onunkini gör" : "Gönder"}</button>`
+      : `<p class="tag t-mute">Sen</p><div class="ans">${esc(mine?.body)}</div>
+        ${his ? `<p class="tag t-plum">${esc(pName())}</p><div class="ans" style="background:var(--plum-l)">${esc(his.body)}</div>`
+          : `<div class="lock">${ic(P.lock)}<p>${p ? `${esc(pName())} yanıtlayınca ikiniz de görürsünüz.` : "Eşin katılınca o da yanıtlayabilecek."}</p></div>`}`}
+    </section>
+    <div class="hdr"><h3 style="font-size:17px">Küçük notlar</h3><button class="link" data-a="msgNew">Not bırak</button></div>
+    ${S.msgs.length ? S.msgs.map(m => { const me = m.user_id === S.user.id; return `<article class="bubble ${me ? "me" : ""}">
+      <div style="display:flex;justify-content:space-between;gap:8px"><p class="body">${esc(m.body)}</p>
+      ${me ? `<button class="x" data-a="msgDel" data-id="${m.id}" aria-label="Notu sil">${ic(P.x)}</button>` : ""}</div>
+      <p class="tag ${me ? "t-mute" : "t-plum"}">${me ? "Sen" : esc(pName())} · ${whenT(m.created_at)}</p></article>`; }).join("")
+    : `<p class="empty">Bir teşekkür, bir “iyi ki varsın”. İlk notu sen bırak.</p>`}
+  </main>${tabs("ikimiz")}`;
+}
+
+function vBirlikte() {
+  const open = S.todo.filter(t => !t.done), done = S.todo.filter(t => t.done);
+  const pick = S.todo.find(t => t.id === S.ui.pick && !t.done);
+  const who = t => t.added_by === S.user.id ? "Sen ekledin" : `${esc(pName())} ekledi`;
+  const row = t => `<div class="row" ${t.done ? 'style="opacity:.6"' : ""}>
+    <button style="border:0;background:none;padding:0;text-align:left;flex:1;min-height:44px" data-a="todoMenu" data-id="${t.id}">
+      <p class="t" ${t.done ? 'style="text-decoration:line-through"' : ""}>${esc(t.title)}</p><p class="s">${who(t)}${t.plan ? " · " + esc(t.plan) : ""}</p></button>
+    ${t.done ? `<span class="tag t-mute">Yapıldı</span>` : t.plan ? `<span class="tag t-plum" style="font-size:13px">Planlandı</span>`
+      : `<button class="pill" data-a="todoPlan" data-id="${t.id}">Planla</button>`}</div>`;
+  return `<main class="screen">
+    <header class="hdr"><div class="hdrCol"><h1>İkimiz</h1><p class="sub">Burayı ikiniz de görür ve doldurursunuz.</p></div>${avatars()}</header>
+    ${segIkimiz("b")}
+    <section class="hero ink slide">${bgHeart}
+      <p class="tag" style="color:#FFC2D4">${pick ? "Seçilen" : "Boş bir akşamınız mı var?"}</p>
+      <h2 style="font-size:${pick ? 24 : 19}px">${pick ? esc(pick.title) : "Listeden birini seçelim mi?"}</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" style="background:#fff;color:var(--ink);flex:1" data-a="roll" ${open.length ? "" : "disabled"}>${ic(P.dice)} ${pick ? "Bir daha" : "Rastgele seç"}</button>
+        ${pick && !pick.plan ? `<button class="btn sm" style="flex:1" data-a="todoPlan" data-id="${pick.id}">Planla</button>` : ""}</div>
+    </section>
+    <div class="hdr"><h3 style="font-size:17px">Bir gün yapalım</h3><button class="link" data-a="todoNew">Fikir ekle</button></div>
+    ${open.length ? open.map(row).join("") : `<p class="empty">Birlikte yapmak istediklerinizi buraya ekleyin. İkiniz de görür, ikiniz de ekler.</p>`}
+    ${done.length ? `<details><summary class="tag t-mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Yaptıklarımız (${done.length})</summary>
+      <div style="display:flex;flex-direction:column;gap:10px">${done.map(row).join("")}</div></details>` : ""}
+    <div class="hdr"><h3 style="font-size:17px">Anılar</h3><span class="sub">${S.mem.length ? S.mem.length + " fotoğraf" : ""}</span></div>
+    <div class="photos">
+      <label class="photo add" aria-label="Fotoğraf ekle">${ic(P.plus)}<input type="file" accept="image/*" data-a="photoAdd" class="sr" multiple></label>
+      ${S.mem.map(m => `<button class="photo" data-a="photoView" data-id="${m.id}" aria-label="Fotoğrafı aç">${S.urls[m.path] ? `<img src="${esc(S.urls[m.path])}" alt="" loading="lazy">` : ""}</button>`).join("")}
+    </div>
+  </main>${tabs("ikimiz")}`;
+}
+
+/* ---------------- giriş ve eşleşme ---------------- */
+const welcomeArt = `<svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg><svg class="big2" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
+function vLogin() {
+  const a = S.auth;
+  return `<main class="welcome">${welcomeArt}
+    <div style="position:relative;display:flex;flex-direction:column;gap:12px"><h1>İkimiz</h1>
+      <p class="lead">Söylediklerini unutma, küçük jestleri kaçırma. Yalnızca ikinize ait küçük bir yer.</p></div>
+    ${a.step === "email" ? `<div class="field" style="position:relative"><label class="lbl" for="em">E-posta adresin</label>
+        <input id="em" class="inp" type="email" autocomplete="email" inputmode="email" value="${esc(a.email)}" placeholder="ornek@mail.com"></div>
+      <button class="btn" data-a="sendCode" ${a.busy ? "disabled" : ""}>${a.busy ? "Gönderiliyor…" : "Giriş kodu gönder"}</button>`
+    : `<div class="field" style="position:relative"><label class="lbl" for="cd">${esc(a.email)} adresine gelen kod</label>
+        <input id="cd" class="inp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="letter-spacing:.3em;font-size:22px;text-align:center" placeholder="••••••"></div>
+      <p class="sub" style="position:relative">E-postadaki bağlantıya değil, koda bak. Gelmediyse istenmeyen kutusuna göz at.</p>
+      <button class="btn" data-a="verify" ${a.busy ? "disabled" : ""}>${a.busy ? "Kontrol ediliyor…" : "Giriş yap"}</button>
+      <button class="link" data-a="authBack" style="align-self:center">Başka adres</button>`}
+    ${a.err ? `<p class="t-rose" style="font-size:14px;font-weight:600;position:relative" role="alert">${esc(a.err)}</p>` : ""}
+  </main>`;
+}
+function vPair() {
+  const p = S.pair;
+  if (p.code) return `<main class="welcome">${welcomeArt}
+    <div style="position:relative;display:flex;flex-direction:column;gap:12px"><h1>Hazırsınız</h1>
+      <p class="lead">Davet kodunuz aşağıda. Eşin bu adresi açıp giriş yapsın ve “Davet kodum var” desin.</p></div>
+    <div class="card" style="align-items:center;position:relative"><p class="tag t-mute">Davet kodu</p>
+      <p style="font:700 36px var(--serif);letter-spacing:.14em">${esc(p.code)}</p></div>
+    <button class="btn ghost" data-a="share">${ic(P.share)} Daveti gönder</button>
+    <button class="btn" data-a="pairDone">Uygulamaya geç</button></main>`;
+  return `<main class="welcome">${welcomeArt}
+    <div style="position:relative;display:flex;flex-direction:column;gap:12px"><h1>Hoş geldin</h1>
+      <p class="lead">Önce adını yaz. Sonra yeni bir başlangıç yap ya da eşinin gönderdiği kodu gir.</p></div>
+    <div class="field" style="position:relative"><label class="lbl" for="nm">Adın</label>
+      <input id="nm" class="inp" maxlength="40" autocomplete="given-name" placeholder="Adın"></div>
+    ${p.mode === "join" ? `<div class="field" style="position:relative"><label class="lbl" for="ic">Davet kodu</label>
+        <input id="ic" class="inp" maxlength="6" autocapitalize="characters" style="letter-spacing:.3em;text-transform:uppercase" placeholder="KOD"></div>
+      <button class="btn" data-a="join" ${p.busy ? "disabled" : ""}>Katıl</button>
+      <button class="link" data-a="pairMode" data-v="" style="align-self:center">Geri</button>`
+    : `<button class="btn" data-a="create" ${p.busy ? "disabled" : ""}>Yeni başla</button>
+      <button class="btn ghost" data-a="pairMode" data-v="join">Davet kodum var</button>`}
+    ${p.err ? `<p class="t-rose" style="font-size:14px;font-weight:600;position:relative" role="alert">${esc(p.err)}</p>` : ""}
+  </main>`;
+}
+
+/* ---------------- yönlendirme ve çizim ---------------- */
+const route = () => (location.hash.replace(/^#\//, "") || "bugun").split("?")[0];
+const VIEWS = { bugun: vBugun, aklimda: vAklimda, not: vNot, jestler: vJestler, gunler: vGunler, ikimiz: vIkimiz, birlikte: vBirlikte };
+function render() {
+  const bar = DEMO ? `<div class="demoBar">Deneme modu: veriler kaydedilmez</div>` : "";
+  if (!S.ready) { $app.innerHTML = bar + `<main class="welcome" style="justify-content:center;align-items:center">${welcomeArt}<h1 style="position:relative">İkimiz</h1></main>`; return; }
+  if (!S.user) { $app.innerHTML = bar + vLogin(); return; }
+  if (!S.me || S.pair.code) { $app.innerHTML = bar + vPair(); return; }
+  const v = VIEWS[route()] || vBugun;
+  $app.innerHTML = bar + v();
+}
+window.addEventListener("hashchange", () => { if (route() !== "not") S.ui.note = { kind: "istedi", rem: "yok", ideas: true }; render(); window.scrollTo(0, 0); });
+
+/* ---------------- yükleme ---------------- */
+async function loadAll() {
+  if (!S.user) return;
+  const d = await API.load(S.user.id);
+  Object.assign(S, { members: d.members, me: d.me });
+  if (d.me) Object.assign(S, { couple: d.couple, notes: d.notes, glog: d.glog, days: d.days, msgs: d.msgs, todo: d.todo, mem: d.mem, q: d.q });
+  const need = S.mem.map(m => m.path).filter(p => !S.urls[p]);
+  if (need.length) API.urls(need).then(u => { Object.assign(S.urls, u); if (route() === "birlikte") render(); }).catch(() => {});
+}
+async function boot() {
+  try { S.user = await API.user(); if (S.user) await loadAll(); }
+  catch (e) { console.error(e); toast("Bağlantı kurulamadı, internetini kontrol et."); }
+  S.ready = true; render();
+  API.onAuth(async u => { const was = S.user?.id; S.user = u; if (u && u.id !== was) { await loadAll().catch(() => {}); render(); } if (!u && was) render(); });
+}
+let lastLoad = Date.now();
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || !S.user || !S.me || document.querySelector(".sheetBg")) return;
+  if (Date.now() - lastLoad < 15000) return; lastLoad = Date.now();
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.value) return;
+  try { await loadAll(); render(); } catch (_) {}
+});
+
+/* ---------------- geri bildirim ---------------- */
+let toastT;
+function toast(msg) {
+  document.querySelector(".toast")?.remove(); clearTimeout(toastT);
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); toastT = setTimeout(() => t.remove(), 2600);
+}
+const errMsg = e => {
+  const m = String(e?.message || e || "");
+  if (/kod_yok/.test(m)) return "Bu davet kodu bulunamadı.";
+  if (/cift_dolu/.test(m)) return "Bu çiftte zaten iki kişi var.";
+  if (/zaten_eslesmis/.test(m)) return "Zaten bir çifte bağlısın.";
+  if (/expired|invalid/i.test(m)) return "Kod hatalı ya da süresi dolmuş.";
+  if (/rate|security purposes/i.test(m)) return "Çok sık denendi, biraz bekleyip tekrar dene.";
+  return "Bir şeyler ters gitti. Tekrar dener misin?";
+};
+async function run(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); } catch (e) { console.error(e); toast(errMsg(e)); }
+  render();
+}
+
+/* ---------------- alt sayfalar ---------------- */
+function sheet(html, onReady) {
+  closeSheet();
+  const bg = document.createElement("div"); bg.className = "sheetBg";
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><span class="grab" aria-hidden="true"></span>${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg) closeSheet(); });
+  document.body.appendChild(bg); onReady && onReady(bg);
+  const f = bg.querySelector("input:not([type=checkbox]),textarea"); if (f) setTimeout(() => f.focus(), 60);
+}
+const closeSheet = () => { document.querySelectorAll(".sheetBg,.viewer").forEach(x => x.remove()); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* ---------------- olaylar ---------------- */
+const byId = (a, id) => a.find(x => x.id === id);
+async function logGesture(it, status) {
+  await API.logG(it.key, status);
+  S.glog = S.glog.filter(g => g.key !== it.key); S.glog.push({ key: it.key, status, created_at: new Date().toISOString() });
+  if (status === "yapildi" && it.note) { await API.updNote(it.note, { done: true }); const n = byId(S.notes, it.note); if (n) n.done = true; }
+}
+const A = {
+  back: () => history.length > 1 ? history.back() : (location.hash = "#/aklimda"),
+  filter: el => { S.ui.filter = el.dataset.v; render(); },
+  filterGo: el => { S.ui.filter = el.dataset.v; },
+  goJest: () => { location.hash = "#/jestler"; },
+  gSkip: () => run(() => logGesture(ideas("kucuk")[0], "gecildi")),
+  gDo: () => run(() => logGesture(ideas("kucuk")[0], "yapildi"), "Ne güzel. Bir sonraki hazır."),
+  size: el => { S.ui.size = el.dataset.v; S.ui.ji = 0; render(); },
+  jSkip: () => { const it = ideas(S.ui.size)[S.ui.ji]; run(() => logGesture(it, "gecildi")); },
+  jDo: () => { const it = ideas(S.ui.size)[S.ui.ji]; run(() => logGesture(it, "yapildi"), "Not aldım. Gerisi sende."); },
+  jNext: () => { const n = ideas(S.ui.size).length; S.ui.ji = n ? (S.ui.ji + 1) % n : 0; render(); },
+
+  nKind: el => { keepNote(); S.ui.note.kind = el.dataset.v; render(); },
+  nRem: el => { keepNote(); S.ui.note.rem = el.dataset.v; render(); },
+  saveNote: () => {
+    keepNote(); const u = S.ui.note, body = (u.body || "").trim();
+    if (!body) { toast("Önce ne dediğini yaz."); document.getElementById("nb")?.focus(); return; }
+    run(async () => {
+      const n = await API.addNote({ kind: u.kind, body, remind_at: remindAt(u.rem), use_for_ideas: u.ideas });
+      S.notes.unshift(n); S.ui.filter = "Hepsi"; location.hash = "#/aklimda";
+    }, "Aklına yazdım.");
+  },
+  noteDone: el => run(async () => { await API.updNote(el.dataset.id, { done: true }); byId(S.notes, el.dataset.id).done = true; }, "Harika, unutmadın."),
+  noteMenu: el => {
+    const n = byId(S.notes, el.dataset.id);
+    sheet(`<p class="tag ${KIND_CLS[n.kind]}">${KIND[n.kind]} · ${when(n.created_at)}</p><p class="body" style="font-size:17px">${esc(n.body)}</p>
+      <button class="btn" data-a="noteToggle" data-id="${n.id}">${n.done ? "Yapılmadı olarak işaretle" : "Yapıldı olarak işaretle"}</button>
+      ${n.remind_at && !n.done ? `<button class="btn ghost" data-a="noteNoRem" data-id="${n.id}">Hatırlatmayı kaldır</button>` : ""}
+      <button class="link" data-a="noteDel" data-id="${n.id}" style="align-self:center">Notu sil</button>`);
+  },
+  noteToggle: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { done: !n.done }); n.done = !n.done; }); },
+  noteNoRem: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { remind_at: null }); n.remind_at = null; }); },
+  noteDel: el => { closeSheet(); run(async () => { await API.delNote(el.dataset.id); S.notes = S.notes.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
+
+  step: el => {
+    const d = upcoming().find(x => x.id === el.dataset.id), k = +el.dataset.k;
+    const steps = stepsOf(d).map((s, i) => i === k ? { ...s, done: el.checked ? d.occ : null } : s);
+    run(async () => { await API.updDay(d.id, { steps }); byId(S.days, d.id).steps = steps; });
+  },
+  dayNew: () => daySheet(null),
+  dayMenu: el => daySheet(byId(S.days, el.dataset.id)),
+  dayRep: el => { el.closest(".sheet").querySelectorAll("[data-a=dayRep]").forEach(b => b.classList.toggle("on", b === el)); },
+  daySave: el => {
+    const sh = el.closest(".sheet"), title = sh.querySelector("#dt").value.trim(), day = sh.querySelector("#dd").value;
+    const repeat = sh.querySelector("[data-a=dayRep].on")?.dataset.v || "yillik", id = el.dataset.id;
+    if (!title || !day) { toast("Adını ve tarihini yaz."); return; }
+    closeSheet();
+    run(async () => {
+      if (id) { await API.updDay(id, { title, day, repeat }); Object.assign(byId(S.days, id), { title, day, repeat }); }
+      else S.days.push(await API.addDay({ title, day, repeat, steps: DEFAULT_STEPS }));
+    }, id ? "Güncellendi." : "Eklendi. Zamanı gelince hatırlatırım.");
+  },
+  dayDel: el => { closeSheet(); run(async () => { await API.delDay(el.dataset.id); S.days = S.days.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
+
+  answer: () => {
+    const body = document.getElementById("qa").value.trim(); if (!body) { toast("Bir iki cümle yaz."); return; }
+    run(async () => { await API.answer(body); await loadAll(); });
+  },
+  msgNew: () => sheet(`<h2 style="font-size:22px">${esc(pName())}'ye küçük bir not</h2>
+    <textarea id="mb" class="inp" rows="3" maxlength="500" placeholder="Bir teşekkür, bir “iyi ki varsın”…"></textarea>
+    <button class="btn" data-a="msgSend">Bırak</button>`),
+  msgSend: () => { const b = document.getElementById("mb").value.trim(); if (!b) return; closeSheet();
+    run(async () => { S.msgs.unshift(await API.addMsg(b)); }, "Notun bırakıldı."); },
+  msgDel: el => run(async () => { await API.delMsg(el.dataset.id); S.msgs = S.msgs.filter(x => x.id !== el.dataset.id); }),
+
+  roll: () => { const open = S.todo.filter(t => !t.done); if (!open.length) return;
+    let p; do { p = open[Math.floor(Math.random() * open.length)]; } while (open.length > 1 && p.id === S.ui.pick);
+    S.ui.pick = p.id; render(); },
+  todoNew: () => sheet(`<h2 style="font-size:22px">Bir gün yapalım</h2>
+    <input id="tt" class="inp" maxlength="120" placeholder="Örneğin: Kapadokya'da balon">
+    <button class="btn" data-a="todoAdd">Listeye ekle</button>`),
+  todoAdd: () => { const t = document.getElementById("tt").value.trim(); if (!t) return; closeSheet();
+    run(async () => { S.todo.unshift(await API.addTodo(t)); }, "Eklendi."); },
+  todoPlan: el => { const t = byId(S.todo, el.dataset.id);
+    sheet(`<h2 style="font-size:22px">${esc(t.title)}</h2><label class="lbl" for="tp">Ne zaman?</label>
+      <input id="tp" class="inp" maxlength="60" value="${esc(t.plan || "")}" placeholder="Örneğin: Cumartesi 16.00">
+      <button class="btn" data-a="todoPlanSave" data-id="${t.id}">Kaydet</button>`); },
+  todoPlanSave: el => { const v = document.getElementById("tp").value.trim() || null, t = byId(S.todo, el.dataset.id); closeSheet();
+    run(async () => { await API.updTodo(t.id, { plan: v }); t.plan = v; }, v ? "Planlandı." : ""); },
+  todoMenu: el => { const t = byId(S.todo, el.dataset.id);
+    sheet(`<h2 style="font-size:22px">${esc(t.title)}</h2>${t.plan ? `<p class="sub">${esc(t.plan)}</p>` : ""}
+      <button class="btn" data-a="todoDone" data-id="${t.id}">${t.done ? "Geri al" : "Yaptık"}</button>
+      ${t.done ? "" : `<button class="btn ghost" data-a="todoPlan" data-id="${t.id}">${t.plan ? "Planı değiştir" : "Planla"}</button>`}
+      <button class="link" data-a="todoDel" data-id="${t.id}" style="align-self:center">Listeden çıkar</button>`); },
+  todoDone: el => { const t = byId(S.todo, el.dataset.id); closeSheet();
+    run(async () => { await API.updTodo(t.id, { done: !t.done }); t.done = !t.done; if (S.ui.pick === t.id) S.ui.pick = null; }, t.done ? "" : "Bir anı daha. Fotoğrafını eklemeyi unutma."); },
+  todoDel: el => { closeSheet(); run(async () => { await API.delTodo(el.dataset.id); S.todo = S.todo.filter(x => x.id !== el.dataset.id); }); },
+
+  photoView: el => { const m = byId(S.mem, el.dataset.id); closeSheet();
+    const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog");
+    v.innerHTML = `<img src="${esc(S.urls[m.path] || "")}" alt="Anı fotoğrafı"><p style="color:#FFE3EC;font-size:13px">${esc(fDay.format(new Date(m.created_at)))}</p>
+      <div style="display:flex;gap:10px"><button class="btn sm ghost" data-a="close">Kapat</button><button class="btn sm" data-a="photoDel" data-id="${m.id}">Sil</button></div>`;
+    v.addEventListener("click", e => { if (e.target === v) v.remove(); }); document.body.appendChild(v); },
+  photoDel: el => { const m = byId(S.mem, el.dataset.id); closeSheet(); run(async () => { await API.delPhoto(m); S.mem = S.mem.filter(x => x.id !== m.id); }, "Silindi."); },
+  close: () => closeSheet(),
+
+  profile: () => { const p = partner();
+    sheet(`<h2 style="font-size:22px">${esc(myName())}${p ? " & " + esc(p.name) : ""}</h2>
+      ${p ? "" : `<p class="sub" style="font-size:14px">Davet kodun: <b style="letter-spacing:.12em">${esc(S.couple?.invite_code || "")}</b></p><button class="btn" data-a="share">${ic(P.share)} Daveti gönder</button>`}
+      <div class="field"><label class="lbl" for="rn">Adın</label><input id="rn" class="inp" maxlength="40" value="${esc(myName())}"></div>
+      <button class="btn ghost" data-a="rename">Adımı kaydet</button>
+      <p class="sub" style="line-height:1.5">Ana ekrana eklemek için: iPhone'da Paylaş › Ana Ekrana Ekle, Android'de menü › Ana ekrana ekle.</p>
+      <button class="link" data-a="signOut" style="align-self:center">Çıkış yap</button>`); },
+  rename: () => { const v = document.getElementById("rn").value.trim(); if (!v) return; closeSheet();
+    run(async () => { await API.rename(v); S.me.name = v; byId2(S.members, S.user.id).name = v; }, "Kaydedildi."); },
+  signOut: () => { closeSheet(); run(async () => { await API.signOut(); S.user = null; S.me = null; S.members = []; }); },
+  share: async () => {
+    const code = S.pair.code || S.couple?.invite_code, url = location.origin + location.pathname;
+    const text = `İkimiz için seni bekliyorum. ${url} adresini aç, giriş yap ve “Davet kodum var” deyip ${code} kodunu yaz.`;
+    try { if (navigator.share) await navigator.share({ title: "İkimiz", text }); else { await navigator.clipboard.writeText(text); toast("Davet metni kopyalandı."); } } catch (_) {}
+  },
+
+  sendCode: () => {
+    const em = document.getElementById("em").value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(em)) { S.auth.err = "Geçerli bir e-posta yaz."; render(); return; }
+    Object.assign(S.auth, { email: em, busy: true, err: "" }); render();
+    API.sendCode(em).then(() => Object.assign(S.auth, { step: "code", busy: false }))
+      .catch(e => Object.assign(S.auth, { busy: false, err: errMsg(e) })).finally(render);
+  },
+  verify: () => {
+    const code = document.getElementById("cd").value.replace(/\D/g, "");
+    if (code.length < 6) { S.auth.err = "Kodu eksiksiz yaz."; render(); return; }
+    Object.assign(S.auth, { busy: true, err: "" }); render();
+    API.verify(S.auth.email, code).then(async () => { S.user = await API.user(); await loadAll(); Object.assign(S.auth, { busy: false, step: "email" }); })
+      .catch(e => Object.assign(S.auth, { busy: false, err: errMsg(e) })).finally(render);
+  },
+  authBack: () => { Object.assign(S.auth, { step: "email", err: "" }); render(); },
+  pairMode: el => { S.pair.mode = el.dataset.v || null; S.pair.err = ""; const n = document.getElementById("nm")?.value; render(); if (n) document.getElementById("nm").value = n; },
+  create: () => {
+    const name = document.getElementById("nm").value.trim(); if (!name) { S.pair.err = "Adını yaz."; render(); return; }
+    Object.assign(S.pair, { busy: true, err: "" });
+    API.create(name).then(async code => { S.pair.code = code; await loadAll(); })
+      .catch(e => { S.pair.err = errMsg(e); }).finally(() => { S.pair.busy = false; render(); });
+  },
+  join: () => {
+    const name = document.getElementById("nm").value.trim(), code = document.getElementById("ic").value.trim();
+    if (!name || !code) { S.pair.err = "Adını ve davet kodunu yaz."; render(); return; }
+    Object.assign(S.pair, { busy: true, err: "" });
+    API.join(code, name).then(() => loadAll()).then(() => toast("Artık ikinizsiniz."))
+      .catch(e => { S.pair.err = errMsg(e); }).finally(() => { S.pair.busy = false; render(); });
+  },
+  pairDone: () => { S.pair.code = ""; location.hash = "#/bugun"; render(); }
+};
+const byId2 = (a, id) => a.find(x => x.user_id === id) || {};
+function keepNote() {
+  const b = document.getElementById("nb"), c = document.getElementById("nIdeas");
+  if (b) S.ui.note.body = b.value; if (c) S.ui.note.ideas = c.checked;
+}
+function daySheet(d) {
+  const rep = d?.repeat || "yillik";
+  sheet(`<h2 style="font-size:22px">${d ? "Özel günü düzenle" : "Özel gün ekle"}</h2>
+    <div class="field"><label class="lbl" for="dt">Adı</label><input id="dt" class="inp" maxlength="80" value="${esc(d?.title || "")}" placeholder="Örneğin: Evlilik yıl dönümü"></div>
+    <div class="field"><label class="lbl" for="dd">Tarihi</label><input id="dd" class="inp" type="date" value="${esc(d?.day || "")}"></div>
+    <div class="field"><p class="lbl">Tekrar</p><div class="pills">${[["yillik", "Her yıl"], ["aylik", "Her ay"], ["yok", "Bir kez"]].map(([k, l]) =>
+      `<button class="pill ${rep === k ? "on" : ""}" data-a="dayRep" data-v="${k}">${l}</button>`).join("")}</div></div>
+    <button class="btn" data-a="daySave" ${d ? `data-id="${d.id}"` : ""}>Kaydet</button>
+    ${d ? `<button class="link" data-a="dayDel" data-id="${d.id}" style="align-self:center">Bu günü sil</button>` : ""}`);
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]"); if (!el || el.tagName === "INPUT") return;
+  const f = A[el.dataset.a]; if (!f) return;
+  if (el.tagName === "BUTTON") e.preventDefault();
+  f(el, e);
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset?.a === "step") A.step(el);
+  if (el.dataset?.a === "photoAdd" && el.files?.length) {
+    const files = [...el.files]; el.value = "";
+    toast(files.length > 1 ? `${files.length} fotoğraf yükleniyor…` : "Fotoğraf yükleniyor…");
+    run(async () => {
+      for (const f of files) {
+        const blob = await shrink(f), m = await API.addPhoto(blob);
+        S.mem.unshift(m); Object.assign(S.urls, await API.urls([m.path]));
+      }
+    }, "Anılara eklendi.");
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.shiftKey) return;
+  const id = e.target.id, map = { em: "sendCode", cd: "verify", tt: "todoAdd", tp: null, ic: "join" };
+  if (id === "tp") { e.preventDefault(); document.querySelector("[data-a=todoPlanSave]")?.click(); return; }
+  if (map[id]) { e.preventDefault(); A[map[id]](); }
+});
+
+async function shrink(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
+  if (!bmp) return file;
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(b => r(b || file), "image/jpeg", 0.85));
+}
+
+if ("serviceWorker" in navigator && !DEMO) navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+boot();
