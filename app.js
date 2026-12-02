@@ -5758,8 +5758,11 @@ function ultCmGelenSheet(){const a=S.sheet.a,t=S.sheet.t,k=S.sheet.k,me=myPid(),
     <div class="uldu-y">${err||dolu?`<p class="ult-n uyar"><span>${dolu?"Bugünkü 3 kabul hakkın doldu":err}</span></p>`:""}
     <div class="ulinv-b"><button class="btn" data-act="ultCmSonra" data-v="${esc(k)}">Şimdi Değil</button><button class="btn primary" data-act="ultCmKabul" data-v="${esc(k)}"${err||dolu?" disabled":""}>Canlı Oyna</button></div>
     <p class="uldu-n">${t?"Şimdi değil dersen takımın planınla oynar.":"İkiniz de kararları canlı verirsiniz. Şimdi değil dersen davet 6 saat bekler."}</p></div></div></section>`}
+// davet eden şu an bu maç için beni canlı çağırıyorsa: ikinci bir çağrı açma (ikisi birbirini beklerdi), onun çağrısını kabul et
+async function ultCmGelenVar(k){if((ULT_CM.cg||[]).some(x=>x.k===k))return true;const r=await rpc("ult_cm_durum",{p_kind:"ch",p_k:k,p_tam:false}).catch(()=>null);
+  return !!(r&&r.ok&&!r.t0&&r.cg&&r.now&&Date.parse(r.now)-Date.parse(r.cg)<70000)}
 async function ultCmKabul(k){if(ULT_CM.kb)return;ULT_CM.kb=1;try{ULT_CM.red[k]=1;const ters=S.sheet&&S.sheet.v==="cmgelen"&&S.sheet.t;ULT_SRV.dv=ULT_SRV.dv||{};let dv=ULT_SRV.dv[k];
-  if(!ters){const err=ultOk(ultMy());if(err){toast(err);return}await ultPushK();const L=ultMy();ultKimyaKullan(L);const kb=ultSnap(L);
+  if(!ters&&!(dv&&dv.accepted_at&&dv.kb)){const err=ultOk(ultMy());if(err){toast(err);return}await ultPushK();const L=ultMy();ultKimyaKullan(L);const kb=ultSnap(L);
     const r=await rpc("ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){S.sheet=null;toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");render(true);return}
     dv=ULT_SRV.dv[k]=r.dv;if(!r.dup)ultKilitYan(L);ultSave()}
   const c=await rpc("ult_cm_kabul",{p_k:k}).catch(()=>null);
@@ -6575,7 +6578,7 @@ async function ultDvAks(kind,k,opp){const me=myPid();ULT_SRV.dv=ULT_SRV.dv||{};i
     ULT_SRV.dv[k]=r.dv;if(!r.dup)ultKilitYan(L);ultSave();if(kind==="ch"&&!r.dup&&ultMusait(opp)){S.sheet=null;render(true);await ultCmCagriBasla(k,opp,false);return}if(kind==="ch"&&!r.dup&&ULT_CM.bekIst===opp&&ULT_CM.mc.has(opp)){ULT_CM.bekle={k,opp,son:Date.now()+9e5};ULT_CM.bekIst=null;toast("Davet gitti · rakibinin maçı bitince canlı çağrılacak")}else toast(r.dup?"Rakibin sana zaten meydan okumuş":kind==="ch"&&ULT_CM.mc.has(opp)?"Rakibin şu an maçta · davet gönderildi, 6 saati var":ay>1?ultAyakAd(ay)+" daveti gönderildi · rakibin 6 saati var":kind==="ch"?"Meydan okuma gönderildi · rakibin 6 saati var":"Davet gönderildi · rakibin 24 saati var");render(true);return}
   if(ay===1&&!d.accepted_at&&(d.red_at||exp)){toast(d.red_at?"Bu meydan okuma kabul edilmedi":"Süre doldu, meydan okuma düştü");return}
   if(d.b===me&&!d.accepted_at){if(err){toast(err);return}if(ay===1&&ultChKabul()>=3){toast("Bugünkü 3 kabul hakkın doldu");return}const L=ultMy();ultKimyaKullan(L);const kb=ultSnap(L);
-    const r=await rpc("ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");return}ULT_SRV.dv[k]=r.dv;ultKilitYan(L);ultSave();if(kind==="ch"&&ultMusait(r.dv.a)){S.sheet=null;render(true);await ultCmCagriBasla(k,r.dv.a,true);return}await ultDvOyna(kind,k,r.dv,true);return}
+    const r=await rpc("ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");return}ULT_SRV.dv[k]=r.dv;ultKilitYan(L);ultSave();if(kind==="ch"&&await ultCmGelenVar(k)){S.sheet=null;render(true);await ultCmKabul(k);return}if(kind==="ch"&&ultMusait(r.dv.a)){S.sheet=null;render(true);await ultCmCagriBasla(k,r.dv.a,true);return}await ultDvOyna(kind,k,r.dv,true);return}
   if(d.accepted_at||exp&&(kind==="lig"||ay>1)){await ultDvOyna(kind,k,d,!!d.accepted_at);return}
   toast("Rakibin onayı bekleniyor")}
 async function ultDvOyna(kind,k,d,canli){const me=myPid(),a=d.a,b=d.b;let kb=d.kb;
