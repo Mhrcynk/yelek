@@ -42,7 +42,8 @@ Hamle: `{tip:"tak"|"deg"|"ai", side, dk, t | j+yd, h}`. `ai`: maçtan 60 sn ayr�
 ## Olaylar (`ev`)
 
 - Atak / şut: `{us, dk, kind:"ak"|"kor"|"pen"|"sv", path, kp, goal, miss, lost, q}`
-- Duran: `{fx, us, dk, j}`; `fx`: `faul`, `sari`, `kirmizi`, `tac`, `tak`, `deg`.
+- Duran: `{fx, us, dk, j}`; `fx`: `faul`, `sari`, `kirmizi`, `tac`, `tak`, `deg`, `yor` (`sak:1` sakatlık), `kln` (motor 22: kaleci öne çıktı).
+- Motor 22 şut etiketleri (yalnız ekran, özete girmez): `ko` kontra (kendi yarı sahasında top kazanıldıktan sonra 7 sn içinde şut), `kk` kaleciyle karşı karşıya, `bos` boş kale. `play()` ayrıca `uz:[ilk yarı, ikinci yarı]` uzatma dakikası verir.
 - `poz:1` verilince: `ps` = olay anındaki 14 oyuncu + top konumu (%, 30 sayı); `fr` = atağın son ≤6 sn'si, 2 tikte bir kare (her kare 30 sayı). Ekran `fr`'yi kare kare oynatır, ilk %20'de önceki yerden yumuşak geçer.
 - Dakika 1–40 (iç dakika). Ekran 1–90'a yayar; devre 21. dakikada.
 
@@ -104,9 +105,29 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 - Kadro kaydı (`ultSnap`) 3 yedek taşır; motor da 3 yedek ve en fazla 3 değişiklik kabul eder.
 - Doğrulama: `tests/canli/iki-oturum.js` iki ayrı tarayıcı oturumunu aynı maçta oynatır (aynı anda taktik ve oyuncu değişikliği; bir taraf çıkar, 60 sn sonra yapay zekâ devralır, geri döner). İki ekranın olay listesi, motor özeti, skor, sunucu skoru (`skorHesap`) ve kayda giden skor eşit olmalı.
 
+## Motor 22 (sürüm kuralları)
+
+- `createMatch({..., v})`: kaydın motor sürümü. Motor 22 kuralları yalnız `v>=22` maçlarda işler; 20 ve 21 kayıtları birebir aynı oynar (`tests/motor22.js` sabit özetlerle denetler). `skorHesap` kaydın `mv`'sini motora geçirir.
+- Son 10 dakika (31–40): koşu yorgunluğu %35 artar (`K.yorSon`). İlk 30 dakika aynı.
+- Kaleci öne çıkar: 38. dakikadan (`K.klDk`) sonra tam 1 farkla geride olan takımın kalecisi top kendilerindeyken orta sahaya kadar çıkar; top kaybedilince geri koşar. Kaleci kalesinden 12 m'den (`K.klBos`) uzaktaysa rakip uzaktan da şut dener (`K.klSut`) ve isabetli şut kurtarılamaz. Fark değişince kaleci yerine döner. Olay: `{fx:"kln"}`.
+- Uzatma (yalnız ekran): devredeki gol, değişiklik, kart ve sakatlık sayısından; ilk yarı 1–2, ikinci yarı 1–3 dakika. Ekran devrenin son iç dakikalarını 45+n / 90+n gösterir (`ultDs`); sayısal dakika 45 / 90'da kalır.
+- Kalibrasyon (2 Aralık): gol 6,23, +4 kayıp %10,6, penaltı 0,2, beraberlik %16; kaleci öne çıkması maç başına 0,37 (geride olan 20 gol attı, 29 yedi / 300 maç).
+- Sunucu: `ult-skor` motoru yeniden yüklenmeden (ve `tools/skor-surum.sh` ile sabitlenmeden) motor 22 yayına alınmaz; sunucu 22 kaydını eski motorla hesaplarsa skor tutmaz.
+
+## Motor 20 maç ekranı (2 Aralık)
+
+- Anlatım listesi canlı maçta yok. Yerine: sahanın altındaki tek satır (`#ulAnE`: önemli anda anın adı, yoksa o anki durum ya da son olay) ve baskı çizgisinin yerinde dakika dakika "Atak baskısı" grafiği (`#ulBg`; 3+ dakika üst üste baskıda "Rakip 3 dakikadır baskıda", bitince "baskı dönemi bitti").
+- Aradaki dakikalar küçük harita: bulanıklık yok; saha kararır, oyuncular küçük nokta, üstte "Maç oynanıyor · dk" (`.ulm2.har`).
+- Üç hız: açık oyundaki tehlikeli atakta kuruluş normal hızda (beyaz çerçeve, 1×, "Atak kuruluyor · oyuncu"), son pas ve şut yarı hızda ve yakın (`#ulZm.yak`, saha atak yapılan kaleye 1,32 kat yaklaşır). Kare oynatıcıda `r.fr.w` zaman bükümü.
+- Etiketler: "Kontra atak", "Kaleciyle karşı karşıya", "Boş kale", "Son dakika · kaleci öne çıktı".
+- Ses (varsayılan kapalı, düğme maç başlığında): düdük, gol, kaçan pozisyon, tribün uğultusu; Web Audio ile üretilir, dosya yok.
+- Gol kartı (golcü, maçtaki kaçıncı golü, asist, dakika, skor), devre arası özeti (şut, isabet, baskı, korner, kart, maçın adamı adayı; ikinci yarıya kadar ekranda), maç sonu "Maçın adamı" kartı ve kısa özet.
+- Sakatlıkta öneri: bizim oyuncumuz sakatlanınca uygun yedekle tek dokunuş değişiklik (`ult20Sak`, normal hamle hakkından düşer). Son 10 dakikada oyuncularda enerji halkası; bizden biri %35'in altına düşünce alt satırda bir kez uyarı.
+- Maç sürerken rakip güç hesabı (`ultRkIsit`) bekler (takılmayı önler).
+
 ## Önemli anlar (yalnız ekran)
 
-- Motor 20 maç ekranında (canlı, tek taraflı ve izleme) önemsiz olaylar yarı saydam, bulanık bir katmanın (`#ulKat`) altında kısa yazıyla geçer; önemli anda katman kalkar, saha çerçevesi parlar (`#ulCer`, köşede 0,5×), anın yazısı sahanın hemen altında (`#ulAnE`, "Tehlikeli atak · oyuncu"; yeri hep ayrılı) çıkar, an yarı hızda (`r.yv=2`) oynar. Sahanın üstünde şerit ya da etiket yok (aksiyonu kapatmasın).
+- Motor 20 maç ekranında (canlı, tek taraflı ve izleme) önemsiz olaylar katmanın (`#ulKat`, Motor 22 ekranında küçük harita) altında geçer; önemli anda katman kalkar, saha çerçevesi parlar (`#ulCer`, köşede 0,5×), anın yazısı sahanın hemen altında (`#ulAnE`, "Tehlikeli atak · oyuncu"; yeri hep ayrılı) çıkar, an yarı hızda (`r.yv=2`) oynar. Sahanın üstünde şerit ya da etiket yok (aksiyonu kapatmasın).
 - Önemli an: `ult20Onem` (gol, penaltı, direk, çizgiden dönen, isabetli ya da çok net şut, serbest vuruş, korner şutu, kırmızı kart; penaltıya ya da serbest vuruşa giden faul anın başıdır). Maç başına ~11-12 an. Hamle gelince yeniden seçilir.
 - Sahneler: serbest vuruşta top faulün yerinde, kullanan başında, üç kişilik duvar; penaltıda top noktada, diğerleri ceza sahası dışında; kırmızı kartta saha kararır ve maçtaki tarafa tek dokunuşla taktik önerisi (`ult20Kr`, normal hamle hakkından düşer); golde "GOL!" yazısından sonra yavaş tekrar (süre yetmezse atlanır). Duvar ve dizilim yalnız görüntüdür, sonucu etkilemez.
 - Saat: maç yine 2 dakika. Önemsiz olaylar zaman harcamaz; önemli an bir sonraki önemli anın sunucudaki saatine en fazla `ULT_AN_GEC` (1,5 sn) geride kalacak şekilde sığdırılır. Ekran bu sınırın gerisindeyse an yavaşlatılmaz. Ölçü: önemli an başındaki gecikme.

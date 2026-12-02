@@ -17,5 +17,5 @@ const D={kind:"kp",k:"x",a:"a",b:"b",ka:{c:R.map((r,i)=>({pid:"p"+i,r:70})),yd:y
 let fark20=0,fark21=0;for(let i=0;i<20;i++){const d={...D,k:"x"+i};const a=M.skorHesap({...d,mv:20,ja:true,jb:true},1),b=M.skorHesap({...d,mv:20},1),c=M.skorHesap({...d,mv:21,ja:true,jb:true},1),e=M.skorHesap({...d,mv:21},1);if(a.hash!==b.hash)fark20++;if(c.hash!==e.hash)fark21++}
 ok(fark20===0,`motor 20 kaydı: katılım bilgisi sonucu değiştirmez (farklı ${fark20}/20)`);
 ok(fark21>0,`motor 21 kaydı: katılan tarafın planı kapanır (farklı ${fark21}/20)`);
-ok(M.MV===21,"motor sürümü 21");
+ok(M.MV>=21,"motor sürümü 21 ya da sonrası");
 if(hata){console.log("Hata: motor 21 kuralı ("+hata+")");process.exitCode=1}else console.log("Tamam: motor 21 kuralı.");

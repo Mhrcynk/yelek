@@ -7433,28 +7433,37 @@ button.ulkt2-r{cursor:pointer}
 .ulmac.bitti .ulmom-l{display:none}
 .ulmac.ul20 .ulyat-s>.ulmom-l{order:5}
 /* Önemli anlar (Motor 20): aradaki dakikalarda bulanık katman, önemli anda etiket ve ilerleme çizgisi */
-.ulmac.ul20 .ulkat{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;border-radius:16px;background:rgba(18,10,42,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:ulkatA .35s ease-out}
+/* aradaki dakikalar: küçük harita — bulanıklık yok; saha kararır, oyuncular nokta olur, top parlak; üstte küçük etiket */
+.ulmac.ul20 .ulkat{position:absolute;left:0;right:0;top:10px;z-index:3;display:flex;justify-content:center;pointer-events:none;animation:ulkatA .3s ease-out}
 .ulmac.ul20 .ulkat[hidden]{display:none}
-.ulkat small{display:flex;align-items:center;gap:8px;font:800 .75rem Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#C9B8FF}
-.ulkat small i{width:8px;height:8px;border-radius:50%;background:#FF6B8A;animation:ulkatN 1.4s ease-in-out infinite}
-.ulkat b{font:800 2.75rem/1 var(--display);color:#fff}
-.ulkat span{max-width:270px;min-height:2.6em;font:600 .875rem/1.3 Inter,sans-serif;color:#E8E1FF}
+.ulkat small{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(18,10,42,.7);font:800 .6875rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#C9B8FF}
+.ulkat small b{font:800 .75rem Inter,sans-serif;letter-spacing:0;color:#fff}
+.ulkat small i{width:7px;height:7px;border-radius:50%;background:#FF6B8A;animation:ulkatN 1.4s ease-in-out infinite}
+.ulmac.ul20 .ulzm{position:absolute;inset:0;border-radius:inherit;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,.7,.3,1),background-color .35s}
+.ulmac.ul20 .ulzm.yak{transform:scale(1.32)}
+.ulmac.ul20 .ulm2.har .ulzm{background-color:rgba(18,10,42,.55)}
+.ulmac.ul20 .ulm2.har .ulm-cam>svg,.ulmac.ul20 .ulm2.har .ul20k{opacity:.35}
+.ulmac.ul20 .ulm2.har .ulm-p{transform:translate(-50%,-50%) scale(.42)!important}
+.ulmac.ul20 .ulm2.har .ulm-p::after{opacity:0!important}
+.ulmac.ul20 .ulm2.har #ulTr{opacity:.4}
 @keyframes ulkatA{from{opacity:0}to{opacity:1}}
 @keyframes ulkatN{0%,100%{opacity:1}50%{opacity:.3}}
-/* önemli an (C): saha çerçevesi parlar, köşede 0,5×; yazı sahanın hemen altında, yeri hep ayrılı */
+/* önemli an: saha çerçevesi parlar, köşede hız; yazı sahanın hemen altında (yeri hep ayrılı); kuruluşta ince beyaz çerçeve, 1× */
 .ulmac.ul20 .ulcer{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 3px #FF6B8A,inset 0 0 28px rgba(255,107,138,.45);animation:ulkatA .25s ease-out}
 .ulmac.ul20 .ulcer[hidden]{display:none}
+.ulmac.ul20 .ulcer.kur{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 .ulmac.ul20 .ulcer.kr{box-shadow:inset 0 0 0 3px #E5323B,inset 0 0 30px rgba(229,50,59,.5)}
 .ulmac.ul20 .ulcer.tkr{box-shadow:inset 0 0 0 3px #F5C542,inset 0 0 28px rgba(245,197,66,.4)}
 .ulcer b{position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:999px;background:rgba(18,10,42,.75);color:#FF6B8A;font:800 .6875rem Inter,sans-serif}
-.ulcer b[hidden]{display:none}.ulcer.kr b{color:#FF8A92}.ulcer.tkr b{color:#F5C542}
+.ulcer b[hidden]{display:none}.ulcer.kur b{color:#fff}.ulcer.tkr b{color:#F5C542}
 .ulmac.ul20:not(.ulyat)>.ulane{order:7;margin-top:-2px}
 .ulmac.ul20>.ulane{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px;margin-top:4px;padding:0 2px;font:800 .75rem Inter,sans-serif;color:#FF6B8A;visibility:hidden}
 .ulmac.ul20>.ulane.on{visibility:visible}
-.ulmac.ul20>.ulane b{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ulmac.ul20>.ulane b{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .ulmac.ul20>.ulane b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
 .ulmac.ul20>.ulane em{flex:none;font-style:normal;font-weight:700;color:#C9B8FF}
-.ulmac.ul20>.ulane.kr{color:#FF8A92}.ulmac.ul20>.ulane.tkr{color:#F5C542}
+.ulmac.ul20>.ulane.kr{color:#FF8A92}.ulmac.ul20>.ulane.tkr{color:#F5C542}.ulmac.ul20>.ulane.kur{color:#fff}
+.ulmac.ul20>.ulane.son{color:#C9B8FF}.ulmac.ul20>.ulane.son b{font-weight:700}.ulmac.ul20>.ulane.son b::before{background:rgba(201,184,255,.5)}
 .ulyat>.ulane{display:none!important}
 .ulmac.ul20 .ulm2.krs .ulm-p:not(.on){opacity:.35;transition:opacity .3s}
 .ulmac.ul20 .ul20kr{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#1B1035;border:1px solid rgba(229,50,59,.6);box-shadow:0 8px 24px rgba(0,0,0,.45);animation:ulkatA .3s ease-out}
@@ -7462,3 +7471,48 @@ button.ulkt2-r{cursor:pointer}
 .ul20kr p{margin:0;font:500 .8125rem/1.35 Inter,sans-serif;color:#C9B8FF}
 .ul20kr-b{display:flex;gap:8px}.ul20kr-b .btn{flex:1;min-height:44px}
 @media (prefers-reduced-motion:reduce){.ulmac.ul20 .ulkat,.ulmac.ul20 .ulcer,.ulmac.ul20 .ul20kr{animation:none}.ulkat small i{animation:none}}
+
+/* Motor 22 ekranı */
+/* atak baskısı grafiği (baskı çizgisinin yerine) */
+.ulmac:not(.ulyat) .ulyat-s>.ulbg{order:4}
+.ulbg{display:flex;flex-direction:column;gap:4px;margin:2px 0}
+.ulbg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 .6875rem Inter,sans-serif;color:#9F94C8}
+.ulbg-h b{font-weight:800;color:#C9B8FF;text-align:center}.ulbg-h b.u{color:#F5C542}.ulbg-h b.o{color:#FF6B8A}.ulbg-h b.b{color:#E8E1FF}
+.ulbg-b{position:relative;display:flex;gap:2px;height:40px}
+.ulbg-b::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.18)}
+.ulbg-b>i{flex:1;position:relative}
+.ulbg-b>i::after{content:"";position:absolute;left:0;right:0;height:var(--h,0%);border-radius:1px;transition:height .4s}
+.ulbg-b>i.u::after{bottom:50%;background:#F5C542}.ulbg-b>i.o::after{top:50%;background:#8A7CFF}
+/* ses düğmesi */
+.ulhb.ulses{width:44px;padding:0;justify-content:center}.ulhb.ulses svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ulhb.ulses svg path:first-child{fill:currentColor}.ulhb.ulses.on{color:#F5C542}
+/* gol kartı */
+.ulgl.kart{background:radial-gradient(circle,rgba(14,7,24,.35),rgba(14,7,24,.7) 70%)}
+.ulgk{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:220px;max-width:86%;padding:16px;border-radius:18px;background:linear-gradient(160deg,#F5C542,#E0A82E);color:#1B1035;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:ulkatA .3s ease-out}
+.ulgl.kart.op .ulgk{background:linear-gradient(160deg,#B79CFF,#8A7CFF);color:#120A2A}
+.ulgk>b{font:800 2.75rem/.9 var(--display);color:inherit!important;text-shadow:none!important}
+.ulgk .av{width:60px!important;height:60px!important;box-shadow:0 0 0 3px #1B1035!important}
+.ulgk strong{font:800 1.0625rem Inter,sans-serif}
+.ulgk span{font:700 .75rem/1.3 Inter,sans-serif;text-align:center;text-transform:none!important}
+.ulgk small{font:700 .75rem Inter,sans-serif;opacity:.75}
+/* devre arası özeti */
+.ulht.ozet{gap:8px;padding:16px;background:rgba(18,10,42,.9)}
+.ulhtt{display:flex;flex-direction:column;gap:6px;width:100%;max-width:280px}
+.ulhts{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:8px;font:700 .875rem Inter,sans-serif}
+.ulht .ulhts>b{font:800 .9375rem/1.2 Inter,sans-serif;color:#fff}.ulht .ulhts>b:first-child{text-align:right;color:#F5C542}.ulht.ozet p b{font:800 .75rem Inter,sans-serif}
+.ulht.ozet>b{font-size:2.2rem}.ulhts>span{text-align:center;font-size:.75rem;color:#C9B8FF}
+.ulht.ozet p{margin:4px 0 0;font:600 .75rem Inter,sans-serif;color:#E8E1FF;text-align:center}.ulht.ozet p b{color:#F5C542}
+.ulht.ozet em{font:600 .75rem Inter,sans-serif;font-style:normal;color:#9F94C8;text-align:center}
+/* maçın adamı */
+.ulmvp{display:flex;flex-direction:column;gap:10px;border:1.5px solid rgba(245,197,66,.55)}
+.ulmvp-k{display:flex;align-items:center;gap:14px}.ulmvp-k .av{width:64px!important;height:64px!important;flex:none;box-shadow:0 0 0 3px #F5C542}
+.ulmvp-k>div{display:flex;flex-direction:column;gap:3px}.ulmvp-k small{font:800 .6875rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#F5C542}
+.ulmvp-k b{font:800 1.5rem/1 var(--display)}.ulmvp-k span{font:600 .75rem Inter,sans-serif;color:#C9B8FF}
+.ulmvp p{margin:0;font:500 .8125rem/1.4 Inter,sans-serif;color:#C9B8FF}
+.ulmac.ul20 #ulFin>.ulmvp{order:2}
+/* sakatlık önerisi */
+.ulmac.ul20 .ul20kr.sak{border-color:rgba(255,107,138,.6)}
+.ul20kr-h .skt{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#fff;color:#E5323B;font:900 1rem/1 Inter,sans-serif;font-style:normal;flex:none}
+/* yorgunluk: son 10 dakikada enerji halkası */
+.ulmac.ul20 .ulm2.enr .ulm-p::before{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--enc,#4ADE80) calc(var(--en,100)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.ulmac.ul20 .ulm2.enr.har .ulm-p::before{display:none}
+@media (prefers-reduced-motion:reduce){.ulmac.ul20 .ulzm{transition:none}.ulgk{animation:none}.ulbg-b>i::after{transition:none}}
