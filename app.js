@@ -6935,7 +6935,7 @@ function ult20Et(r,et,yv,t,e){r.anEt=et||null;r.anT=t||"";r.anYz=!!yv;const c=do
   ult20Yak(r,et&&yv&&et!=="kr"&&et!=="kln"&&e?e:null);ult20Sat(r);if(et)ultUgul(et==="kur"?1:2)}
 const ULT_AN_HTML=r=>`<div class="ulkat" id="ulKat"${r.katT!=null&&!r.done?"":" hidden"}><small><i></i>Maç oynanıyor · <b id="ulKatDk" class="num">${ultDs(r.dk||0)}'</b></small></div><i class="ulcer ${r.anEt||""}" id="ulCer" aria-hidden="true"${r.anEt&&!r.done?"":" hidden"}><b${r.anEt&&r.anEt!=="kr"?"":" hidden"}>${r.anYz?"0,5×":"1×"}</b></i>`;
 // önemli an yazısı sahanın hemen altında; yeri hep ayrılı (ekran zıplamasın)
-const ULT_AN_SAT=r=>r.done?"":`<div class="ulane ${r.anEt||"son"} on" id="ulAnE" aria-live="polite"><b></b><em></em></div>`;
+const ULT_AN_SAT=r=>"";// anlatım kaldırıldı (2 Aralık): aksiyon kartları anlatır
 // önemli anın yazısı: tür · oyuncu (faul ise ardından gelen duran topun kullanıcısı)
 function ult20AnYazi(r,ct,i){const ev=r.P0.ev;let e=ev[i];if(e&&e.fx&&e.fx!=="kirmizi"&&e.fx!=="kln"){for(let q=i+1;q<ev.length&&q<i+4;q++)if(!ev[q].fx){e=ev[q];break}}
   let ad0={teh:"Tehlikeli atak",sv:"Serbest vuruş",pen:"Penaltı",kr:"Kırmızı kart",kor:"Korner",tkr:"Tekrar",kur:"Atak kuruluyor",kln:"Son dakika · kaleci öne çıktı"}[ct]||"";if(!e)return ad0;
@@ -6948,7 +6948,7 @@ function ult20Akis(r,e){const X=e.us?r.P0.a:r.P0.b,nm=j=>X.cs[j]?shortName(nameO
     if(e.fx==="faul"||e.fx==="sari")ultSes("dudu1");
     if(e.fx==="tac")t=`Taç · ${who}`;else if(e.fx==="faul")t=`Faul · ${who}`;else if(e.fx==="muc")t=`Orta sahada mücadele · topu ${who} kazandı`;
     else if(e.fx==="sari"){t=`Sarı kart · ${who}`;ultFeed(D,`🟨 Sarı kart · ${who}`,"y")}
-    else if(e.fx==="yor"){if(e.sak)ult20SakSahne(r,e);if((r.red||[]).includes((e.us?"a":"b")+e.j))t="";else{t=e.sak?`${who} sakatlandı`:`${who} yoruldu`;ultFeed(D,e.sak?`${who} sakatlandı, maçın kalanında zorlanacak`:`${who} yoruldu, temposu düştü`,"")}}}
+    else if(e.fx==="yor"){if(e.sak){const ms=ult20Aks(r,"sak",who,e.us?"Kalan dakikalarda zorlanacak":"Rakipte sakatlık",1400);setTimeout(()=>{if(ULT.run===r)ult20SakSahne(r,e)},ms)}if((r.red||[]).includes((e.us?"a":"b")+e.j))t="";else{t=e.sak?`${who} sakatlandı`:`${who} yoruldu`;ultFeed(D,e.sak?`${who} sakatlandı, maçın kalanında zorlanacak`:`${who} yoruldu, temposu düştü`,"")}}}
   else if(e.lost&&e.path){const O=e.us?r.P0.b:r.P0.a,c=O.cs[e.lost.j],on=c?shortName(nameOf(c.pid))+(e.us?" (rakip)":""):"rakip";t=`${nm(e.path[0])}${tk} topla ilerledi · ${on} topu kaptı`;top=[!e.us,e.lost.j]}
   else if(e.path){const sj=e.path[e.path.length-1],sh=nm(sj)+tk;top=[e.us,sj];if(e.kind==="kor")ultFeed(D,`Korner · ${nm(e.path[0])}${tk}`,"");
     const O=e.us?r.P0.b:r.P0.a,kl=O.cs[0]?shortName(nameOf(O.cs[0].pid)):"kaleci";t=e.miss?`${sh} şut · ${e.o==="blok"?"savunmadan döndü":"auta gitti"}`:`${sh} şut · ${kl} kurtardı`;ultFeed(D,t,"")}
@@ -7029,8 +7029,7 @@ function ult20Yak(r,e){const z=document.getElementById("ulZm");if(!z)return;if(!
 function ult20GolKart(r,e,pid,as){const o=document.getElementById("ulGoal");if(!o)return false;const X=e.us?r.P0.a:r.P0.b;let n=0;
   for(let q=0;q<=r.i&&q<r.P0.ev.length;q++){const x=r.P0.ev[q];if(!x.fx&&x.goal&&x.us===e.us&&x.path){const c=X.cs[x.path[x.path.length-1]];if(c&&c.pid===pid)n++}}
   const us=e.us||(r.izle&&!r.cm),ad=esc(shortName(nameOf(pid)));
-  o.className="ulgl kart "+(us?"us":"op");o.innerHTML=`<div class="ulgk"><b>${us?"GOL!":"Gol yedik"}</b>${avatar(P(pid)||{id:pid,name:"?"},"")}<strong>${ad}${e.us?"":" (rakip)"}</strong><span>${e.kind==="pen"?"Penaltıdan · ":""}Maçtaki ${n}. golü${as?` · asist ${esc(as)}`:""}</span><small>${ultDs(e.dk)}' · ${r.sk.a} – ${r.sk.b}</small></div>`;
-  o.hidden=false;clearTimeout(ultGoal.t);ultGoal.t=setTimeout(()=>{o.hidden=true},1700/(r.hiz||1));ultSes("gol");return true}
+  ult20Aks(r,us?"gol":"golx",shortName(nameOf(pid))+(e.us?"":" (rakip)"),`${e.kind==="pen"?"Penaltıdan · ":""}maçtaki ${n}. golü${as?" · asist "+as:""} · ${r.sk.a} – ${r.sk.b}`,Math.round(1700/(r.hiz||1)),`<span class="ulak-av">${avatar(P(pid)||{id:pid,name:"?"},"")}</span>`);ultSes("gol");return true}
 // devre arası özeti (Motor 20): şut, isabet, baskı, korner, kart ve maçın adamı adayı
 function ult20HtH(r,sn){let V;try{V=ultVeri(r)}catch(_){return""}const T=V.T,ev=r.P0.ev,n=Math.min(ev.length,r.vi||r.i||0);let ka=0,kb=0;for(let q=0;q<n;q++){const e=ev[q];if(e.fx==="sari"||e.fx==="kirmizi"){if(e.us)ka++;else kb++}}
   const tum=V.a.concat(V.b).filter(x=>!x.kr),en=tum.sort((a,b)=>b.p-a.p||b.g-a.g)[0],sat=(k,a,b)=>`<div class="ulhts"><b class="num">${a}</b><span>${k}</span><b class="num">${b}</b></div>`;
@@ -7052,6 +7051,29 @@ function ult20SakSahne(r,e){if(!e.us||!e.sak||r.done||(r.dk|0)>=39)return;const 
 function ult20Yorgun(r){if(!r||!ultUz()||r.done)return;const son=(r.dk||0)>=31,m=document.querySelector(".ulmac.ul20 .ulm2");if(m)m.classList.toggle("enr",son);if(!son)return;
   if(!r.yorB){r.yorB=1;ultFeed(`${ultDs(r.dk)}'`,"Son 10 dakika · yorgunluk artıyor","")}
   const Y=r.yorU||(r.yorU={});for(let j=1;j<7;j++){const v=ultEn(r.P0,"a",j,r.dk||0);if(v!=null&&v<35&&!Y[j]&&!(r.red||[]).includes("a"+j)){Y[j]=1;const c=r.P0.a.cs[j];if(c)ultFeed(`${ultDs(r.dk)}'`,`${shortName(nameOf(c.pid))} çok yoruldu · değişiklik düşün`,"y")}}}
+// aksiyon kartları (C): an bitince sahanın üstünde büyük simge + büyük yazı + oyuncu adı; 1,5–2 sn. Anlatım listesi ve alt satır yok.
+const ULT_AKS_IK={
+  kur:'<path d="M15 31V17a3 3 0 0 1 6 0v8V13a3 3 0 0 1 6 0v12V15a3 3 0 0 1 6 0v12l2-4a3 3 0 0 1 5 3l-5 10a10 10 0 0 1-9 6h-3a8 8 0 0 1-8-8z" fill="currentColor"/>',
+  direk:'<path d="M12 40V12h24v28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="21" r="5" fill="currentColor"/><path d="M27 14l-5-5M37 17l5-4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  kac:'<path d="M14 14l20 20M34 14L14 34" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>',
+  blok:'<path d="M24 6l15 6v10c0 10-7 17-15 20C16 39 9 32 9 22V12z" fill="currentColor"/>',
+  kr:'<rect x="15" y="8" width="18" height="28" rx="3" fill="currentColor" transform="rotate(8 24 22)"/>',
+  pen:'<circle cx="24" cy="28" r="9" fill="currentColor"/><path d="M8 40h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 10h24v12" fill="none" stroke="currentColor" stroke-width="3"/>',
+  sak:'<path d="M20 8h8v12h12v8H28v12h-8V28H8v-8h12z" fill="currentColor"/>',
+  kln:'<path d="M24 8l12 12h-7v16h-10V20h-7z" fill="currentColor"/>',
+  gol:'<circle cx="24" cy="24" r="16" fill="#fff"/><path d="M24 16l6 4-2 7h-8l-2-7z" fill="#1B1035"/>'};
+const ULT_AKS={kur:["KURTARIŞ!","#7DD3FC"],direk:["DİREK!","#E5E7EB"],cizgi:["ÇİZGİDEN DÖNDÜ!","#E5E7EB"],kac:["KAÇTI!","#C4B5FD"],blok:["BLOK!","#6EE7B7"],kr:["KIRMIZI KART","#F87171"],pen:["PENALTI!","#FDBA74"],penk:["PENALTI KAÇTI","#C4B5FD"],sak:["SAKATLIK","#FCA5A5"],kln:["KALECİ ÇIKTI","#FDE68A"],gol:["GOL!","#F5C542"],golx:["GOL YEDİK","#C4B5FD"]};
+function ult20Aks(r,tip,ad,alt,ms,av){const o=document.getElementById("ulGoal"),K=ULT_AKS[tip];if(!o||!K)return 0;const ik=ULT_AKS_IK[tip==="cizgi"?"direk":tip==="penk"?"kac":tip==="golx"?"gol":tip];
+  o.className="ulgl aks "+tip;o.style.setProperty("--ak",K[1]);o.innerHTML=`<div class="ulak">${av||`<svg class="ulak-i" viewBox="0 0 48 48" aria-hidden="true">${ik||""}</svg>`}<b>${K[0]}</b>${ad?`<strong>${esc(ad)}</strong>`:""}${alt?`<small>${esc(alt)}</small>`:""}</div>`;o.setAttribute("role","status");o.setAttribute("aria-label",[K[0],ad,alt].filter(Boolean).join(" · "));
+  o.hidden=false;clearTimeout(ultGoal.t);ultGoal.t=setTimeout(()=>{o.hidden=true},ms);return ms}
+// büyük fırsattan sonra kart: kurtarış, direk, çizgi, blok, kaçan fırsat; süre bir sonraki önemli ana sığmazsa gösterilmez
+function ult20AksSut(r,e){if(!e||e.fx||e.goal||!e.path)return 0;const b=ult20Butce(r);if(b!=null&&b<1100)return 0;const ms=Math.min(1700,b==null?1700:b-300);
+  const X=e.us?r.P0.a:r.P0.b,O=e.us?r.P0.b:r.P0.a,nm=(T,j,us)=>{const c=T.cs[j];return c?shortName(nameOf(c.pid))+(us?"":" (rakip)"):""},sh=nm(X,e.path[e.path.length-1],e.us),kl=nm(O,0,!e.us),pen=e.kind==="pen";
+  if(e.o==="direk"){ultSes("of");return ult20Aks(r,"direk",sh,pen?"Penaltı direkten döndü":"Top direkten döndü",ms)}
+  if(e.o==="cizgi"){ultSes("of");return ult20Aks(r,"cizgi",sh,"Top çizgiden çıkarıldı",ms)}
+  if(e.o==="blok")return ult20Aks(r,"blok",sh,"Şut son anda savunmaya çarptı",ms);
+  if(!e.miss)return ult20Aks(r,"kur",kl,(pen?"Penaltı · şut: ":"Şut: ")+sh,ms);
+  ultSes("of");return ult20Aks(r,pen?"penk":"kac",sh,pen?"Top auta gitti":e.kk?"Kaleciyle karşı karşıya kaldı":e.kind==="sv"?"Serbest vuruş auta gitti":"Büyük fırsat auta gitti",ms)}
 function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind==="hz"||r.kind==="dr")){setTimeout(ultTick,200);return}if(r.cm&&r.cm.bek)return;if(r.ai&&document.getElementById("ulKarar")){ultKarar(null);return}if(r.htSor&&!r.htSor.kayit){if(r.htSor.bek||document.getElementById("ulKarar"))return;if(r.skip||!r.P0.ev[r.i]){ultKarar(null);return}}if(r.skip){ultFinish();return}
   const RM2=matchMedia("(prefers-reduced-motion: reduce)").matches,m20s=1,T=ms=>(RM2?Math.min(ms,250):ms*ULT_TM*m20s*(r.yv||1))/r.hiz;
   if(!r.uz){const n=r.P0.ev.length;r.uz=[1+n%3,2+Math.floor(n/3)%3]}
@@ -7095,9 +7117,9 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
   if(e.fx==="yor"&&(r.red||[]).includes((e.us?"a":"b")+e.j)){ultSessiz(r,e);r.i++;setTimeout(ultTick,T(90));return}
   if(e.fx){ultAs("","","");ultAk(e.us,[e.j]);r.dk=e.dk;const p0=ultP(r,e.us,e.j);ultPlace(r,ultPose(r,{att:e.us,mode:"ak",ball:e.fx==="tac"?[e.side,p0[1]]:p0,car:e.j}));const p=ultP(r,e.us,e.j),who=nm(e.j),tk=e.us?"":" (rakip)";ultTrail(null);ultOn2(e.us,e.j);
     if(e.fx==="tac"){const sx=r.P0.v>=20?(p[0]<50?2.5:97.5):e.side;ultBall([sx,p[1]]);ultOkCiz([sx,p[1]],[sx<50?sx+13:sx-13,p[1]+(e.us?-6:6)],"tac",.15);ultFeed(`${D}'`,`Taç · ${who}${tk}`,"")}
-    else if(e.fx==="faul"){ultBall(p);ultBub([p[0],p[1]-6],"Faul","bf");ultSes("dudu1");ultFeed(`${D}'`,`Faul · ${who}${tk}`,"")}
-    else if(e.fx==="kln"){ultBall(p);ultBub([p[0],p[1]+(e.us?-6:6)],"Kaleci öne çıktı","bf",2200);ultFeed(`${D}'`,`Son dakika · ${who}${tk} kaleyi boşaltıp öne çıktı`,"e")}
-    else if(e.fx==="kirmizi"){ultBall(p);ultBub([p[0],p[1]-7],"<i></i>","kr",1700);ultSes("dudu");ultFeed(`${D}'`,`🟥 Kırmızı kart · ${who}${tk} oyundan atıldı`,"r");const t=document.querySelector(`.ulm-p[data-s="${e.us?"a":"b"}${e.j}"]`);if(t)t.classList.add("out");r.red=r.red||[];r.red.push((e.us?"a":"b")+e.j);if(an)ult20KrSahne(r,e,p)}
+    else if(e.fx==="faul"){ultBall(p);if(an&&ct==="pen")ult20Aks(r,"pen",who+tk,"Ceza sahasında faul",1500);else ultBub([p[0],p[1]-6],"Faul","bf");ultSes("dudu1");ultFeed(`${D}'`,`Faul · ${who}${tk}`,"")}
+    else if(e.fx==="kln"){ultBall(p);if(an)ult20Aks(r,"kln",who+tk,"Son dakika · kale boş",1700);else ultBub([p[0],p[1]+(e.us?-6:6)],"Kaleci öne çıktı","bf",2200);ultFeed(`${D}'`,`Son dakika · ${who}${tk} kaleyi boşaltıp öne çıktı`,"e")}
+    else if(e.fx==="kirmizi"){ultBall(p);ultBub([p[0],p[1]-7],"<i></i>","kr",1700);ultSes("dudu");ultFeed(`${D}'`,`🟥 Kırmızı kart · ${who}${tk} oyundan atıldı`,"r");const t=document.querySelector(`.ulm-p[data-s="${e.us?"a":"b"}${e.j}"]`);if(t)t.classList.add("out");r.red=r.red||[];r.red.push((e.us?"a":"b")+e.j);if(an){const ms=ult20Aks(r,"kr",who+tk,(()=>{const n=7-(r.red||[]).filter(x=>x[0]===(e.us?"a":"b")).length;return e.us?`${n} kişi kaldınız`:`Rakip ${n} kişi kaldı`})(),1500);setTimeout(()=>{if(ULT.run===r)ult20KrSahne(r,e,p)},ms)}}
     else if(e.fx==="yor"){ultBall(p);ultBub([p[0],p[1]-6],e.sak?"Sakatlandı":"Yoruldu","bf");ultFeed(`${D}'`,e.sak?`${who}${tk} sakatlandı, maçın kalanında zorlanacak`:`${who}${tk} yoruldu, temposu düştü`,"")}
     else{ultBall(p);ultBub([p[0],p[1]-7],"<i></i>","sr");ultFeed(`${D}'`,`🟨 Sarı kart · ${who}${tk}`,"y")}
     if(e.fx!=="tac"&&e.fx!=="yor"){if(e.us)r.stl.fa++;else r.stl.fb++}r.vi=r.i+1;ultDraw();r.i++;setTimeout(ultTick,an?TB(e.fx==="kirmizi"?1100:900):T(e.fx==="tac"?(r.P0.v>=20?1100:650):900));return}
@@ -7161,12 +7183,12 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
     if(kur){durK=Math.round(dur*.6);dur=durK+Math.round(dur*.4*(r.anYv||1))}
     {const b=ult20Butce(r),top=dur+son;if(b!=null&&top>b){const f=b/top;dur=Math.max(250,Math.round(dur*f));durK=Math.round(durK*f);son=Math.max(150,Math.round(son*f))}}const rec={F:e.fr};let a=0;r.fr={F:e.fr,t0:performance.now(),dur};if(kur&&durK>0&&durK<dur){r.fr.w=[.6,durK];setTimeout(yavas,durK)}if(!ULT_AN.on){ULT_AN.on=true;requestAnimationFrame(ultAnKare)}
     const anlat=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(a<ara.length){const sp=r.pos;try{ara[a++]()}catch(_){}if(sp)r.pos=sp;ultDraw();setTimeout(anlat,dur/ara.length)}};anlat();
-    setTimeout(()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}r.fr=null;r.sonAdim=Date.now();yavas();fin();ultDraw();r.pres=null;r.vi=r.i+1;if(an&&!e.goal&&!e.fx)ultSes("of");if(an&&e.goal){rec.g=r.anG;setTimeout(()=>ult20GolSon(r,e,rec,()=>{r.i++;ultTick()}),Math.min(son,1300));return}r.i++;setTimeout(ultTick,son)},dur+40);return}
+    setTimeout(()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}r.fr=null;r.sonAdim=Date.now();yavas();fin();ultDraw();r.pres=null;r.vi=r.i+1;const kw=an&&!e.goal&&!e.fx?ult20AksSut(r,e):0;if(an&&e.goal){rec.g=r.anG;setTimeout(()=>ult20GolSon(r,e,rec,()=>{r.i++;ultTick()}),Math.min(son,1300));return}r.i++;setTimeout(ultTick,Math.max(son,kw))},dur+40);return}
   // senkron maçta adımlar da bir sonraki olayın sunucudaki anına sığdırılır
   const kur=an&&r.anKur&&steps.length>=3,nk=kur?steps.length-2:0;let ad=T(520),adY=kur?Math.round(ad*(r.anYv||1)):ad,son=an&&e.goal?Math.round(T(1700)/(r.yv||1)):T(e.goal?1700:420);
   if(r.P0&&r.P0.v>=20){const b=ult20Butce(r),top=ad*nk+adY*(steps.length-nk)+son;if(b!=null&&top>b){const f=b/top;ad=Math.max(120,Math.round(ad*f));adY=Math.max(120,Math.round(adY*f));son=Math.max(150,Math.round(son*f))}}
   if(an&&r.anKur&&!kur)yavas();
-  const rec={S:[]};let k=0;const go=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(k<steps.length){r.sonAdim=Date.now();steps[k++]();if(an&&r.pos)rec.S.push({p:JSON.parse(JSON.stringify(r.pos)),b:r.bp&&r.bp.slice()});ultDraw();if(kur&&k===nk)yavas();setTimeout(go,kur&&k<nk?ad:adY)}else{r.pres=null;r.vi=r.i+1;if(an&&!e.goal&&!e.fx)ultSes("of");if(an&&e.goal){rec.g=r.anG;rec.S.pop();setTimeout(()=>ult20GolSon(r,e,rec,()=>{r.i++;ultTick()}),Math.min(son,1300));return}r.i++;setTimeout(ultTick,son)}};go()}
+  const rec={S:[]};let k=0;const go=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(k<steps.length){r.sonAdim=Date.now();steps[k++]();if(an&&r.pos)rec.S.push({p:JSON.parse(JSON.stringify(r.pos)),b:r.bp&&r.bp.slice()});ultDraw();if(kur&&k===nk)yavas();setTimeout(go,kur&&k<nk?ad:adY)}else{r.pres=null;r.vi=r.i+1;const kw=an&&!e.goal&&!e.fx?ult20AksSut(r,e):0;if(an&&e.goal){rec.g=r.anG;rec.S.pop();setTimeout(()=>ult20GolSon(r,e,rec,()=>{r.i++;ultTick()}),Math.min(son,1300));return}r.i++;setTimeout(ultTick,Math.max(son,kw))}};go()}
 // şut çizgisi: topun bulunduğu yerden kaleye
 function ultSut(a,b,cls){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";g.insertAdjacentHTML("beforeend",`<line class="sut ${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)}
 // saat: olaylar arasında da dakika ilerler
@@ -7249,7 +7271,7 @@ function ultVeri(r){const P0=r.P0,n=Math.min(P0.ev.length,r.done?P0.ev.length:(r
   for(const kk of["a","b"]){T[kk].pas=Math.round(T[kk].pas);T[kk].kap=Math.round(T[kk].kap);T[kk].pa=Math.round(T[kk].pa);T[kk].cal=Math.round(T[kk].cal);T[kk].sut=Math.round(T[kk].sut)}
   return{a:sira("a"),b:sira("b"),T,Z,K}}
 function ultVrH(r){const V=ultVeri(r),t=ULT.mt||"mac",nm=id=>esc(shortName(nameOf(id))),yz=(z,i)=>{const s=z[0]+z[1]+z[2];return s?Math.round(z[i]/s*100):0};
-  if(t==="mac"&&r.P0&&r.P0.v>=20&&!r.done)return"";
+  if(t==="mac"&&r.P0&&r.P0.v>=20)return"";
   if(t==="mac")return `<ul class="ulvr-f" aria-label="Anlatım">${(r.feed&&r.feed.length?r.feed:[["1'","Düdük çaldı",""]]).map(([d,x,c],i)=>`<li class="${c||""}${i?"":" nw"}"><b class="num">${d}</b><span>${esc(x)}</span></li>`).join("")}</ul>`;
   if(t==="puan"){const tum=V.a.concat(V.b),mx=Math.max(...tum.map(x=>x.p)),mn=Math.min(...tum.map(x=>x.p)),ROL={KL:"KL",DF:"DF",OS:"OS",FV:"FV"};
     const li=x=>`<li${x.kr?' class="kr"':""}>${x.en!=null?`<em class="ulen${x.en<50?" d":x.en<70?" o":""}" title="Enerji" aria-label="${ROL[x.rol]||""} · enerji yüzde ${x.en}">${x.en}</em>`:`<small>${ROL[x.rol]||""}</small>`}<span>${nm(x.pid)}${x.g?`<i class="g" aria-label="${x.g} gol">${"⚽".repeat(Math.min(3,x.g))}</i>`:""}${x.a?`<i class="a" aria-label="${x.a} asist">A${x.a>1?x.a:""}</i>`:""}</span><b class="num${mx>mn&&x.p===mx?" iyi":mx>mn&&x.p===mn?" kotu":""}">${x.p.toFixed(1).replace(".",",")}</b></li>`;
@@ -7326,7 +7348,9 @@ function ult20Pan(r){const{ham,deg}=ult20Say(r),cur=ult20Cur(r),kal=(r.dk|0)>=39
   return `<div class="ul20s-bg" data-act="ult20Pan" data-v=""></div><div class="ul20s" role="dialog" aria-modal="true" aria-label="Canlı taktik"><div class="ul20s-h">${ultCanliH()}<span>Taktik · ${esc(dkT)}</span>${ult20Nok(kal,3)}</div>
     <div class="ul20s-t">${Object.keys(ULT_TK).map(t=>`<button data-act="ult20T" data-v="${t}" class="${pz.t===t?"on":""}${one===t&&t!==cur?" on2":""}"${kal?"":" disabled"}>${one===t&&t!==cur?`<em>Önerilen</em>`:""}${esc(ULT_TK[t][0])}</button>`).join("")}</div>
     <div class="ul20s-l"><span>Değişiklik</span><b>${deg}/3</b></div>
-    ${degOk?`<div class="ul20s-d"><button class="ul20o" data-act="ult20O" aria-label="Çıkacak oyuncu: dokun, değiştir">${kart(cik.pid,ult20Enj(r,pz.o),"d")}</button><span class="ul20ok" aria-hidden="true">→</span>${YD.map(y=>`<button class="ul20y${pz.y===y.i?" on":""}" data-act="ult20Y" data-v="${y.i}">${kart(y.pid,100,"y")}</button>`).join("")}</div>`:`<p class="ult-n">${deg>=3?"3 değişiklik hakkı kullanıldı.":"Sırada yedek yok."}</p>`}
+    ${degOk?(()=>{const CK=ult20Cik(r),rol=j=>(r.P0.a.sl&&r.P0.a.sl[j]&&r.P0.a.sl[j][0])||"",enc=v=>v>60?"y":v>35?"o":"d";
+      return `<div class="ul20g"><div class="ul20g-c"><small class="c">Çıkacak</small>${CK.map(x=>{const v=Math.round(ult20Enj(r,x.j));return `<button class="ul20gr${pz.o===x.j?" on":""}" data-act="ult20Os" data-v="${x.j}" aria-pressed="${pz.o===x.j}">${avatar(P(x.c.pid)||{id:x.c.pid,name:"?"},"sm")}<span><b>${esc(shortName(nameOf(x.c.pid)))}</b><small>${rol(x.j)} · enerji %${v}</small><i class="ul20br ${enc(v)}"><i style="width:${Math.max(4,Math.min(100,v))}%"></i></i></span></button>`}).join("")}</div>
+      <div class="ul20g-c"><small class="g">Girecek</small>${YD.map(y=>`<button class="ul20gr y${pz.y===y.i?" on":""}" data-act="ult20Y" data-v="${y.i}" aria-pressed="${pz.y===y.i}">${avatar(P(y.pid)||{id:y.pid,name:"?"},"sm")}<span><b>${esc(shortName(nameOf(y.pid)))}</b><small>${esc((Array.isArray(y.rl)&&y.rl[0])||"")}${y.r?" · "+Math.round(y.r):""} · taze</small></span></button>`).join("")}</div></div>`})():`<p class="ult-n">${deg>=3?"3 değişiklik hakkı kullanıldı.":"Sırada yedek yok."}</p>`}
     <button class="btn primary ul20s-u" data-act="ult20Uy"${ok?"":" disabled"}>${ok&&ozet?`Uygula · ${ozet}`:"Uygula"}</button></div>`}
 // hamle: girdi bir sonraki dakikaya yazılır; maç aynı tohumla yeniden kurulur, ekranda görülen olaylar aynen kalır; kayıt aynı girdilerle yapılır
 function ult20Uygula(r){if(r&&r.cm){ult20CmUygula(r);return}const h=r&&r.htSor,my=ult20Ben(r),pz=r&&r.pz;if(!h||!my||!pz||typeof Motor20==="undefined")return;const{ham,deg}=ult20Say(r),cur=ult20Cur(r);if(ham>=3||(r.dk|0)>=39)return;
@@ -8520,6 +8544,7 @@ case"ultBf":ULT.bf=el.dataset.v||null;render(true);break;
     case"ultHizM":if(ULT.run){const v=el.dataset.v;ULT.run.onem=v==="onem";ULT.run.hiz=v==="onem"?2.5:+v||1;document.querySelectorAll("#ulCtl [data-act=ultHizM]").forEach(b=>b.classList.toggle("on",b===el))}break;
     case"ult20Pan":if(ULT.run){ULT.run.pan=el.dataset.v||"";if(!ULT.run.pan)ULT.run.pz=null;render(true)}break;
     case"ult20T":if(ULT.run&&ULT.run.pz){ULT.run.pz.t=el.dataset.v;render(true)}break;
+    case"ult20Os":if(ULT.run&&ULT.run.pz){ULT.run.pz.o=+el.dataset.v;render(true)}break;
     case"ult20O":if(ULT.run&&ULT.run.pz){const L=ult20Cik(ULT.run).map(x=>x.j),i=L.indexOf(ULT.run.pz.o);ULT.run.pz.o=L[(i+1)%L.length];render(true)}break;
     case"ult20Y":if(ULT.run&&ULT.run.pz){const v=+el.dataset.v;ULT.run.pz.y=ULT.run.pz.y===v?-1:v;ULT.run.pz.yEl=1;render(true)}break;
     case"ult20Uy":if(ULT.run)ult20Uygula(ULT.run);break;

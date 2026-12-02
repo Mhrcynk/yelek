@@ -7516,3 +7516,29 @@ button.ulkt2-r{cursor:pointer}
 .ulmac.ul20 .ulm2.enr .ulm-p::before{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--enc,#4ADE80) calc(var(--en,100)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
 .ulmac.ul20 .ulm2.enr.har .ulm-p::before{display:none}
 @media (prefers-reduced-motion:reduce){.ulmac.ul20 .ulzm{transition:none}.ulgk{animation:none}.ulbg-b>i::after{transition:none}}
+
+/* aksiyon kartı (C): sahanın üstünde büyük simge, büyük yazı, oyuncu adı */
+.ulgl.aks{background:rgba(14,7,24,.5);gap:6px;padding:16px;text-align:center}
+.ulak{display:flex;flex-direction:column;align-items:center;gap:6px;animation:ulakA .3s cubic-bezier(.2,.9,.3,1.2)}
+.ulak-i{width:76px;height:76px;color:var(--ak,#fff);filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+.ulak-av .av{width:72px!important;height:72px!important;border-radius:50%!important;box-shadow:0 0 0 4px var(--ak,#F5C542)!important}
+.ulgl.aks .ulak>b{font:800 3rem/.9 var(--display);color:var(--ak,#fff)!important;letter-spacing:.02em;text-shadow:0 4px 18px rgba(0,0,0,.65)}
+.ulgl.aks.cizgi .ulak>b,.ulgl.aks.penk .ulak>b,.ulgl.aks.golx .ulak>b{font-size:2.3rem}
+.ulak strong{font:800 1rem Inter,sans-serif;padding:4px 12px;border-radius:9px;background:rgba(18,10,42,.85);color:#fff}
+.ulak small{font:700 .8125rem/1.3 Inter,sans-serif;color:#E8E1FF;text-transform:none;max-width:280px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+@keyframes ulakA{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ulak{animation:none}}
+.ulmac.ul20 .ulfeed{display:none}
+/* oyuncu değişikliği (B): çıkacak ve girecek iki sütun */
+.ul20g{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow:auto}
+.ul20g-c{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ul20g-c>small{font:800 .6875rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}.ul20g-c>small.c{color:#FF6F8E}.ul20g-c>small.g{color:#3EE0A0}
+.ul20gr{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;border:1.5px solid transparent;border-radius:12px;background:#2A1D5A;color:#fff;text-align:left;cursor:pointer}
+.ul20gr .av{width:32px!important;height:32px!important;flex:none}
+.ul20gr>span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ul20gr b{font:700 .8125rem Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ul20gr small{font:600 .6875rem Inter,sans-serif;color:#C9B8FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ul20gr.on{border-color:#FF6F8E;background:#3A2A6E}.ul20gr.y.on{border-color:#3EE0A0;background:#21365A}
+.ul20gr .ul20br{width:100%}
+.ul20br.o>i{background:#F5C542}
+.ulm2 .ulgl.aks svg.ulak-i{position:static;inset:auto;width:76px;height:76px;flex:none}

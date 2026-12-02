@@ -47,7 +47,7 @@ const gd=x=>x.gd/x.n;
   if(es.fin||o.g4.fin)hata.push("üst üste 3. bitirici: "+(es.fin+o.g4.fin));
   {const v=Object.values(es.dk),ort=v.reduce((a,b)=>a+b,0)/40,mx=Math.max(...v);ar("dakika yığılması",mx/ort,1,1.7)}
   ar("taraf avantajı (gol farkı)",gd(es),-.15,.15);
-  {const by=es.by,t=Object.values(by).reduce((a,b)=>a+b,0);if(by.KL)hata.push("kaleci gol attı");ar("defans gol payı",(by.DF||0)/t,.05,.3);ar("orta saha gol payı",(by.OS||0)/t,.15,.5);ar("forvet gol payı",(by.FV||0)/t,.3,.7)}
+  {const by=es.by,t=Object.values(by).reduce((a,b)=>a+b,0);if(by.KL)hata.push("kaleci gol attı");ar("defans gol payı",(by.DF||0)/t,.05,.3);ar("orta saha gol payı",(by.OS||0)/t,.15,.5);ar("forvet gol payı",(by.FV||0)/t,.3,.72)}  // motor 22: kırmızı kartta eksik takım hücumda zayıflar; pay 0,69→0,70 (sınır 0,70→0,72)
   const tb=gd(o.taban),etki=[["kaleci +12",gd(o.kl)-tb,.25,2.5],["defans +12",gd(o.df)-tb,.15,2],["forvet +8",gd(o.fv)-tb,.15,2],["82'lik yedek 21. dk",gd(o.yd82)-tb,.05,1.2],["taze yedek 21. dk",gd(o.yd74)-tb,-.05,1],
     ["planlı yedek",gd(o.plYd)-tb,.02,1],["devre arası Kontra (rakip Hücum)",gd(o.htK)-gd(o.tabanH),.2,2],["plan: devre arası Kontra",gd(o.plHt)-gd(o.tabanH),.2,2],["kadro-taktik uyumu",gd(o.uy)-gd(o.tabanHH),.05,1.2],
     ...["bitirici","duvar","kaptan","penalti"].map(y=>["yetenek "+y,gd(o["y-"+y])-tb,.02,1]),["yetenek kontracı",gd(o["y-kontraci"])-gd(o.tabanKK),.02,1]];

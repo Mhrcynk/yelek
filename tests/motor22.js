@@ -51,6 +51,14 @@ ok(kk/sut>.03&&kk/sut<.2,`karşı karşıya etiketi şutların %3–20'sinde (${
 // 21: güç farkı (sabit karar: +4 güç farkında zayıf takım %9–14 kazanır)
 {let zayif=0,K=400;for(let s=0;s<K;s++){const m=M.createMatch({a:T74({r:70,str:70}),b:T74({r:74,str:74}),seed:"g"+s,lite:1}).play();let ga=0,gb=0;for(const e of m.ev)if(!e.fx&&e.goal){if(e.us)ga++;else gb++}if(ga>gb)zayif++}
   ok(zayif/K>=.09&&zayif/K<=.14,`+4 güç farkında zayıf takım %9–14 kazanır (${(zayif/K*100).toFixed(1)})`)}
+// 23: kırmızı kart gören takım hücumda da zayıflar (aynı maçlar motor 21 ile kıyas)
+{let n=0,a21=0,a22=0,y22=0,y0=0,d0=0,d1=0;for(let s=0;s<3000;s++){const o=()=>({a:T74({tac:TAC[s%5]}),b:T74({tac:TAC[(s+2)%5]}),seed:"k"+s,lite:1});const m1=M.createMatch({...o(),v:21}).play();const e0=m1.ev.find(e=>e.fx==="kirmizi");if(!e0||e0.dk>28)continue;const m2=M.createMatch({...o(),v:22}).play();const e2=m2.ev.find(e=>e.fx==="kirmizi");if(!e2||e2.dk!==e0.dk||e2.us!==e0.us)continue;n++;
+  for(const e of m1.ev)if(!e.fx&&e.goal&&e.dk>e0.dk&&e.dk<=30&&e.us===e0.us)a21++;for(const e of m2.ev)if(!e.fx&&e.goal){if(e.dk>e0.dk&&e.dk<=30){if(e.us===e0.us)a22++;else y22++}else if(e.dk<=e0.dk&&e.us!==e0.us)y0++}d0+=e0.dk;d1+=30-e0.dk}
+  ok(n>100&&a22<a21*.95&&y22/d1>1.5*y0/d0,`kırmızı kart sonrası eksik takım daha az atar (motor 21: ${a21}, motor 22: ${a22} gol, ${n} maç) ve daha çok yer (10 dk: ${(y0/d0*10).toFixed(2)}→${(y22/d1*10).toFixed(2)})`)}
+// 24: bitirici kartı takıma artı (motor 22: fazladan şut isteği yok, bitiricilik güçlü)
+{let gd=0;const K=400;for(let s=0;s<K;s++){const u=TAC[(s*3+1)%5],b=T74({tac:u}),a1=T74(),a0=T74();a1.oy[5].y="bitirici";const g=x=>{let p=0,q=0;for(const e of x.ev)if(!e.fx&&e.goal){if(e.us)p++;else q++}return p-q};
+  gd+=g(M.createMatch({a:a1,b,seed:"z"+s,lite:1}).play())-g(M.createMatch({a:a0,b:T74({tac:u}),seed:"z"+s,lite:1}).play())}
+  ok(gd/K>0,`bitirici kartı gol farkını artırır (+${(gd/K).toFixed(2)})`)}
 // 22: aynı girdi aynı maç
 {const o={a:T74(),b:T74({tac:"kontra"}),seed:"ayni",lite:1};const a=M.createMatch(JSON.parse(JSON.stringify(o))).play(),b=M.createMatch(JSON.parse(JSON.stringify(o))).play();ok(a.hash===b.hash&&JSON.stringify(a.uz)===JSON.stringify(b.uz),"aynı tohum ve girdi aynı maçı verir")}
 if(hata){console.log(`Hata: motor 22 kuralları (${hata}/${n})`);process.exitCode=1}else console.log(`Tamam: motor 22 kuralları (${n} kontrol).`);

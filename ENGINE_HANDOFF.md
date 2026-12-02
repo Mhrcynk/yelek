@@ -112,15 +112,20 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 - Kaleci öne çıkar: 38. dakikadan (`K.klDk`) sonra tam 1 farkla geride olan takımın kalecisi top kendilerindeyken orta sahaya kadar çıkar; top kaybedilince geri koşar. Kaleci kalesinden 12 m'den (`K.klBos`) uzaktaysa rakip uzaktan da şut dener (`K.klSut`) ve isabetli şut kurtarılamaz. Fark değişince kaleci yerine döner. Olay: `{fx:"kln"}`.
 - Uzatma (yalnız ekran): devredeki gol, değişiklik, kart ve sakatlık sayısından; ilk yarı 1–2, ikinci yarı 1–3 dakika. Ekran devrenin son iç dakikalarını 45+n / 90+n gösterir (`ultDs`); sayısal dakika 45 / 90'da kalır.
 - Kalibrasyon (2 Aralık): gol 6,23, +4 kayıp %10,6, penaltı 0,2, beraberlik %16; kaleci öne çıkması maç başına 0,37 (geride olan 20 gol attı, 29 yedi / 300 maç).
+- Bitirici kartı (motor 22): fazladan şut isteği yok; isabetli şutta kalecinin kurtarışı `K.bitir` (220) kadar düşer. Etki: +0,21–0,25 gol farkı (motor 21'de −0,14 idi).
+- Kırmızı kart (motor 22): eksik kalan takımın her oyuncusunun hücum nitelikleri (şut, pas) eksik kişi başına `K.krAtak` (90) düşer (`eksik()`, yeni giren oyuncuya da geçer). Aynı maçlar motor 21 ile: kırmızıdan sonra attığı gol 172 → 142 (210 maç); yediği 10 dakikada 0,79 → 1,45.
+- Özellik denetimi (2 Aralık, gol farkına etkisi): +4 güç +2,7; kimya +3 +1,74; uyum +0,96; duvar +0,70; kaptan +0,57; duran top +0,54; kontracı +0,21; mevkisinde olmayan 1 oyuncu −0,55. Sakatlık: atılan 0,78 → 0,69, yenen 0,79 → 0,98. Yorgunluk: isabet ilk 10 dk %40, son 10 dk %36.
 - Sunucu: `ult-skor` motoru yeniden yüklenmeden (ve `tools/skor-surum.sh` ile sabitlenmeden) motor 22 yayına alınmaz; sunucu 22 kaydını eski motorla hesaplarsa skor tutmaz.
 
 ## Motor 20 maç ekranı (2 Aralık)
 
-- Anlatım listesi canlı maçta yok. Yerine: sahanın altındaki tek satır (`#ulAnE`: önemli anda anın adı, yoksa o anki durum ya da son olay) ve baskı çizgisinin yerinde dakika dakika "Atak baskısı" grafiği (`#ulBg`; 3+ dakika üst üste baskıda "Rakip 3 dakikadır baskıda", bitince "baskı dönemi bitti").
+- Maç anlatımı tamamen kaldırıldı (canlı maçta liste yok, "Maç" sekmesi motor 20'de boş; `ULT_AN_SAT` boş döner). Sahanın altında tek satır (`#ulAnE`: önemli anda anın adı, yoksa o anki durum) ve baskı çizgisinin yerinde dakika dakika "Atak baskısı" grafiği (`#ulBg`; 3+ dakika üst üste baskıda "Rakip 3 dakikadır baskıda", bitince "baskı dönemi bitti").
 - Aradaki dakikalar küçük harita: bulanıklık yok; saha kararır, oyuncular küçük nokta, üstte "Maç oynanıyor · dk" (`.ulm2.har`).
 - Üç hız: açık oyundaki tehlikeli atakta kuruluş normal hızda (beyaz çerçeve, 1×, "Atak kuruluyor · oyuncu"), son pas ve şut yarı hızda ve yakın (`#ulZm.yak`, saha atak yapılan kaleye 1,32 kat yaklaşır). Kare oynatıcıda `r.fr.w` zaman bükümü.
 - Etiketler: "Kontra atak", "Kaleciyle karşı karşıya", "Boş kale", "Son dakika · kaleci öne çıktı".
 - Ses (varsayılan kapalı, düğme maç başlığında): düdük, gol, kaçan pozisyon, tribün uğultusu; Web Audio ile üretilir, dosya yok.
+- Aksiyon kartları (biçim C, `ult20Aks`): gol kartı gibi tam ekran kart; ikon, başlık, oyuncu adı, alt satır. Türler: gol, gol yedik, kurtarış ("Mete kurtardı"), direk, çizgiden döndü, blok, kaçtı, penaltı kaçtı, penaltı, kırmızı kart, kaleci çıktı, sakatlık. Kalan süre 1,1 sn'den azsa kart atlanır; süre en fazla 1,7 sn.
+- Oyuncu değişikliği paneli (biçim B, `ult20Pan`): iki sütun; solda "Çıkacak" (enerjiye göre sıralı, `ult20Os`), sağda "Girecek" (yedekler, `ult20Y`). Çıkacağı seç, gireceğe dokun: değişiklik biter.
 - Gol kartı (golcü, maçtaki kaçıncı golü, asist, dakika, skor), devre arası özeti (şut, isabet, baskı, korner, kart, maçın adamı adayı; ikinci yarıya kadar ekranda), maç sonu "Maçın adamı" kartı ve kısa özet.
 - Sakatlıkta öneri: bizim oyuncumuz sakatlanınca uygun yedekle tek dokunuş değişiklik (`ult20Sak`, normal hamle hakkından düşer). Son 10 dakikada oyuncularda enerji halkası; bizden biri %35'in altına düşünce alt satırda bir kez uyarı.
 - Maç sürerken rakip güç hesabı (`ultRkIsit`) bekler (takılmayı önler).
