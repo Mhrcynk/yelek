@@ -1,0 +1,48 @@
+name: İkimiz haftalık yedek
+
+# İkimiz'in bütün verisini (notlar, özel günler, küçük notlar, yanıtlar, liste, anılar) ve fotoğraflarını Supabase dışına alır.
+# Yelek'in yedeğiyle aynı anahtarla şifrelenir; anahtar olmadan okunamaz. 90 gün saklanır.
+# Gerekli gizli değer: YELEK_YEDEK_ANAHTAR (Yelek'in yedeğiyle aynı)
+on:
+  schedule:
+    - cron: "47 7 * * 2"   # Salı 10:47 (Türkiye saati)
+  workflow_dispatch:
+
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Veriyi ve fotoğrafları indir
+        env:
+          K: ${{ secrets.YELEK_YEDEK_ANAHTAR }}
+        run: |
+          test -n "$K" || { echo "YELEK_YEDEK_ANAHTAR tanımlı değil"; exit 1; }
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          req = urllib.request.Request(
+              "https://tnjpxwxfqbhfxsphbqhq.supabase.co/functions/v1/ikimiz-yedek",
+              data=json.dumps({"p_key": os.environ["K"]}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+          d = json.load(urllib.request.urlopen(req, timeout=120))
+          assert d.get("ok") is True, "anahtar reddedildi"
+          os.makedirs("ikimiz-yedek/fotograflar", exist_ok=True)
+          n = 0
+          for p in d.pop("photos", []):
+              out = os.path.join("ikimiz-yedek/fotograflar", p["path"].replace("/", "_"))
+              with urllib.request.urlopen(p["url"], timeout=60) as r, open(out, "wb") as f:
+                  f.write(r.read()); n += 1
+          json.dump(d, open("ikimiz-yedek/veri.json", "w"), ensure_ascii=False)
+          print("not", len(d["notes"]), "gün", len(d["days"]), "küçük not", len(d["msgs"]), "liste", len(d["todo"]), "foto", n)
+          EOF
+      - name: Sıkıştır ve şifrele
+        env:
+          K: ${{ secrets.YELEK_YEDEK_ANAHTAR }}
+        run: |
+          tar -czf ikimiz.tar.gz ikimiz-yedek
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in ikimiz.tar.gz -out "ikimiz-yedek-$(date -u +%Y-%m-%d).tar.gz.enc" -pass env:K
+          rm -rf ikimiz.tar.gz ikimiz-yedek
+          ls -la *.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ikimiz-yedek-${{ github.run_number }}
+          path: "*.enc"
+          retention-days: 90

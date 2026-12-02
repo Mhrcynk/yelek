@@ -7,7 +7,7 @@
    Yön: a takımı y=0 kalesine (ekranın üstü) hücum eder, kendi kalesi y=L'de. */
 (function(root){
 "use strict";
-const MV=20,W=3000,L=5000,TICK=10,DKT=600,DK=40,NT=DK*DKT;
+const MV=22,W=3000,L=5000,TICK=10,DKT=600,DK=40,NT=DK*DKT;
 const GOAL=420,BOXW=1600,BOXD=900,PEN=700;
 const TACS=["dengeli","hucum","savunma","kontra","pres"];
 const YEN={kontra:"hucum",hucum:"savunma",savunma:"pres",pres:"kontra"};
@@ -20,7 +20,8 @@ const TK={
 };
 const K={
   ka:32,ka2:18,uy:10,yen:28,m:{"dengeli>hucum":-11,"dengeli>kontra":3,"dengeli>pres":6,"dengeli>savunma":-12,"hucum>kontra":33,"hucum>pres":11,"hucum>savunma":-23,"kontra>pres":24,"kontra>savunma":-16,"pres>savunma":6},gap:10,sutHiz:2300,pasHiz:1350,araHiz:1650,surt:24,kes:25,kontrol:70,mudahale:95,
-  faul:66,dene:30,sari:105,kirmizi:2,glReak:2,ulas:5,kurt:[905,770,600,420,190],yorul:190,enerji:[20,24,17,20,28]
+  faul:66,dene:30,sari:105,kirmizi:2,glReak:2,ulas:5,kurt:[905,770,600,420,190],yorul:190,enerji:[20,24,17,20,28],
+  yorSon:135,klDk:38,klBos:1200,klSut:260
 };
 function fnv(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0||1}
 function rng(seed){let x=fnv(seed);return function(){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x>>>0}}
@@ -51,14 +52,17 @@ function pack(t){
     yd:(t.yd||[]).slice(0,3).map(y=>({pid:y.pid||"",r:(y.r|0)||60,a:at(y),rol:y.rol||"OS",rl:Array.isArray(y.rl)?y.rl:[y.rol||"OS"],yt:y.y||""}))};
 }
 function createMatch(opt){
-  const o=opt||{},T=[pack(o.a||{}),pack(o.b||{})],R=rng(o.seed||"0"),r1000=()=>R()%1000;
+  // V: kaydın motor sürümü. Motor 22 kuralları (son 10 dakikada yorgunluk, geride kalan takımın kalecisinin son dakikalarda öne çıkması, uzatma) yalnız V>=22 maçlarda işler; 20–21 maçlar aynı oynar.
+  const o=opt||{},V=(o.v|0)>=20?(o.v|0):MV,V22=V>=22,T=[pack(o.a||{}),pack(o.b||{})],R=rng(o.seed||"0"),r1000=()=>R()%1000;
   const kopya=Lr=>Array.isArray(Lr)?Lr.map(c=>c&&typeof c==="object"?Object.assign({},c,Array.isArray(c.s)?{s:c.s.slice()}:null):c):null;
   const KR=[kopya(o.a&&o.a.kr),kopya(o.b&&o.b.kr)],krN=[0,0];
   const inputs=[].concat((o.a&&o.a.in)||[],(o.b&&o.b.in)||[],o.inputs||[]).map(x=>Object.assign({},x)).sort((x,y)=>(x.dk|0)-(y.dk|0));
   // Maç Planı ne zaman işler: kullanıcı o türde (taktik / değişiklik) bir hamle yapana kadar; "ai" girdisi (maçtan 60 sn ayrı kalan taraf) planı o dakikadan yeniden açar.
   // Aynı dakikada kullanıcı hamlesi "ai"den önce gelir. Bir girdi yalnız kendi dakikasından sonrasını etkiler.
   const LT=[[],[]],LS=[[],[]];
-  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")LT[si].push([d,0]);else if(x.tip==="deg")LS[si].push([d,0]);else if(x.tip==="ai"){LT[si].push([d,1]);LS[si].push([d,1])}}
+  for(const x of inputs){const si=x.side==="b"?1:0,d=x.dk|0;if(x.tip==="tak")LT[si].push([d,0]);else if(x.tip==="deg")LS[si].push([d,0]);else if(x.tip==="ai"){LT[si].push([d,1]);LS[si].push([d,1])}
+    // motor 21: "insan" = bu takımı maçta bir oyuncu yönetiyor; Maç Planı onun yedeklerini kullanmaz ("ai" gelene kadar)
+    else if(x.tip==="insan")LS[si].push([d,0])}
   for(let si=0;si<2;si++){const Lr=KR[si];if(!Lr||!Lr.length)continue;const c1=Lr[0],c2=Lr[1];
     if(c1&&typeof c1==="object"&&c1.p!==1){LT[si].push([21,0]);LS[si].push([21,0])}
     else if(c2&&typeof c2==="object"){if(c2.t)LT[si].push([31,0]);if(Array.isArray(c2.s))LS[si].push([31,0])}}
@@ -66,7 +70,7 @@ function createMatch(opt){
   const planAcik=(L,dk)=>{let son=null;for(const x of L){if(x[0]>dk)break;son=x}return !son||son[1]===1};
   const gap=clamp((T[0].str-T[1].str)-T[0].pen+T[1].pen,-150,150);
   const avt=si=>eslesme(tac[si],tac[si^1])+((T[si].uy[tac[si]]|0)-(T[si^1].uy[tac[si^1]]|0))*K.uy;// taktik eşleşmesi + kadronun taktiğe uyumu
-  const tac=[T[0].tac,T[1].tac],ham=[0,0],subN=[0,0],ydK=[[],[]],sk=[0,0],planT=[0,0];
+  const kln=[0,0],kontraT=[-999,-999],tac=[T[0].tac,T[1].tac],ham=[0,0],subN=[0,0],ydK=[[],[]],sk=[0,0],planT=[0,0];
   const ev=[],st={sut:[0,0],isb:[0,0],gol:[0,0],faul:[0,0],sari:[0,0],kirmizi:[0,0],kor:[0,0],tac:[0,0],pen:[0,0],pas:[0,0],pasOk:[0,0],xg:[0,0],sakat:[0,0],top:[0,0]};
   const dkGol={},hist=[[-1,-1],[-1,-1]],enS=[[],[]],enG=[[],[]];
   for(let si=0;si<2;si++)for(let j=0;j<7;j++){enS[si].push([100]);enG[si].push(0)}
@@ -114,11 +118,14 @@ function createMatch(opt){
       for(let yi=0;yi<Tm.yd.length;yi++){if(ydK[si].indexOf(yi)>=0)continue;const yd=Tm.yd[yi];let bj=-1,bv=1e9;
         for(let j=1;j<7;j++){const p=Tm.oy[j];if(!p||p.out&&!p.sakat||!p.pid)continue;if(yd.rl.indexOf(p.rol)<0&&yd.yt!=="joker")continue;if(yd.r<p.r-4)continue;const v=gc(p,5)-yd.r*10;if(v<bv){bv=v;bj=j}}
         ydK[si].push(yi);if(bj>=0&&bv<-15)degis(si,bj,yd,dk);break}}}
+  // motor 22: rakibin kalecisi kalesinden uzakta mı (boş kale)
+  function bosKale(si){const gk=kaleci(si^1);return !!gk&&Math.abs(gk.y-(si===0?0:L))>K.klBos}
   function sonSavunan(si){let m=L;for(const j of canli(si)){if(j===0)continue;const d=dz(si,T[si].oy[j].y);if(d<m)m=d}return L-m}// si'nin son savunanı, rakibin gözünden derinlik
   // yerleşim (Buckland "Simple Soccer" düzeni): her oyuncunun dizilişte bir evi var; takım topa göre bütün hâlinde kayar.
   // Topa sahip takım genişler ve derinleşir (hatlar arası ~12 m), savunan takım top ile kalesi arasında sıkışır (hatlar ~6,5 m).
   // Savunmacı adamını kale tarafından ve 2–3 m geriden tutar (üstüne yapışmaz); takım arkadaşları birbirinden en az 4 m ayrı durur.
   function hedef(si,j){const a=Y[si][j],t=TK[tac[si]],bd=dz(si,B.y),bizde=poss===si&&(B.sah===si||B.sah<0);
+    if(j===0&&V22&&kln[si]&&bizde){const gx=clamp(W/2+dv((B.x-W/2)*50,100),W/2-700,W/2+700);return[gx,gy(si,clamp(bd-900,1400,L/2+500))]}
     if(j===0){const gx=clamp(W/2+dv((B.x-W/2)*35,100),W/2-260,W/2+260),gd=bd<1800?120+dv(bd,12):160+dv(Math.min(bd,4000)-1800,8);return[gx,gy(si,clamp(gd,90,420))]}
     const r=a.r,yan=W/2-600,genis=dv([0,900,1150,750][r]*t.ac,600)*(bizde?1:0.72),kay=dv((B.x-W/2)*(bizde?22:42),100);
     let x=W/2+dv((a.x-W/2)*genis,yan)+kay,d;
@@ -153,7 +160,7 @@ function createMatch(opt){
   function baski(si,x,y){let n=0;for(const j of canli(si^1)){const q=T[si^1].oy[j];const d=mesafe(q.x,q.y,x,y);if(d<160)n+=2;else if(d<320)n++}return Math.min(n,4)}
   function kararVer(si,j){const p=T[si].oy[j],t=TK[tac[si]],u=0,us=eslesme(tac[si],tac[si^1]),bas=baski(si,p.x,p.y),dk=dkNow(),geride=sk[si]<sk[si^1],onde=sk[si]>sk[si^1];
     const gs=si?-gap:gap,uy=T[si].uy[tac[si]]|0,S=[];
-    if(p.rol!=="KL"&&!ucuncu(si,j)){const q=xg(si,p,p.x,p.y,bas);const gd0=mesafe(p.x,p.y,W/2,si===0?0:L),e=dv(q*235,100)-452-t.sut*12+(gd0>1200&&gd0<2200?(p.rol==="OS"?160:60)+dv(gc(p,0)-660,1):0)+(geride&&dk>=30?40:0)-(onde&&dk>=34?30:0)+(p.yt==="bitirici"?30:0);if(q>=47)S.push(["sut",e,q])}
+    if(p.rol!=="KL"&&!ucuncu(si,j)){const q=xg(si,p,p.x,p.y,bas);const gd0=mesafe(p.x,p.y,W/2,si===0?0:L),e=dv(q*235,100)-452-t.sut*12+(gd0>1200&&gd0<2200?(p.rol==="OS"?160:60)+dv(gc(p,0)-660,1):0)+(geride&&dk>=30?40:0)-(onde&&dk>=34?30:0)+(p.yt==="bitirici"?30:0)+(V22&&bosKale(si)?K.klSut:0);if(q>=47)S.push(["sut",e,q])}
     const kapt=T[si].oy.some(q=>q&&!q.out&&(q.yt==="kaptan"||q.cap));
     for(const k of canli(si)){if(k===j)continue;const q=T[si].oy[k];const ileri=si===0?p.y-q.y:q.y-p.y;
       for(let ara=0;ara<2;ara++){if(ara&&!(ileri>200&&k>0))continue;
@@ -192,7 +199,7 @@ function createMatch(opt){
     if(Math.abs(cx-W/2)>GOAL/2+12||yuksek){sonuc=Math.abs(Math.abs(cx-W/2)-GOAL/2)<=12&&!yuksek?"direk":"aut"}
     else{let blok=false;if(kind==="ak"||kind==="kon"){for(const k of canli(si^1)){if(k===0)continue;const q=T[si^1].oy[k];const ux=cx-p.x,uy=gyy-p.y,dd=mesafe(p.x,p.y,cx,gyy)||1;const tt=dv((q.x-p.x)*ux+(q.y-p.y)*uy,dd);if(tt<80||tt>dd-80)continue;const px=p.x+dv(ux*tt,dd),py=p.y+dv(uy*tt,dd);if(mesafe(q.x,q.y,px,py)<45+dv(gc(q,3)-600,8)&&r1000()<550){blok=true;break}}}
       if(blok)sonuc="blok";
-      else if(!gk)goal=true;
+      else if(!gk||(V22&&bosKale(si)))goal=true;
       else{const vb=kind==="pen"?2400:kind==="kor"?1500:K.sutHiz+(gc(p,0)-700)*2,tb=dv(mesafe(p.x,p.y,cx,gyy)*TICK,vb);
         const ref=gc(gk,5)+(T[si^1].oy.some(q=>q&&!q.out&&q.yt==="duvar"&&(q.rol==="DF"||q.rol==="KL"))?40:0)-u3-dv(gs*K.gap,10),ul=dv((ref-300)*K.ulas,10);
         const gd=Math.max(0,Math.abs(gk.x-cx)-ul),tg10=K.glReak*10+dv((820-ref)*10,45)+dv(gd*TICK*10,900),c10=clamp(tg10-tb*10,0,40),i0=(c10/10)|0,f10=c10%10;
@@ -204,6 +211,8 @@ function createMatch(opt){
     let gdk=dk;if(goal){dkGol[dk]=(dkGol[dk]||0)+1;if(dkGol[dk]>2&&dk<DK){dkGol[dk]--;gdk=dk+1;dkGol[gdk]=(dkGol[gdk]||0)+1}st.gol[si]++;sk[si]++}
     const path=(ek&&ek.path)||zinc(j),kp=(ek&&ek.kp)||zkp(j,path.length-1);while(kp.length<path.length-1)kp.unshift(false);
     const e={us:si===0,dk:gdk,kind,path,kp,goal,miss:!goal&&sonuc!=="kur",q:dv(q,10)/100,from:[clamp(dv(p.x*100,W),4,96),fy(p.y)]};if(!goal)e.o=sonuc;
+    // motor 22: ekran etiketleri (hesaba ve özete girmez): kontra = kendi yarı sahasında top kazanıldıktan sonra 7 sn içinde şut; kk = kaleciyle karşı karşıya; bos = boş kale
+    if(V22&&kind==="ak"){if(tik-kontraT[si]<=70&&kontraT[si]>=possT-1)e.ko=1;let n=0;for(const k of canli(si^1)){if(k===0)continue;const q2=T[si^1].oy[k];if(Math.abs(q2.y-gyy)<Math.abs(p.y-gyy)+100&&Math.abs(q2.x-p.x)<700)n++}if(!n&&mesafe(p.x,p.y,W/2,gyy)<1600)e.kk=1;if(bosKale(si))e.bos=1}
     olay(e);note(si,j);zincir=[];kpz=[];
     if(goal){olu=tik+40;durum={tip:"santra",si:si^1};return}
     if(sonuc==="kur"){if(r1000()<(kind==="kor"?330:330)){olu=tik+20;durum={tip:"kor",si}}else{sahip(si^1,0);karar=tik+15}return}
@@ -226,7 +235,7 @@ function createMatch(opt){
     olay({fx,us:dsi===0,dk,j:dj});
     const kutu=d<BOXD&&Math.abs(p.x-W/2)<BOXW/2;
     if(kutu){st.pen[si]++;olu=tik+30;durum={tip:"pen",si}}else if(d<2300){olu=tik+25;durum={tip:"sv",si,j,x:p.x,y:p.y}}else{olu=tik+15;durum={tip:"ser",si,j,x:p.x,y:p.y}}}
-  function kontraTetik(si,j){const t=tac[si];let c=t==="kontra"?260:t==="hucum"?100:80;if(T[si].oy.some(q=>q&&!q.out&&q.yt==="kontraci"))c+=t==="kontra"?300:60;if(tac[si^1]==="hucum")c+=100;if(tac[si^1]==="pres")c-=150;
+  function kontraTetik(si,j){if(dz(si,T[si].oy[j].y)<L/2)kontraT[si]=tik;const t=tac[si];let c=t==="kontra"?260:t==="hucum"?100:80;if(T[si].oy.some(q=>q&&!q.out&&q.yt==="kontraci"))c+=t==="kontra"?300:60;if(tac[si^1]==="hucum")c+=100;if(tac[si^1]==="pres")c-=150;
     if(dz(si,T[si].oy[j].y)<2800&&r1000()<c){const kj=yet(si,"kontraci");for(const k of canli(si)){if(k===0)continue;if(Y[si][k].r>=2||k===kj)T[si].oy[k].kos=tik+40}}}
   function oluTop(){const d=durum;durum=null;const dk=dkNow();
     if(d.tip==="santra"){for(let si=0;si<2;si++)for(const j of canli(si))yerles(si,j,true);B.x=W/2;B.y=L/2;const A=canli(d.si).filter(k=>Y[d.si][k].r>=2);const C=canli(d.si);sahip(d.si,A.length?sec(A,()=>1):C.length>1?C[1]:C[0]);return}
@@ -253,6 +262,7 @@ function createMatch(opt){
       if(dk===21){for(let si=0;si<2;si++)for(const j of canli(si)){const p=T[si].oy[j];p.en=Math.min(100000,p.en+6000)}durum={tip:"santra",si:ilk^1};olu=tik}
       for(let si=0;si<2;si++){if(dk===21||dk===31)kararAn(si,dk);plan(si,dk)}
       girdi(dk);
+      if(V22&&dk>=K.klDk)for(let si=0;si<2;si++){const gr=sk[si^1]-sk[si]===1&&!!kaleci(si);if(gr&&!kln[si]){kln[si]=1;olay({fx:"kln",us:si===0,dk,j:0})}else if(!gr&&kln[si])kln[si]=0}
       for(let si=0;si<2;si++)for(let j=0;j<7;j++){const p=T[si].oy[j];enS[si][j][dk]=p&&p.pid&&!p.out?dv(p.en,1000):null}
     }
     if(tik%50===0)for(let si=0;si<2;si++)if(R()%10000<14){const A=canli(si).filter(j=>j>0&&!T[si].oy[j].sakat);if(A.length){const j=A[R()%A.length];T[si].oy[j].sakat=1;st.sakat[si]++;olay({fx:"yor",us:si===0,dk,j,sak:1})}}
@@ -271,14 +281,14 @@ function createMatch(opt){
       else{if((tik+j)&1)continue;m2=2;if((tik+j)%4===0||p.tx==null){const h=hedef(si,j);p.tx=h[0];p.ty=h[1]}tx=p.tx;ty=p.ty;hiz=dv(hiz*(B.sah<0?95:72),50)}// uzaktaki oyuncu 5 Hz
       const sp=dv(yuru(p,tx,ty,hiz),m2);
       let de=sp*TICK>=dv(vmax(p)*80,100)?yuk:sp*TICK>=200?dv(yuk,3):-4;if(kap&&de>0)de=dv(de*88,100);if(j===0)de=dv(de,3);
-      p.en=clamp(p.en-dv(de*m2*(130-p.a[4]),K.yorul),0,100000);if(!p.yor&&p.en<40000&&j>0){p.yor=1;olay({fx:"yor",us:si===0,dk,j})}}}
+      p.en=clamp(p.en-dv(de*m2*(130-p.a[4])*(V22&&dk>=31&&de>0?K.yorSon:100),K.yorul*100),0,100000);if(!p.yor&&p.en<40000&&j>0){p.yor=1;olay({fx:"yor",us:si===0,dk,j})}}}
     if(B.sah>=0){const si=B.sah,j=B.sj,p=T[si].oy[j];if(!p||p.out){serbest();continue}
       // önünde kalesini kapatan savunmacı varsa top sürmek ikili mücadeledir: geçer ya da topu kaptırır
       let ond=-1;{const gyy=si===0?0:L;for(const k of canli(si^1)){if(k===0)continue;const q=T[si^1].oy[k];if(q.bek>tik)continue;if(mesafe(q.x,q.y,p.x,p.y)<110&&Math.abs(q.y-gyy)<Math.abs(p.y-gyy)+20){ond=k;break}}}
       if(ond>=0&&p.surT>tik){if(!p.cal){p.cal=1;mucadele(si,j,si^1,ond,1);if(B.sah!==si||durum)continue}}
       else if(ond>=0){}
       else if(p.surT<=tik&&tik<karar){const ty=si===0?Math.max(200,p.y-300):Math.min(L-200,p.y+300),tx=p.x+dv((W/2-p.x)*15,100);yuru(p,tx,ty,dv(vmax(p)*55,100))}
-      if(p.surT>tik&&ond<0){yuru(p,p.hx,p.hy,dv(vmax(p)*85,100));p.en=clamp(p.en-dv(K.enerji[TACS.indexOf(tac[si])]*(130-p.a[4]),K.yorul),0,100000)}
+      if(p.surT>tik&&ond<0){yuru(p,p.hx,p.hy,dv(vmax(p)*85,100));p.en=clamp(p.en-dv(K.enerji[TACS.indexOf(tac[si])]*(130-p.a[4])*(V22&&dkNow()>=31?K.yorSon:100),K.yorul*100),0,100000)}
       else if(tik>=karar){karar=tik+7+(R()%6)+(TK[tac[si]].hiz<0?2:TK[tac[si]].hiz>0?-1:0);const s=kararVer(si,j);if(s&&s!==-1)uygula(si,j,s);if(durum)continue}
       if(B.sah===si){B.x=p.x;B.y=p.y+(si===0?-40:40);
         for(const k of pr[si^1]){const q=T[si^1].oy[k];if(q.bek>tik)continue;if(mesafe(q.x,q.y,p.x,p.y)<K.mudahale&&r1000()<K.dene){mucadele(si,j,si^1,k);break}}}
@@ -297,7 +307,9 @@ function createMatch(opt){
   for(let si=0;si<2;si++)for(let j=0;j<7;j++){const Ls=enS[si][j];for(let d=1;d<=DK;d++)if(Ls[d]===undefined)Ls[d]=Ls[d-1]===undefined?100:Ls[d-1]}
   const top=st.top[0]+st.top[1]||1;
   const istat={gol:st.gol[0]+st.gol[1],sut:st.sut[0]+st.sut[1],isb:st.isb[0]+st.isb[1],faul:st.faul[0]+st.faul[1],sari:st.sari[0]+st.sari[1],kirmizi:st.kirmizi[0]+st.kirmizi[1],kor:st.kor[0]+st.kor[1],tac:st.tac[0]+st.tac[1],pen:st.pen[0]+st.pen[1],pas:st.pas[0]+st.pas[1],pasOk:st.pasOk[0]+st.pasOk[1],xg:st.xg[0]+st.xg[1],sakat:st.sakat[0]+st.sakat[1],ga:st.gol[0],gb:st.gol[1],dk:dkGol,pos:dv(st.top[0]*100,top)};
-  const played={ev,frames:null,hash:(hsh>>>0),istat,v:MV,en:{a:enS[0],b:enS[1],g:{a:enG[0],b:enG[1]}}};
+  // motor 22: uzatma dakikaları (yalnız ekran: son dakikalar 45+ / 90+ gösterilir). Devrede gol, değişiklik, kart ve sakatlık sayısından.
+  let uz;if(V22){const n=[0,0];for(const e of ev){const h=(e.dk|0)<=20?0:1;if(e.goal||e.fx==="deg"||e.fx==="sari"||e.fx==="kirmizi"||e.fx==="yor"&&e.sak)n[h]++}uz=[clamp(1+dv(n[0],4),1,2),clamp(1+dv(n[1],3),1,3)]}
+  const played={ev,frames:null,hash:(hsh>>>0),istat,v:V,uz,en:{a:enS[0],b:enS[1],g:{a:enG[0],b:enG[1]}}};
   return {play(){return played},events(){return ev},hash(){return hsh>>>0},istat(){return istat}};
 }
 // kayıtlı kadrodan (sunucudaki ka/kb) motor takımı. Uygulama ve sunucudaki skor hesabı (Edge Function ult-skor) aynı fonksiyonu kullanır.
@@ -317,10 +329,10 @@ function penSeri(tohum,ka,kb){const R=rng(String(tohum)+"pen");// maçla aynı t
   while(A===B&&K.length<20){const x=at(pa),y=at(pb);if(x)A++;if(y)B++;K.push([x,y])}if(A===B)A++;return{a:A,b:B,K}}
 // sunucudaki senkron maçın skoru: kayıtlı kadrolar (ka, kb), girdi günlüğü (gi), tohum tuzu. D: ult_cm_durum cevabı; tid: takım numarası
 function skorHesap(D,tid){const gi=Array.isArray(D.gi)?D.gi:[],f=s=>gi.filter(x=>x&&x.s===s).map(x=>{const y=Object.assign({},x);delete y.s;y.side=s;return y});
-  const A=snapTakim(D.ka),B=snapTakim(D.kb);A.in=f("a");B.in=f("b");const kind=D.kind,k=D.k;
-  const seed=(kind==="sk"?String(tid)+k:String(tid)+kind+k)+(D.tuz?String(D.tuz):"");const m=createMatch({a:A,b:B,seed,lite:1}).play();
+  const A=snapTakim(D.ka),B=snapTakim(D.kb);A.in=f("a");B.in=f("b");if((D.mv|0)>=21){if(D.ja)A.in.unshift({tip:"insan",side:"a",dk:0});if(D.jb)B.in.unshift({tip:"insan",side:"b",dk:0})}const kind=D.kind,k=D.k;
+  const seed=(kind==="sk"?String(tid)+k:String(tid)+kind+k)+(D.tuz?String(D.tuz):"");const v=Math.min(MV,(D.mv|0)||MV),m=createMatch({a:A,b:B,seed,lite:1,v}).play();
   let ga=0,gb=0;for(const e of m.ev)if(!e.fx&&e.goal){if(e.us)ga++;else gb++}
-  const o={ga,gb,hash:m.hash,v:MV};
+  const o={ga,gb,hash:m.hash,v};
   if(kind==="kp"||kind==="sk"){if(ga===gb){const pn=penSeri(String(tid)+k,D.ka,D.kb);o.pa=pn.a;o.pb=pn.b;o.w=pn.a>pn.b?D.a:D.b}else o.w=ga>gb?D.a:D.b}
   return o}
 root.Motor20={createMatch,MV,isqrt,YEN,TK,K,snapTakim,penSeri,skorHesap};
