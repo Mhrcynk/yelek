@@ -8036,7 +8036,8 @@ function ultRkVer(){return ultBuild().C.length+"|"+ultKural()[0]+"|"+(ULT_SRV.at
 function ultRkGuc(id){const v=ultRkVer();if(!ULT.rkG||ULT.rkG.v!==v)ULT.rkG={v,m:{}};const m=ULT.rkG.m;if(id in m)return m[id];ultRkIsit();return null}
 function ultRkIsit(){if(ULT.rkI)return;const me=myPid(),B=ultBuild(),v=ultRkVer();if(!ULT.rkG||ULT.rkG.v!==v)ULT.rkG={v,m:{}};
   const Q=S.players.filter(p=>!p.guest&&p.id!==me&&ultUye(p.id)&&!(p.id in ULT.rkG.m)).map(p=>p.id);if(!Q.length)return;ULT.rkI=1;
-  const adim=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<12){const id=Q.shift();try{ULT.rkG.m[id]=ultLine(ULT_SRV.ok?ultRakipKadro(id):ultAuto(id)).str}catch(_){ULT.rkG.m[id]=0}}
+  // canlı maç sürerken bekler (maç sahası takılmasın); her turda tek kadro kurulur
+  const adim=()=>{if(ULT.run&&!ULT.run.done)return setTimeout(adim,1500);const t0=performance.now();while(Q.length&&performance.now()-t0<4){const id=Q.shift();try{ULT.rkG.m[id]=ultLine(ULT_SRV.ok?ultRakipKadro(id):ultAuto(id)).str}catch(_){ULT.rkG.m[id]=0}}
     if(Q.length)return setTimeout(adim,0);ULT.rkI=0;if(S.pg&&S.pg.type==="ult"&&(!S.sheet&&ultAna()==="rekabet"||S.sheet&&S.sheet.type==="ult"&&S.sheet.v==="kesif"&&!S.sheet.p))render(true)};setTimeout(adim,0)}
 function ultChTab(err,my,kim){setTimeout(ultHiGit,120);const st=ultSt(),me=myPid(),B=ultBuild(),day=ultDay(),wk=isoWeek(new Date());ultChIade();
   const td=ultChBugun(),tdx=new Set(Object.values(ULT_SRV.dv||{}).filter(d=>String(d.k).startsWith("ch|"+day+"|")&&!ultDvOlu(d)).map(d=>d.a===me?d.b:d.a));
