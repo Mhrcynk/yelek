@@ -106,11 +106,10 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 
 ## Önemli anlar (yalnız ekran)
 
-- Motor 20 maç ekranında (canlı, tek taraflı ve izleme) önemsiz olaylar yarı saydam, bulanık bir katmanın (`#ulKat`) altında kısa yazıyla geçer; önemli anda katman kalkar, altta etiket ve ilerleme çizgisi (`#ulAnE`) çıkar, an yarı hızda (`r.yv=2`) oynar.
+- Motor 20 maç ekranında (canlı, tek taraflı ve izleme) önemsiz olaylar yarı saydam, bulanık bir katmanın (`#ulKat`) altında kısa yazıyla geçer; önemli anda katman kalkar, saha çerçevesi parlar (`#ulCer`, köşede 0,5×), anın yazısı sahanın hemen altında (`#ulAnE`, "Tehlikeli atak · oyuncu"; yeri hep ayrılı) çıkar, an yarı hızda (`r.yv=2`) oynar. Sahanın üstünde şerit ya da etiket yok (aksiyonu kapatmasın).
 - Önemli an: `ult20Onem` (gol, penaltı, direk, çizgiden dönen, isabetli ya da çok net şut, serbest vuruş, korner şutu, kırmızı kart; penaltıya ya da serbest vuruşa giden faul anın başıdır). Maç başına ~11-12 an. Hamle gelince yeniden seçilir.
 - Sahneler: serbest vuruşta top faulün yerinde, kullanan başında, üç kişilik duvar; penaltıda top noktada, diğerleri ceza sahası dışında; kırmızı kartta saha kararır ve maçtaki tarafa tek dokunuşla taktik önerisi (`ult20Kr`, normal hamle hakkından düşer); golde "GOL!" yazısından sonra yavaş tekrar (süre yetmezse atlanır). Duvar ve dizilim yalnız görüntüdür, sonucu etkilemez.
-- Saat: maç yine 2 dakika. Önemsiz olaylar zaman harcamaz; önemli an bir sonraki önemli anın sunucudaki saatine en fazla `ULT_AN_GEC` (2 sn) geride kalacak şekilde sığdırılır. Ekran bu sınırın gerisindeyse an yavaşlatılmaz. Ölçü: önemli an başındaki gecikme.
-- Maç sonu "Maçın anları" listesi (`ult20Anlar`): her an tek başına ya da hepsi art arda izlenir (`ult20AnIzle`, ayrı kopya üzerinde; kayıt ve sonuç ekranı değişmez).
+- Saat: maç yine 2 dakika. Önemsiz olaylar zaman harcamaz; önemli an bir sonraki önemli anın sunucudaki saatine en fazla `ULT_AN_GEC` (1,5 sn) geride kalacak şekilde sığdırılır. Ekran bu sınırın gerisindeyse an yavaşlatılmaz. Ölçü: önemli an başındaki gecikme.
 - Motor, sunucu, `ult-skor` ve kayıtlar değişmez; eski maçlar aynı sonuçla oynar.
 
 ## Gol bildirimi
