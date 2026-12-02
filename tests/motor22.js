@@ -1,7 +1,7 @@
 // Motor 22 kuralları: son 10 dakikada yorgunluk artar; 38. dakikadan sonra 1 farkla geride olan takımın kalecisi öne çıkar (boş kale);
 // uzatma dakikaları (yalnız ekran); kontra / karşı karşıya / boş kale etiketleri (hesaba girmez).
 // Eski kayıtlar (motor 20–21) aynen oynar: sabit özetler motor 21 dosyasından alındı.
-const M=require("../motor20.js");let hata=0,n=0;const ok=(v,m)=>{n++;console.log((v?"tamam  ":"HATA   ")+m);if(!v)hata++};
+const M0=require("../motor20.js"),M={...M0,createMatch:o=>M0.createMatch(o&&o.v==null?{...o,v:22}:o)};/* motor 22 kuralları motor 22 ile denetlenir */let hata=0,n=0;const ok=(v,m)=>{n++;console.log((v?"tamam  ":"HATA   ")+m);if(!v)hata++};
 const R=["KL","DF","DF","OS","OS","FV","FV"],TAC=["dengeli","hucum","savunma","kontra","pres"];
 const T=(s,tac)=>({str:700+s*7%60,tac,form:"2-2-2",oy:R.map((r,i)=>({pid:"p"+i,r:68+(s+i*3)%14,rol:r,rl:[r],k:1})),yd:[{pid:"y1",r:72,rol:"OS",rl:["OS"],a:[70,70,70,70,70,70]}]});
 const T74=o=>({str:(o&&o.str||74)*10,tac:(o&&o.tac)||"dengeli",form:"2-2-2",oy:R.map((r,i)=>({pid:"p"+i,r:(o&&o.r)||74,rol:r,rl:[r],k:1})),yd:[]});
@@ -14,7 +14,7 @@ ok(f20===0,`motor 20 kayıtları aynı özetle oynar (farklı ${f20}/12)`);
 let eskiEk=0;for(let s=0;s<30;s++){const m=M.createMatch({a:T74(),b:T74({tac:TAC[s%5]}),seed:"e"+s,lite:1,v:21}).play();if(m.uz||m.ev.some(e=>e.fx==="kln"||e.ko||e.kk||e.bos))eskiEk++}
 ok(eskiEk===0,`motor 21 maçında yeni alanlar yok (uzatma, kaleci, etiket: ${eskiEk}/30)`);
 // 4-5: sürüm
-ok(M.MV===22,"motor sürümü 22");
+ok(M.MV>=22,"motor sürümü 22 ya da yeni ("+M.MV+")");
 {const D={kind:"lig",k:"x",a:"a",b:"b",ka:{c:R.map((r,i)=>({pid:"p"+i,r:70}))},kb:{c:R.map((r,i)=>({pid:"q"+i,r:72}))},gi:[]};let fark=0,ayni=0;
   for(let i=0;i<20;i++){const d={...D,k:"x"+i},a=M.skorHesap({...d,mv:21},1),b=M.skorHesap({...d,mv:22},1);if(a.hash!==b.hash)fark++;if(a.v===21&&b.v===22)ayni++}
   ok(fark>0&&ayni===20,`sunucu skor hesabı kaydın sürümüyle oynar (21 ≠ 22: ${fark}/20, sürüm doğru ${ayni}/20)`)}

@@ -18,9 +18,9 @@ module.exports=async({pg,E,W})=>{
  await W("!!(ULT.run&&ULT.run.done)",200000);await W("FS.evs.length>0",20000);await pg.waitForTimeout(800);
  const A=JSON.parse(await E(`(()=>{const e=FS.evs[0],p=e.p,LA=ultFromSnap(p.ka),LB=ultFromSnap(p.kb);LA.m20in=p.m20.a;LB.m20in=p.m20.b;const R=ultResult(ultPlan(LA,LB,ultCmSeed("hz",e.k,p.tuz),ultMvOku(p)));const r=ULT.run;
    const SV=Motor20.skorHesap({kind:"hz",k:e.k,a:FS.row.a,b:FS.row.b,ka:FS.row.ka,kb:FS.row.kb,gi:FS.row.gi,tuz:FS.row.tuz,mv:FS.row.mv,ja:!!FS.row.ja,jb:!!FS.row.jb},TID);
-   return JSON.stringify({kind:e.kind,v:ultMvOku(p),ins:(p.m20.a[0]||{}).tip,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],sunucu:[SV.ga,SV.gb],ekran:r.flip?[r.sk.b,r.sk.a]:[r.sk.a,r.sk.b],hzG:(ultSt().hzG||[]).includes(e.k),ch:ultSt().ch.length,odul:!!r.odul,rovans:!!document.querySelector('[data-act=ultHzSec]')})})()`));
+   return JSON.stringify({kind:e.kind,v:ultMvOku(p),mv:ULT_MV,ins:(p.m20.a[0]||{}).tip,kayit:[p.ga,p.gb],bagimsiz:[R.ga,R.gb],sunucu:[SV.ga,SV.gb],ekran:r.flip?[r.sk.b,r.sk.a]:[r.sk.a,r.sk.b],hzG:(ultSt().hzG||[]).includes(e.k),ch:ultSt().ch.length,odul:!!r.odul,rovans:!!document.querySelector('[data-act=ultHzSec]')})})()`));
  ok("A: kayıt hazırlık türünde",A.kind==="hz");
- ok("A: kayıtta motor sürümü 22",A.v===22,"v "+A.v);
+ ok("A: kayıtta motor sürümü uygulamanınki",A.v===A.mv,"v "+A.v);
  ok("A: kayıtta maça giren taraf (motor 21+ kuralı)",A.ins==="insan");
  ok("A: kayıt = sunucu = bağımsız tekrar",JSON.stringify(A.kayit)===JSON.stringify(A.sunucu)&&JSON.stringify(A.kayit)===JSON.stringify(A.bagimsiz),JSON.stringify([A.kayit,A.sunucu,A.bagimsiz]));
  ok("A: ekran = kayıt",JSON.stringify(A.ekran)===JSON.stringify(A.kayit),JSON.stringify(A.ekran));

@@ -115,6 +115,13 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 - Bitirici kartı (motor 22): fazladan şut isteği yok; isabetli şutta kalecinin kurtarışı `K.bitir` (220) kadar düşer. Etki: +0,21–0,25 gol farkı (motor 21'de −0,14 idi).
 - Kırmızı kart (motor 22): eksik kalan takımın her oyuncusunun hücum nitelikleri (şut, pas) eksik kişi başına `K.krAtak` (90) düşer (`eksik()`, yeni giren oyuncuya da geçer). Aynı maçlar motor 21 ile: kırmızıdan sonra attığı gol 172 → 142 (210 maç); yediği 10 dakikada 0,79 → 1,45.
 - Özellik denetimi (2 Aralık, gol farkına etkisi): +4 güç +2,7; kimya +3 +1,74; uyum +0,96; duvar +0,70; kaptan +0,57; duran top +0,54; kontracı +0,21; mevkisinde olmayan 1 oyuncu −0,55. Sakatlık: atılan 0,78 → 0,69, yenen 0,79 → 0,98. Yorgunluk: isabet ilk 10 dk %40, son 10 dk %36.
+## Motor 23 (3 Aralık)
+
+- Maç içi sakatlık seyrek: motor 22'de maç başına ~1,26 (kendi takımında maçların yarısında), motor 23'te ~0,26 (kendi takımında ~%12). `K.sakat` (28 / 100.000, her 50 adımda takım başına). Yalnız `v>=23`; motor 20–22 kayıtları aynen oynar (`tests/motor23.js` sabit özetlerle denetler).
+- Taktik ve oyuncu değişikliği ayrı hak (uygulama ve sunucu `ult_cm_girdi`; motor zaten ayrı sayıyordu: 3 taktik `ham`, değişiklik `degis`/yedek): 3 taktik, değişiklik yedek sayısı kadar (en çok 3). Sakatlık önerisi yalnız değişiklik hakkından, kırmızı kart önerisi yalnız taktik hakkından düşer.
+- Panel açılınca çıkacak ve girecek oyuncu seçili gelmez; değişiklik ikisine de dokununca uygulanır.
+- Yakınlaşma: faulle başlayan anda (serbest vuruş, penaltı) olayın tarafı faulü yapandır; ekran faule uğrayan takımın hücum ettiği kaleye ve topun yerine (`ps[28]`) yaklaşır. Önceden ters kaleye yaklaşıyordu.
+
 - Sunucu: `ult-skor` motoru yeniden yüklenmeden (ve `tools/skor-surum.sh` ile sabitlenmeden) motor 22 yayına alınmaz; sunucu 22 kaydını eski motorla hesaplarsa skor tutmaz.
 
 ## Motor 20 maç ekranı (2 Aralık)
