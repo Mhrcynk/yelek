@@ -36,7 +36,7 @@ const P = {
   plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6L6 18", arrow: "M5 12h14M13 6l6 6-6 6",
   back: "M15 5l-7 7 7 7", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", check: "M5 12l5 5L20 7",
   dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
-  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", fwd: "M9 5l7 7-7 7", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6"
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", fwd: "M9 5l7 7-7 7", pen: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6"
 };
 const bgHeart = `<svg class="bgHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
 
@@ -163,6 +163,13 @@ function supaApi() {
       return ok(await sb.from("ikimiz_memories").insert({ couple_id: S.couple.id, path }).select().single());
     },
     async delPhoto(m) { await sb.storage.from("ikimiz").remove([m.path]); ok(await sb.from("ikimiz_memories").delete().eq("id", m.id)); },
+    async updMem(id, p) { ok(await sb.from("ikimiz_memories").update(p).eq("id", id)); },
+    live(cb) {
+      const ch = sb.channel("ikimiz-" + S.couple.id);
+      for (const t of ["ikimiz_msgs", "ikimiz_answers", "ikimiz_todo", "ikimiz_memories", "ikimiz_members", "ikimiz_couples"])
+        ch.on("postgres_changes", { event: "*", schema: "public", table: t }, cb);
+      ch.subscribe(); return ch;
+    },
     async pushKey() { return ok(await sb.rpc("ikimiz_push_key")); },
     async pushSub(j, on) { ok(await sb.rpc("ikimiz_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: on })); },
     async prefs() { return ok(await sb.rpc("ikimiz_push_prefs")) || []; },
@@ -236,6 +243,7 @@ function demoApi() {
     async answer(body) { db.ans = db.ans.filter(a => a.user_id !== me); db.ans.push({ user_id: me, body, qdate: dkey(new Date()) }); },
     async addPhoto(blob) { const path = "demo/" + uid4(); db.urls[path] = URL.createObjectURL(blob); const r = { id: uid4(), path, created_at: new Date().toISOString() }; db.mem.unshift(r); return r; },
     async delPhoto(m) { db.mem = db.mem.filter(x => x.id !== m.id); },
+    async updMem(id, p) { Object.assign(find(db.mem, id), p); }, live() {},
     async urls(paths) { return Object.fromEntries(paths.map(p => [p, db.urls[p]])); },
     async pushKey() { return null; }, async pushSub() {}, async prefs() { return db.off || []; }, async prefsSet(off) { db.off = off; }
   };
@@ -571,7 +579,7 @@ function vBirlikte() {
     <div class="hdr"><h3 style="font-size:17px">Anılar</h3><span class="sub">${S.mem.length ? S.mem.length + " fotoğraf" : ""}</span></div>
     <div class="photos">
       <label class="photo add" aria-label="Fotoğraf ekle">${ic(P.plus)}<input type="file" accept="image/*" data-a="photoAdd" class="sr" multiple></label>
-      ${S.mem.map(m => `<button class="photo" data-a="photoView" data-id="${m.id}" aria-label="Fotoğrafı aç">${S.urls[m.path] ? `<img src="${esc(S.urls[m.path])}" alt="" loading="lazy">` : ""}</button>`).join("")}
+      ${S.mem.map(m => `<button class="photo" data-a="photoView" data-id="${m.id}" aria-label="${esc(m.caption || "Fotoğrafı aç")}">${S.urls[m.path] ? `<img src="${esc(S.urls[m.path])}" alt="" loading="lazy">` : ""}</button>`).join("")}
     </div>
   </main>${tabs("ikimiz")}`;
 }
@@ -636,9 +644,24 @@ async function loadAll() {
   if (!S.user) return;
   const d = await API.load(S.user.id);
   Object.assign(S, { members: d.members, me: d.me });
-  if (d.me) Object.assign(S, { couple: d.couple, notes: d.notes, glog: d.glog, days: d.days, msgs: d.msgs, todo: d.todo, mem: d.mem, q: d.q });
+  if (d.me) Object.assign(S, { couple: d.couple, notes: d.notes, glog: d.glog, days: d.days, msgs: d.msgs, todo: d.todo, mem: sortMem(d.mem), q: d.q });
+  if (d.me && d.couple && !S.live) { try { S.live = API.live(liveRefresh); } catch (_) {} }
   const need = S.mem.map(m => m.path).filter(p => !S.urls[p]);
   if (need.length) API.urls(need).then(u => { Object.assign(S.urls, u); if (route() === "birlikte") render(); }).catch(() => {});
+}
+const memWhen = m => m.taken_on || m.created_at.slice(0, 10);
+const sortMem = a => [...a].sort((x, y) => memWhen(y).localeCompare(memWhen(x)) || y.created_at.localeCompare(x.created_at));
+/* canlı güncelleme: eşin bir şey eklediğinde ekran kendiliğinden yenilenir; yazı yazarken ya da alt sayfa açıkken bekler */
+let liveT, livePending = false;
+function liveRefresh() {
+  clearTimeout(liveT);
+  liveT = setTimeout(async () => {
+    const a = document.activeElement;
+    if (document.querySelector(".sheetBg,.viewer") || (a && /INPUT|TEXTAREA/.test(a.tagName) && a.value)) { livePending = true; return; }
+    livePending = false;
+    const y = window.scrollY;
+    try { await loadAll(); lastLoad = Date.now(); render(); window.scrollTo(0, y); } catch (_) {}
+  }, 600);
 }
 async function boot() {
   try { S.user = await API.user(); if (S.user) await loadAll(); }
@@ -685,8 +708,9 @@ function sheet(html, onReady, focus = true) {
   document.body.appendChild(bg); onReady && onReady(bg);
   const f = focus && bg.querySelector("input:not([type=checkbox]),textarea"); if (f) setTimeout(() => f.focus(), 60);
 }
-const closeSheet = () => { document.querySelectorAll(".sheetBg,.viewer").forEach(x => x.remove()); };
+const closeSheet = () => { document.querySelectorAll(".sheetBg,.viewer").forEach(x => x.remove()); if (livePending) liveRefresh(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+document.addEventListener("focusout", () => { if (livePending) setTimeout(liveRefresh, 50); });
 
 /* ---------------- olaylar ---------------- */
 const byId = (a, id) => a.find(x => x.id === id);
@@ -730,13 +754,29 @@ const A = {
     const n = byId(S.notes, el.dataset.id);
     sheet(`<p class="tag ${KIND_CLS[n.kind]}">${KIND[n.kind]} · ${when(n.created_at)}</p><p class="body" style="font-size:17px">${esc(n.body)}</p>
       <button class="btn" data-a="noteToggle" data-id="${n.id}">${n.done ? "Yapılmadı olarak işaretle" : "Yapıldı olarak işaretle"}</button>
+      <button class="btn ghost" data-a="noteEdit" data-id="${n.id}">${ic(P.pen)} Düzenle</button>
       <button class="btn ghost" data-a="noteRemind" data-id="${n.id}">${ic(P.cal)} ${n.remind_at && new Date(n.remind_at) > new Date() ? "Hatırlatmayı değiştir" : "Hatırlatma kur"}</button>
       ${n.remind_at && !n.done ? `<button class="link" data-a="noteNoRem" data-id="${n.id}" style="align-self:center">Hatırlatmayı kaldır</button>` : ""}
-      <button class="link" data-a="noteDel" data-id="${n.id}" style="align-self:center">Notu sil</button>`);
+      <button class="link" data-a="noteDel" data-id="${n.id}" style="align-self:center">Notu sil</button>`, null, false);
   },
   noteToggle: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { done: !n.done }); n.done = !n.done; }); },
   noteNoRem: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { remind_at: null }); n.remind_at = null; }); },
-  noteDel: el => { closeSheet(); run(async () => { await API.delNote(el.dataset.id); S.notes = S.notes.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
+  noteDel: el => { if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Emin misin? Dokun, silinsin"; return; }
+    closeSheet(); run(async () => { await API.delNote(el.dataset.id); S.notes = S.notes.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
+  noteEdit: el => { const n = byId(S.notes, el.dataset.id);
+    sheet(`<h2 style="font-size:22px">Notu düzenle</h2>
+      <div class="field"><label class="lbl" for="ne">Söylediği</label><textarea id="ne" class="inp" rows="3" maxlength="1000">${esc(n.body)}</textarea></div>
+      <div class="field"><p class="lbl">Bu ne?</p><div class="pills">${Object.entries(KIND).map(([k, l]) =>
+        `<button class="pill ${n.kind === k ? "on" : ""}" data-a="neKind" data-v="${k}">${l}</button>`).join("")}</div></div>
+      <label class="check"><input type="checkbox" id="neIdeas" ${n.use_for_ideas ? "checked" : ""}><span style="font-weight:600">Jest ve hediye fikirlerinde kullan</span></label>
+      <button class="btn" data-a="noteEditSave" data-id="${n.id}">Kaydet</button>`); },
+  neKind: el => el.closest(".sheet").querySelectorAll("[data-a=neKind]").forEach(b => b.classList.toggle("on", b === el)),
+  noteEditSave: el => {
+    const n = byId(S.notes, el.dataset.id), sh = el.closest(".sheet");
+    const body = sh.querySelector("#ne").value.trim(), kind = sh.querySelector("[data-a=neKind].on")?.dataset.v || n.kind, use_for_ideas = sh.querySelector("#neIdeas").checked;
+    if (!body) { toast("Not boş olamaz."); return; }
+    closeSheet(); run(async () => { await API.updNote(n.id, { body, kind, use_for_ideas }); Object.assign(n, { body, kind, use_for_ideas }); }, "Güncellendi.");
+  },
 
   dayNew: () => { S.ui.dd = null; daySheet(null); },
   dayMenu: el => { S.ui.dd = null; daySheet(byId(S.days, el.dataset.id)); },
@@ -811,11 +851,24 @@ const A = {
   todoDel: el => { closeSheet(); run(async () => { await API.delTodo(el.dataset.id); S.todo = S.todo.filter(x => x.id !== el.dataset.id); }); },
 
   photoView: el => { const m = byId(S.mem, el.dataset.id); closeSheet();
-    const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog");
-    v.innerHTML = `<img src="${esc(S.urls[m.path] || "")}" alt="Anı fotoğrafı"><p style="color:#FFE3EC;font-size:13px">${esc(fDay.format(new Date(m.created_at)))}</p>
-      <div style="display:flex;gap:10px"><button class="btn sm ghost" data-a="close">Kapat</button><button class="btn sm" data-a="photoDel" data-id="${m.id}">Sil</button></div>`;
-    v.addEventListener("click", e => { if (e.target === v) v.remove(); }); document.body.appendChild(v); },
-  photoDel: el => { const m = byId(S.mem, el.dataset.id); closeSheet(); run(async () => { await API.delPhoto(m); S.mem = S.mem.filter(x => x.id !== m.id); }, "Silindi."); },
+    const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Anı");
+    v.innerHTML = `<img src="${esc(S.urls[m.path] || "")}" alt="${esc(m.caption || "Anı fotoğrafı")}">
+      ${m.caption ? `<p style="color:#fff;font:600 18px/1.35 var(--serif);text-align:center;max-width:420px">${esc(m.caption)}</p>` : ""}
+      <p style="color:#FFC2D4;font-size:13px;font-weight:600">${esc(fLongY.format(parseD(memWhen(m))))}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn sm ghost" data-a="close">Kapat</button>
+        <button class="btn sm ghost" data-a="photoEdit" data-id="${m.id}">${ic(P.pen)} ${m.caption ? "Düzenle" : "Açıklama ekle"}</button>
+        <button class="btn sm" data-a="photoDel" data-id="${m.id}">Sil</button></div>`;
+    v.addEventListener("click", e => { if (e.target === v) { v.remove(); if (livePending) liveRefresh(); } }); document.body.appendChild(v); },
+  photoDel: el => { if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Emin misin?"; return; }
+    const m = byId(S.mem, el.dataset.id); closeSheet(); run(async () => { await API.delPhoto(m); S.mem = S.mem.filter(x => x.id !== m.id); }, "Silindi."); },
+  photoEdit: el => { const m = byId(S.mem, el.dataset.id); S.ui.md = { id: m.id, caption: m.caption || "", taken_on: m.taken_on || memWhen(m), fresh: false }; memSheet(); },
+  mdDate: () => { const md = S.ui.md; md.caption = document.getElementById("mc").value;
+    openPicker({ title: "Ne zaman çekildi?", value: parseD(md.taken_on), years: true, max: today0(),
+      onPick: x => { md.taken_on = dkey(x); memSheet(); }, onCancel: () => memSheet() }); },
+  mdSave: () => { const md = S.ui.md, m = byId(S.mem, md.id); md.caption = document.getElementById("mc").value.trim();
+    const p = { caption: md.caption || null, taken_on: md.taken_on }; closeSheet(); S.ui.md = null;
+    run(async () => { await API.updMem(m.id, p); Object.assign(m, p); S.mem = sortMem(S.mem); }, "Kaydedildi."); },
   close: () => closeSheet(),
   pushOn: () => pushOn(),
   pushOff: () => { closeSheet(); pushOff(); },
@@ -888,6 +941,18 @@ function daySheet(d) {
     ${dr.id ? `<button class="link" data-a="dayDel" data-id="${dr.id}" style="align-self:center">Bu günü sil</button>` : ""}`, null, !dr.title);
 }
 
+function memSheet() {
+  const md = S.ui.md, m = byId(S.mem, md.id);
+  sheet(`<div style="display:flex;gap:14px;align-items:center">
+      ${S.urls[m.path] ? `<img src="${esc(S.urls[m.path])}" alt="" style="width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none">` : ""}
+      <h2 style="font-size:22px">${md.fresh ? "Bu anıya bir cümle yaz" : "Anıyı düzenle"}</h2></div>
+    <div class="field"><label class="lbl" for="mc">Açıklama</label><input id="mc" class="inp" maxlength="120" value="${esc(md.caption)}" placeholder="Örneğin: Kapadokya'da ilk sabah"></div>
+    <div class="field"><p class="lbl">Tarihi</p>
+      <button class="inp dateBtn" data-a="mdDate"><span>${esc(fLongY.format(parseD(md.taken_on)))}</span>${ic(P.cal)}</button></div>
+    <button class="btn" data-a="mdSave">Kaydet</button>
+    ${md.fresh ? `<button class="link" data-a="close" style="align-self:center">Şimdilik geç</button>` : ""}`, null, !md.fresh ? false : true);
+}
+
 /* ---------------- tarih ve saat seçici (uygulama renklerinde) ---------------- */
 const PK = {};
 function openPicker(o) {
@@ -951,11 +1016,14 @@ document.addEventListener("change", e => {
     const files = [...el.files]; el.value = "";
     toast(files.length > 1 ? `${files.length} fotoğraf yükleniyor…` : "Fotoğraf yükleniyor…");
     run(async () => {
+      let last = null;
       for (const f of files) {
         const blob = await shrink(f), m = await API.addPhoto(blob);
-        S.mem.unshift(m); Object.assign(S.urls, await API.urls([m.path]));
+        S.mem.unshift(m); Object.assign(S.urls, await API.urls([m.path])); last = m;
       }
-    }, "Anılara eklendi.");
+      S.mem = sortMem(S.mem);
+      if (files.length === 1 && last) setTimeout(() => { S.ui.md = { id: last.id, caption: "", taken_on: dkey(new Date()), fresh: true }; memSheet(); }, 50);
+    }, files.length > 1 ? "Anılara eklendi." : "");
   }
 });
 document.addEventListener("keydown", e => {
