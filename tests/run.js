@@ -4,7 +4,7 @@ const {spawnSync}=require("child_process");const fs=require("fs"),path=require("
 const root=path.join(__dirname,"..");
 const run=(cmd,args,env)=>{const r=spawnSync(cmd,args,{cwd:root,stdio:"inherit",env:{...process.env,...env}});
   if(r.status){console.log("Durdu:",cmd,args.join(" "),"çıkış",r.status);process.exit(r.status||1)}};
-for(const f of ["smoke.js","clicks.js","paylasim.js","oylama.js","acilis.js","motor.js","motor20.js","motor21.js","motor22.js","okunur.js","denge.js","zipla.js"])run("node",["tests/"+f]);
+for(const f of ["smoke.js","clicks.js","paylasim.js","oylama.js","acilis.js","motor.js","motor20.js","motor21.js","motor22.js","motor-esit.js","okunur.js","denge.js","zipla.js"])run("node",["tests/"+f]);
 const den=path.join("/tmp","yelek-deneme"),out=path.join("/tmp","yelek-cikti");
 fs.mkdirSync(den,{recursive:true});fs.mkdirSync(out,{recursive:true});
 run("node",["tools/deneme.js",den]);
