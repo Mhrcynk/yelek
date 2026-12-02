@@ -5468,6 +5468,8 @@ function ultCanliKapat(){document.getElementById("ulKarar")?.remove();try{ultUgu
 // Kararlar sunucuda saklanır; ikisi de onaylayınca ya da süre dolunca birlikte açılır. Gelmeyen tarafın takımı Maç Planıyla oynar.
 const ULT_CM_SON=42e4;// başlama vuruşundan 7 dakika sonra maç bitmiş sayılır (karar süreleri dahil en uzun maç)
 const ULT_CM={on:new Set(),mc:new Set(),cg:[],oda:null,red:{},cgr:null,birak:{}};
+// davetle oynanan canlı maçlar: Meydan okuma (ch) ve hazırlık (hz) aynı çağrı düzenini kullanır
+const ultDvCm=kind=>kind==="ch"||kind==="hz",ultDvT=k=>String(k).startsWith("hz|")?"hz":"ch",ultDvAd=k=>ultDvT(k)==="hz"?"Hazırlık Maçı":ultChAyak(k)>1?ultAyakAd(ultChAyak(k)):"Meydan Okuma",ultDvSaat=k=>ultDvT(k)==="hz"?"24":"6";
 // rakip çevrim içi ama şu an maç oynuyor ya da maç odasındaysa canlı çağrı gitmez
 const ultMesgulYazi=e=>e==="mesgul_ben"?"Önce süren canlı maçını bitir":"Rakibin şu an başka bir canlı maçta · bitince oynayabilirsin";
 const ultMusait=id=>ULT_CM.on.has(id)&&!ULT_CM.mc.has(id);
@@ -5529,7 +5531,7 @@ function ultCmT0(kind,k){const c=ULT_SRV.cfg;if(!c||!k)return null;const p=Strin
 // iki taraf: [ev sahibi, deplasman]
 function ultCmTaraf(kind,k){const p=String(k).split("|");if(kind==="sk"){const s=ultSk();return s&&s.k===k?[s.a,s.b]:[]}if(kind==="lig")return +p[1]%2?[p[3],p[2]]:[p[2],p[3]];
   if(kind==="kp"){const K=ULT_SRV.kupa;if(!K)return[];const c=ultKpCift(K,+p[2],+p[3]);return c.ok&&c.a&&c.b?[c.a,c.b]:[]}
-  if(kind==="ch"){const d=(ULT_SRV.dv||{})[k];return d?[d.a,d.b]:[p[2],p[3]]}return[]}
+  if(ultDvCm(kind)){const d=(ULT_SRV.dv||{})[k];return d?[d.a,d.b]:kind==="hz"?[p[1],p[2]]:[p[2],p[3]]}return[]}
 // kendi kadrom: kimya hakkı maç başına bir kez kullanılır; kadro kurala uymuyorsa otomatik kadro yazılır
 function ultCmSnapBen(k,sade){const st=ultSt(),me=myPid(),L=ultOk(ultMy())?ultAuto(me):ultMy();if(sade)return ultSnap(L);st.cmP=st.cmP||{};
   if(!(k in st.cmP)){const o={};ultKimyaKullan(o);st.cmP[k]=o.pen||0;const ks=Object.keys(st.cmP);if(ks.length>12)delete st.cmP[ks[0]];ultSave()}
@@ -5623,7 +5625,7 @@ function ultCmAc(kind,k){if(!ULT_SRV.ok){toast("Sunucuya ulaşılamadı");return
 async function ultCmOdaTik(){const o=ULT_CM.oda;if(!o||o.mesgul)return;if(!S.sheet||S.sheet.v!=="cmoda"||S.sheet.k!==o.k){ULT_CM.oda=null;return}o.mesgul=1;let hiz=3000;
   try{const me=myPid(),[a,b]=ultCmTaraf(o.kind,o.k),ben=me===a||me===b,t0=o.D&&o.D.t0?Date.parse(o.D.t0):ultCmT0(o.kind,o.k),bas=t0!=null&&ultNow()>=t0;let r;
     if(o.kind==="sk"&&!o.D)await ultSkKur(true);
-    if(o.kind==="ch")r=await rpc("ult_cm_durum",{p_kind:"ch",p_k:o.k,p_tam:true}).catch(()=>null);
+    if(ultDvCm(o.kind))r=await rpc("ult_cm_durum",{p_kind:o.kind,p_k:o.k,p_tam:true}).catch(()=>null);
     else{const sn=ben?ultCmSnapBen(o.k):null,js=sn?JSON.stringify(sn):"",oto=p=>bas&&!(o.D&&o.D[p===a?"ka":"kb"])?ultSnap(ultRakipKadro(p)):null,A={p_kind:o.kind,p_k:o.k,p_ka:me===a?(js!==o.son||bas?sn:null):oto(a),p_kb:me===b?(js!==o.son||bas?sn:null):oto(b)};
       if(!o.D||A.p_ka||A.p_kb){r=await rpc("ult_cm_gir",A).catch(()=>null);if(r&&r.ok)o.son=js}else r=await rpc("ult_cm_durum",{p_kind:o.kind,p_k:o.k,p_tam:bas}).catch(()=>null)}
     if(ULT_CM.oda!==o)return;
@@ -5639,13 +5641,13 @@ async function ultCmOdaTik(){const o=ULT_CM.oda;if(!o||o.mesgul)return;if(!S.she
   if(ULT_CM.oda===o){const el=document.getElementById("ulCmOda");if(el)el.innerHTML=ultCmOdaIc(o);setTimeout(ultCmOdaTik,hiz)}}
 function ultCmOdaIc(o){const me=myPid(),[a,b]=ultCmTaraf(o.kind,o.k),D=o.D,t0=D&&D.t0?Date.parse(D.t0):ultCmT0(o.kind,o.k),ben=me===a||me===b,nm=id=>id===me?"Sen":esc(shortName(nameOf(id)));
   const dr=s=>{const v=D&&D["p"+s],j=D&&D["j"+s];return v?["on","Hazır"]:j?["off","Ayrıldı"]:["bek","Bekleniyor"]},guc=id=>{const x=ultLine(id===me?ultMy():ULT_SRV.ok?ultRakipKadro(id):ultAuto(id));return x.n?"Güç "+fN(x.str):""};
-  const st=ultSt(),yd=ultYdSec().map(id=>{const c=ultCard(id);return c?shortName(nameOf(c.pid)):""}).filter(Boolean),op=me===a?b:a,kal=t0?t0-ultNow():0,hata=ben&&o.kind!=="ch"?ultOk(ultMy()):"";
+  const st=ultSt(),yd=ultYdSec().map(id=>{const c=ultCard(id);return c?shortName(nameOf(c.pid)):""}).filter(Boolean),op=me===a?b:a,kal=t0?t0-ultNow():0,hata=ben&&!ultDvCm(o.kind)?ultOk(ultMy()):"";
   return `<div class="uldu">${ultVkH({a:{id:a,ad:a===me?"Sen":shortName(nameOf(a)),alt:guc(a),dur:dr("a")},b:{id:b,ad:b===me?"Sen":shortName(nameOf(b)),alt:guc(b),dur:dr("b")},orta:(()=>{/* halka odaya girildiği andaki kalan süreden başlar (dolu), 10 dakikayı geçmez */if(t0&&!(o.top>0))o.top=Math.min(6e5,Math.max(3000,kal));const top=o.top||6e5;return `<span class="ulring bk" style="--p:${Math.max(0,Math.min(1,kal/top))}"><b class="num" data-cmt="${t0||0}" data-ctop="${top}">${t0?ultCmGeri(kal):"–"}</b></span>`})()})}
-    <div class="uldu-y">${ben&&o.kind!=="ch"?`<div class="ulcip"><span>${esc((ULT_TK[st.tk||"dengeli"]||ULT_TK.dengeli)[0])} · ${esc(st.dz||"2-2-2")}</span><span>${yd.length?"Yedek: "+esc(yd.join(", ")):"Yedek Yok"}</span></div>
+    <div class="uldu-y">${ben&&!ultDvCm(o.kind)?`<div class="ulcip"><span>${esc((ULT_TK[st.tk||"dengeli"]||ULT_TK.dengeli)[0])} · ${esc(st.dz||"2-2-2")}</span><span>${yd.length?"Yedek: "+esc(yd.join(", ")):"Yedek Yok"}</span></div>
       ${hata?`<p class="ult-n uyar"><span>${hata} · düzeltmezsen otomatik kadro oynar</span></p>`:""}<button class="btn ult-w" data-act="ultCmKadro">Kadroyu Düzenle</button>`:""}
     <p class="uldu-n">${o.hata==="ag"?"Bağlantı kurulamadı, yeniden deneniyor…":ben?`Maç saatinde başlar. ${esc(shortName(nameOf(op)))} gelmezse planı oynar.`:"Maç saatinde başlar; kararları canlı izlersin."}</p></div></div>`}
-function ultCmOdaSheet(){const o=ULT_CM.oda,kind=S.sheet.kind,k=S.sheet.k,ad=kind==="sk"?"Süper Kupa":kind==="lig"?"Sanal Lig":kind==="kp"?ultKpAd(String(k).split("|")[1])+" · "+ULT_KP_TUR[+String(k).split("|")[2]-1]:"Meydan Okuma";
-  return `<div class="ch"><div><div class="eyebrow">${esc(ad)}</div><h2>Bekleme Odası</h2></div><button class="btn sm" data-act="close">Çık</button></div><section class="card ulsec ulduk" id="ulCmOda">${o&&o.k===k?ultCmOdaIc(o):""}</section>${(()=>{const me=myPid(),[a,b]=ultCmTaraf(kind,k);if(me!==a&&me!==b)return"";const M=ultOnceP(me===a?b:a,kind);return M.rakip+(kind==="ch"?"":M.taktik)})()}`}
+function ultCmOdaSheet(){const o=ULT_CM.oda,kind=S.sheet.kind,k=S.sheet.k,ad=kind==="sk"?"Süper Kupa":kind==="lig"?"Sanal Lig":kind==="kp"?ultKpAd(String(k).split("|")[1])+" · "+ULT_KP_TUR[+String(k).split("|")[2]-1]:kind==="hz"?"Hazırlık Maçı":"Meydan Okuma";
+  return `<div class="ch"><div><div class="eyebrow">${esc(ad)}</div><h2>Bekleme Odası</h2></div><button class="btn sm" data-act="close">Çık</button></div><section class="card ulsec ulduk" id="ulCmOda">${o&&o.k===k?ultCmOdaIc(o):""}</section>${(()=>{const me=myPid(),[a,b]=ultCmTaraf(kind,k);if(me!==a&&me!==b)return"";const M=ultOnceP(me===a?b:a,kind);return M.rakip+(ultDvCm(kind)?"":M.taktik)})()}`}
 // saniyede bir: geri sayımlar; eşikler geçilince ekran yenilenir
 function ultKalTik(){const now=ultNow();let bit=0;document.querySelectorAll("[data-uls]").forEach(el=>{const son=+el.dataset.uls,kal=son-now;if(kal<=0&&+el.dataset.o>0)bit=1;el.dataset.o=kal;if(el.dataset.ult)el.style.width=Math.max(3,Math.min(100,kal/+el.dataset.ult*100))+"%";else{const t=ultSure(kal);if(el.textContent!==t)el.textContent=t}});if(bit&&!S.sheet)render(true)}
 function ultCmSay(){if(typeof document==="undefined")return;ultKalTik();const els=document.querySelectorAll("[data-cmt]");const now=ultNow();let yen=0;
@@ -5658,11 +5660,11 @@ if(typeof window!=="undefined")setInterval(ultCmSay,1000);
 function ultCmBasla(D){if(ult20D(D)&&!D.tuz&&(D.tuzBek|0)<15){const n=(D.tuzBek|0)+1;setTimeout(()=>rpc("ult_cm_durum",{p_kind:D.kind,p_k:D.k,p_tam:true}).then(x=>ultCmBasla(x&&x.ok?{...D,...x,tuzBek:n}:{...D,tuzBek:n})).catch(()=>ultCmBasla({...D,tuzBek:n})),n>1?1000:0);return}
   document.getElementById("ulKarar")?.remove();const me=myPid(),kind=D.kind,k=D.k,
   // tek taraflı başlamış Meydan maçına sonradan gelen taraf katılmamıştır (ja/jb yok): karar veremez, maçı kendi tarafından canlı izler
-  izP=kind==="ch"&&((me===D.a&&D.ja===false)||(me===D.b&&D.jb===false)),side=izP?null:me===D.a?"a":me===D.b?"b":null,flip=side?side==="b":izP&&me===D.b,st=ultSt();
+  izP=ultDvCm(kind)&&((me===D.a&&D.ja===false)||(me===D.b&&D.jb===false)),side=izP?null:me===D.a?"a":me===D.b?"b":null,flip=side?side==="b":izP&&me===D.b,st=ultSt();
   const A=ultFromSnap(ultSnapA(D.ka)),B=ultFromSnap(ultSnapA(D.kb)),c={kind,k,D,side,A,B,seed:ultCmSeed(kind,k,D.tuz),flip,as:1,bek:0,mv:D.mv!=null||D.motor_v!=null?ultMvOku({v:D.mv,motor_v:D.motor_v}):ultMvYeni()};ultCmKrUy(c);if(ult20Sk(c)){c.as=3;ultCmGiUy(c)}
   // maç daha yeni bir motorla oynanıyorsa uygulama güncellenir; oyuncu güncellenince maça kendiliğinden döner
   if(c.mv>ULT_MV){if(side){st.cmA={kind,k,at:Date.now()};ultSave()}ultGuncelle();return}
-  if(side&&kind!=="ch"){st.cmK=st.cmK||[];if(!st.cmK.includes(k)){st.cmK=st.cmK.concat([k]).slice(-12);ultKilitYan(side==="a"?A:B);ultSave()}}
+  if(side&&!ultDvCm(kind)){st.cmK=st.cmK||[];if(!st.cmK.includes(k)){st.cmK=st.cmK.concat([k]).slice(-12);ultKilitYan(side==="a"?A:B);ultSave()}}
   ultPlanCb(A,B,c.seed,c.mv,__P=>{let P0=__P;if(flip)P0=ultFlip(P0);const gec=ultNow()-Date.parse(D.t0)>20000;
   if(side)ultKsYukle(side==="a"?D.b:D.a);ULT.run={kind,k,opp:side==="a"?D.b:side==="b"?D.a:izP?(me===D.a?D.b:D.a):D.b,izle:side?undefined:flip?D.b:D.a,izP,...(izP?{un:"Sen"}:{}),odul:null,P0,R0:ultResult(P0),cm:c,i:0,sk:{a:0,b:0},hiz:gec?4:1,feed:[],stl:{sa:0,sb:0,ka:0,ka2:0,kb2:0,fa:0,fb:0},dk:0,done:false};
   S.sheet={type:"ult",v:"mac"};render(true);if(gec&&side)toast("Maça geç katıldın · hızlı izleyerek yetişiyorsun");else if(izP)ultFeed("·","Rakibin bu maçı canlı oynuyor · sen izliyorsun","e");
@@ -5713,7 +5715,7 @@ async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await 
   const st=ultSt(),kind=c.kind,k=c.k,p=e.p||{};st.izG=(st.izG||[]).concat([kind+":"+k]).slice(-80);
   if(kind==="sk"){const me=myPid(),wn=shortName(nameOf(p.w));ultEvoMac("sk",k,p,Date.now(),p.h===me||p.aw===me);st.ozG=st.ozG||[];if(!st.ozG.includes(k))st.ozG=st.ozG.concat([k]).slice(-40);ultSave();
     r.rs=p.pa!=null?`${p.w===me?"Penaltılarla kazandın":wn+" penaltılarla kazandı"} · ${c.flip?p.pb+"-"+p.pa:p.pa+"-"+p.pb}`:p.w===me?"Süper Kupa senin":wn+" Süper Kupa'yı kazandı";ultOzOdul()}
-  else if(c.side){if(kind==="kp"){st.kpG=(st.kpG||[]).concat([k]).slice(-40);ultSave();ultEvoMac("kp",k,p,Date.now(),e.a===myPid()||e.b===myPid())}else r.odul=ultDvKayit(kind,k,e)}else ultSave();
+  else if(c.side){if(kind==="kp"){st.kpG=(st.kpG||[]).concat([k]).slice(-40);ultSave();ultEvoMac("kp",k,p,Date.now(),e.a===myPid()||e.b===myPid())}else if(kind==="hz"){st.hzG=(st.hzG||[]).concat([k]).slice(-40);ultSave()}else r.odul=ultDvKayit(kind,k,e)}else ultSave();
   if(ULT.run===r&&p.ga!=null){const sa=c.flip?+p.gb:+p.ga,sb=c.flip?+p.ga:+p.gb;if(r.R0.ga!==sa||r.R0.gb!==sb)r.R0={...r.R0,ga:sa,gb:sb}}
   if(ULT.run===r&&r.done&&S.sheet&&S.sheet.v==="mac")render(true)}
 // ---------- Meydan: çevrim içi rakibe canlı çağrı ----------
@@ -5741,43 +5743,43 @@ if(typeof window!=="undefined"){setInterval(ultNabizTik,6000);document.addEventL
 // çağıran: davet gönderilir, rakip 60 saniye içinde kabul ederse iki taraf da canlı oynar; etmezse davet bugünkü gibi kalır
 // Meydan'da ikiniz de çevrim içiyseniz maç canlı başlar: davet eden rakibini davet anında (60 sn), kabul eden de davet edeni kabul anında (30 sn) çağırır.
 // Çağrı cevapsız kalırsa eski düzen sürer: davet 6 saat bekler; kabul edilmiş maç, rakibin planına karşı oynanır.
-async function ultCmCagriBasla(k,opp,ters){const d=(ULT_SRV.dv||{})[k],geri=()=>{if(ters)ultDvOyna("ch",k,d,true);else toast(ultChAyak(k)>1?ultAyakAd(ultChAyak(k))+" daveti gönderildi · rakibin 6 saati var":"Meydan okuma gönderildi · rakibin 6 saati var")};
-  const r=await rpc("ult_cm_cagir",{p_k:k}).catch(()=>null);if(!r||!r.ok){if(r&&r.error==="mesgul_ben"){toast(ultMesgulYazi("mesgul_ben"));return}if(r&&r.error==="mesgul"){ULT_CM.mc.add(opp);if(!ters){toast("Rakibin şu an maçta · davet gönderildi, 6 saati var");return}}geri();return}
+async function ultCmCagriBasla(k,opp,ters){const d=(ULT_SRV.dv||{})[k],geri=()=>{if(ters)ultDvOyna(ultDvT(k),k,d,true);else toast(ultDvT(k)==="hz"?`Hazırlık daveti gönderildi · ${shortName(nameOf(opp))} kabul edince maç oynanır`:ultChAyak(k)>1?ultAyakAd(ultChAyak(k))+" daveti gönderildi · rakibin 6 saati var":"Meydan okuma gönderildi · rakibin 6 saati var")};
+  const r=await rpc("ult_cm_cagir",{p_k:k}).catch(()=>null);if(!r||!r.ok){if(r&&r.error==="mesgul_ben"){toast(ultMesgulYazi("mesgul_ben"));return}if(r&&r.error==="mesgul"){ULT_CM.mc.add(opp);if(!ters){toast(`Rakibin şu an maçta · davet gönderildi, ${ultDvSaat(k)} saati var`);return}}geri();return}
   ULT_CM.cgr={k,opp,ters:!!ters,son:Date.now()+(ters?30000:60000)};S.sheet={type:"ult",v:"cmcagri",k,o:opp,t:ters?1:0};render(true);ultCmCagriTik()}
 async function ultCmCagriTik(){const g=ULT_CM.cgr;if(!g||g.mesgul)return;g.mesgul=1;try{
-  const acik=S.sheet&&S.sheet.v==="cmcagri"&&S.sheet.k===g.k,r=await rpc("ult_cm_durum",{p_kind:"ch",p_k:g.k,p_tam:false}).catch(()=>null);if(ULT_CM.cgr!==g)return;
-  if(r&&r.ok&&r.t0){ULT_CM.cgr=null;if(r.now)ULT_SRV.dt=Date.parse(r.now)-Date.now();ULT_CM.oda={kind:"ch",k:g.k,D:r,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:"ch",k:g.k};render(true);ultCmOdaTik();return}
+  const acik=S.sheet&&S.sheet.v==="cmcagri"&&S.sheet.k===g.k,r=await rpc("ult_cm_durum",{p_kind:ultDvT(g.k),p_k:g.k,p_tam:false}).catch(()=>null);if(ULT_CM.cgr!==g)return;
+  if(r&&r.ok&&r.t0){ULT_CM.cgr=null;if(r.now)ULT_SRV.dt=Date.parse(r.now)-Date.now();ULT_CM.oda={kind:ultDvT(g.k),k:g.k,D:r,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:ultDvT(g.k),k:g.k};render(true);ultCmOdaTik();return}
   const red=r&&!r.ok&&r.error==="yok";if(red)g.yok=(g.yok||0)+1;else g.yok=0;
   if(!acik||Date.now()>g.son||g.yok>=2){ULT_CM.cgr=null;if(!(g.yok>=2))await rpc("ult_cm_iptal",{p_k:g.k}).catch(()=>{});if(acik)S.sheet=null;
-    if(g.yok>=2&&!g.ters){if(acik)toast("Rakibin şimdi oynamıyor · davetin 6 saat geçerli");ULT_SRV.at=0;ultLoad(true);render(true);return}
-    if(g.ters){render(true);await ultDvOyna("ch",g.k,(ULT_SRV.dv||{})[g.k],true);return}
-    if(acik)toast("Rakibin cevap vermedi · davetin 6 saat geçerli");ULT_SRV.at=0;ultLoad(true);render(true);return}
+    if(g.yok>=2&&!g.ters){if(acik)toast(`Rakibin şimdi oynamıyor · davetin ${ultDvSaat(g.k)} saat geçerli`);ULT_SRV.at=0;ultLoad(true);render(true);return}
+    if(g.ters){render(true);await ultDvOyna(ultDvT(g.k),g.k,(ULT_SRV.dv||{})[g.k],true);return}
+    if(acik)toast(`Rakibin cevap vermedi · davetin ${ultDvSaat(g.k)} saat geçerli`);ULT_SRV.at=0;ultLoad(true);render(true);return}
 }finally{g.mesgul=0}
   if(ULT_CM.cgr===g)setTimeout(ultCmCagriTik,S.sheet&&S.sheet.v==="cmcagri"?2000:100)}
 function ultCmCagriSheet(){const o=S.sheet.o,me=myPid(),g=ULT_CM.cgr,t=S.sheet.t,ay=ultChAyak(S.sheet.k),top=t?30000:60000,son=g?g.son:Date.now()+top,my=ultLine(ultMy()),os=ultLine(ULT_SRV.ok?ultRakipKadro(o):ultAuto(o)).str;
-  return `<div class="ch"><div><div class="eyebrow">${ultCanliH("Canlı Çağrı")}${ay>1?ultAyakAd(ay):"Meydan Okuma"}</div><h2>${esc(shortName(nameOf(o)))} Çağrılıyor</h2></div><button class="btn sm" data-act="close">${t?"Beklemeden Oyna":"Vazgeç"}</button></div>
+  return `<div class="ch"><div><div class="eyebrow">${ultCanliH("Canlı Çağrı")}${esc(ultDvAd(S.sheet.k))}</div><h2>${esc(shortName(nameOf(o)))} Çağrılıyor</h2></div><button class="btn sm" data-act="close">${t?"Beklemeden Oyna":"Vazgeç"}</button></div>
     <section class="card ulsec ulduk"><div class="uldu">${ultVkH({a:{id:me,ad:"Sen",alt:my.n?"Güç "+fN(my.str):"",dur:["on","Hazır"]},b:{id:o,ad:shortName(nameOf(o)),alt:"Güç "+fN(os),dur:["ara","Çağrılıyor"],can:1},orta:ultRingH(Math.max(0,Math.ceil((son-Date.now())/1000)),(son-Date.now())/top,` data-cgs="${son}" data-cgt="${top}"`)})}
-    <div class="uldu-y"><p class="uldu-n">${t?"Gelirse ikiniz de canlı yönetirsiniz; gelmezse planına karşı başlar.":"Kabul ederse maç hemen başlar. Cevap vermezse davetin 6 saat bekler."}</p></div></div></section>`}
+    <div class="uldu-y"><p class="uldu-n">${t?"Gelirse ikiniz de canlı yönetirsiniz; gelmezse planına karşı başlar.":`Kabul ederse maç hemen başlar. Cevap vermezse davetin ${ultDvSaat(S.sheet.k)} saat bekler.`}</p></div></div></section>`}
 // çağrılan
-function ultCmGelenSheet(){const a=S.sheet.a,t=S.sheet.t,k=S.sheet.k,me=myPid(),ay=ultChAyak(k),my=ultLine(ultMy()),os=ultLine(ULT_SRV.ok?ultRakipKadro(a):ultAuto(a)).str,err=t?"":ultOk(ultMy()),dolu=!t&&ay===1&&ultChKabul()>=3,top=t?30000:60000,son=S.sheet.cg+top;
-  return `<div class="ch"><div><div class="eyebrow">${ultCanliH("Canlı Çağrı")}${ay>1?ultAyakAd(ay):"Meydan Okuma"}</div><h2>${esc(shortName(nameOf(a)))} ${t?"Kabul Etti":"Seni Çağırıyor"}</h2></div></div>
+function ultCmGelenSheet(){const a=S.sheet.a,t=S.sheet.t,k=S.sheet.k,me=myPid(),ay=ultChAyak(k),my=ultLine(ultMy()),os=ultLine(ULT_SRV.ok?ultRakipKadro(a):ultAuto(a)).str,err=t?"":ultOk(ultMy()),dolu=!t&&ultDvT(k)==="ch"&&ay===1&&ultChKabul()>=3,top=t?30000:60000,son=S.sheet.cg+top;
+  return `<div class="ch"><div><div class="eyebrow">${ultCanliH("Canlı Çağrı")}${esc(ultDvAd(S.sheet.k))}</div><h2>${esc(shortName(nameOf(a)))} ${t?"Kabul Etti":"Seni Çağırıyor"}</h2></div></div>
     <section class="card ulsec ulduk"><div class="uldu">${ultVkH({a:{id:a,ad:shortName(nameOf(a)),alt:"Güç "+fN(os),dur:["on","Maçta Bekliyor"],can:1},b:{id:me,ad:"Sen",alt:my.n?"Güç "+fN(my.str):""},orta:ultRingH(Math.max(0,Math.ceil((son-Date.now())/1000)),(son-Date.now())/top,` data-cgs="${son}" data-cgt="${top}"`)})}
     <div class="uldu-y">${err||dolu?`<p class="ult-n uyar"><span>${dolu?"Bugünkü 3 kabul hakkın doldu":err}</span></p>`:""}
     <div class="ulinv-b"><button class="btn" data-act="ultCmSonra" data-v="${esc(k)}">Şimdi Değil</button><button class="btn primary" data-act="ultCmKabul" data-v="${esc(k)}"${err||dolu?" disabled":""}>Canlı Oyna</button></div>
-    <p class="uldu-n">${t?"Şimdi değil dersen takımın planınla oynar.":"İkiniz de kararları canlı verirsiniz. Şimdi değil dersen davet 6 saat bekler."}</p></div></div></section>`}
+    <p class="uldu-n">${t?"Şimdi değil dersen takımın planınla oynar.":`İkiniz de kararları canlı verirsiniz. Şimdi değil dersen davet ${ultDvSaat(k)} saat bekler.`}</p></div></div></section>`}
 // davet eden şu an bu maç için beni canlı çağırıyorsa: ikinci bir çağrı açma (ikisi birbirini beklerdi), onun çağrısını kabul et
-async function ultCmGelenVar(k){if((ULT_CM.cg||[]).some(x=>x.k===k))return true;const r=await rpc("ult_cm_durum",{p_kind:"ch",p_k:k,p_tam:false}).catch(()=>null);
+async function ultCmGelenVar(k){if((ULT_CM.cg||[]).some(x=>x.k===k))return true;const r=await rpc("ult_cm_durum",{p_kind:ultDvT(k),p_k:k,p_tam:false}).catch(()=>null);
   return !!(r&&r.ok&&!r.t0&&r.cg&&r.now&&Date.parse(r.now)-Date.parse(r.cg)<70000)}
 async function ultCmKabul(k){if(ULT_CM.kb)return;ULT_CM.kb=1;try{ULT_CM.red[k]=1;const ters=S.sheet&&S.sheet.v==="cmgelen"&&S.sheet.t;ULT_SRV.dv=ULT_SRV.dv||{};let dv=ULT_SRV.dv[k];
-  if(!ters&&!(dv&&dv.accepted_at&&dv.kb)){const err=ultOk(ultMy());if(err){toast(err);return}await ultPushK();const L=ultMy();ultKimyaKullan(L);const kb=ultSnap(L);
-    const r=await rpc("ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){S.sheet=null;toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");render(true);return}
-    dv=ULT_SRV.dv[k]=r.dv;if(!r.dup)ultKilitYan(L);ultSave()}
+  const hz=ultDvT(k)==="hz";if(!ters&&!(dv&&dv.accepted_at&&dv.kb)){const err=ultOk(ultMy());if(err){toast(err);return}await ultPushK();const L=ultMy();if(!hz)ultKimyaKullan(L);const kb=hz?ultHzSnap():ultSnap(L);
+    const r=await rpc(hz?"ult_hz_kabul":"ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){S.sheet=null;toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");render(true);return}
+    dv=ULT_SRV.dv[k]=r.dv;if(!r.dup&&!hz)ultKilitYan(L);ultSave()}
   const c=await rpc("ult_cm_kabul",{p_k:k}).catch(()=>null);
   if(c&&(c.error==="mesgul"||c.error==="mesgul_ben")){S.sheet=null;render(true);toast(ultMesgulYazi(c.error));return}
   if(c&&c.ok&&c.t0){if(c.now)ULT_SRV.dt=Date.parse(c.now)-Date.now();if(ters)ULT_SRV.dv[k]={...(dv||{k,a:c.a,b:c.b,ka:c.ka}),kb:c.kb,accepted_at:(dv&&dv.accepted_at)||new Date().toISOString()};
-    ULT_CM.oda={kind:"ch",k,D:c,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:"ch",k};render(true);ultCmOdaTik();return}
-  S.sheet=null;if(ters){if(dv&&dv.accepted_at){await ultDvOyna("ch",k,dv,true);return}toast("Rakibin maça başlamış · sonucu Meydan'da görürsün");ULT_SRV.at=0;ultLoad(true);render(true);return}
-  toast("Rakibin ayrılmış · maç planına karşı oynanıyor");await ultDvOyna("ch",k,dv,true)}finally{ULT_CM.kb=0}}
+    ULT_CM.oda={kind:ultDvT(k),k,D:c,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:ultDvT(k),k};render(true);ultCmOdaTik();return}
+  S.sheet=null;if(ters){if(dv&&dv.accepted_at){await ultDvOyna(ultDvT(k),k,dv,true);return}toast(hz?"Rakibin maça başlamış · sonucu Hazırlık'ta görürsün":"Rakibin maça başlamış · sonucu Meydan'da görürsün");ULT_SRV.at=0;ultLoad(true);render(true);return}
+  toast("Rakibin ayrılmış · maç planına karşı oynanıyor");await ultDvOyna(ultDvT(k),k,dv,true)}finally{ULT_CM.kb=0}}
 // ---------- maç öncesi: rakibin son taktikleri, önerilen taktik, kadro uyumu ve eksikler tek ekranda; Başla buradan ----------
 const ULT_ONCE_AD={ch:"Meydan Okuma",lig:"Lig Maçı",kp:"Kupa Maçı",sk:"Süper Kupa",hz:"Hazırlık Maçı",dr:"Draft Maçı"};
 // ortak parçalar: m = {my, ox, stats (güç/kimya farkı), rakip, taktik, hazir}; kind "dr" gibi kadrosu sabit maçlarda hazırlık yok
@@ -6597,8 +6599,8 @@ async function ultDvOyna(kind,k,d,canli){const me=myPid(),a=d.a,b=d.b;let kb=d.k
   if(!kb)kb=ultSnap(me===b?ultMy():ultRakipKadro(b));
   if(canli&&(me===a||me===b)&&!(ULT_SRV.ev||[]).some(e=>e.kind===kind&&e.k===k)){
     // Meydan: maç sunucuda canlı maç olarak başlar; rakip sonradan gelirse aynı dakikadan izler (iki ayrı kopya oynanmaz)
-    if(kind==="ch"){const D=await rpc("ult_cm_tek",{p_k:k}).catch(()=>null);
-      if(D&&D.ok&&D.t0){if(D.now)ULT_SRV.dt=Date.parse(D.now)-Date.now();ULT_CM.oda={kind:"ch",k,D,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind:"ch",k};render(true);ultCmOdaTik();return}
+    if(ultDvCm(kind)){const D=await rpc("ult_cm_tek",{p_k:k}).catch(()=>null);
+      if(D&&D.ok&&D.t0){if(D.now)ULT_SRV.dt=Date.parse(D.now)-Date.now();ULT_CM.oda={kind,k,D,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind,k};render(true);ultCmOdaTik();return}
       if(D&&D.error==="oynandi"){ULT_SRV.at=0;await ultLoad(true);ultDvIzle(kind,k);return}
       if(D&&(D.error==="mesgul"||D.error==="mesgul_ben")){toast(ultMesgulYazi(D.error));return}}
     ultCanliBasla(kind,k,d,ultSnapA(d.ka),kb);return}
@@ -6736,10 +6738,10 @@ async function ultHzGonder(opp){const err=ultOk(ultMy());if(err){toast(err);retu
   const bk=ultHzBekleyen();if(bk){const r0=await rpc("ult_hz_iptal",{p_k:bk.k}).catch(()=>null);if(!r0||!r0.ok){toast(r0&&r0.error==="kabul"?"Bekleyen davetin kabul edildi, maç başladı":"Bekleyen davet iptal edilemedi");ULT_SRV.at=0;ultLoad(true);return}delete ULT_SRV.dv[bk.k]}
   const r=await rpc("ult_hz_gonder",{p_b:opp,p_ka:ultHzSnap()}).catch(()=>null);
   if(!r||!r.ok){toast(r&&r.error==="uye"?"Bu oyuncu aktif kadroda değil":r&&r.error==="aktif"?"Hazırlık maçı aktif kadroya açık":r&&r.error==="bekleyen"?"Bekleyen bir davetin var":"Davet gönderilemedi, tekrar dene");ULT_SRV.at=0;ultLoad(true);return}
-  ULT_SRV.dv[r.dv.k]=r.dv;toast(`Hazırlık daveti gönderildi · ${shortName(nameOf(opp))} kabul edince maç oynanır`);render(true)}
+  ULT_SRV.dv[r.dv.k]=r.dv;if(ultMusait(opp)){S.sheet=null;render(true);await ultCmCagriBasla(r.dv.k,opp,false);return}toast(`Hazırlık daveti gönderildi · ${shortName(nameOf(opp))} kabul edince maç oynanır`);render(true)}
 async function ultHzKabul(k){const d=(ULT_SRV.dv||{})[k];if(!d)return;if((ULT_SRV.ev||[]).some(e=>e.kind==="hz"&&e.k===k)){ultDvIzle("hz",k);return}const err=ultOk(ultMy());if(err){toast(err);return}await ultPushK();
   const r=await rpc("ult_hz_kabul",{p_k:k,p_kb:ultHzSnap()}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Davetin süresi dolmuş":r&&(r.error==="yok"||r.error==="red")?"Bu davet artık geçerli değil":"Kabul edilemedi, tekrar dene");ULT_SRV.at=0;ultLoad(true);return}
-  ULT_SRV.dv[k]=r.dv;await ultDvOyna("hz",k,r.dv,true)}
+  ULT_SRV.dv[k]=r.dv;if(await ultCmGelenVar(k)){S.sheet=null;render(true);await ultCmKabul(k);return}if(ultMusait(r.dv.a)){S.sheet=null;render(true);await ultCmCagriBasla(k,r.dv.a,true);return}await ultDvOyna("hz",k,r.dv,true)}
 function ultHzTab(err,my){const me=myPid(),G=ultHzGelen(),bk=ultHzBekleyen(),O=S.players.filter(q=>q.id!==me&&!q.guest&&ultUye(q.id)).map(q=>q.id).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),"tr"));
   const sure=d=>{const m=Math.max(1,Math.floor((ultNow()-Date.parse(d.created_at))/6e4));return m<60?m+" dk önce":Math.floor(m/60)+" saat önce"};
   const E=(ULT_SRV.ev||[]).filter(e=>e.kind==="hz"&&(e.a===me||e.b===me)&&e.p&&ultNow()-Date.parse(e.at||0)<864e5).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,ULT.hzTum?10:3);
@@ -7335,7 +7337,7 @@ function ult20Say(r){const L=((ult20Ben(r)||{}).m20in||[]).filter(x=>x.tip!=="ai
 function ult20Cur(r){let t=r.P0.a.t||"dengeli";for(let q=0;q<(r.i||0)&&q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e&&e.fx==="tak"&&e.us)t=e.t}return ULT_TK[t]?t:"dengeli"}
 const ULT20_IK={tak:'<path d="M4 17 10 11l4 4 6-8"/><path d="M15 7h5v5"/>',deg:'<path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>'};
 const ult20Nok=(n,top)=>`<span class="ul20nk" aria-hidden="true">${Array.from({length:top},(_,i)=>`<i${i<n?' class="on"':""}></i>`).join("")}</span>`;
-function ult20Ctl(r){if(r.done)return"";const{ham,deg}=ult20Say(r),hiz=r.hiz===4?4:r.hiz===2?2:1,dur=r.kind==="hz"||r.kind==="dr",yon=!!ult20Ben(r),cur=ult20Cur(r),kal=(r.dk|0)>=39?0:Math.max(0,3-ham),bek=((ult20Ben(r)||{}).m20in||[]).filter(x=>x.tip==="tak"&&(x.dk|0)>(r.dk|0)).pop();
+function ult20Ctl(r){if(r.done)return"";const{ham,deg}=ult20Say(r),hiz=r.hiz===4?4:r.hiz===2?2:1,dur=(r.kind==="hz"||r.kind==="dr")&&!r.cm,yon=!!ult20Ben(r),cur=ult20Cur(r),kal=(r.dk|0)>=39?0:Math.max(0,3-ham),bek=((ult20Ben(r)||{}).m20in||[]).filter(x=>x.tip==="tak"&&(x.dk|0)>(r.dk|0)).pop();
   return `${yon?`<div class="ul20t"><button data-act="ult20Pan" data-v="tak"${kal?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.tak}</svg>${esc(ULT_TK[bek&&ULT_TK[bek.t]?bek.t:cur][0])}</b><small>${bek?ultD(bek.dk)+"' geçerli":"Taktik"}</small></button><button data-act="ult20Pan" data-v="deg"${kal&&deg<3?"":" disabled"}><b><svg viewBox="0 0 24 24" aria-hidden="true">${ULT20_IK.deg}</svg>${deg}/3</b><small>Değişiklik</small></button><div class="ul20h">${ult20Nok(kal,3)}<small>Hamle ${kal}/3</small></div></div>`:""}${r.cm?"":`${dur?`<div class="ul20hiz" role="group" aria-label="Maç"><button data-act="ult20Dur">${r.dur?"Devam":"Durdur"}</button></div>`:""}`}`}
 // o anki kadro: başlangıç + ekranda gösterilmiş değişiklikler
 function ult20Kadro(r){const CS=(r.P0.a.cs0||r.P0.a.cs).slice(),out=new Set();for(let q=0;q<(r.i||0)&&q<r.P0.ev.length;q++){const e=r.P0.ev[q];if(e.us&&e.fx==="deg")CS[e.j]=e.c;if(e.us&&e.fx==="kirmizi")out.add(e.j)}return{CS,out}}
@@ -8557,7 +8559,7 @@ case"ultBf":ULT.bf=el.dataset.v||null;render(true);break;
     case"ult20Ses":{ULT_SES.on=!ULT_SES.on;try{localStorage.setItem("ultSes",ULT_SES.on?"1":"0")}catch(_){}if(ULT_SES.on){ultSesAc();ultSes("dudu1");const r=ULT.run;if(r&&!r.done)ultUgul(r.anEt?2:1)}else ultUgul(0);el.outerHTML=ult20SesDugme();break}
     case"ult20Sak":{document.getElementById("ulKr")?.remove();const r=ULT.run,o=+el.dataset.o,y=+el.dataset.y;if(r&&!r.done&&o>0&&y>=0){r.pz={t:ult20Cur(r),o,y,yEl:1};ult20Uygula(r)}break}
     case"ult20Kr":{document.getElementById("ulKr")?.remove();const r=ULT.run,v=el.dataset.v;if(r&&v&&ULT_TK[v]&&!r.done){r.pz={t:v,o:null,y:-1};ult20Uygula(r)}break}
-    case"ult20Dur":if(ULT.run&&(ULT.run.kind==="hz"||ULT.run.kind==="dr")){const r=ULT.run;r.dur=!r.dur;if(r.dur)r.durAt=Date.now();else if(r.durAt){if(r.t0l)r.t0l+=Date.now()-r.durAt;r.durAt=0}render(true)}break;
+    case"ult20Dur":if(ULT.run&&!ULT.run.cm&&(ULT.run.kind==="hz"||ULT.run.kind==="dr")){const r=ULT.run;r.dur=!r.dur;if(r.dur)r.durAt=Date.now();else if(r.durAt){if(r.t0l)r.t0l+=Date.now()-r.durAt;r.durAt=0}render(true)}break;
     case"ultDrForm":{if(el.tagName==="SELECT")break;const d=ultDr(),v=el.dataset.v;if(d&&ULT_F[v]){d.f=v;ultSave();render(true)}}break;
     case"ultDrCap":{const d=ultDr();if(d){d.cap=el.dataset.i!=null?+el.dataset.i:+el.dataset.v||0;ultSave();render(true)}}break;
     case"ultLigReset":{const lg=ultLig();if(!lg.yeni){toast("Yeni lig sezonu 7 hafta dolunca başlar");break}st.lig=[];st.ligW0=ultWk();st.ligN=(st.ligN||0)+1;ULT.au={};ultSave();render(true);break}
