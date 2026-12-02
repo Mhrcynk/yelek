@@ -8,7 +8,7 @@ Deneme modu (sunucusuz, örnek verili): https://mhrcynk.github.io/yelek/ikimiz/?
 - **Bugün**: günün küçük jesti, hatırlatması gelen notlar, sıradaki özel gün, günün sorusu
 - **Aklımda** (yalnızca sahibi görür): eşinin istedikleri, sevdikleri, verilen sözler; hatırlatma
 - **Jestler** (yalnızca sahibi görür): notlardan ve fikir listesinden kart destesi
-- **Özel günler** (yalnızca sahibi görür): geri sayım ve hazırlık adımları
+- **Özel günler**: kaç gündür evli olduğunuz ve yıl dönümüne kalan gün (evlilik tarihi ortak); diğer özel günler yalnızca sahibine görünür, 1 hafta ve 1 gün kala hatırlatılır
 - **İkimiz** (ikisi de görür): günün sorusu (ikiniz de yazınca açılır), küçük notlar, birlikte yapılacaklar, anılar
 
 ## Teknik
@@ -18,5 +18,6 @@ Deneme modu (sunucusuz, örnek verili): https://mhrcynk.github.io/yelek/ikimiz/?
 - Giriş e-postaya gelen kodla. Oturum anahtarı `ikimiz_auth` (Yelek'in oturumundan ayrı).
 - Yelek'in `sw.js` dosyası `ikimiz/` altına karışmaz ve İkimiz'in önbelleğini silmez.
 - Bildirimler: `sql/002_bildirimler.sql` ve `supabase/functions/ikimiz-push`. Yelek'in VAPID anahtarlarını kullanır ama abonelikler ayrıdır (`ikimiz.push_subs`).
-  Türler: hatırlatmalar, eşinden gelenler, günün jesti (12.30), günün sorusu (21.00). `ikimiz-bildirim` zamanlanmış işi 10 dakikada bir çalışır; gece 23.00–08.00 sessiz.
+  Evlilik tarihi ve yeni özel gün kuralları: `sql/003_evlilik_tarihi.sql`. Türler: hatırlatmalar, eşinden gelenler, günün jesti (12.30), günün sorusu (21.00). `ikimiz-bildirim` zamanlanmış işi 10 dakikada bir çalışır; gece 23.00–08.00 sessiz.
 - Değişiklikten sonra `app.js?v=` ve `app.css?v=` numarasını (index.html ve sw.js içinde) birlikte artır.
+- Tarih ve saat seçimi telefonun kendi seçicisiyle değil, uygulamanın kendi seçicisiyle (`openPicker`) yapılır.

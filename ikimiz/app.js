@@ -17,6 +17,10 @@ const dayDiff = (a, b) => Math.round((parseD(dkey(b)) - parseD(dkey(a))) / 864e5
 const fDay = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const fLong = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "long" });
 const fTime = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
+const fLongY = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" });
+const fMonth = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
+const nf = n => n.toLocaleString("tr-TR");
+const fWhen = d => { const k = dayDiff(today0(), d); return (k === 0 ? "bugün" : k === 1 ? "yarın" : fLong.format(d)) + " " + fTime.format(d); };
 const when = iso => { const d = new Date(iso), n = dayDiff(d, new Date());
   return n === 0 ? "Bugün" : n === 1 ? "Dün" : fDay.format(d); };
 const whenT = iso => { const d = new Date(iso), n = dayDiff(d, new Date());
@@ -32,7 +36,7 @@ const P = {
   plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6L6 18", arrow: "M5 12h14M13 6l6 6-6 6",
   back: "M15 5l-7 7 7 7", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", check: "M5 12l5 5L20 7",
   dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
-  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", fwd: "M9 5l7 7-7 7", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6"
 };
 const bgHeart = `<svg class="bgHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
 
@@ -88,7 +92,6 @@ const IDEAS = {
 };
 const KIND = { istedi: "İstedi", sevdi: "Sevdi", soz: "Söz verdim", sevmedi: "Sevmedi", tarih: "Önemli tarih" };
 const KIND_CLS = { istedi: "t-plum", sevdi: "t-plum", soz: "t-rose", sevmedi: "t-ink", tarih: "t-rose" };
-const DEFAULT_STEPS = [{ t: "Fikir seç", d: 21 }, { t: "Yer ayırt", d: 7 }, { t: "Çiçek ve not hazırla", d: 2 }];
 const dayIdx = () => Math.floor((today0() - new Date(2026, 0, 1)) / 864e5);
 const todayQ = () => QUESTIONS[((dayIdx() % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
 
@@ -124,7 +127,7 @@ function supaApi() {
       if (!me) return { members: [], me: null };
       const d = today();
       const r = await Promise.all([
-        sb.from("ikimiz_couples").select("id,invite_code").maybeSingle(),
+        sb.from("ikimiz_couples").select("id,invite_code,wedding_date").maybeSingle(),
         sb.from("ikimiz_notes").select("*").order("created_at", { ascending: false }),
         sb.from("ikimiz_gesture_log").select("*"),
         sb.from("ikimiz_days").select("*").order("day"),
@@ -140,6 +143,7 @@ function supaApi() {
     async create(name) { return ok(await sb.rpc("ikimiz_create", { p_name: name })); },
     async join(code, name) { return ok(await sb.rpc("ikimiz_join", { p_code: code, p_name: name })); },
     async rename(name) { ok(await sb.from("ikimiz_members").update({ name }).eq("user_id", S.user.id)); },
+    async setWedding(day) { ok(await sb.from("ikimiz_couples").update({ wedding_date: day }).eq("id", S.couple.id)); },
     async addNote(n) { return ok(await sb.from("ikimiz_notes").insert(n).select().single()); },
     async updNote(id, p) { ok(await sb.from("ikimiz_notes").update(p).eq("id", id)); },
     async delNote(id) { ok(await sb.from("ikimiz_notes").delete().eq("id", id)); },
@@ -172,7 +176,7 @@ function supaApi() {
 }
 
 function demoApi() {
-  const me = "u-me", her = "u-her", c = { id: "c1", invite_code: "KALP24" };
+  const me = "u-me", her = "u-her", c = { id: "c1", invite_code: "KALP24", wedding_date: null };
   const ago = (d, h = 10) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, 0, 0, 0); return x.toISOString(); };
   const inDays = n => { const x = today0(); x.setDate(x.getDate() + n); return dkey(x); };
   const sat = () => { const x = today0(); x.setDate(x.getDate() + ((6 - x.getDay() + 7) % 7 || 7) - 1); x.setHours(18); return x.toISOString(); };
@@ -186,9 +190,8 @@ function demoApi() {
     ],
     glog: [],
     days: [
-      { id: "d1", title: "Evlilik yıl dönümü", day: inDays(23).replace(/^\d{4}/, "2023"), repeat: "yillik", steps: DEFAULT_STEPS.map((s, i) => ({ ...s, done: i === 0 ? "AUTO" : null })) },
-      { id: "d2", title: "Hatice'nin doğum günü", day: inDays(71).replace(/^\d{4}/, "1996"), repeat: "yillik", steps: DEFAULT_STEPS },
-      { id: "d3", title: "İlk buluşmamız", day: inDays(140).replace(/^\d{4}/, "2021"), repeat: "yillik", steps: DEFAULT_STEPS }
+      { id: "d2", title: "Hatice'nin doğum günü", day: inDays(71).replace(/^\d{4}/, "1996"), repeat: "yillik" },
+      { id: "d3", title: "İlk buluşmamız", day: inDays(140).replace(/^\d{4}/, "2021"), repeat: "yillik" }
     ],
     msgs: [
       { id: "m1", user_id: her, body: "Dün bulaşıkları sen hallettin, fark ettim. Teşekkür ederim.", created_at: ago(0, 8) },
@@ -202,8 +205,7 @@ function demoApi() {
     mem: [], urls: {},
     ans: [{ user_id: her, body: "Geçen bahar Belgrad Ormanı'ndaki piknik. Hiç acelemiz yoktu.", qdate: dkey(new Date()) }]
   };
-  // yıl dönümünün ilk adımı bu yılki tarihe işaretli olsun
-  { const d = db.days[0]; const occ = nextOcc(d); d.steps = d.steps.map(s => ({ ...s, done: s.done === "AUTO" ? occ : null })); }
+  c.wedding_date = inDays(23).replace(/^\d{4}/, String(new Date().getFullYear() - 3));
   let user = sessionStorage.getItem("ikimiz_demo_out") ? null : { id: me, email: "demo@ikimiz" };
   const w = ms => new Promise(r => setTimeout(r, ms));
   const find = (a, id) => a.find(x => x.id === id);
@@ -213,11 +215,12 @@ function demoApi() {
     async signOut() { user = null; sessionStorage.setItem("ikimiz_demo_out", "1"); },
     async load() {
       const mine = db.ans.some(a => a.user_id === me);
-      return { members: db.members, me: db.members[0], couple: c, notes: [...db.notes], glog: [...db.glog], days: [...db.days], msgs: [...db.msgs], todo: [...db.todo], mem: [...db.mem],
+      return { members: db.members, me: db.members[0], couple: { ...c }, notes: [...db.notes], glog: [...db.glog], days: [...db.days], msgs: [...db.msgs], todo: [...db.todo], mem: [...db.mem],
         q: { mine, partner: db.ans.some(a => a.user_id !== me), answers: mine ? db.ans : db.ans.filter(a => a.user_id === me) } };
     },
     async create() { return c.invite_code; }, async join() { return true; },
     async rename(name) { db.members[0].name = name; },
+    async setWedding(day) { c.wedding_date = day; },
     async addNote(n) { const r = { id: uid4(), done: false, created_at: new Date().toISOString(), ...n }; db.notes.unshift(r); return r; },
     async updNote(id, p) { Object.assign(find(db.notes, id), p); },
     async delNote(id) { db.notes = db.notes.filter(x => x.id !== id); },
@@ -257,22 +260,31 @@ function upcoming() {
   return S.days.map(d => { const occ = nextOcc(d); return { ...d, occ, left: dayDiff(today0(), parseD(occ)) }; })
     .filter(d => d.left >= 0).sort((a, b) => a.left - b.left);
 }
-const stepsOf = d => (Array.isArray(d.steps) && d.steps.length ? d.steps : DEFAULT_STEPS);
-const stepDone = (d, s) => s.done === d.occ;
+function marriage() {
+  const w = S.couple?.wedding_date; if (!w) return null;
+  const wd = parseD(w), t = today0(), days = dayDiff(wd, t);
+  if (days < 0) return null;
+  let y = t.getFullYear() - wd.getFullYear(), m = t.getMonth() - wd.getMonth();
+  if (t.getDate() < wd.getDate()) m--; if (m < 0) { y--; m += 12; }
+  const occ = nextOcc({ day: w, repeat: "yillik" }), left = dayDiff(t, parseD(occ));
+  return { days, y, m, occ, left, nth: parseD(occ).getFullYear() - wd.getFullYear() };
+}
+const leftTxt = n => n === 0 ? "Bugün" : n === 1 ? "Yarın" : n + " gün";
 
 function remindAt(kind) {
   const x = new Date();
   if (kind === "aksam") { x.setHours(19, 0, 0, 0); if (x < new Date()) x.setDate(x.getDate() + 1); return x.toISOString(); }
+  if (kind === "yarin") { const t = today0(); t.setDate(t.getDate() + 1); t.setHours(9); return t.toISOString(); }
+  if (kind === "ozelsaat") return S.ui.note.at || null;
   if (kind === "haftasonu") { const t = today0(); t.setDate(t.getDate() + (((6 - t.getDay()) + 7) % 7 || 7)); t.setHours(10); return t.toISOString(); }
-  if (kind === "ozel") { const u = upcoming()[0]; if (!u) return null; const t = parseD(u.occ); t.setDate(t.getDate() - 7); if (t < today0()) t.setTime(today0().getTime()); t.setHours(10); return t.toISOString(); }
   return null;
 }
 function remindLabel(n) {
   if (n.done) return "Yapıldı";
   if (!n.remind_at) return n.use_for_ideas && (n.kind === "istedi" || n.kind === "sevdi") ? "Jest fikirlerinde kullanılıyor" : "";
-  const d = new Date(n.remind_at), k = dayDiff(today0(), d);
-  if (k < 0) return "Hatırlatma geçti";
-  return "Hatırlatma: " + (k === 0 ? "bugün " + fTime.format(d) : fLong.format(d));
+  const d = new Date(n.remind_at);
+  if (d < new Date()) return "Hatırlatıldı: " + fWhen(d);
+  return "Hatırlatma: " + fWhen(d);
 }
 const dueNotes = () => { const end = today0(); end.setDate(end.getDate() + 1);
   return S.notes.filter(n => !n.done && n.remind_at && new Date(n.remind_at) < end); };
@@ -371,7 +383,7 @@ function pushSettings() {
       <div class="hdr"><p style="font-weight:600">${head}</p>
         ${st === "acik" ? `<button class="link" data-a="pushOff">Kapat</button>` : st === "kapali" ? `<button class="btn sm" data-a="pushOn" ${PUSH.busy ? "disabled" : ""}>Aç</button>` : ""}</div>
       ${st === "acik" ? PUSH_CATS.map(([k, l, d]) => `<label class="steps" style="display:block"><span style="display:flex;align-items:center;gap:12px;min-height:44px">
-        <input type="checkbox" data-a="pushCat" data-v="${k}" ${PUSH.off.includes(k) ? "" : "checked"} style="accent-color:var(--rose)">
+        <input type="checkbox" data-a="pushCat" data-v="${k}" ${PUSH.off.includes(k) ? "" : "checked"}>
         <span style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">${l}</span><span class="sub" style="font-size:12px">${d}</span></span></span></label>`).join("")
         + `<p class="sub" style="font-size:12px;margin-top:4px">Gece 23.00 ile 08.00 arası bildirim gelmez.</p>` : ""}
     </div></div>`;
@@ -381,8 +393,7 @@ function pushSettings() {
 function vBugun() {
   const idea = ideas("kucuk")[0];
   const due = dueNotes();
-  const u = upcoming()[0];
-  const steps = u ? stepsOf(u) : [];
+  const u = upcoming()[0], mr = marriage();
   const q = S.q;
   const qTxt = !partner() ? "Eşin katılınca başlar" : q.mine && q.partner ? "İkiniz de yazdınız" : q.mine ? `${esc(pName())} bekleniyor` : q.partner ? `${esc(pName())} yanıtladı` : "Henüz yanıt yok";
   return `<main class="screen">
@@ -402,14 +413,17 @@ function vBugun() {
     </section></div>
     ${idea ? actBtns("gSkip", ["gDo", "Yaptım"], ["goJest", "Başka fikir"]) : ""}
     <div class="grid2">
-      <a class="stat" href="#/gunler" style="background:var(--plum-l)">
-        <span class="tag t-plum">${u ? esc(u.title) : "Özel günler"}</span>
-        <b>${u ? (u.left === 0 ? "Bugün" : u.left + " gün") : "Ekle"}</b>
-        <small>${u ? `Hazırlık ${steps.filter(s => stepDone(u, s)).length} / ${steps.length}` : "Yıl dönümü, doğum günü"}</small></a>
+      ${mr ? `<a class="stat" href="#/gunler" style="background:var(--plum-l)">
+        <span class="tag t-plum">Evlisiniz</span><b>${nf(mr.days)} gün</b>
+        <small>${mr.left === 0 ? "Yıl dönümünüz bugün" : `Yıl dönümüne ${mr.left} gün`}</small></a>`
+      : `<button class="stat" data-a="wedPick" style="background:var(--plum-l);border:0;text-align:left;font:inherit">
+        <span class="tag t-plum">Evliliğiniz</span><b>Tarih ekle</b><small>Kaç gündür evlisiniz?</small></button>`}
       <a class="stat" href="#/ikimiz" style="background:#fff;box-shadow:var(--shadow)">
         <span class="tag t-rose">Günün sorusu</span><b>${q.mine && q.partner ? "Açıldı" : q.partner ? "Sıra sende" : q.mine ? "Yazdın" : "Bugün"}</b>
         <small>${qTxt}</small></a>
     </div>
+    ${u && u.left <= 30 ? `<a class="row" href="#/gunler" style="color:var(--ink)"><div><p class="t">${esc(u.title)}</p>
+      <p class="s">${esc(fLong.format(parseD(u.occ)))}</p></div><span class="tag t-plum" style="font-size:13px">${leftTxt(u.left)}</span></a>` : ""}
     <a class="btn ghost" href="#/not">${ic(P.plus)} Az önce bir şey söyledi</a>
   </main>${tabs("bugun")}`;
 }
@@ -431,7 +445,8 @@ function vAklimda() {
 
 function vNot() {
   const u = S.ui.note;
-  const rems = [["aksam", "Bu akşam"], ["haftasonu", "Hafta sonu"], ["ozel", "Özel günden önce"], ["yok", "Hatırlatma yok"]];
+  const rems = [["aksam", "Bu akşam"], ["yarin", "Yarın sabah"], ["haftasonu", "Hafta sonu"], ["ozelsaat", u.at ? fWhen(new Date(u.at)) : "Gün ve saat seç"], ["yok", "Hatırlatma yok"]];
+  const at = u.rem !== "yok" && remindAt(u.rem);
   return `<main class="screen noTab">
     <button class="back" data-a="back">${ic(P.back)}Vazgeç</button>
     <header class="hdrCol"><h1>Ne dedi?</h1><p class="sub" style="font-size:14px">Duyduğun anda yaz, on saniye sürer.</p></header>
@@ -440,8 +455,8 @@ function vNot() {
     <div class="field"><p class="lbl">Bu ne?</p><div class="pills">${Object.entries(KIND).map(([k, l]) =>
       `<button class="pill ${u.kind === k ? "on" : ""}" data-a="nKind" data-v="${k}">${l}</button>`).join("")}</div></div>
     <div class="field"><p class="lbl">Ne zaman hatırlatayım?</p><div class="pills">${rems.map(([k, l]) =>
-      `<button class="pill ${u.rem === k ? "on" : ""}" data-a="nRem" data-v="${k}">${l}</button>`).join("")}</div>
-      ${u.rem === "ozel" && !upcoming().length ? `<p class="sub">Henüz özel gün eklemedin; Günler sekmesinden ekleyebilirsin.</p>` : ""}</div>
+      `<button class="pill ${u.rem === k ? "on" : ""}" data-a="nRem" data-v="${k}">${k === "ozelsaat" ? ic(P.cal) + " " : ""}${esc(l)}</button>`).join("")}</div>
+      ${at ? `<p class="sub" style="color:var(--plum-d);font-weight:600">Hatırlatacağım: ${esc(fWhen(new Date(at)))}</p>` : ""}</div>
     <label class="check"><input type="checkbox" id="nIdeas" ${u.ideas ? "checked" : ""}>
       <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Jest ve hediye fikirlerinde kullan</span>
       <span class="sub" style="font-size:12px">Uygun bir gün gelince sana öneririm</span></span></label>
@@ -468,28 +483,31 @@ function vJestler() {
 }
 
 function vGunler() {
-  const up = upcoming(), u = up[0];
+  const up = upcoming(), mr = marriage();
   const giftN = S.notes.filter(n => !n.done && (n.kind === "sevdi" || n.kind === "istedi")).length;
+  const rep_ = d => d.repeat === "yillik" ? "her yıl" : d.repeat === "aylik" ? "her ay" : "bir kez";
   return `<main class="screen">
     <header class="hdr"><h1>Özel günler</h1>
       <button class="rb" style="width:44px;height:44px;margin:0;background:var(--ink);color:#fff" data-a="dayNew" aria-label="Özel gün ekle">${ic(P.plus)}</button></header>
-    ${u ? `<div class="deck"><section class="hero plum slide" style="min-height:0">${bgHeart}
-        <span class="chip">Sıradaki</span>
-        <div><h2>${esc(u.title)}</h2>
-        <p style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span style="font:700 46px var(--serif)">${u.left === 0 ? "Bugün" : u.left}</span>
-        <span class="lead">${u.left === 0 ? "" : "gün kaldı · "}${esc(fLong.format(parseD(u.occ)))}</span></p></div></section></div>
-      <section class="card steps"><p class="tag t-mute">Son güne bırakma: hazırlık adımları</p>
-        ${stepsOf(u).map((s, k) => `<label><input type="checkbox" data-a="step" data-id="${u.id}" data-k="${k}" ${stepDone(u, s) ? "checked" : ""}>
-          <span>${esc(s.t)} <span class="t-mute">· ${s.d === 0 ? "o gün" : s.d + " gün önce"}</span></span></label>`).join("")}
-        ${giftN ? `<a href="#/aklimda" data-a="filterGo" data-v="Sevdi" style="font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center">Notlarında ${giftN} hediye fikri var</a>` : ""}
-      </section>`
-    : `<div class="deck"><section class="hero plum">${bgHeart}<span class="chip">Başlayalım</span>
-        <div><h2>Yıl dönümünüzü ekle</h2><p class="lead">Geri sayım ve hazırlık adımlarıyla son güne kalmazsın.</p></div>
-        <button class="btn" style="background:#fff;color:var(--plum-d)" data-a="dayNew">Özel gün ekle</button></section></div>`}
-    ${up.length > 1 ? `<h3 style="font-size:17px;margin-top:4px">Diğer günler</h3>` + up.slice(1).map(d => `<button class="row" data-a="dayMenu" data-id="${d.id}" style="border:0;text-align:left">
-      <div><p class="t">${esc(d.title)}</p><p class="s">${esc(fDay.format(parseD(d.occ)))} · ${d.repeat === "yillik" ? "her yıl" : d.repeat === "aylik" ? "her ay" : "bir kez"}</p></div>
-      <span class="tag t-plum" style="font-size:13px">${d.left} gün</span></button>`).join("") : ""}
-    ${u ? `<button class="link" data-a="dayMenu" data-id="${u.id}" style="align-self:flex-start">“${esc(u.title)}” düzenle</button>` : ""}
+    ${mr ? `<div class="deck"><section class="hero plum slide" style="min-height:0">${bgHeart}
+        <span class="chip">Evliliğiniz</span>
+        <div><p style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font:700 54px/1 var(--serif)">${nf(mr.days)}</span>
+          <span class="lead" style="font-size:18px">gündür evlisiniz</span></p>
+          <p class="lead" style="margin-top:8px">${mr.y || mr.m ? [mr.y ? mr.y + " yıl" : "", mr.m ? mr.m + " ay" : ""].filter(Boolean).join(", ") : "Yeni evlisiniz"}</p></div>
+        <div style="background:rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <span style="font-size:14px;font-weight:600">${mr.left === 0 ? mr.nth + ". yıl dönümünüz" : mr.nth + ". yıl dönümünüze"}</span>
+          <span style="font:700 20px var(--serif)">${mr.left === 0 ? "Bugün" : mr.left + " gün"}</span></div>
+      </section></div>`
+    : `<div class="deck"><section class="hero plum">${bgHeart}<span class="chip">Evliliğiniz</span>
+        <div><h2>Evlilik tarihinizi ekleyin</h2><p class="lead">Kaç gündür evli olduğunuzu ve yıl dönümünüze kalan günü burada görürsünüz.</p></div>
+        <button class="btn" style="background:#fff;color:var(--plum-d)" data-a="wedPick">${ic(P.cal)} Tarihi seç</button></section></div>`}
+    <h3 style="font-size:17px;margin-top:4px">Diğer özel günler</h3>
+    ${up.length ? up.map(d => `<button class="row" data-a="dayMenu" data-id="${d.id}" style="border:0;text-align:left;font:inherit">
+      <div><p class="t">${esc(d.title)}</p><p class="s">${esc(fLong.format(parseD(d.occ)))} · ${rep_(d)}</p></div>
+      <span class="tag t-plum" style="font-size:13px;white-space:nowrap">${leftTxt(d.left)}</span></button>`).join("")
+    : `<p class="empty">Doğum günü, ilk buluşma gibi günleri ekle. 1 hafta ve 1 gün kala hatırlatırım.</p>`}
+    ${giftN ? `<a href="#/aklimda" data-a="filterGo" data-v="Sevdi" style="font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center">Notlarında ${giftN} hediye fikri var</a>` : ""}
+    ${mr ? `<button class="link" data-a="wedPick" style="align-self:flex-start">Evlilik tarihini değiştir</button>` : ""}
   </main>${tabs("gunler")}`;
 }
 
@@ -611,7 +629,7 @@ function render() {
   const v = VIEWS[route()] || vBugun;
   $app.innerHTML = bar + v();
 }
-window.addEventListener("hashchange", () => { if (route() !== "not") S.ui.note = { kind: "istedi", rem: "yok", ideas: true }; render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { document.querySelectorAll(".sheetBg,.viewer").forEach(x => x.remove()); if (route() !== "not") S.ui.note = { kind: "istedi", rem: "yok", ideas: true }; render(); window.scrollTo(0, 0); });
 
 /* ---------------- yükleme ---------------- */
 async function loadAll() {
@@ -690,7 +708,15 @@ const A = {
   jNext: () => { const n = ideas(S.ui.size).length; S.ui.ji = n ? (S.ui.ji + 1) % n : 0; render(); },
 
   nKind: el => { keepNote(); S.ui.note.kind = el.dataset.v; render(); },
-  nRem: el => { keepNote(); S.ui.note.rem = el.dataset.v; render(); },
+  nRem: el => {
+    keepNote(); const v = el.dataset.v;
+    if (v === "ozelsaat") {
+      openPicker({ title: "Ne zaman hatırlatayım?", value: S.ui.note.at ? new Date(S.ui.note.at) : null, time: true, min: new Date(),
+        onPick: x => { S.ui.note.at = x.toISOString(); S.ui.note.rem = "ozelsaat"; render(); } });
+      return;
+    }
+    S.ui.note.rem = v; render();
+  },
   saveNote: () => {
     keepNote(); const u = S.ui.note, body = (u.body || "").trim();
     if (!body) { toast("Önce ne dediğini yaz."); document.getElementById("nb")?.focus(); return; }
@@ -704,30 +730,49 @@ const A = {
     const n = byId(S.notes, el.dataset.id);
     sheet(`<p class="tag ${KIND_CLS[n.kind]}">${KIND[n.kind]} · ${when(n.created_at)}</p><p class="body" style="font-size:17px">${esc(n.body)}</p>
       <button class="btn" data-a="noteToggle" data-id="${n.id}">${n.done ? "Yapılmadı olarak işaretle" : "Yapıldı olarak işaretle"}</button>
-      ${n.remind_at && !n.done ? `<button class="btn ghost" data-a="noteNoRem" data-id="${n.id}">Hatırlatmayı kaldır</button>` : ""}
+      <button class="btn ghost" data-a="noteRemind" data-id="${n.id}">${ic(P.cal)} ${n.remind_at && new Date(n.remind_at) > new Date() ? "Hatırlatmayı değiştir" : "Hatırlatma kur"}</button>
+      ${n.remind_at && !n.done ? `<button class="link" data-a="noteNoRem" data-id="${n.id}" style="align-self:center">Hatırlatmayı kaldır</button>` : ""}
       <button class="link" data-a="noteDel" data-id="${n.id}" style="align-self:center">Notu sil</button>`);
   },
   noteToggle: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { done: !n.done }); n.done = !n.done; }); },
   noteNoRem: el => { closeSheet(); const n = byId(S.notes, el.dataset.id); run(async () => { await API.updNote(n.id, { remind_at: null }); n.remind_at = null; }); },
   noteDel: el => { closeSheet(); run(async () => { await API.delNote(el.dataset.id); S.notes = S.notes.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
 
-  step: el => {
-    const d = upcoming().find(x => x.id === el.dataset.id), k = +el.dataset.k;
-    const steps = stepsOf(d).map((s, i) => i === k ? { ...s, done: el.checked ? d.occ : null } : s);
-    run(async () => { await API.updDay(d.id, { steps }); byId(S.days, d.id).steps = steps; });
+  dayNew: () => { S.ui.dd = null; daySheet(null); },
+  dayMenu: el => { S.ui.dd = null; daySheet(byId(S.days, el.dataset.id)); },
+  dayRep: el => { S.ui.dd.repeat = el.dataset.v; el.closest(".sheet").querySelectorAll("[data-a=dayRep]").forEach(b => b.classList.toggle("on", b === el)); },
+  dayDate: () => {
+    const dr = S.ui.dd; dr.title = document.getElementById("dt").value;
+    openPicker({ title: "Hangi gün?", value: dr.day ? parseD(dr.day) : null, years: true,
+      onPick: x => { dr.day = dkey(x); daySheet(); }, onCancel: () => daySheet() });
   },
-  dayNew: () => daySheet(null),
-  dayMenu: el => daySheet(byId(S.days, el.dataset.id)),
-  dayRep: el => { el.closest(".sheet").querySelectorAll("[data-a=dayRep]").forEach(b => b.classList.toggle("on", b === el)); },
-  daySave: el => {
-    const sh = el.closest(".sheet"), title = sh.querySelector("#dt").value.trim(), day = sh.querySelector("#dd").value;
-    const repeat = sh.querySelector("[data-a=dayRep].on")?.dataset.v || "yillik", id = el.dataset.id;
-    if (!title || !day) { toast("Adını ve tarihini yaz."); return; }
-    closeSheet();
+  daySave: () => {
+    const dr = S.ui.dd; dr.title = document.getElementById("dt").value.trim();
+    if (!dr.title || !dr.day) { toast(dr.title ? "Tarihini seç." : "Adını yaz."); return; }
+    const { id, title, day, repeat } = dr; closeSheet(); S.ui.dd = null;
     run(async () => {
       if (id) { await API.updDay(id, { title, day, repeat }); Object.assign(byId(S.days, id), { title, day, repeat }); }
-      else S.days.push(await API.addDay({ title, day, repeat, steps: DEFAULT_STEPS }));
-    }, id ? "Güncellendi." : "Eklendi. Zamanı gelince hatırlatırım.");
+      else S.days.push(await API.addDay({ title, day, repeat }));
+    }, id ? "Güncellendi." : "Eklendi. 1 hafta ve 1 gün kala hatırlatırım.");
+  },
+  wedPick: () => openPicker({ title: "Evlilik tarihiniz", value: S.couple?.wedding_date ? parseD(S.couple.wedding_date) : null, years: true, max: today0(),
+    onPick: x => run(async () => { await API.setWedding(dkey(x)); S.couple.wedding_date = dkey(x); }, "Kaydedildi.") }),
+  noteRemind: el => { const n = byId(S.notes, el.dataset.id);
+    openPicker({ title: "Ne zaman hatırlatayım?", value: n.remind_at && new Date(n.remind_at) > new Date() ? new Date(n.remind_at) : null, time: true, min: new Date(),
+      onPick: x => run(async () => { const v = x.toISOString(); await API.updNote(n.id, { remind_at: v, done: false }); n.remind_at = v; n.done = false; }, "Hatırlatma kuruldu.") }); },
+  pkNav: el => { const k = +el.dataset.v; if (PK.ymode) { PK.y0 += k * 16; } else { PK.m += k; if (PK.m < 0) { PK.m = 11; PK.y--; } if (PK.m > 11) { PK.m = 0; PK.y++; } } pkRender(); },
+  pkYears: () => { PK.ymode = !PK.ymode; PK.y0 = PK.y - 11; pkRender(); },
+  pkY: el => { PK.y = +el.dataset.v; PK.ymode = false; pkRender(); },
+  pkDay: el => { PK.sel = el.dataset.v; pkRender(); },
+  pkH: el => { PK.h = (PK.h + +el.dataset.v + 24) % 24; pkRender(); },
+  pkM: el => { PK.mi = (PK.mi + +el.dataset.v + 60) % 60; pkRender(); },
+  pkQ: el => { const [h, m] = el.dataset.v.split(":").map(Number); PK.h = h; PK.mi = m; pkRender(); },
+  pkCancel: () => { closeSheet(); PK.onCancel && PK.onCancel(); },
+  pkOk: () => {
+    if (!PK.sel) { toast("Bir gün seç."); return; }
+    const x = parseD(PK.sel); if (PK.time) x.setHours(PK.h, PK.mi, 0, 0);
+    if (PK.time && x <= new Date()) { toast("Bu saat geçti, ileri bir saat seç."); return; }
+    closeSheet(); PK.onPick(x);
   },
   dayDel: el => { closeSheet(); run(async () => { await API.delDay(el.dataset.id); S.days = S.days.filter(x => x.id !== el.dataset.id); }, "Silindi."); },
 
@@ -781,6 +826,8 @@ const A = {
       ${p ? "" : `<p class="sub" style="font-size:14px">Davet kodun: <b style="letter-spacing:.12em">${esc(S.couple?.invite_code || "")}</b></p><button class="btn" data-a="share">${ic(P.share)} Daveti gönder</button>`}
       <div class="field"><label class="lbl" for="rn">Adın</label><input id="rn" class="inp" maxlength="40" value="${esc(myName())}"></div>
       <button class="btn ghost" data-a="rename">Adımı kaydet</button>
+      <div class="field"><p class="lbl">Evlilik tarihiniz</p>
+        <button class="inp dateBtn" data-a="wedPick">${S.couple?.wedding_date ? `<span>${esc(fLongY.format(parseD(S.couple.wedding_date)))}</span>` : `<span class="t-mute">Tarih seç</span>`}${ic(P.cal)}</button></div>
       ${pushSettings()}
       <p class="sub" style="line-height:1.5">Ana ekrana eklemek için: iPhone'da Paylaş › Ana Ekrana Ekle, Android'de menü › Ana ekrana ekle.</p>
       <button class="link" data-a="signOut" style="align-self:center">Çıkış yap</button>`, null, false); },
@@ -830,14 +877,62 @@ function keepNote() {
   if (b) S.ui.note.body = b.value; if (c) S.ui.note.ideas = c.checked;
 }
 function daySheet(d) {
-  const rep = d?.repeat || "yillik";
-  sheet(`<h2 style="font-size:22px">${d ? "Özel günü düzenle" : "Özel gün ekle"}</h2>
-    <div class="field"><label class="lbl" for="dt">Adı</label><input id="dt" class="inp" maxlength="80" value="${esc(d?.title || "")}" placeholder="Örneğin: Evlilik yıl dönümü"></div>
-    <div class="field"><label class="lbl" for="dd">Tarihi</label><input id="dd" class="inp" type="date" value="${esc(d?.day || "")}"></div>
+  const dr = S.ui.dd || (S.ui.dd = { id: d?.id || null, title: d?.title || "", day: d?.day || "", repeat: d?.repeat || "yillik" });
+  sheet(`<h2 style="font-size:22px">${dr.id ? "Özel günü düzenle" : "Özel gün ekle"}</h2>
+    <div class="field"><label class="lbl" for="dt">Adı</label><input id="dt" class="inp" maxlength="80" value="${esc(dr.title)}" placeholder="Örneğin: ${esc(pName())}'nin doğum günü"></div>
+    <div class="field"><p class="lbl">Tarihi</p>
+      <button class="inp dateBtn" data-a="dayDate">${dr.day ? `<span>${esc(fLongY.format(parseD(dr.day)))}</span>` : `<span class="t-mute">Tarih seç</span>`}${ic(P.cal)}</button></div>
     <div class="field"><p class="lbl">Tekrar</p><div class="pills">${[["yillik", "Her yıl"], ["aylik", "Her ay"], ["yok", "Bir kez"]].map(([k, l]) =>
-      `<button class="pill ${rep === k ? "on" : ""}" data-a="dayRep" data-v="${k}">${l}</button>`).join("")}</div></div>
-    <button class="btn" data-a="daySave" ${d ? `data-id="${d.id}"` : ""}>Kaydet</button>
-    ${d ? `<button class="link" data-a="dayDel" data-id="${d.id}" style="align-self:center">Bu günü sil</button>` : ""}`);
+      `<button class="pill ${dr.repeat === k ? "on" : ""}" data-a="dayRep" data-v="${k}">${l}</button>`).join("")}</div></div>
+    <button class="btn" data-a="daySave">Kaydet</button>
+    ${dr.id ? `<button class="link" data-a="dayDel" data-id="${dr.id}" style="align-self:center">Bu günü sil</button>` : ""}`, null, !dr.title);
+}
+
+/* ---------------- tarih ve saat seçici (uygulama renklerinde) ---------------- */
+const PK = {};
+function openPicker(o) {
+  const v = o.value ? new Date(o.value) : null;
+  const base = v || (o.time ? (() => { const x = new Date(); x.setHours(x.getHours() + 1, 0, 0, 0); return x; })() : o.max && o.max < new Date() ? new Date(o.max) : today0());
+  for (const k of Object.keys(PK)) delete PK[k];
+  Object.assign(PK, o, { y: base.getFullYear(), m: base.getMonth(), sel: v || o.time ? dkey(base) : null,
+    h: base.getHours(), mi: (Math.round(base.getMinutes() / 5) * 5) % 60, ymode: false, y0: base.getFullYear() - 11 });
+  sheet(`<div id="pk" style="display:flex;flex-direction:column;gap:12px"></div>`, null, false);
+  pkRender();
+}
+function pkRender() {
+  const el = document.getElementById("pk"); if (!el) return;
+  const minK = PK.min ? dkey(PK.min) : null, maxK = PK.max ? dkey(PK.max) : null, todayK = dkey(new Date());
+  const off = k => (minK && k < minK) || (maxK && k > maxK);
+  let grid;
+  if (PK.ymode) {
+    const ys = Array.from({ length: 16 }, (_, i) => PK.y0 + i);
+    grid = `<div class="years">${ys.map(y => `<button class="${y === PK.y ? "on" : ""}" data-a="pkY" data-v="${y}" ${maxK && y > +maxK.slice(0, 4) || minK && y < +minK.slice(0, 4) ? "disabled" : ""}>${y}</button>`).join("")}</div>`;
+  } else {
+    const first = new Date(PK.y, PK.m, 1), lead = (first.getDay() + 6) % 7, n = new Date(PK.y, PK.m + 1, 0).getDate();
+    const cells = Array(lead).fill(`<span></span>`).concat(Array.from({ length: n }, (_, i) => {
+      const k = dkey(new Date(PK.y, PK.m, i + 1));
+      return `<button class="${k === PK.sel ? "on" : ""} ${k === todayK ? "today" : ""}" data-a="pkDay" data-v="${k}" ${off(k) ? "disabled" : ""} aria-label="${esc(fLongY.format(parseD(k)))}">${i + 1}</button>`;
+    }));
+    grid = `<div class="cal">${["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>`;
+  }
+  const hh = pad(PK.h), mm = pad(PK.mi);
+  el.innerHTML = `<h2 style="font-size:22px">${esc(PK.title || "Tarih seç")}</h2>
+    <div class="pkHead">
+      <button class="navb" data-a="pkNav" data-v="-1" aria-label="Önceki">${ic(P.back)}</button>
+      <button class="ttl" data-a="pkYears" aria-label="Yıl seç">${PK.ymode ? `${PK.y0} – ${PK.y0 + 15}` : esc(fMonth.format(new Date(PK.y, PK.m, 1)))}<span class="t-rose" style="font:600 12px var(--sans)">${PK.ymode ? "" : "yıl"}</span></button>
+      <button class="navb" data-a="pkNav" data-v="1" aria-label="Sonraki">${ic(P.fwd)}</button>
+    </div>
+    ${grid}
+    ${PK.time ? `<div class="timeBox">
+        <div class="tcol"><button data-a="pkH" data-v="1" aria-label="Saati artır">${ic(P.up)}</button><b>${hh}</b><button data-a="pkH" data-v="-1" aria-label="Saati azalt">${ic(P.down)}</button></div>
+        <b style="font:700 34px var(--serif);color:var(--rose)">:</b>
+        <div class="tcol"><button data-a="pkM" data-v="5" aria-label="Dakikayı artır">${ic(P.up)}</button><b>${mm}</b><button data-a="pkM" data-v="-5" aria-label="Dakikayı azalt">${ic(P.down)}</button></div>
+      </div>
+      <div class="pills scroll" style="justify-content:safe center">${["09:00", "12:30", "18:00", "20:00", "21:30"].map(t =>
+        `<button class="pill ${t === hh + ":" + mm ? "on" : ""}" data-a="pkQ" data-v="${t}">${t}</button>`).join("")}</div>` : ""}
+    ${PK.sel ? `<p class="sub" style="text-align:center;font-weight:600;color:var(--plum-d)">${esc(fLongY.format(parseD(PK.sel)))}${PK.time ? " · " + hh + ":" + mm : ""}</p>` : ""}
+    <div class="pkFoot"><button class="btn ghost" data-a="pkCancel" style="flex:1">Vazgeç</button>
+      <button class="btn" data-a="pkOk" style="flex:2" ${PK.sel ? "" : "disabled"}>Seç</button></div>`;
 }
 
 document.addEventListener("click", e => {
@@ -848,7 +943,6 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.dataset?.a === "step") A.step(el);
   if (el.dataset?.a === "pushCat") {
     const k = el.dataset.v; PUSH.off = el.checked ? PUSH.off.filter(x => x !== k) : [...new Set([...PUSH.off, k])];
     API.prefsSet(PUSH.off).then(() => toast("Kaydedildi.")).catch(() => toast("Kaydedilemedi."));

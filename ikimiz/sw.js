@@ -1,6 +1,6 @@
 /* İkimiz servis çalışanı: uygulama kabuğu internetsiz de açılır. Veriler her zaman internetten gelir. */
-const C = "ikimiz-v2";
-const SHELL = ["./", "app.js?v=2", "app.css?v=2", "../vendor/supabase-2.117.3.js", "icon.svg", "manifest.webmanifest"];
+const C = "ikimiz-v3";
+const SHELL = ["./", "app.js?v=3", "app.css?v=3", "../vendor/supabase-2.117.3.js", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("ikimiz-") && k !== C) await caches.delete(k);
