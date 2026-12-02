@@ -4,7 +4,7 @@
 // Kayıt (ult_event / ult_ozel_yaz) skoru, kazananı ve penaltıları buradan alır; istemcinin gönderdiği skor geçersizdir.
 // Motor, depodaki sabit bir commitin motor20.mjs dosyasından (motor20.js'in ES modülü kopyası) yüklenir.
 // Motor değişince: sh tools/skor-surum.sh, depoya gönder, sonra bu fonksiyonu yeniden yükle.
-import M from "https://cdn.jsdelivr.net/gh/Mhrcynk/yelek@0b906e8bb4c0dda18a30539d44970b7d1a1d3315/motor20.mjs";
+import M from "https://cdn.jsdelivr.net/gh/Mhrcynk/yelek@fcdd978a5458e08d805fe64978886378d5150746/motor20.mjs";
 const motor = () => M;
 
 const SB = Deno.env.get("SUPABASE_URL")!;
