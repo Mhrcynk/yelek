@@ -31,7 +31,8 @@ const P = {
   chat: "M4 5h16v11H9l-5 4z",
   plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6L6 18", arrow: "M5 12h14M13 6l6 6-6 6",
   back: "M15 5l-7 7 7 7", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", check: "M5 12l5 5L20 7",
-  dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"
+  dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
 };
 const bgHeart = `<svg class="bgHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
 
@@ -158,6 +159,10 @@ function supaApi() {
       return ok(await sb.from("ikimiz_memories").insert({ couple_id: S.couple.id, path }).select().single());
     },
     async delPhoto(m) { await sb.storage.from("ikimiz").remove([m.path]); ok(await sb.from("ikimiz_memories").delete().eq("id", m.id)); },
+    async pushKey() { return ok(await sb.rpc("ikimiz_push_key")); },
+    async pushSub(j, on) { ok(await sb.rpc("ikimiz_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: on })); },
+    async prefs() { return ok(await sb.rpc("ikimiz_push_prefs")) || []; },
+    async prefsSet(off) { ok(await sb.rpc("ikimiz_push_prefs_set", { p_off: off })); },
     async urls(paths) {
       if (!paths.length) return {};
       const data = ok(await sb.storage.from("ikimiz").createSignedUrls(paths, 3600));
@@ -228,7 +233,8 @@ function demoApi() {
     async answer(body) { db.ans = db.ans.filter(a => a.user_id !== me); db.ans.push({ user_id: me, body, qdate: dkey(new Date()) }); },
     async addPhoto(blob) { const path = "demo/" + uid4(); db.urls[path] = URL.createObjectURL(blob); const r = { id: uid4(), path, created_at: new Date().toISOString() }; db.mem.unshift(r); return r; },
     async delPhoto(m) { db.mem = db.mem.filter(x => x.id !== m.id); },
-    async urls(paths) { return Object.fromEntries(paths.map(p => [p, db.urls[p]])); }
+    async urls(paths) { return Object.fromEntries(paths.map(p => [p, db.urls[p]])); },
+    async pushKey() { return null; }, async pushSub() {}, async prefs() { return db.off || []; }, async prefsSet(off) { db.off = off; }
   };
 }
 
@@ -300,6 +306,77 @@ const actBtns = (a, b, c) => `<div class="actions">
   <div class="cap"><button class="rb big" data-a="${b[0]}" aria-label="${b[1]}">${ic(P.heart, "fill")}</button>${b[1]}</div>
   <div class="cap"><button class="rb" data-a="${c[0]}" aria-label="${c[1]}">${ic(P.arrow)}</button>${c[1]}</div></div>`;
 
+/* ---------------- bildirimler ---------------- */
+const PUSH = { st: "?", off: [], busy: false };
+const PUSH_CATS = [["hatirlatma", "Hatırlatmalar", "Notların ve özel gün adımları"], ["es", "Eşinden gelenler", "Not, yanıt, fikir, fotoğraf"],
+  ["jest", "Günün jesti", "Her gün 12.30"], ["soru", "Günün sorusu", "Yanıtlamadıysan 21.00"]];
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const r = atob(s + "===".slice((s.length + 3) % 4)); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+async function pushCheck() {
+  if (DEMO) { PUSH.st = lsGet("ikimiz_demo_push") ? "acik" : "kapali"; PUSH.off = await API.prefs(); return; }
+  if (!pushOk()) { PUSH.st = isIOS() && !isApp() ? "ios" : "yok"; return; }
+  if (Notification.permission === "denied") { PUSH.st = "red"; return; }
+  try { const r = await navigator.serviceWorker.ready; const sub = await r.pushManager.getSubscription(); PUSH.st = sub ? "acik" : "kapali"; }
+  catch (_) { PUSH.st = "kapali"; }
+  if (PUSH.st === "acik") {
+    PUSH.off = await API.prefs().catch(() => []);
+    // abonelik her açılışta sunucuyla eşitlenir (telefon değişse de kaybolmasın)
+    try { const r = await navigator.serviceWorker.ready; const sub = await r.pushManager.getSubscription(); if (sub) await API.pushSub(sub.toJSON(), true); } catch (_) {}
+  }
+}
+async function pushOn() {
+  if (DEMO) { lsSet("ikimiz_demo_push", "1"); PUSH.st = "acik"; toast("Deneme modu: gerçekte burada izin istenir."); render(); return; }
+  if (PUSH.st === "ios") { toast("Önce ana ekrana ekle, sonra oradan aç."); return; }
+  if (!pushOk()) { toast("Bu tarayıcı bildirim desteklemiyor."); return; }
+  PUSH.busy = true; render();
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { PUSH.st = perm === "denied" ? "red" : "kapali"; toast(perm === "denied" ? "Bildirim izni kapalı, telefon ayarlarından açabilirsin." : "İzin verilmedi."); return; }
+    const reg = await navigator.serviceWorker.ready, key = await API.pushKey();
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+    await API.pushSub(sub.toJSON(), true);
+    PUSH.st = "acik"; PUSH.off = await API.prefs().catch(() => []); toast("Bildirimler açık.");
+  } catch (e) { console.error(e); toast("Bildirim açılamadı. Biraz sonra tekrar dene."); }
+  finally { PUSH.busy = false; render(); if (document.querySelector(".sheetBg")) A.profile(); }
+}
+async function pushOff() {
+  if (DEMO) { localStorage.removeItem("ikimiz_demo_push"); PUSH.st = "kapali"; render(); return; }
+  PUSH.busy = true;
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { await API.pushSub(sub.toJSON(), false).catch(() => {}); await sub.unsubscribe(); }
+    PUSH.st = "kapali"; toast("Bildirimler kapandı.");
+  } catch (_) { toast("Kapatılamadı."); } finally { PUSH.busy = false; render(); }
+}
+function pushCard() {
+  if (lsGet("ikimiz_push_skip") || !["kapali", "ios"].includes(PUSH.st)) return "";
+  const ios = PUSH.st === "ios";
+  return `<section class="card" style="flex-direction:row;align-items:flex-start;gap:12px">
+    <span style="width:44px;height:44px;border-radius:50%;background:var(--rose-l);color:var(--rose);display:flex;align-items:center;justify-content:center;flex:none">${ic(P.bell)}</span>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+      <p style="font-weight:600">${ios ? "Bildirim için ana ekrana ekle" : "Bildirimleri aç"}</p>
+      <p class="sub" style="font-size:13px;line-height:1.45">${ios ? "iPhone'da Safari'nin altındaki Paylaş › Ana Ekrana Ekle. Sonra İkimiz'i oradan aç." : `Hatırlatmalar ve ${esc(pName())}'den gelenler telefonuna gelsin.`}</p>
+      <div style="display:flex;gap:8px">${ios ? "" : `<button class="btn sm" data-a="pushOn" ${PUSH.busy ? "disabled" : ""}>Aç</button>`}
+        <button class="btn sm ghost" data-a="pushSkip">${ios ? "Tamam" : "Sonra"}</button></div></div></section>`;
+}
+function pushSettings() {
+  const st = PUSH.st;
+  const head = { acik: "Açık", kapali: "Kapalı", red: "İzin kapalı. Telefon ayarlarından İkimiz'e izin ver.",
+    ios: "iPhone'da önce ana ekrana ekleyip oradan açmalısın.", yok: "Bu tarayıcı bildirim desteklemiyor.", "?": "" }[st];
+  return `<div class="field"><p class="lbl">Bildirimler</p>
+    <div class="card" style="gap:4px">
+      <div class="hdr"><p style="font-weight:600">${head}</p>
+        ${st === "acik" ? `<button class="link" data-a="pushOff">Kapat</button>` : st === "kapali" ? `<button class="btn sm" data-a="pushOn" ${PUSH.busy ? "disabled" : ""}>Aç</button>` : ""}</div>
+      ${st === "acik" ? PUSH_CATS.map(([k, l, d]) => `<label class="steps" style="display:block"><span style="display:flex;align-items:center;gap:12px;min-height:44px">
+        <input type="checkbox" data-a="pushCat" data-v="${k}" ${PUSH.off.includes(k) ? "" : "checked"} style="accent-color:var(--rose)">
+        <span style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">${l}</span><span class="sub" style="font-size:12px">${d}</span></span></span></label>`).join("")
+        + `<p class="sub" style="font-size:12px;margin-top:4px">Gece 23.00 ile 08.00 arası bildirim gelmez.</p>` : ""}
+    </div></div>`;
+}
+
 /* ---------------- ekranlar ---------------- */
 function vBugun() {
   const idea = ideas("kucuk")[0];
@@ -311,6 +388,7 @@ function vBugun() {
   return `<main class="screen">
     <header class="hdr"><div><p class="sub" style="font-weight:500">${esc(fLong.format(new Date()))}</p>
       <h1>Merhaba ${esc(myName())}</h1></div>${avatars()}</header>
+    ${pushCard()}
     ${due.length ? `<section class="card" style="border:1.5px solid var(--rose)">
       <div class="meta"><span class="t-rose">Unutma</span><span class="t-mute">${due.length > 1 ? due.length + " not" : ""}</span></div>
       <p class="body">${esc(due[0].body)}</p>
@@ -548,6 +626,7 @@ async function boot() {
   try { S.user = await API.user(); if (S.user) await loadAll(); }
   catch (e) { console.error(e); toast("Bağlantı kurulamadı, internetini kontrol et."); }
   S.ready = true; render();
+  if (S.me) pushCheck().then(render).catch(() => {});
   API.onAuth(async u => { const was = S.user?.id; S.user = u; if (u && u.id !== was) { await loadAll().catch(() => {}); render(); } if (!u && was) render(); });
 }
 let lastLoad = Date.now();
@@ -580,13 +659,13 @@ async function run(fn, okMsg) {
 }
 
 /* ---------------- alt sayfalar ---------------- */
-function sheet(html, onReady) {
+function sheet(html, onReady, focus = true) {
   closeSheet();
   const bg = document.createElement("div"); bg.className = "sheetBg";
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><span class="grab" aria-hidden="true"></span>${html}</div>`;
   bg.addEventListener("click", e => { if (e.target === bg) closeSheet(); });
   document.body.appendChild(bg); onReady && onReady(bg);
-  const f = bg.querySelector("input:not([type=checkbox]),textarea"); if (f) setTimeout(() => f.focus(), 60);
+  const f = focus && bg.querySelector("input:not([type=checkbox]),textarea"); if (f) setTimeout(() => f.focus(), 60);
 }
 const closeSheet = () => { document.querySelectorAll(".sheetBg,.viewer").forEach(x => x.remove()); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
@@ -693,14 +772,18 @@ const A = {
     v.addEventListener("click", e => { if (e.target === v) v.remove(); }); document.body.appendChild(v); },
   photoDel: el => { const m = byId(S.mem, el.dataset.id); closeSheet(); run(async () => { await API.delPhoto(m); S.mem = S.mem.filter(x => x.id !== m.id); }, "Silindi."); },
   close: () => closeSheet(),
+  pushOn: () => pushOn(),
+  pushOff: () => { closeSheet(); pushOff(); },
+  pushSkip: () => { lsSet("ikimiz_push_skip", "1"); render(); },
 
   profile: () => { const p = partner();
     sheet(`<h2 style="font-size:22px">${esc(myName())}${p ? " & " + esc(p.name) : ""}</h2>
       ${p ? "" : `<p class="sub" style="font-size:14px">Davet kodun: <b style="letter-spacing:.12em">${esc(S.couple?.invite_code || "")}</b></p><button class="btn" data-a="share">${ic(P.share)} Daveti gönder</button>`}
       <div class="field"><label class="lbl" for="rn">Adın</label><input id="rn" class="inp" maxlength="40" value="${esc(myName())}"></div>
       <button class="btn ghost" data-a="rename">Adımı kaydet</button>
+      ${pushSettings()}
       <p class="sub" style="line-height:1.5">Ana ekrana eklemek için: iPhone'da Paylaş › Ana Ekrana Ekle, Android'de menü › Ana ekrana ekle.</p>
-      <button class="link" data-a="signOut" style="align-self:center">Çıkış yap</button>`); },
+      <button class="link" data-a="signOut" style="align-self:center">Çıkış yap</button>`, null, false); },
   rename: () => { const v = document.getElementById("rn").value.trim(); if (!v) return; closeSheet();
     run(async () => { await API.rename(v); S.me.name = v; byId2(S.members, S.user.id).name = v; }, "Kaydedildi."); },
   signOut: () => { closeSheet(); run(async () => { await API.signOut(); S.user = null; S.me = null; S.members = []; }); },
@@ -721,7 +804,7 @@ const A = {
     const code = document.getElementById("cd").value.replace(/\D/g, "");
     if (code.length < 6) { S.auth.err = "Kodu eksiksiz yaz."; render(); return; }
     Object.assign(S.auth, { busy: true, err: "" }); render();
-    API.verify(S.auth.email, code).then(async () => { S.user = await API.user(); await loadAll(); Object.assign(S.auth, { busy: false, step: "email" }); })
+    API.verify(S.auth.email, code).then(async () => { S.user = await API.user(); await loadAll(); Object.assign(S.auth, { busy: false, step: "email" }); if (S.me) pushCheck().then(render).catch(() => {}); })
       .catch(e => Object.assign(S.auth, { busy: false, err: errMsg(e) })).finally(render);
   },
   authBack: () => { Object.assign(S.auth, { step: "email", err: "" }); render(); },
@@ -736,10 +819,10 @@ const A = {
     const name = document.getElementById("nm").value.trim(), code = document.getElementById("ic").value.trim();
     if (!name || !code) { S.pair.err = "Adını ve davet kodunu yaz."; render(); return; }
     Object.assign(S.pair, { busy: true, err: "" });
-    API.join(code, name).then(() => loadAll()).then(() => toast("Artık ikinizsiniz."))
+    API.join(code, name).then(() => loadAll()).then(() => { toast("Artık ikinizsiniz."); pushCheck().then(render).catch(() => {}); })
       .catch(e => { S.pair.err = errMsg(e); }).finally(() => { S.pair.busy = false; render(); });
   },
-  pairDone: () => { S.pair.code = ""; location.hash = "#/bugun"; render(); }
+  pairDone: () => { S.pair.code = ""; location.hash = "#/bugun"; render(); pushCheck().then(render).catch(() => {}); }
 };
 const byId2 = (a, id) => a.find(x => x.user_id === id) || {};
 function keepNote() {
@@ -766,6 +849,10 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset?.a === "step") A.step(el);
+  if (el.dataset?.a === "pushCat") {
+    const k = el.dataset.v; PUSH.off = el.checked ? PUSH.off.filter(x => x !== k) : [...new Set([...PUSH.off, k])];
+    API.prefsSet(PUSH.off).then(() => toast("Kaydedildi.")).catch(() => toast("Kaydedilemedi."));
+  }
   if (el.dataset?.a === "photoAdd" && el.files?.length) {
     const files = [...el.files]; el.value = "";
     toast(files.length > 1 ? `${files.length} fotoğraf yükleniyor…` : "Fotoğraf yükleniyor…");
@@ -793,5 +880,11 @@ async function shrink(file) {
   return await new Promise(r => c.toBlob(b => r(b || file), "image/jpeg", 0.85));
 }
 
-if ("serviceWorker" in navigator && !DEMO) navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+if ("serviceWorker" in navigator && !DEMO) {
+  navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => {
+    const d = e.data || {}; if (d.t !== "nav") return;
+    const h = new URL(d.url).hash || "#/bugun"; closeSheet(); loadAll().catch(() => {}).then(() => { if (location.hash === h) render(); else location.hash = h; });
+  });
+}
 boot();
