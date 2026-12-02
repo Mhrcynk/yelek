@@ -7432,3 +7432,35 @@ button.ulkt2-r{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.ulmac.ul20 .ulm2 polyline.iz{display:none}}
 .ulmac.bitti .ulmom-l{display:none}
 .ulmac.ul20 .ulyat-s>.ulmom-l{order:5}
+/* Önemli anlar (Motor 20): aradaki dakikalarda bulanık katman, önemli anda etiket ve ilerleme çizgisi */
+.ulmac.ul20 .ulkat{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;border-radius:16px;background:rgba(18,10,42,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:ulkatA .35s ease-out}
+.ulmac.ul20 .ulkat[hidden]{display:none}
+.ulkat small{display:flex;align-items:center;gap:8px;font:800 .75rem Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#C9B8FF}
+.ulkat small i{width:8px;height:8px;border-radius:50%;background:#FF6B8A;animation:ulkatN 1.4s ease-in-out infinite}
+.ulkat b{font:800 2.75rem/1 var(--display);color:#fff}
+.ulkat span{max-width:270px;min-height:2.6em;font:600 .875rem/1.3 Inter,sans-serif;color:#E8E1FF}
+@keyframes ulkatA{from{opacity:0}to{opacity:1}}
+@keyframes ulkatN{0%,100%{opacity:1}50%{opacity:.3}}
+.ulmac.ul20 .ulane{position:absolute;left:10px;right:10px;bottom:8px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.ulmac.ul20 .ulane[hidden]{display:none}
+.ulane>span{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#FF6B8A;color:#1B1035;font:800 .75rem Inter,sans-serif;letter-spacing:.08em;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:ulkatA .25s ease-out}
+.ulane em{font-style:normal;letter-spacing:0;padding:2px 6px;border-radius:6px;background:rgba(27,16,53,.18)}.ulane em[hidden]{display:none}
+.ulane.tkr>span{background:#F5C542}.ulane.kr>span{background:#E5323B;color:#fff}.ulane.kr em{background:rgba(255,255,255,.2)}
+.ulane-b{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.ulane-b>i{display:block;width:0;height:100%;border-radius:2px;background:#FF6B8A}.ulane.tkr .ulane-b>i{background:#F5C542}.ulane.kr .ulane-b>i{background:#E5323B}
+.ulmac.ul20 .ulm2.krs .ulm-p:not(.on){opacity:.35;transition:opacity .3s}
+.ulmac.ul20 .ul20kr{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#1B1035;border:1px solid rgba(229,50,59,.6);box-shadow:0 8px 24px rgba(0,0,0,.45);animation:ulkatA .3s ease-out}
+.ul20kr-h{display:flex;align-items:center;gap:8px}.ul20kr-h .krt{display:inline-block;width:14px;height:19px;border-radius:2px;background:#E5323B;flex:none}.ul20kr-h b{font:800 .9375rem Inter,sans-serif}
+.ul20kr p{margin:0;font:500 .8125rem/1.35 Inter,sans-serif;color:#C9B8FF}
+.ul20kr-b{display:flex;gap:8px}.ul20kr-b .btn{flex:1;min-height:44px}
+.ul20an-iz{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;font:700 .8125rem Inter,sans-serif;color:#C9B8FF}.ul20an-iz .btn{min-height:44px}
+.ulanl-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.ulanl-h .btn{min-height:44px}
+.ulanl-l{display:grid;gap:8px}
+.ulanl-r{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 8px 6px 12px;border-radius:14px;background:#1F1548}
+.ulanl-r.me{border:1.5px solid rgba(245,197,66,.55)}
+.ulanl-r>b{width:34px;flex:none;color:#F5C542;font:800 .875rem var(--display)}
+.ulanl-i{font-size:1.125rem;flex:none}
+.ulanl-r>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ulanl-r>div span{font:700 .8125rem/1.25 Inter,sans-serif}.ulanl-r>div small{font:600 .6875rem Inter,sans-serif;color:#9F94C8}
+.ulanl-r .btn{min-height:44px;flex:none}
+.ulmac.ul20 #ulFin>.ulanl{order:4}
+@media (prefers-reduced-motion:reduce){.ulmac.ul20 .ulkat,.ulane>span,.ulmac.ul20 .ul20kr{animation:none}.ulkat small i{animation:none}}

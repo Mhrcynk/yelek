@@ -59,8 +59,11 @@ async function mac(A,B,k,senaryo2){
   ROW={kind:"ch",k,a:A.pid,b:B.pid,t0:Date.now()+5000,gi:[],tuz:"tz"+k.length+Date.now()%997,ka,kb,son:{a:Date.now(),b:Date.now()},aiVar:{},aiLog:[],gol:[],girdi:[]};KAYIT=[];
   const basla=`(async()=>{ULT.run=null;S.sheet=null;const D=await rpc("ult_cm_durum",{p_kind:"ch",p_k:${JSON.stringify(k)},p_tam:true});ultCmBasla(D);return 1})()`;
   await Promise.all([A.E(basla),B.E(basla)]);
-  // ekranın sunucu saatinin ne kadar gerisinde kaldığı (sn): uygulamanın kendi ölçüsü ultCmGec (gösterilen olayın olması gereken andan gecikmesi; ULT20.gec payı hariç)
-  const gec={A:0,B:0},yet={};let olc=true;const olcer=async(o,ad)=>{while(olc){try{if(o.olcSonra&&Date.now()<o.olcSonra)throw 0;const g=JSON.parse(await o.E("JSON.stringify(ULT.run&&ULT.run.cm&&!ULT.run.done&&ULT.run.i>0?ultCmGec(ULT.run,ULT.run.i)/1000:null)"));
+  // ekranın sunucu saatinin ne kadar gerisinde kaldığı (sn): uygulamanın kendi ölçüsü ultCmGec (gösterilen olayın olması gereken andan gecikmesi; ULT20.gec payı hariç).
+  // Önemli an modunda (Motor 20) ölçü, önemli anın başladığı andaki gecikmedir: aradaki önemsiz olaylar zaman harcamaz, uzun bir an sürerken akan saat gecikme sayılmaz.
+  const gec={A:0,B:0},yet={};let olc=true;const olcer=async(o,ad)=>{while(olc){try{if(o.olcSonra&&Date.now()<o.olcSonra)throw 0;const q=JSON.parse(await o.E("JSON.stringify(ULT.run&&ULT.run.cm&&!ULT.run.done&&ULT.run.i>0?{g:ultCmGec(ULT.run,ULT.run.i)/1000,an:ult20AnMi(ULT.run),A:(ULT.run.anGec||[]).map(x=>x/1000)}:null)"));
+    // önemli an modunda: yetişme anı olayın kendi gecikmesiyle bulunur; sonrası önemli an başlarındaki gecikmeyle ölçülür (o.anN: yetişmeden önceki an sayısı)
+    let g=null;if(q){if(!q.an)g=q.g;else if(o.yetis&&!yet[ad]){g=q.g;o.anN=q.A.length}else{const yeni=q.A.slice(o.anN||0);g=yeni.length?Math.max(...yeni):0}}
     if(g!=null){if(process.env.IZ&&ad==='A')(o.iz=o.iz||[]).push(Math.round((Date.now()-ROW.t0)/1000)+':'+g.toFixed(1)+'@'+JSON.parse(await o.E('ULT.run.dk|0'))+'h'+JSON.parse(await o.E('(ULT.run.hiz||0).toFixed(1)')));if(o.yetis&&!yet[ad]){if(g<=3){yet[ad]=((Date.now()-o.yetis)/1000).toFixed(0);o.yetis=0}}else if(g>gec[ad])gec[ad]=g}}catch(_){}await new Promise(z=>setTimeout(z,500))}};olcer(A,"A");olcer(B,"B");
   await Promise.all([bekle(A,"!!(ULT.run&&ULT.run.cm&&ULT.run.dk>=5)"),bekle(B,"!!(ULT.run&&ULT.run.cm&&ULT.run.dk>=5)")]);
   const h1=await Promise.all([A.E(hamle("pres",3,0)),B.E(hamle("savunma",4,0))]);await A.pg.waitForTimeout(1500);

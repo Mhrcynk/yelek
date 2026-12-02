@@ -9,7 +9,7 @@ const den=path.join("/tmp","yelek-deneme"),out=path.join("/tmp","yelek-cikti");
 fs.mkdirSync(den,{recursive:true});fs.mkdirSync(out,{recursive:true});
 run("node",["tools/deneme.js",den]);
 if(!fs.existsSync(path.join(den,"sw.js"))){console.log("HATA: deneme klasöründe sw.js yok");process.exit(1)}
-for(const s of ["adim-canli-mac.js","adim-saatli-lig.js","adim-gelisim.js","adim-hazirlik-serbest.js","adim-motor-tarama.js","adim-motor20.js","adim-draft.js","adim-senkron.js"])
+for(const s of ["adim-canli-mac.js","adim-saatli-lig.js","adim-gelisim.js","adim-hazirlik-serbest.js","adim-motor-tarama.js","adim-motor20.js","adim-draft.js","adim-senkron.js","adim-onemli.js"])
   run("node",["tests/canli/calistir.js",den,out],{OUT:out,TF:path.join(root,"tests/canli/sahte-sunucu.js"),STEPS:path.join(root,"tests/canli",s)});
 // iki ayrı tarayıcı oturumuyla aynı senkron maç (gerçek 2 dk saat, 60 sn yapay zekâ devri; ~6 dk)
 run("node",["tests/canli/iki-oturum.js",den],{TF:path.join(root,"tests/canli/sahte-sunucu.js")});

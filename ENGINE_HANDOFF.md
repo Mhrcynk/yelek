@@ -96,13 +96,22 @@ Ayar sırası: önce temel ölçüler (`q6` benzeri hızlı ölçüm, 150 maç),
 
 - Canlı maç iki oyunculu ve gerçekten canlı: iki telefon ortak sunucu saatinde ilerler. Lig, Kupa, Süper Kupa, Meydan çağrısı.
 - Maç 2 dakikadır (`ULT20` = dakika 2,75 sn, devre arası 10 sn, ekran 2 sn geriden gelir). Hız düğmesi (2x/4x) ve sona sarma yok; `ULT20.dk` değişmez.
-- Ekran gösterdiği olayın sunucudaki anına göre akar: geride kalırsa hızlanır, bir olayın gösterimi bir sonraki olayın anını geçmez; devre arası sunucunun devre arası sırasında gösterilir. Ölçüm (iki oturum testi): en çok ~3 sn geride.
+- Ekran gösterdiği olayın sunucudaki anına göre akar: geride kalırsa hızlanır, bir olayın gösterimi bir sonraki olayın anını geçmez; devre arası sunucunun devre arası sırasında gösterilir. Ölçüm (iki oturum testi): en çok ~3 sn geride. Önemli an modunda ölçü, önemli an başındaki gecikmedir (bkz. Önemli anlar).
 - Maçtan çıkan taraf 60 sn sesini vermezse sunucu günlüğe `ai` girdisi ekler, takımını Maç Planı oynatır; diğer oyuncunun maçı kesintisiz sürer. Geri dönen oyuncu hızlı izleyerek canlıya yetişir.
 - Hamleler sunucuya yazılır (`ult_cm_girdi`, `ult_cm.gi`); iki telefon aynı günlükle maçı kurar.
 - Bitince `ult-skor` skoru hesaplar ve `ult_cm.sonuc`'a yazar; kayıt bu skorla yapılır. Tohum tuzu (`ult_cm.tuz`) başlama anında açılır.
 - Kupa ve Süper Kupa'da berabere biterse penaltı serisi `penSeri` ile; ekrandaki atışlar (`K`) aynı fonksiyondan gelir.
 - Kadro kaydı (`ultSnap`) 3 yedek taşır; motor da 3 yedek ve en fazla 3 değişiklik kabul eder.
 - Doğrulama: `tests/canli/iki-oturum.js` iki ayrı tarayıcı oturumunu aynı maçta oynatır (aynı anda taktik ve oyuncu değişikliği; bir taraf çıkar, 60 sn sonra yapay zekâ devralır, geri döner). İki ekranın olay listesi, motor özeti, skor, sunucu skoru (`skorHesap`) ve kayda giden skor eşit olmalı.
+
+## Önemli anlar (yalnız ekran)
+
+- Motor 20 maç ekranında (canlı, tek taraflı ve izleme) önemsiz olaylar yarı saydam, bulanık bir katmanın (`#ulKat`) altında kısa yazıyla geçer; önemli anda katman kalkar, altta etiket ve ilerleme çizgisi (`#ulAnE`) çıkar, an yarı hızda (`r.yv=2`) oynar.
+- Önemli an: `ult20Onem` (gol, penaltı, direk, çizgiden dönen, isabetli ya da çok net şut, serbest vuruş, korner şutu, kırmızı kart; penaltıya ya da serbest vuruşa giden faul anın başıdır). Maç başına ~11-12 an. Hamle gelince yeniden seçilir.
+- Sahneler: serbest vuruşta top faulün yerinde, kullanan başında, üç kişilik duvar; penaltıda top noktada, diğerleri ceza sahası dışında; kırmızı kartta saha kararır ve maçtaki tarafa tek dokunuşla taktik önerisi (`ult20Kr`, normal hamle hakkından düşer); golde "GOL!" yazısından sonra yavaş tekrar (süre yetmezse atlanır). Duvar ve dizilim yalnız görüntüdür, sonucu etkilemez.
+- Saat: maç yine 2 dakika. Önemsiz olaylar zaman harcamaz; önemli an bir sonraki önemli anın sunucudaki saatine en fazla `ULT_AN_GEC` (2 sn) geride kalacak şekilde sığdırılır. Ekran bu sınırın gerisindeyse an yavaşlatılmaz. Ölçü: önemli an başındaki gecikme.
+- Maç sonu "Maçın anları" listesi (`ult20Anlar`): her an tek başına ya da hepsi art arda izlenir (`ult20AnIzle`, ayrı kopya üzerinde; kayıt ve sonuç ekranı değişmez).
+- Motor, sunucu, `ult-skor` ve kayıtlar değişmez; eski maçlar aynı sonuçla oynar.
 
 ## Gol bildirimi
 
