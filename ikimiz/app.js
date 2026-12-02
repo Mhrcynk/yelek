@@ -36,7 +36,7 @@ const P = {
   plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6L6 18", arrow: "M5 12h14M13 6l6 6-6 6",
   back: "M15 5l-7 7 7 7", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", check: "M5 12l5 5L20 7",
   dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
-  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", fwd: "M9 5l7 7-7 7", pen: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6"
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", fwd: "M9 5l7 7-7 7", list: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2", pen: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6"
 };
 const bgHeart = `<svg class="bgHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}"/></svg>`;
 
@@ -90,7 +90,8 @@ const IDEAS = {
     ["Fotoğraf albümü", "Ortak fotoğraflarınızdan küçük bir albüm bastır."]
   ]
 };
-const KIND = { istedi: "İstedi", sevdi: "Sevdi", soz: "Söz verdim", sevmedi: "Sevmedi", tarih: "Önemli tarih" };
+const KIND = { istedi: "İstedi", sevdi: "Sevdi", soz: "Söz verdim", sevmedi: "Sevmedi" };
+const KIND_LBL = { ...KIND, tarih: "Önemli tarih" };
 const KIND_CLS = { istedi: "t-plum", sevdi: "t-plum", soz: "t-rose", sevmedi: "t-ink", tarih: "t-rose" };
 const dayIdx = () => Math.floor((today0() - new Date(2026, 0, 1)) / 864e5);
 const todayQ = () => QUESTIONS[((dayIdx() % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
@@ -106,6 +107,14 @@ const S = {
 };
 const partner = () => S.members.find(m => m.user_id !== S.user?.id) || null;
 const pName = () => partner()?.name || "O";
+/* Türkçe ekler: Hatice'nin / Mihraç'ın, Hatice'ye / Mihraç'a, Hatice'den / Mihraç'tan */
+const lastV = n => (String(n).toLocaleLowerCase("tr").match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["e"])[0];
+const endsV = n => /[aeıioöuü]$/i.test(String(n).toLocaleLowerCase("tr"));
+const back = n => /[aıou]/.test(lastV(n));
+const i4 = n => { const v = lastV(n); return /[aı]/.test(v) ? "ı" : /[ou]/.test(v) ? "u" : /[öü]/.test(v) ? "ü" : "i"; };
+const gen = n => n + "'" + (endsV(n) ? "n" : "") + i4(n) + "n";
+const dat = n => n + "'" + (endsV(n) ? "y" : "") + (back(n) ? "a" : "e");
+const abl = n => n + "'" + (/[fstkçşhp]$/i.test(n) ? "t" : "d") + (back(n) ? "a" : "e") + "n";
 const myName = () => S.me?.name || "";
 
 /* ---------------- veri katmanı ---------------- */
@@ -153,7 +162,7 @@ function supaApi() {
     async delDay(id) { ok(await sb.from("ikimiz_days").delete().eq("id", id)); },
     async addMsg(body) { return ok(await sb.from("ikimiz_msgs").insert({ couple_id: S.couple.id, body }).select().single()); },
     async delMsg(id) { ok(await sb.from("ikimiz_msgs").delete().eq("id", id)); },
-    async addTodo(title) { return ok(await sb.from("ikimiz_todo").insert({ couple_id: S.couple.id, title }).select().single()); },
+    async addTodo(t) { return ok(await sb.from("ikimiz_todo").insert({ couple_id: S.couple.id, ...t }).select().single()); },
     async updTodo(id, p) { ok(await sb.from("ikimiz_todo").update(p).eq("id", id)); },
     async delTodo(id) { ok(await sb.from("ikimiz_todo").delete().eq("id", id)); },
     async answer(body) { ok(await sb.from("ikimiz_answers").upsert({ couple_id: S.couple.id, qdate: today(), user_id: S.user.id, body })); },
@@ -205,9 +214,10 @@ function demoApi() {
       { id: "m2", user_id: me, body: "Akşam yemeği bende, sen dinlen.", created_at: ago(1, 17) }
     ],
     todo: [
-      { id: "t1", added_by: her, title: "Sahilde uzun yürüyüş", plan: null, done: false, created_at: ago(3) },
-      { id: "t2", added_by: me, title: "Evde film gecesi", plan: null, done: false, created_at: ago(4) },
-      { id: "t3", added_by: her, title: "Yeni açılan tatlıcı", plan: "Cumartesi 16.00", done: false, created_at: ago(5) }
+      { id: "t1", added_by: her, assignee: me, title: "Dönüşte ekmek al", due_at: (() => { const x = new Date(); x.setHours(19, 0, 0, 0); return x.toISOString(); })(), done: false, created_at: ago(0, 9) },
+      { id: "t2", added_by: me, assignee: her, title: "Kargoyu teslim al", due_at: null, done: false, created_at: ago(1) },
+      { id: "t3", added_by: her, assignee: null, title: "Sahilde uzun yürüyüş", due_at: null, done: false, created_at: ago(3) },
+      { id: "t4", added_by: me, assignee: me, title: "Faturayı öde", due_at: null, done: true, done_by: me, done_at: ago(1, 12), created_at: ago(2) }
     ],
     mem: [], urls: {},
     ans: [{ user_id: her, body: "Geçen bahar Belgrad Ormanı'ndaki piknik. Hiç acelemiz yoktu.", qdate: dkey(new Date()) }]
@@ -237,7 +247,7 @@ function demoApi() {
     async delDay(id) { db.days = db.days.filter(x => x.id !== id); },
     async addMsg(body) { const r = { id: uid4(), user_id: me, body, created_at: new Date().toISOString() }; db.msgs.unshift(r); return r; },
     async delMsg(id) { db.msgs = db.msgs.filter(x => x.id !== id); },
-    async addTodo(title) { const r = { id: uid4(), added_by: me, title, plan: null, done: false, created_at: new Date().toISOString() }; db.todo.unshift(r); return r; },
+    async addTodo(t) { const r = { id: uid4(), added_by: me, assignee: null, due_at: null, done: false, done_by: null, done_at: null, created_at: new Date().toISOString(), ...t }; db.todo.unshift(r); return r; },
     async updTodo(id, p) { Object.assign(find(db.todo, id), p); },
     async delTodo(id) { db.todo = db.todo.filter(x => x.id !== id); },
     async answer(body) { db.ans = db.ans.filter(a => a.user_id !== me); db.ans.push({ user_id: me, body, qdate: dkey(new Date()) }); },
@@ -284,12 +294,11 @@ function remindAt(kind) {
   if (kind === "aksam") { x.setHours(19, 0, 0, 0); if (x < new Date()) x.setDate(x.getDate() + 1); return x.toISOString(); }
   if (kind === "yarin") { const t = today0(); t.setDate(t.getDate() + 1); t.setHours(9); return t.toISOString(); }
   if (kind === "ozelsaat") return S.ui.note.at || null;
-  if (kind === "haftasonu") { const t = today0(); t.setDate(t.getDate() + (((6 - t.getDay()) + 7) % 7 || 7)); t.setHours(10); return t.toISOString(); }
   return null;
 }
 function remindLabel(n) {
   if (n.done) return "Yapıldı";
-  if (!n.remind_at) return n.use_for_ideas && (n.kind === "istedi" || n.kind === "sevdi") ? "Jest fikirlerinde kullanılıyor" : "";
+  if (!n.remind_at) return "";
   const d = new Date(n.remind_at);
   if (d < new Date()) return "Hatırlatıldı: " + fWhen(d);
   return "Hatırlatma: " + fWhen(d);
@@ -298,18 +307,18 @@ const dueNotes = () => { const end = today0(); end.setDate(end.getDate() + 1);
   return S.notes.filter(n => !n.done && n.remind_at && new Date(n.remind_at) < end); };
 
 const glogMap = () => Object.fromEntries(S.glog.map(g => [g.key, g]));
-function ideas(size) {
+function ideas() {
   const lg = glogMap(), fresh = k => { const g = lg[k]; return !g || (Date.now() - new Date(g.created_at)) > 30 * 864e5; };
-  const fromNotes = S.notes.filter(n => !n.done && n.use_for_ideas && (n.kind === "istedi" || n.kind === "sevdi") && !lg["n:" + n.id])
+  const fromNotes = S.notes.filter(n => !n.done && n.use_for_ideas !== false && (n.kind === "istedi" || n.kind === "sevdi") && !lg["n:" + n.id])
     .map(n => ({ key: "n:" + n.id, note: n.id, src: fDay.format(new Date(n.created_at)) + " notundan",
       title: n.kind === "istedi" ? "İstediğini gerçekleştir" : "Sevdiği şeyle sürpriz yap", desc: "“" + n.body + "”" }));
-  const lib = IDEAS[size].map(([title, desc], i) => ({ key: `l:${size}:${i}`, src: "Küçük fikir", title, desc })).filter(x => fresh(x.key));
+  const lib = ["kucuk", "orta"].flatMap(sz => IDEAS[sz].map(([title, desc], i) => ({ key: `l:${sz}:${i}`, src: "Küçük fikir", title, desc }))).filter(x => fresh(x.key));
   const off = lib.length ? dayIdx() % lib.length : 0;
   return [...fromNotes, ...lib.slice(off), ...lib.slice(0, off)];
 }
 
 /* ---------------- arayüz parçaları ---------------- */
-const TABS = [["bugun", "Bugün", P.home], ["aklimda", "Aklımda", P.mark], ["jestler", "Jestler", P.heart], ["gunler", "Günler", P.cal], ["ikimiz", "İkimiz", P.chat]];
+const TABS = [["bugun", "Bugün", P.home], ["aklimda", "Aklımda", P.mark], ["gorevler", "Görevler", P.list], ["gunler", "Günler", P.cal], ["ikimiz", "İkimiz", P.chat]];
 function tabs(on) {
   return `<nav class="tabs" aria-label="Ana menü">${TABS.map(([k, l, d]) => k === on
     ? `<a class="tab on" href="#/${k}" aria-current="page">${ic(d)}${l}</a>`
@@ -328,7 +337,7 @@ const actBtns = (a, b, c) => `<div class="actions">
 
 /* ---------------- bildirimler ---------------- */
 const PUSH = { st: "?", off: [], busy: false };
-const PUSH_CATS = [["hatirlatma", "Hatırlatmalar", "Notların ve özel gün adımları"], ["es", "Eşinden gelenler", "Not, yanıt, fikir, fotoğraf"],
+const PUSH_CATS = [["hatirlatma", "Hatırlatmalar", "Notlar, görevler, özel günler"], ["es", "Eşinden gelenler", "Görev, not, yanıt, fotoğraf"],
   ["jest", "Günün jesti", "Her gün 12.30"], ["soru", "Günün sorusu", "Yanıtlamadıysan 21.00"]];
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -378,7 +387,7 @@ function pushCard() {
     <span style="width:44px;height:44px;border-radius:50%;background:var(--rose-l);color:var(--rose);display:flex;align-items:center;justify-content:center;flex:none">${ic(P.bell)}</span>
     <div style="display:flex;flex-direction:column;gap:8px;flex:1">
       <p style="font-weight:600">${ios ? "Bildirim için ana ekrana ekle" : "Bildirimleri aç"}</p>
-      <p class="sub" style="font-size:13px;line-height:1.45">${ios ? "iPhone'da Safari'nin altındaki Paylaş › Ana Ekrana Ekle. Sonra İkimiz'i oradan aç." : `Hatırlatmalar ve ${esc(pName())}'den gelenler telefonuna gelsin.`}</p>
+      <p class="sub" style="font-size:13px;line-height:1.45">${ios ? "iPhone'da Safari'nin altındaki Paylaş › Ana Ekrana Ekle. Sonra İkimiz'i oradan aç." : `Hatırlatmalar ve ${esc(abl(pName()))} gelenler telefonuna gelsin.`}</p>
       <div style="display:flex;gap:8px">${ios ? "" : `<button class="btn sm" data-a="pushOn" ${PUSH.busy ? "disabled" : ""}>Aç</button>`}
         <button class="btn sm ghost" data-a="pushSkip">${ios ? "Tamam" : "Sonra"}</button></div></div></section>`;
 }
@@ -399,7 +408,8 @@ function pushSettings() {
 
 /* ---------------- ekranlar ---------------- */
 function vBugun() {
-  const idea = ideas("kucuk")[0];
+  const all = ideas(), idea = all.length ? all[S.ui.ji % all.length] : null;
+  const myTasks = S.todo.filter(t => !t.done && (t.assignee === S.user.id || !t.assignee)).sort(byDue);
   const due = dueNotes();
   const u = upcoming()[0], mr = marriage();
   const q = S.q;
@@ -419,7 +429,10 @@ function vBugun() {
         <h2>${esc(idea.title)}</h2><p class="lead">${esc(idea.desc)}</p></div>`
       : `<div><h2>Bugünlük bu kadar</h2><p class="lead">Aklımda'ya not ekledikçe yeni fikirler gelir.</p></div>`}
     </section></div>
-    ${idea ? actBtns("gSkip", ["gDo", "Yaptım"], ["goJest", "Başka fikir"]) : ""}
+    ${idea ? actBtns("gSkip", ["gDo", "Yaptım"], ["gNext", "Başka fikir"]) : ""}
+    ${myTasks.length ? `<section class="card" style="gap:2px"><div class="hdr"><p class="tag t-rose">Görevlerin</p>
+      <a href="#/gorevler" class="link" style="display:flex;align-items:center">Hepsi (${myTasks.length})</a></div>
+      ${myTasks.slice(0, 3).map(t => taskRow(t, true)).join("")}</section>` : ""}
     <div class="grid2">
       ${mr ? `<a class="stat" href="#/gunler" style="background:var(--plum-l)">
         <span class="tag t-plum">Evlisiniz</span><b>${nf(mr.days)} gün</b>
@@ -439,12 +452,12 @@ function vBugun() {
 function vAklimda() {
   const chips = ["Hepsi", ...Object.values(KIND)];
   const f = S.ui.filter;
-  const list = S.notes.filter(n => f === "Hepsi" || KIND[n.kind] === f);
+  const list = S.notes.filter(n => f === "Hepsi" || KIND_LBL[n.kind] === f);
   return `<main class="screen">
     <header class="hdrCol"><h1>Aklımda</h1><p class="sub" style="display:flex;align-items:center;gap:6px">${ic(P.lock)}Burayı yalnızca sen görürsün</p></header>
     <div class="pills scroll">${chips.map(c => `<button class="pill ${c === f ? "on" : ""}" data-a="filter" data-v="${c}">${c}</button>`).join("")}</div>
     ${list.length ? list.map(n => `<button class="card" data-a="noteMenu" data-id="${n.id}" style="border:0;text-align:left;${n.done ? "opacity:.6" : ""}">
-      <div class="meta" style="width:100%"><span class="${KIND_CLS[n.kind]}">${KIND[n.kind]}</span><span class="t-mute">${when(n.created_at)}</span></div>
+      <div class="meta" style="width:100%"><span class="${KIND_CLS[n.kind]}">${KIND_LBL[n.kind]}</span><span class="t-mute">${when(n.created_at)}</span></div>
       <p class="body">${esc(n.body)}</p>${remindLabel(n) ? `<p class="tag ${n.remind_at && !n.done ? "t-plum" : "t-mute"}">${esc(remindLabel(n))}</p>` : ""}</button>`).join("")
     : `<p class="empty">${f === "Hepsi" ? `${esc(pName())} bir şey istediğinde, sevdiğinde ya da ona bir söz verdiğinde buraya yaz. Sonra sana zamanında hatırlatırım.` : "Bu türde not yok."}</p>`}
   </main>
@@ -453,41 +466,20 @@ function vAklimda() {
 
 function vNot() {
   const u = S.ui.note;
-  const rems = [["aksam", "Bu akşam"], ["yarin", "Yarın sabah"], ["haftasonu", "Hafta sonu"], ["ozelsaat", u.at ? fWhen(new Date(u.at)) : "Gün ve saat seç"], ["yok", "Hatırlatma yok"]];
+  const rems = [["aksam", "Bu akşam"], ["yarin", "Yarın sabah"], ["ozelsaat", u.at ? fWhen(new Date(u.at)) : "Gün ve saat seç"], ["yok", "Hatırlatma yok"]];
   const at = u.rem !== "yok" && remindAt(u.rem);
   return `<main class="screen noTab">
     <button class="back" data-a="back">${ic(P.back)}Vazgeç</button>
     <header class="hdrCol"><h1>Ne dedi?</h1><p class="sub" style="font-size:14px">Duyduğun anda yaz, on saniye sürer.</p></header>
-    <div class="field"><label class="lbl" for="nb">${esc(pName())}'nin söylediği</label>
+    <div class="field"><label class="lbl" for="nb">${esc(gen(pName()))} söylediği</label>
       <textarea id="nb" class="inp" rows="3" maxlength="1000" placeholder="Örneğin: Kışlık botlarım eskidi, yenisini almam lazım.">${esc(u.body || "")}</textarea></div>
     <div class="field"><p class="lbl">Bu ne?</p><div class="pills">${Object.entries(KIND).map(([k, l]) =>
       `<button class="pill ${u.kind === k ? "on" : ""}" data-a="nKind" data-v="${k}">${l}</button>`).join("")}</div></div>
     <div class="field"><p class="lbl">Ne zaman hatırlatayım?</p><div class="pills">${rems.map(([k, l]) =>
       `<button class="pill ${u.rem === k ? "on" : ""}" data-a="nRem" data-v="${k}">${k === "ozelsaat" ? ic(P.cal) + " " : ""}${esc(l)}</button>`).join("")}</div>
       ${at ? `<p class="sub" style="color:var(--plum-d);font-weight:600">Hatırlatacağım: ${esc(fWhen(new Date(at)))}</p>` : ""}</div>
-    <label class="check"><input type="checkbox" id="nIdeas" ${u.ideas ? "checked" : ""}>
-      <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Jest ve hediye fikirlerinde kullan</span>
-      <span class="sub" style="font-size:12px">Uygun bir gün gelince sana öneririm</span></span></label>
     <button class="btn" data-a="saveNote" style="margin-top:8px">Aklıma yaz</button>
   </main>`;
-}
-
-function vJestler() {
-  const list = ideas(S.ui.size);
-  const i = Math.min(S.ui.ji, Math.max(list.length - 1, 0));
-  const it = list[i];
-  const sizes = [["kucuk", "Küçük"], ["orta", "Orta"], ["buyuk", "Büyük"]];
-  return `<main class="screen">
-    <header class="hdrCol"><h1>Jestler</h1><p class="sub">${esc(pName())}'nin söylediklerinden ve küçük fikirlerden çıkar.</p></header>
-    <div class="seg">${sizes.map(([k, l]) => `<button class="${S.ui.size === k ? "on" : ""}" data-a="size" data-v="${k}">${l}</button>`).join("")}</div>
-    <div class="deck"><section class="hero slide" style="min-height:330px">${bgHeart}
-      ${it ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">${esc(it.src)}</span>
-        <span class="tag">${i + 1} / ${list.length}</span></div>
-        <div style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:26px">${esc(it.title)}</h2><p class="lead">${esc(it.desc)}</p></div>`
-      : `<span class="chip">Hepsi tamam</span><div><h2>Bu boyda yeni fikir kalmadı</h2><p class="lead">Aklımda'ya not ekledikçe yenileri gelir.</p></div>`}
-    </section></div>
-    ${it ? actBtns("jSkip", ["jDo", "Bunu yap"], ["jNext", "Sonra"]) : ""}
-  </main>${tabs("jestler")}`;
 }
 
 function vGunler() {
@@ -519,9 +511,6 @@ function vGunler() {
   </main>${tabs("gunler")}`;
 }
 
-function segIkimiz(on) {
-  return `<div class="seg"><a href="#/ikimiz" class="${on === "a" ? "on" : ""}">Aramızda</a><a href="#/birlikte" class="${on === "b" ? "on" : ""}">Birlikte yapalım</a></div>`;
-}
 function inviteCard() {
   return `<section class="card" style="border:1.5px dashed var(--rose)">
     <p class="tag t-rose">Eşini davet et</p><h3 style="font-size:19px">Davet kodun: <span style="letter-spacing:.12em">${esc(S.couple?.invite_code || "")}</span></h3>
@@ -532,8 +521,7 @@ function vIkimiz() {
   const q = S.q, p = partner();
   const mine = q.answers.find(a => a.user_id === S.user.id), his = q.answers.find(a => a.user_id !== S.user.id);
   return `<main class="screen">
-    <header class="hdr"><div class="hdrCol"><h1>İkimiz</h1><p class="sub">Burayı ikiniz de görür ve doldurursunuz.</p></div>${avatars()}</header>
-    ${segIkimiz("a")}
+    <header class="hdr"><div class="hdrCol"><h1>İkimiz</h1><p class="sub">Burayı ikiniz de görürsünüz.</p></div>${avatars()}</header>
     ${!p ? inviteCard() : ""}
     <section class="card"><p class="tag t-rose">Günün sorusu</p><h2 style="font-size:20px;line-height:1.3">${esc(todayQ())}</h2>
       ${!q.mine ? `${q.partner ? `<div class="lock">${ic(P.lock)}<p>${esc(pName())} yanıtladı. Sen yazınca açılır.</p></div>` : ""}
@@ -550,38 +538,55 @@ function vIkimiz() {
       ${me ? `<button class="x" data-a="msgDel" data-id="${m.id}" aria-label="Notu sil">${ic(P.x)}</button>` : ""}</div>
       <p class="tag ${me ? "t-mute" : "t-plum"}">${me ? "Sen" : esc(pName())} · ${whenT(m.created_at)}</p></article>`; }).join("")
     : `<p class="empty">Bir teşekkür, bir “iyi ki varsın”. İlk notu sen bırak.</p>`}
-  </main>${tabs("ikimiz")}`;
-}
-
-function vBirlikte() {
-  const open = S.todo.filter(t => !t.done), done = S.todo.filter(t => t.done);
-  const pick = S.todo.find(t => t.id === S.ui.pick && !t.done);
-  const who = t => t.added_by === S.user.id ? "Sen ekledin" : `${esc(pName())} ekledi`;
-  const row = t => `<div class="row" ${t.done ? 'style="opacity:.6"' : ""}>
-    <button style="border:0;background:none;padding:0;text-align:left;flex:1;min-height:44px" data-a="todoMenu" data-id="${t.id}">
-      <p class="t" ${t.done ? 'style="text-decoration:line-through"' : ""}>${esc(t.title)}</p><p class="s">${who(t)}${t.plan ? " · " + esc(t.plan) : ""}</p></button>
-    ${t.done ? `<span class="tag t-mute">Yapıldı</span>` : t.plan ? `<span class="tag t-plum" style="font-size:13px">Planlandı</span>`
-      : `<button class="pill" data-a="todoPlan" data-id="${t.id}">Planla</button>`}</div>`;
-  return `<main class="screen">
-    <header class="hdr"><div class="hdrCol"><h1>İkimiz</h1><p class="sub">Burayı ikiniz de görür ve doldurursunuz.</p></div>${avatars()}</header>
-    ${segIkimiz("b")}
-    <section class="hero ink slide">${bgHeart}
-      <p class="tag" style="color:#FFC2D4">${pick ? "Seçilen" : "Boş bir akşamınız mı var?"}</p>
-      <h2 style="font-size:${pick ? 24 : 19}px">${pick ? esc(pick.title) : "Listeden birini seçelim mi?"}</h2>
-      <div style="display:flex;gap:8px">
-        <button class="btn sm" style="background:#fff;color:var(--ink);flex:1" data-a="roll" ${open.length ? "" : "disabled"}>${ic(P.dice)} ${pick ? "Bir daha" : "Rastgele seç"}</button>
-        ${pick && !pick.plan ? `<button class="btn sm" style="flex:1" data-a="todoPlan" data-id="${pick.id}">Planla</button>` : ""}</div>
-    </section>
-    <div class="hdr"><h3 style="font-size:17px">Bir gün yapalım</h3><button class="link" data-a="todoNew">Fikir ekle</button></div>
-    ${open.length ? open.map(row).join("") : `<p class="empty">Birlikte yapmak istediklerinizi buraya ekleyin. İkiniz de görür, ikiniz de ekler.</p>`}
-    ${done.length ? `<details><summary class="tag t-mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Yaptıklarımız (${done.length})</summary>
-      <div style="display:flex;flex-direction:column;gap:10px">${done.map(row).join("")}</div></details>` : ""}
     <div class="hdr"><h3 style="font-size:17px">Anılar</h3><span class="sub">${S.mem.length ? S.mem.length + " fotoğraf" : ""}</span></div>
     <div class="photos">
       <label class="photo add" aria-label="Fotoğraf ekle">${ic(P.plus)}<input type="file" accept="image/*" data-a="photoAdd" class="sr" multiple></label>
       ${S.mem.map(m => `<button class="photo" data-a="photoView" data-id="${m.id}" aria-label="${esc(m.caption || "Fotoğrafı aç")}">${S.urls[m.path] ? `<img src="${esc(S.urls[m.path])}" alt="" loading="lazy">` : ""}</button>`).join("")}
     </div>
   </main>${tabs("ikimiz")}`;
+}
+
+const byDue = (a, b) => (a.due_at || "9999").localeCompare(b.due_at || "9999") || b.created_at.localeCompare(a.created_at);
+function taskRow(t, compact = false) {
+  const me = S.user.id, late = !t.done && t.due_at && new Date(t.due_at) < new Date();
+  const from = t.added_by === me ? (t.assignee === me ? "" : "Sen verdin") : `${esc(pName())} verdi`;
+  const meta = t.done ? `Tamamlandı${t.done_by ? " · " + (t.done_by === me ? "sen" : esc(pName())) : ""}`
+    : [t.due_at ? (late ? "Gecikti · " : "") + esc(fWhen(new Date(t.due_at))) : "", compact && !t.assignee ? "Birlikte" : "", from].filter(Boolean).join(" · ");
+  return `<div class="${compact ? "trow" : "row trow"}" ${t.done ? 'style="opacity:.6"' : ""}>
+    <label class="tchk"><input type="checkbox" data-a="taskDone" data-id="${t.id}" ${t.done ? "checked" : ""} aria-label="${esc(t.title)}: tamamlandı"></label>
+    <button class="tbody" data-a="taskEdit" data-id="${t.id}"><p class="t" ${t.done ? 'style="text-decoration:line-through"' : ""}>${esc(t.title)}</p>
+      ${meta ? `<p class="s" ${late ? 'style="color:var(--rose-d);font-weight:600"' : ""}>${meta}</p>` : ""}</button></div>`;
+}
+function vGorevler() {
+  const me = S.user.id, open = S.todo.filter(t => !t.done).sort(byDue);
+  const done = S.todo.filter(t => t.done).sort((a, b) => (b.done_at || "").localeCompare(a.done_at || ""));
+  const groups = [["Sana", open.filter(t => t.assignee === me)], [partner() ? dat(pName()) : "", open.filter(t => t.assignee && t.assignee !== me)], ["Birlikte", open.filter(t => !t.assignee)]];
+  return `<main class="screen">
+    <header class="hdrCol"><h1>Görevler</h1><p class="sub">Birbirinize görev verin; bitince haber gelir.</p></header>
+    ${open.length ? groups.filter(g => g[1].length).map(([h, list]) => `<h3 style="font-size:17px;margin-top:4px">${esc(h)}</h3>${list.map(t => taskRow(t)).join("")}`).join("")
+      : `<p class="empty">Henüz görev yok. Sağ alttaki artıyla ${partner() ? esc(dat(pName())) + " ilk görevi ver" : "ilk görevi ekle"}.</p>`}
+    ${done.length ? `<details><summary class="tag t-mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Tamamlananlar (${done.length})</summary>
+      <div style="display:flex;flex-direction:column;gap:10px">${done.slice(0, 30).map(t => taskRow(t)).join("")}</div></details>` : ""}
+  </main>
+  <button class="fab" data-a="taskNew" aria-label="Görev ver">${ic(P.plus)}</button>${tabs("gorevler")}`;
+}
+function dueFor(kind) {
+  const x = new Date();
+  if (kind === "aksam") { x.setHours(19, 0, 0, 0); if (x < new Date()) x.setDate(x.getDate() + 1); return x.toISOString(); }
+  if (kind === "yarin") { const t = today0(); t.setDate(t.getDate() + 1); t.setHours(10); return t.toISOString(); }
+  return null;
+}
+function taskSheet() {
+  const dr = S.ui.td, p = partner();
+  const whos = [...(p ? [["o", dat(pName())]] : []), ["ben", "Bana"], ["biz", "Birlikte"]];
+  const whens = [["yok", "Zamansız"], ["aksam", "Bu akşam"], ["yarin", "Yarın"], ["ozel", dr.when === "ozel" && dr.due ? fWhen(new Date(dr.due)) : "Gün ve saat seç"]];
+  sheet(`<h2 style="font-size:22px">${dr.id ? "Görevi düzenle" : "Görev ver"}</h2>
+    <div class="field"><label class="lbl" for="tt">Ne yapılacak?</label><input id="tt" class="inp" maxlength="120" value="${esc(dr.title)}" placeholder="Örneğin: Dönüşte ekmek al"></div>
+    <div class="field"><p class="lbl">Kime?</p><div class="pills">${whos.map(([k, l]) => `<button class="pill ${dr.who === k ? "on" : ""}" data-a="tdWho" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>
+    <div class="field"><p class="lbl">Ne zamana?</p><div class="pills">${whens.map(([k, l]) => `<button class="pill ${dr.when === k ? "on" : ""}" data-a="tdWhen" data-v="${k}">${k === "ozel" ? ic(P.cal) + " " : ""}${esc(l)}</button>`).join("")}</div>
+      ${dr.when !== "yok" && dr.due ? `<p class="sub" style="color:var(--plum-d);font-weight:600">Zamanı gelince hatırlatırım: ${esc(fWhen(new Date(dr.due)))}</p>` : ""}</div>
+    <button class="btn" data-a="tdSave">${dr.id ? "Kaydet" : dr.who === "o" ? "Görevi gönder" : "Ekle"}</button>
+    ${dr.id ? `<button class="link" data-a="tdDel" style="align-self:center">Görevi sil</button>` : ""}`, null, !dr.id && !dr.title);
 }
 
 /* ---------------- giriş ve eşleşme ---------------- */
@@ -628,7 +633,7 @@ function vPair() {
 
 /* ---------------- yönlendirme ve çizim ---------------- */
 const route = () => (location.hash.replace(/^#\//, "") || "bugun").split("?")[0];
-const VIEWS = { bugun: vBugun, aklimda: vAklimda, not: vNot, jestler: vJestler, gunler: vGunler, ikimiz: vIkimiz, birlikte: vBirlikte };
+const VIEWS = { bugun: vBugun, aklimda: vAklimda, not: vNot, gorevler: vGorevler, gunler: vGunler, ikimiz: vIkimiz, birlikte: vIkimiz, jestler: vBugun };
 function render() {
   const bar = DEMO ? `<div class="demoBar">Deneme modu: veriler kaydedilmez</div>` : "";
   if (!S.ready) { $app.innerHTML = bar + `<main class="welcome" style="justify-content:center;align-items:center">${welcomeArt}<h1 style="position:relative">İkimiz</h1></main>`; return; }
@@ -723,14 +728,9 @@ const A = {
   back: () => history.length > 1 ? history.back() : (location.hash = "#/aklimda"),
   filter: el => { S.ui.filter = el.dataset.v; render(); },
   filterGo: el => { S.ui.filter = el.dataset.v; },
-  goJest: () => { location.hash = "#/jestler"; },
-  gSkip: () => run(() => logGesture(ideas("kucuk")[0], "gecildi")),
-  gDo: () => run(() => logGesture(ideas("kucuk")[0], "yapildi"), "Ne güzel. Bir sonraki hazır."),
-  size: el => { S.ui.size = el.dataset.v; S.ui.ji = 0; render(); },
-  jSkip: () => { const it = ideas(S.ui.size)[S.ui.ji]; run(() => logGesture(it, "gecildi")); },
-  jDo: () => { const it = ideas(S.ui.size)[S.ui.ji]; run(() => logGesture(it, "yapildi"), "Not aldım. Gerisi sende."); },
-  jNext: () => { const n = ideas(S.ui.size).length; S.ui.ji = n ? (S.ui.ji + 1) % n : 0; render(); },
-
+  gNext: () => { S.ui.ji++; render(); },
+  gSkip: () => { const all = ideas(); run(() => logGesture(all[S.ui.ji % all.length], "gecildi")); },
+  gDo: () => { const all = ideas(); run(() => logGesture(all[S.ui.ji % all.length], "yapildi"), "Ne güzel. Bir sonraki hazır."); },
   nKind: el => { keepNote(); S.ui.note.kind = el.dataset.v; render(); },
   nRem: el => {
     keepNote(); const v = el.dataset.v;
@@ -745,14 +745,14 @@ const A = {
     keepNote(); const u = S.ui.note, body = (u.body || "").trim();
     if (!body) { toast("Önce ne dediğini yaz."); document.getElementById("nb")?.focus(); return; }
     run(async () => {
-      const n = await API.addNote({ kind: u.kind, body, remind_at: remindAt(u.rem), use_for_ideas: u.ideas });
+      const n = await API.addNote({ kind: u.kind, body, remind_at: remindAt(u.rem), use_for_ideas: u.kind === "istedi" || u.kind === "sevdi" });
       S.notes.unshift(n); S.ui.filter = "Hepsi"; location.hash = "#/aklimda";
     }, "Aklına yazdım.");
   },
   noteDone: el => run(async () => { await API.updNote(el.dataset.id, { done: true }); byId(S.notes, el.dataset.id).done = true; }, "Harika, unutmadın."),
   noteMenu: el => {
     const n = byId(S.notes, el.dataset.id);
-    sheet(`<p class="tag ${KIND_CLS[n.kind]}">${KIND[n.kind]} · ${when(n.created_at)}</p><p class="body" style="font-size:17px">${esc(n.body)}</p>
+    sheet(`<p class="tag ${KIND_CLS[n.kind]}">${KIND_LBL[n.kind]} · ${when(n.created_at)}</p><p class="body" style="font-size:17px">${esc(n.body)}</p>
       <button class="btn" data-a="noteToggle" data-id="${n.id}">${n.done ? "Yapılmadı olarak işaretle" : "Yapıldı olarak işaretle"}</button>
       <button class="btn ghost" data-a="noteEdit" data-id="${n.id}">${ic(P.pen)} Düzenle</button>
       <button class="btn ghost" data-a="noteRemind" data-id="${n.id}">${ic(P.cal)} ${n.remind_at && new Date(n.remind_at) > new Date() ? "Hatırlatmayı değiştir" : "Hatırlatma kur"}</button>
@@ -768,12 +768,11 @@ const A = {
       <div class="field"><label class="lbl" for="ne">Söylediği</label><textarea id="ne" class="inp" rows="3" maxlength="1000">${esc(n.body)}</textarea></div>
       <div class="field"><p class="lbl">Bu ne?</p><div class="pills">${Object.entries(KIND).map(([k, l]) =>
         `<button class="pill ${n.kind === k ? "on" : ""}" data-a="neKind" data-v="${k}">${l}</button>`).join("")}</div></div>
-      <label class="check"><input type="checkbox" id="neIdeas" ${n.use_for_ideas ? "checked" : ""}><span style="font-weight:600">Jest ve hediye fikirlerinde kullan</span></label>
       <button class="btn" data-a="noteEditSave" data-id="${n.id}">Kaydet</button>`); },
   neKind: el => el.closest(".sheet").querySelectorAll("[data-a=neKind]").forEach(b => b.classList.toggle("on", b === el)),
   noteEditSave: el => {
     const n = byId(S.notes, el.dataset.id), sh = el.closest(".sheet");
-    const body = sh.querySelector("#ne").value.trim(), kind = sh.querySelector("[data-a=neKind].on")?.dataset.v || n.kind, use_for_ideas = sh.querySelector("#neIdeas").checked;
+    const body = sh.querySelector("#ne").value.trim(), kind = sh.querySelector("[data-a=neKind].on")?.dataset.v || n.kind, use_for_ideas = kind === "istedi" || kind === "sevdi";
     if (!body) { toast("Not boş olamaz."); return; }
     closeSheet(); run(async () => { await API.updNote(n.id, { body, kind, use_for_ideas }); Object.assign(n, { body, kind, use_for_ideas }); }, "Güncellendi.");
   },
@@ -820,36 +819,36 @@ const A = {
     const body = document.getElementById("qa").value.trim(); if (!body) { toast("Bir iki cümle yaz."); return; }
     run(async () => { await API.answer(body); await loadAll(); });
   },
-  msgNew: () => sheet(`<h2 style="font-size:22px">${esc(pName())}'ye küçük bir not</h2>
+  msgNew: () => sheet(`<h2 style="font-size:22px">${esc(dat(pName()))} küçük bir not</h2>
     <textarea id="mb" class="inp" rows="3" maxlength="500" placeholder="Bir teşekkür, bir “iyi ki varsın”…"></textarea>
     <button class="btn" data-a="msgSend">Bırak</button>`),
   msgSend: () => { const b = document.getElementById("mb").value.trim(); if (!b) return; closeSheet();
     run(async () => { S.msgs.unshift(await API.addMsg(b)); }, "Notun bırakıldı."); },
   msgDel: el => run(async () => { await API.delMsg(el.dataset.id); S.msgs = S.msgs.filter(x => x.id !== el.dataset.id); }),
 
-  roll: () => { const open = S.todo.filter(t => !t.done); if (!open.length) return;
-    let p; do { p = open[Math.floor(Math.random() * open.length)]; } while (open.length > 1 && p.id === S.ui.pick);
-    S.ui.pick = p.id; render(); },
-  todoNew: () => sheet(`<h2 style="font-size:22px">Bir gün yapalım</h2>
-    <input id="tt" class="inp" maxlength="120" placeholder="Örneğin: Kapadokya'da balon">
-    <button class="btn" data-a="todoAdd">Listeye ekle</button>`),
-  todoAdd: () => { const t = document.getElementById("tt").value.trim(); if (!t) return; closeSheet();
-    run(async () => { S.todo.unshift(await API.addTodo(t)); }, "Eklendi."); },
-  todoPlan: el => { const t = byId(S.todo, el.dataset.id);
-    sheet(`<h2 style="font-size:22px">${esc(t.title)}</h2><label class="lbl" for="tp">Ne zaman?</label>
-      <input id="tp" class="inp" maxlength="60" value="${esc(t.plan || "")}" placeholder="Örneğin: Cumartesi 16.00">
-      <button class="btn" data-a="todoPlanSave" data-id="${t.id}">Kaydet</button>`); },
-  todoPlanSave: el => { const v = document.getElementById("tp").value.trim() || null, t = byId(S.todo, el.dataset.id); closeSheet();
-    run(async () => { await API.updTodo(t.id, { plan: v }); t.plan = v; }, v ? "Planlandı." : ""); },
-  todoMenu: el => { const t = byId(S.todo, el.dataset.id);
-    sheet(`<h2 style="font-size:22px">${esc(t.title)}</h2>${t.plan ? `<p class="sub">${esc(t.plan)}</p>` : ""}
-      <button class="btn" data-a="todoDone" data-id="${t.id}">${t.done ? "Geri al" : "Yaptık"}</button>
-      ${t.done ? "" : `<button class="btn ghost" data-a="todoPlan" data-id="${t.id}">${t.plan ? "Planı değiştir" : "Planla"}</button>`}
-      <button class="link" data-a="todoDel" data-id="${t.id}" style="align-self:center">Listeden çıkar</button>`); },
-  todoDone: el => { const t = byId(S.todo, el.dataset.id); closeSheet();
-    run(async () => { await API.updTodo(t.id, { done: !t.done }); t.done = !t.done; if (S.ui.pick === t.id) S.ui.pick = null; }, t.done ? "" : "Bir anı daha. Fotoğrafını eklemeyi unutma."); },
-  todoDel: el => { closeSheet(); run(async () => { await API.delTodo(el.dataset.id); S.todo = S.todo.filter(x => x.id !== el.dataset.id); }); },
-
+  taskNew: () => { S.ui.td = { id: null, title: "", who: partner() ? "o" : "ben", when: "yok", due: null }; taskSheet(); },
+  taskEdit: el => { const t = byId(S.todo, el.dataset.id), me = S.user.id;
+    S.ui.td = { id: t.id, title: t.title, who: !t.assignee ? "biz" : t.assignee === me ? "ben" : "o", when: t.due_at ? "ozel" : "yok", due: t.due_at }; taskSheet(); },
+  tdWho: el => { S.ui.td.title = document.getElementById("tt").value; S.ui.td.who = el.dataset.v; taskSheet(); },
+  tdWhen: el => {
+    const dr = S.ui.td; dr.title = document.getElementById("tt").value; const v = el.dataset.v;
+    if (v === "ozel") { openPicker({ title: "Ne zamana?", value: dr.due && new Date(dr.due) > new Date() ? new Date(dr.due) : null, time: true, min: new Date(),
+      onPick: x => { dr.when = "ozel"; dr.due = x.toISOString(); taskSheet(); }, onCancel: () => taskSheet() }); return; }
+    dr.when = v; dr.due = dueFor(v); taskSheet();
+  },
+  tdSave: () => {
+    const dr = S.ui.td; dr.title = document.getElementById("tt").value.trim();
+    if (!dr.title) { toast("Ne yapılacağını yaz."); return; }
+    const me = S.user.id, assignee = dr.who === "ben" ? me : dr.who === "o" ? partner()?.user_id || me : null;
+    const row = { title: dr.title, assignee, due_at: dr.when === "yok" ? null : dr.due };
+    const id = dr.id, toO = dr.who === "o"; closeSheet(); S.ui.td = null;
+    run(async () => {
+      if (id) { await API.updTodo(id, row); Object.assign(byId(S.todo, id), row); }
+      else S.todo.unshift(await API.addTodo(row));
+    }, id ? "Güncellendi." : toO ? `${dat(pName())} gönderildi.` : "Eklendi.");
+  },
+  tdDel: el => { if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Emin misin? Dokun, silinsin"; return; }
+    const id = S.ui.td.id; closeSheet(); S.ui.td = null; run(async () => { await API.delTodo(id); S.todo = S.todo.filter(x => x.id !== id); }, "Silindi."); },
   photoView: el => { const m = byId(S.mem, el.dataset.id); closeSheet();
     const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Anı");
     v.innerHTML = `<img src="${esc(S.urls[m.path] || "")}" alt="${esc(m.caption || "Anı fotoğrafı")}">
@@ -926,13 +925,13 @@ const A = {
 };
 const byId2 = (a, id) => a.find(x => x.user_id === id) || {};
 function keepNote() {
-  const b = document.getElementById("nb"), c = document.getElementById("nIdeas");
+  const b = document.getElementById("nb"), c = null;
   if (b) S.ui.note.body = b.value; if (c) S.ui.note.ideas = c.checked;
 }
 function daySheet(d) {
   const dr = S.ui.dd || (S.ui.dd = { id: d?.id || null, title: d?.title || "", day: d?.day || "", repeat: d?.repeat || "yillik" });
   sheet(`<h2 style="font-size:22px">${dr.id ? "Özel günü düzenle" : "Özel gün ekle"}</h2>
-    <div class="field"><label class="lbl" for="dt">Adı</label><input id="dt" class="inp" maxlength="80" value="${esc(dr.title)}" placeholder="Örneğin: ${esc(pName())}'nin doğum günü"></div>
+    <div class="field"><label class="lbl" for="dt">Adı</label><input id="dt" class="inp" maxlength="80" value="${esc(dr.title)}" placeholder="Örneğin: ${esc(gen(pName()))} doğum günü"></div>
     <div class="field"><p class="lbl">Tarihi</p>
       <button class="inp dateBtn" data-a="dayDate">${dr.day ? `<span>${esc(fLongY.format(parseD(dr.day)))}</span>` : `<span class="t-mute">Tarih seç</span>`}${ic(P.cal)}</button></div>
     <div class="field"><p class="lbl">Tekrar</p><div class="pills">${[["yillik", "Her yıl"], ["aylik", "Her ay"], ["yok", "Bir kez"]].map(([k, l]) =>
@@ -1008,6 +1007,12 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.dataset?.a === "taskDone") {
+    const t = byId(S.todo, el.dataset.id), me = S.user.id;
+    const p = el.checked ? { done: true, done_by: me, done_at: new Date().toISOString() } : { done: false, done_by: null, done_at: null };
+    run(async () => { await API.updTodo(t.id, p); Object.assign(t, p); },
+      el.checked ? (t.added_by !== me ? `Tamamlandı. ${pName()} haber alacak.` : "Tamamlandı.") : "");
+  }
   if (el.dataset?.a === "pushCat") {
     const k = el.dataset.v; PUSH.off = el.checked ? PUSH.off.filter(x => x !== k) : [...new Set([...PUSH.off, k])];
     API.prefsSet(PUSH.off).then(() => toast("Kaydedildi.")).catch(() => toast("Kaydedilemedi."));
@@ -1028,8 +1033,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.shiftKey) return;
-  const id = e.target.id, map = { em: "sendCode", cd: "verify", tt: "todoAdd", tp: null, ic: "join" };
-  if (id === "tp") { e.preventDefault(); document.querySelector("[data-a=todoPlanSave]")?.click(); return; }
+  const id = e.target.id, map = { em: "sendCode", cd: "verify", tt: "tdSave", ic: "join" };
   if (map[id]) { e.preventDefault(); A[map[id]](); }
 });
 

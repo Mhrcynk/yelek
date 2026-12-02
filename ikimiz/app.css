@@ -47,7 +47,7 @@ button{cursor:pointer}
 .deck::before,.deck::after{content:"";position:absolute;height:40px;border-radius:24px}
 .deck::before{top:0;left:28px;right:28px;background:#F7A8C0}
 .deck::after{top:6px;left:14px;right:14px;background:#E86A97;border-radius:26px}
-.hero{position:relative;z-index:1;isolation:isolate;overflow:hidden;min-height:280px;border-radius:28px;background:var(--rose);color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 16px 32px rgba(194,37,92,.25)}
+.hero{position:relative;z-index:1;isolation:isolate;overflow:hidden;min-height:220px;border-radius:28px;background:var(--rose);color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 16px 32px rgba(194,37,92,.25)}
 .hero.plum{background:var(--plum);box-shadow:0 16px 32px rgba(122,62,157,.25)}
 .hero.ink{background:var(--ink);min-height:0}
 .hero .bgHeart{position:absolute;z-index:-1;right:-20px;top:-10px;width:170px;height:170px;fill:#D94A7E}
@@ -161,3 +161,11 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--rose);outline-offset:
 details summary::-webkit-details-marker{color:var(--rose)}
 ::selection{background:#FFC2D4}
 .pkFoot{display:flex;gap:10px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin-bottom:calc(-20px - env(safe-area-inset-bottom));padding:10px 0 calc(20px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,240,244,0),var(--bg) 14px)}
+
+/* görev satırı */
+.trow{display:flex;align-items:center;gap:4px}
+.row.trow{padding:6px 14px 6px 6px}
+.tchk{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.tbody{flex:1;border:0;background:none;text-align:left;padding:6px 0;min-height:44px;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tbody .t{font-size:15px;font-weight:600}
+.tbody .s{font-size:12px;color:var(--mute)}
