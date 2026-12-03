@@ -1,4 +1,5 @@
 -- Kulübe · sezon ve takvim (yapım planı 4. adım). Canlıya uygulanmadı; uygulama kullanıcının onayıyla.
+-- Her public.kb_* işlevi önce kulube.kapi() çağırır: test bayrağı açıkken izin listesinde olmayana nötr "bulunamadı" (20261209_kulube_test.sql).
 -- Sezonu yönetici açar (başlangıç Pazartesisini seçer); yeni sezon kendiliğinden açılmaz (kullanıcı kararı, 3 Aralık).
 -- Saat: tek zamanlanmış iş dakikada bir kulube.tik() çağırır; her iş dönem anahtarıyla bir kez çalışır, kaçan iş ilk fırsatta yapılır.
 -- Lig: çift takım (gerekirse sistem takımı), daire yöntemi, 16 tur; Salı ve Perşembe 21.30. Kupa: 4'lü gruplar (1.–3. hafta Cumartesi),
@@ -645,6 +646,7 @@ end $f$;
 create or replace function public.kb_saha_sec(p_match uuid, p_player uuid, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare bs record; x kulube.saha_secim; s kulube.sezon; r jsonb;
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -664,6 +666,7 @@ end $f$;
 create or replace function public.kb_saha() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint;
 begin
+  perform kulube.kapi();
   me := kulube.benim();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   return jsonb_build_object('ok', true, 'secimler', coalesce((
@@ -777,6 +780,7 @@ end $f$;
 create or replace function public.kb_sezon_ac(p_baslangic date) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); yeni bigint; no integer; m integer;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_admin() then return kulube.hata('yetki'); end if;
   if p_baslangic is null or extract(isodow from p_baslangic) <> 1 then return kulube.hata('pazartesi_degil'); end if;
   if p_baslangic < kulube.bugun() then return kulube.hata('gecmis'); end if;
@@ -795,6 +799,7 @@ end $f$;
 create or replace function public.kb_sezon_iptal() returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); n integer;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_admin() then return kulube.hata('yetki'); end if;
   delete from kulube.sezon where team_id = t and durum = 'kurulum';
   get diagnostics n = row_count;
@@ -806,6 +811,7 @@ end $f$;
 create or replace function public.kb_sezon() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); s kulube.sezon;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   select * into s from kulube.sezon where team_id = t order by no desc limit 1;
   return jsonb_build_object('ok', true, 'sezon', case when s.id is not null then
@@ -818,6 +824,7 @@ end $f$;
 create or replace function public.kb_tablo(p_sezon bigint default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   sz := coalesce(p_sezon, kulube.son_sezon(t));
   if not exists (select 1 from kulube.sezon s where s.id = sz and s.team_id = t) then return kulube.hata('yok'); end if;
@@ -835,6 +842,7 @@ end $f$;
 create or replace function public.kb_fikstur(p_sezon bigint default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   sz := coalesce(p_sezon, kulube.son_sezon(t));
   if not exists (select 1 from kulube.sezon s where s.id = sz and s.team_id = t) then return kulube.hata('yok'); end if;
@@ -850,6 +858,7 @@ end $f$;
 create or replace function public.kb_ben() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint; k kulube.kulup; sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   me := kulube.benim();
   if me is null then return jsonb_build_object('ok', true, 'kulup', null); end if;

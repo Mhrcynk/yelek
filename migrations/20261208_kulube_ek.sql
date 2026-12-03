@@ -1,4 +1,5 @@
 -- Kulübe · 5. adımdan sonra: mevki içi not, kart değeri çarpanı, geç başlayan sezon, Ekranlar'ın istediği sunucu işleri.
+-- Her public.kb_* işlevi önce kulube.kapi() çağırır: test bayrağı açıkken izin listesinde olmayana nötr "bulunamadı" (20261209_kulube_test.sql).
 -- Canlıya uygulanmadı; uygulama ana dala birleştirmeyle birlikte, kullanıcının onayıyla.
 -- Mantık kararları (kulube-sayilar-taslak.md, "Kart değeri çarpanı", "Yapım'a not"); kullanıcı kararı (4 Aralık): geç başlayan sezon.
 
@@ -54,6 +55,7 @@ end $f$;
 create or replace function public.kb_gelen(p_arsiv boolean default false) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); sinir timestamptz := kulube.simdi() - interval '7 days';
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   return jsonb_build_object('ok', true, 'now', kulube.simdi(),
     'isler', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'zaman', g.zaman, 'metin', g.metin, 'veri', g.veri, 'okundu', g.okundu) order by g.zaman desc, g.id desc)
@@ -69,6 +71,7 @@ end $f$;
 create or replace function public.kb_gelen_okundu(p_ids bigint[] default null) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); n integer;
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   update kulube.gelen_kayit set okundu = kulube.simdi()
   where kulup_id = me and okundu is null and (case when p_ids is null then tur = 'bilgi' else id = any(p_ids) end);
@@ -85,6 +88,7 @@ alter table kulube.kulup add column bildirim jsonb not null
 create or replace function public.kb_bildirim_ayar(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); b jsonb; k text;
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   select bildirim into b from kulube.kulup where id = me for update;
   for k in select jsonb_object_keys(coalesce(p, '{}'::jsonb)) loop
@@ -109,6 +113,7 @@ begin
 end $f$;
 create or replace function public.kb_mansetler() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   return jsonb_build_object('ok', true, 'mansetler', coalesce((
     select jsonb_agg(jsonb_build_object('id', m.id, 'zaman', m.zaman, 'tur', m.tur, 'metin', m.metin, 'veri', m.veri) order by m.zaman desc, m.id desc)
@@ -128,6 +133,7 @@ $f$;
 create or replace function public.kb_meydan_rakipler() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); k kulube.kulup;
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   select * into k from kulube.kulup where id = me;
   return jsonb_build_object('ok', true, 'hak', kulube.meydan_hak(k), 'cift_sinir', kulube.ai('{meydan,cift}'),
@@ -278,6 +284,7 @@ end $f$;
 create or replace function public.kb_kart_gecmis(p_kart bigint) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); c kulube.kart; t integer; kc integer;
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   select * into c from kulube.kart where id = p_kart and kulup_id = me;
   if c.id is null then return kulube.hata('yok'); end if;
@@ -366,6 +373,7 @@ end $f$;
 create or replace function public.kb_saha_sec(p_match uuid, p_player uuid, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare bs record; x kulube.saha_secim; s kulube.sezon; r jsonb;
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -452,6 +460,7 @@ end $f$;
 create or replace function public.kb_ben() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint; k kulube.kulup; sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   me := kulube.benim();
   if me is null then return jsonb_build_object('ok', true, 'kulup', null); end if;

@@ -1,4 +1,5 @@
 -- Kulübe · 3. adım: ekonomi işlevleri. CANLIYA UYGULANMADI (kullanıcı onayı gerekir). 20261204_kulube_tablolar.sql'den sonra.
+-- Her public.kb_* işlevi önce kulube.kapi() çağırır: test bayrağı açıkken izin listesinde olmayana nötr "bulunamadı" (20261209_kulube_test.sql).
 -- Sonuç: Kulübe projesi, kulube-adim3-sonuc.md.
 --
 -- Sayılar kulube/ayar.json'dan (kulube.ayar(); node tools/kulube-ayar.js işler, tests/kulube-ayar.js denetler).
@@ -183,6 +184,7 @@ end $f$;
 create or replace function public.kb_kulup_ac(p_ad text) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); ad text := btrim(regexp_replace(coalesce(p_ad, ''), '[<>&"''`]', '', 'g')); yeni bigint; s kulube.sezon; n integer := 0;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   if char_length(ad) < 2 or char_length(ad) > 24 then return kulube.hata('ad'); end if;
   if kulube.benim() is not null then return kulube.hata('var'); end if;
@@ -207,6 +209,7 @@ create or replace function public.kb_paket_ac(p_istek uuid) returns jsonb langua
 declare b record; k kulube.kulup; s kulube.sezon; fiyat integer; iade integer := 0; i integer; p uuid; kd integer; durum text; d integer;
         kartlar jsonb := '[]'::jsonb; r jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(p_istek);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if b.onceki is not null then return b.onceki; end if;
@@ -236,6 +239,7 @@ end $f$;
 create or replace function public.kb_sat(p_kart bigint, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; c kulube.kart; s kulube.sezon; f integer; r jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(p_istek);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if b.onceki is not null then return b.onceki; end if;
@@ -277,6 +281,7 @@ end $f$;
 create or replace function public.kb_vitrin_al(p_player uuid, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; k kulube.kulup; s kulube.sezon; v kulube.vitrin; x jsonb; r jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(p_istek);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if b.onceki is not null then return b.onceki; end if;
@@ -304,6 +309,7 @@ end $f$;
 create or replace function public.kb_tesis(p_tesis text, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; k kulube.kulup; sv integer; mal integer; r jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(p_istek);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if b.onceki is not null then return b.onceki; end if;
@@ -337,6 +343,7 @@ end $f$;
 create or replace function public.kb_teklif(p_artirma bigint, p_miktar integer, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; k kulube.kulup; a kulube.artirma; en_az integer; uz interval := make_interval(mins => kulube.ai('{artirma,uzama_dk}')); r jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(p_istek);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if b.onceki is not null then return b.onceki; end if;
@@ -401,6 +408,7 @@ $f$;
 create or replace function public.kb_kadro(p_sahada bigint[], p_yedek bigint[], p_plan jsonb) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; k kulube.kulup; s kulube.sezon; hepsi bigint[] := coalesce(p_sahada, '{}') || coalesce(p_yedek, '{}'); tl jsonb := '[]'::jsonb; x jsonb; yplan jsonb;
 begin
+  perform kulube.kapi();
   b := kulube.basla(null);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   select * into k from kulube.kulup where id = b.me;
@@ -427,6 +435,7 @@ end $f$;
 create or replace function public.kb_antrenman(p_ozellik text) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare b record; k kulube.kulup; art integer; top integer;
 begin
+  perform kulube.kapi();
   b := kulube.basla(null);
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if p_ozellik not in ('sut', 'pas', 'savunma') then return kulube.hata('ozellik'); end if;
@@ -471,6 +480,7 @@ $f$;
 create or replace function public.kb_meydan_oku(p_rakip bigint, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare bs record; k kulube.kulup; rk kulube.kulup; hak integer; s kulube.sezon; mid bigint; r jsonb;
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -627,6 +637,7 @@ end $f$;
 create or replace function public.kb_pazar() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); k kulube.kulup; s kulube.sezon; v kulube.vitrin; a kulube.artirma;
 begin
+  perform kulube.kapi();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   select * into k from kulube.kulup where id = me;
   s := kulube.aktif_sezon(k.team_id);
@@ -653,6 +664,7 @@ end $f$;
 create or replace function public.kb_ben() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint; k kulube.kulup; sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   me := kulube.benim();
   if me is null then return jsonb_build_object('ok', true, 'kulup', null); end if;
