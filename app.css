@@ -7582,3 +7582,23 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .ulfk2-s{font:800 .9375rem var(--display)}.ulfk2-s.G{color:var(--c-green)}.ulfk2-s.M{color:#FF5A6E}.ulfk2-s.B{color:#F5C542}
 .ulfk2-t{font:800 .9375rem var(--display);color:var(--c-ink2,#D9D2F5)}.ulfk2-k.now .ulfk2-t{color:#F5C542}.ulfk2-y{font:700 .75rem Inter,sans-serif;color:var(--c-ink3)}
 .ulfk2-f{margin:6px 2px 0;font:600 .75rem Inter,sans-serif;color:var(--c-ink3)}
+/* Maç sahası: konumlar translate ile (her karede sayfa yerleşimi hesaplanmaz) */
+.ulm-cam{container-type:size}
+.ulm-cam .ulm-p,.ulm-cam .ulm-b{left:0!important;top:0!important}
+.ulm2 .ulm-p{transition:translate var(--mv,500ms) ease-in-out,transform .25s,opacity .3s}
+.ulm-cam .ulm-b{transition:translate .4s ease}.ulm2 .ulm-b{transition:translate var(--mv,500ms) ease-out}
+.ulm2.can .ulm-p{transition:transform .25s,opacity .3s}.ulm2.can .ulm-b{transition:none}
+.ulm-p.dvL,.ulm-p.dvR{transition:translate .25s ease!important}
+.ulm2 .ulm-p.out{transition:opacity .9s ease-out}
+@media (prefers-reduced-motion:reduce){.ulm2 .ulm-p,.ulm-cam .ulm-b{transition:none}}
+/* süre ve momentum çubukları ölçekle */
+#ulPb{width:100%;transform-origin:left center;transition:transform .4s}
+.ulmom i{width:100%;transform-origin:left center;transform:scaleX(var(--s,.5));transition:transform .8s ease}
+/* maç ekranı: genişlik, kontrast, pasif düğme */
+#modal .sheet:has(.ulyat){width:auto}
+.ulx span,.ulas>span.no,.ulvr-p li>b.kotu{background:#D0263F}
+.ulmac.ul20 .ulm-p.op .ul20i{background:#6E5CE6}
+.ul20kr-h .skt{color:#C8202A}
+.ul20t>button:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.8)}
+.ul20i{font-size:.6875rem}
+.ulgs>button{min-height:40px}
