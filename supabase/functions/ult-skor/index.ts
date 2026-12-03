@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ p_team: -1, p_kind: "ch", p_k: "dene", p_s: { ga: 0, gb: 0 } }),
       });
       const o = await w.json().catch(() => null);
-      return yanit({ ok: true, motor: typeof s.ga === "number", yazma: o && o.error === "erken" });
+      return yanit({ ok: true, motor: typeof s.ga === "number", meydan: typeof MY.tablo === "function", yazma: o && o.error === "erken" });
     }
     // Meydan Kralı: geçen haftanın birincisini sunucu hesaplar ve onur kaydına yazar (pazartesi 12.00 TSİ'den sonra, bir kez)
     if (g && g.mk === 1) {
