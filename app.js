@@ -5334,7 +5334,7 @@ function ultSkH(){ultOzYukle();const s=ultSk();if(!s)return"";const me=myPid(),p
     ${gor?`<p class="ulsk-w">🏆 ${nm(p.w)}${p.pa!=null?" · penaltılarla":""}</p>`:""}
     ${p?`<button class="btn ${gor?"":"primary "}ult-w" data-act="ultOzIzle" data-v="${esc(s.k)}">${gor?"Tekrar İzle":"Maçı İzle"}</button>`:ultSkT0(s)?(ultSkKur(),ultCmKart("sk",s.k,!ben)+`<p class="ulgh-s">Tek maç; berabere biterse penaltılar. Lig maçlarından 15 dakika önce başlar${ben?"; saatinde gelirsen devre arasında ve 70. dakikada kararları canlı verirsin":""}.</p>`):ben?`<button class="btn primary ult-w" data-act="ultSkOyna">Kadromla Oyna</button><p class="ulgh-s">Tek maç; berabere biterse penaltılar. Sen şu anki kadronla, rakibin kayıtlı kadrosuyla oynar. ${son} gününe kadar oynanmazsa kayıtlı kadrolarla kendiliğinden oynanır.</p>`:`<p class="ult-n">İki şampiyondan biri maçı başlatınca herkes izleyebilir. ${son} gününe kadar oynanmazsa kendiliğinden oynanır.</p>`}</section>`}
 // ---------- ezeli rakip: meydan okuma ve ligde en çok karşılaşılan, skoru en yakın oyuncu (en az 3 maç). Derbi puanı hafta başındaki duruma göre sayılır ----------
-function ultEz(pid,o){const E=ULT_MK.ez||[],s=o==="tum"?"":o<0?"1":"0";let b=null;for(const q of E){if(q.x!==pid&&q.y!==pid)continue;const n=+q["n"+s]||0,w=+(q.x===pid?q["wx"+s]:q["wy"+s])||0,l=+(q.x===pid?q["wy"+s]:q["wx"+s])||0,op=q.x===pid?q.y:q.x;if(n<3||!P(op)||P(op).guest)continue;const sc=n-Math.abs(w-l);if(!b||sc>b.sc||sc===b.sc&&(n>b.n||n===b.n&&op<b.op))b={op,sc,n}}return b?b.op:null}
+function ultEz(pid,o){return Meydan.ezeli(ULT_MK.ez,pid,o,id=>!!P(id)&&!P(id).guest)}
 function ultEzH(){const me=myPid();if(!ULT_MK.ev)return"";const kes=ultEz(me,0),op=kes||ultEz(me,"tum");
   if(!op)return `<section class="card ulsec ulez"><div class="ulsec-h"><h3>Ezeli Rakibin</h3><button class="ulbas-i" data-act="ultBilgi" data-v="ezeli" aria-label="Ezeli rakip nasıl belirlenir"><span>i</span></button></div><p class="ult-n">Aynı rakiple 3 maç oynayınca belli olur.</p></section>`;
   const q=(ULT_MK.ez||[]).find(q=>(q.x===me&&q.y===op)||(q.y===me&&q.x===op)),w=q.x===me?q.wx:q.wy,l=q.x===me?q.wy:q.wx,d=q.n-w-l,son=(ULT_MK.ezs||[]).filter(x=>x.o===op).slice(0,5).reverse();
@@ -8098,15 +8098,8 @@ if(typeof window!=="undefined")setInterval(()=>{if(document.visibilityState==="v
 function ultMkSaat(){if(!ULT_MK.ev)return;const once=JSON.stringify([ultSt().mkOd,ultSt().kralW]);ultMkKontrol();if(once!==JSON.stringify([ultSt().mkOd,ultSt().kralW])&&S.pg&&S.pg.type==="ult"&&!S.sheet&&!UDRAG)render(true)}
 if(typeof window!=="undefined"){setInterval(()=>{if(document.visibilityState==="visible")ultMkSaat()},60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ultMkSaat()})}
 const ultMkWk=o=>isoWeek(new Date(ultNow()+(o||0)*7*864e5));
-function ultMkSeriler(){if(ULT_MK.c&&ULT_MK.c.s)return ULT_MK.c.s;const by={};for(const e of ULT_MK.ev||[]){const bk=ultChBaz(e.k);(by[bk]=by[bk]||[])[ultChAyak(e.k)-1]=e}
-  const out=[];for(const[bk,E]of Object.entries(by)){const e1=E[0];if(!e1)continue;const pa=e1.a,pb=e1.b;
-    const res=[0,1,2].map(i=>{const e=E[i];if(!e)return null;return e.h===pa?{a:e.ga,b:e.gb}:{a:e.gb,b:e.ga}});let w=0,l=0;for(const r of res)if(r){if(r.a>r.b)w++;else if(r.b>r.a)l++}
-    let son=null;if(E[0]&&E[1]){if(w>=2||l>=2)son=w>l?1:-1;else if(E[2]&&w!==l)son=w>l?1:-1;else if(E[2]){const da=(ULT_MK.dv||{})[bk]||pa,e3=E[2];
-      const P2=ultPenSeri(bk,{p:{h:e3.h,ka:{c:[{r:e3.hk||72,y:e3.hp?"penalti":null}]},kb:{c:[{r:e3.ok||72,y:e3.op?"penalti":null}]}}},da);const ga=pa===da?P2.a:P2.b,gb=pa===da?P2.b:P2.a;son=ga>gb?1:-1}}
-    if(son==null&&!E[2]){const sn=E[1]||E[0];if(ultNow()>=Date.parse(sn.at)+ULT_SR_SURE){const da=(ULT_MK.dv||{})[bk]||pa,ga=res.reduce((t,r)=>t+(r?r.a:0),0),gb=res.reduce((t,r)=>t+(r?r.b:0),0);son=w!==l?(w>l?1:-1):ga!==gb?(ga>gb?1:-1):((ultRng(TID+bk+"sure")()<.5)===(pa===da)?1:-1)}}
-    if(son==null)continue;const[y,m,d]=bk.split("|")[1].split("-").map(Number);const eg=E.find(e=>e&&e.hs!=null&&e.os!=null)||e1,st=eg.h===pa?[eg.hs,eg.os]:[eg.os,eg.hs],n=E.filter(Boolean).length;
-    out.push({bk,wk:isoWeek(new Date(Date.UTC(y,m-1,d,12))),W:son>0?pa:pb,L:son>0?pb:pa,n,g:{[pa]:res.reduce((t,r)=>t+(r?r.a:0),0),[pb]:res.reduce((t,r)=>t+(r?r.b:0),0)},st:{[pa]:st[0],[pb]:st[1]},at:Date.parse(E.filter(Boolean).pop().at)})}
-  ULT_MK.c=ULT_MK.c||{};ULT_MK.c.s=out;return out}
+// Meydan Kralı hesabı meydan.js modülünde (sunucu da aynısını kullanır)
+function ultMkSeriler(){if(ULT_MK.c&&ULT_MK.c.s)return ULT_MK.c.s;ULT_MK.c=ULT_MK.c||{};return ULT_MK.c.s=Meydan.seriler(ULT_MK.ev,ULT_MK.dv,ultNow(),TID)}
 // rakibi yenersen bu hafta Meydan Kralı'nda kaç puan kazanırsın (o anki kadro güçlerine göre; 20 seri sınırındaysan gerçek artış)
 function ultMkKazanc(op,os,ms){if(!ULT_MK.ev)return null;const me=myPid(),wk=ultMkWk(0),kral=ultMkKral(0),ez=ultEz(me,0);let pw=3,tac=0,der=0;
   if(os!=null&&ms!=null&&+os-+ms>=1)pw++;if(kral&&op===kral&&op!==me){pw+=2;tac=1}if(kral&&me===kral)pw++;
@@ -8116,24 +8109,20 @@ function ultMkKazanc(op,os,ms){if(!ULT_MK.ev)return null;const me=myPid(),wk=ult
 // veri gelmeden de aynı yeri kaplar (ekran zıplamasın)
 const ultMkEt=k=>k?`<span class="ulmk-pt${k.p>=5?" hi":k.p<=0?" sf":""}" title="Meydan Kralı puanı" aria-label="Meydan Kralı puanı +${k.p}">+${k.p} puan${k.tac?" 👑":""}${k.der?" ⚔":""}</span>`:`<span class="ulmk-pt bos" aria-hidden="true">+0</span>`;
 function ultMkTablo(o){ULT_MK.c=ULT_MK.c||{};const key="t"+o;if(ULT_MK.c[key])return ULT_MK.c[key];const wk=ultMkWk(o),kral=o>-3?ultMkKral(o):null;
-  const T={},Pp=id=>T[id]=T[id]||{id,p:0,ps:[],n:0,w:0,l:0,gf:0,ga:0,av:0,sv:0,dr:0,t:0};const ezM={},ez=id=>id in ezM?ezM[id]:(ezM[id]=ultEz(id,o)),drG={};
-  for(const s of ultMkSeriler().filter(s=>s.wk===wk).sort((a,b)=>a.at-b.at)){for(const id of[s.W,s.L]){const x=Pp(id),op=id===s.W?s.L:s.W;x.n++;x.gf+=s.g[id];x.ga+=s.g[op]}
-    const w=Pp(s.W),l=Pp(s.L);w.w++;l.l++;
-    let pw=3;if(s.st[s.W]!=null&&s.st[s.L]!=null&&+s.st[s.L]-+s.st[s.W]>=1)pw++;if(kral&&s.L===kral){pw+=2;w.av++}if(kral&&s.W===kral){pw+=1;w.sv++}{const dW=ez(s.W)===s.L&&!drG[s.W];if(ez(s.W)===s.L)drG[s.W]=1;if(ez(s.L)===s.W)drG[s.L]=1;if(dW){pw+=2;w.dr++}}w.ps.push(pw);w.t=s.at;if(s.n===3){l.ps.push(1);l.t=s.at}else l.ps.push(0)}
-  for(const x of Object.values(T))x.p=x.ps.sort((a,b)=>b-a).slice(0,ULT_MK_SINIR).reduce((a,b)=>a+b,0);
-  const L=Object.values(T).filter(x=>P(x.id)&&!P(x.id).guest),cmp=(a,b)=>b.p-a.p||a.n-b.n||(b.gf-b.ga)-(a.gf-a.ga)||a.t-b.t,ok=L.filter(x=>x.n>=3).sort(cmp),bek=L.filter(x=>x.n<3).sort(cmp),tum=L.slice().sort(cmp);
-  // ekranda herkes puanına göre dizilir (s); ödül ve kral yalnız en az 3 seri oynayanlar arasından (ok sırası)
-  tum.forEach((x,i)=>x.s=i+1);return ULT_MK.c[key]={wk,ok,bek,tum,kral}}
+  return ULT_MK.c[key]=Meydan.tablo(ultMkSeriler(),wk,kral,id=>ultEz(id,o),id=>!!P(id)&&!P(id).guest)}
 // o haftanın kralı: bir önceki haftanın birincisi
 function ultMkKral(o){if(o<=-2){const r=(ULT_ON.L||[]).find(x=>x.k==="mk|"+ultMkWk(o-1));if(r)return r.p}const t=ultMkTablo(o-1);return t.ok[0]?t.ok[0].id:null}
 // haftalık ödül (geçen haftanın ilk 3'ü, pazartesi 12:00'den sonra, bir kez) ve sıra değişimi uyarıları
 function ultMkErken(){const s=ultIstSimdi();return s.dow===1&&s.hour<12}
+// haftanın kralını sunucu hesaplayıp onur kaydına yazar (meydan.js ile aynı hesap); uygulama yalnız ister ve sonucu okur
+async function ultMkSunucu(gwk,sz){if(!ULT_SRV.ok||!S.session||ULT_MK.srv===gwk)return;ULT_MK.srv=gwk;try{const r=await fetch(SB_URL+"/functions/v1/ult-skor",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",...teamHdr(),...authHdr()},body:JSON.stringify({mk:1,sz})});const o=await r.json().catch(()=>null);
+  if(o&&o.ok&&o.p){ULT_ON.L=ULT_ON.L||[];const x=ULT_ON.L.find(q=>q.k==="mk|"+gwk);if(x)x.p=o.p;else ULT_ON.L.push({k:"mk|"+gwk,p:o.p,b:{sz},at:new Date().toISOString()});render(true)}else if(!o||!o.ok)ULT_MK.srv=null}catch(_){ULT_MK.srv=null}}
 function ultMkKontrol(){const st=ultSt(),me=myPid();if(!ULT_MK.ev)return;const now=new Date(ultNow());st.mkOd=st.mkOd||[];let deg=0;
   // son iki hafta: ertesi hafta Ultimate'e girmeyen oyuncunun ödülü kaybolmasın (sunucu 23 gün geriye veri veriyor)
   // ödül TSİ pazartesi 12:00'den önce yazılmaz; taç 00:00'de görünür, metin saati söyler
   const ws=new Date(now);ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-((ws.getDay()+6)%7)-14);
   for(const o of[-2,-1]){const gwk=ultMkWk(o);if(o===-1&&ultMkErken())continue;if(o===-2&&now-ws>ULT_MK_GUN*864e5-36e5)continue;// verinin tamamı gelmiyorsa o hafta hesaplanmaz
-  if(!st.mkOd.includes(gwk)){const t=ultMkTablo(o),i=t.ok.findIndex(x=>x.id===me);st.mkOd=st.mkOd.concat([gwk]).slice(-20);deg=1;if(t.ok[0]){const gI=ultIstParca(ultNow()),b0=Date.UTC(+gI.year,+gI.month-1,+gI.day,12),dd=new Date(b0+((o+1)*7-(new Date(b0).getUTCDay()||7))*864e5);ultOnYaz("mk|"+gwk,t.ok[0].id,{sz:ultSzT(ymd(dd)),puan:t.ok[0].p});ultAnDuyur("mk|"+gwk,t.ok.slice(0,3).map(x=>x.id))}
+  if(!st.mkOd.includes(gwk)){const t=ultMkTablo(o),i=t.ok.findIndex(x=>x.id===me);st.mkOd=st.mkOd.concat([gwk]).slice(-20);deg=1;if(t.ok[0]){const gI=ultIstParca(ultNow()),b0=Date.UTC(+gI.year,+gI.month-1,+gI.day,12),dd=new Date(b0+((o+1)*7-(new Date(b0).getUTCDay()||7))*864e5);ultMkSunucu(gwk,ultSzT(ymd(dd)));ultAnDuyur("mk|"+gwk,t.ok.slice(0,3).map(x=>x.id))}
     if(i>=0&&i<3){st.mkPk=st.mkPk||[];const W=gwk.split("-")[1];
       if(i===0){st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta birincisi`},{k:"mk"+gwk+"b",why:`Meydan Kralı · ${W}. hafta birincisi`});st.kralW=ultMkWk(0);ultTer(150,"Meydan Kralı",1);ultSonOd("Kral kartı, 2 paket, taç, +150 Ter","Geldi","Bugün");ultAn({id:"mk"+gwk,k:"mk",b:1,ic:"kupa",ey:`${W}. hafta · Meydan`,t:"Meydan Kralı oldun",n:`Haftanın en çok Meydan puanını sen topladın: ${t.ok[0].p} puan`,od:[["yildiz","Kral kartı","Bu hafta kulübünde, kadroya koyabilirsin"],["kart","2 paket","Bugün › Paketler"],["kupa","Kral Tacı","Çerçevelerinde"],["ter","+150 Ter","Bakiyene eklendi"]],git:"kulup~bugun",gitT:"Paketlerimi aç"})}
       else{st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta ${i+1}.si`});if(i===1)st.usta=(st.usta||0)+1;ultTer(i===1?100:50,`Meydan ${i+1}.si`,1);ultSonOd(i===1?"1 paket, kimya ustası, +100 Ter":"1 paket, +50 Ter","Geldi","Bugün");ultAn({id:"mk"+gwk,k:"mk",b:1,ic:"kupa",ey:`${W}. hafta · Meydan`,t:`Meydan'da ${i+1}. oldun`,n:`Haftayı ${t.ok[i].p} Meydan puanıyla ${i+1}. sırada bitirdin`,od:[["kart","1 paket","Bugün › Paketler"],...(i===1?[["yildiz","Kimya ustası","Çanta › Hakların"]]:[]),["ter",`+${i===1?100:50} Ter`,"Bakiyene eklendi"]],git:"kulup~bugun",gitT:"Paketimi aç"})}
