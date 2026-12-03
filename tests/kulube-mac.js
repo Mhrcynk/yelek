@@ -128,7 +128,7 @@ const bek = t => Math.round((50 + (gal === t ? 40 : gal === -1 ? 15 : 0)) * (100
 const odenen = j(`select jsonb_object_agg(kulup_id, miktar) from kulube.ter_hareket where neden = 'mac_geliri' and ref = '${L}'`);
 ok(odenen[m.ev] === bek(0) && odenen[m.dep] === bek(1) && ter1[m.ev] - ter0[m.ev] >= bek(0), "maç geliri: lig 50 + galibiyet 40 / beraberlik 15, Stadyum her seviyede +%10");
 ok(+q(`select count(*) from kulube.ter_hareket where neden = 'mac_geliri' and ref = '${L}'`) === 2, "maç geliri bir kez ödendi");
-ok(+q(`select count(*) from kulube.gelen g, jsonb_array_elements(g.kayitlar) e where g.kulup_id = ${m.ev} and e->>'metin' like '+${bek(0)} Ter · Maç geliri 50%'`) === 1, "gelen kutusunda maç geliri satırı");
+ok(+q(`select count(*) from kulube.gelen_kayit e where e.kulup_id = ${m.ev} and e.metin like '+${bek(0)} Ter · Maç geliri 50%'`) === 1, "gelen kutusunda maç geliri satırı");
 ok(j(`select jsonb_array_length(hedefler) from kulube.sponsor where kulup_id = ${m.ev}`) === 3, "lig sonucu sponsor hedeflerine işlendi (haftanın 3 hedefi kuruldu)");
 ok(j(`select son_plan from kulube.kulup where id = ${m.ev}`).dizilis === m.ev_takim.plan.dizilis
    && j(`select jsonb_array_length(son_ilk7) from kulube.kulup where id = ${m.dep}`) === 7, "son resmî maç planı ve ilk 7 güncellendi");
@@ -164,7 +164,7 @@ ok(m.meydan_islendi, "Meydan sonucu işlendi");
 const mp1 = j(`select jsonb_object_agg(user_id, meydan_puan) from kulube.kulup where user_id in ('${uye(5)}', '${uye(6)}')`);
 ok(m.sonuc.galip === 0 ? mp1[uye(5)] > mp0[uye(5)] : mp1[uye(6)] === mp0[uye(6)] + 5, "Meydan puanı kazanana göre değişti");
 ok(kanon(j(`select kondisyon from kulube.kulup where user_id = '${uye(5)}'`)) === kanon(kdM), "Meydan kondisyon harcamadı");
-ok(q(`select kayitlar->-1->>'metin' from kulube.gelen where kulup_id = ${m.dep}`).startsWith("Hocam, bugün 1 meydan okuma geldi"), "savunana günlük toplu kayıt");
+ok(q(`select metin from kulube.gelen_kayit where kulup_id = ${m.dep} order by id desc limit 1`).startsWith("Hocam, bugün 1 meydan okuma geldi"), "savunana günlük toplu kayıt");
 
 // ---------- 4. canlı Meydan: maç akşamı dışında, 5 sn'lik iş kapalı ----------
 const SM = "2027-01-13T11:00:00Z";

@@ -152,8 +152,8 @@ begin
                      and (select count(*) from kulube.is_kaydi where ad = 'pazar') = 8
                      and (select count(*) from kulube.sponsor_secim) = 8,
                      m || ': 8 kart günü, 8 Pazar, 8 haftanın sponsor seçimi; her biri bir kez');
-  perform pg_temp.ok((select bool_and(n = 8) from (select (select count(*) from jsonb_array_elements(g.kayitlar) e where e->'veri'->>'tur' = 'haftalik_ozet') n
-                       from kulube.gelen g join kulube.kulup k on k.id = g.kulup_id where not k.sistem) z), m || ': herkese 8 haftalık özet');
+  perform pg_temp.ok((select bool_and(n = 8) from (select (select count(*) from kulube.gelen_kayit e where e.kulup_id = k.id and e.veri->>'tur' = 'haftalik_ozet') n
+                       from kulube.kulup k where not k.sistem) z), m || ': herkese 8 haftalık özet');
   perform pg_temp.ok(not exists (select 1 from kulube.is_hata), m || ': zamanlanmış işte hata yok');
 end $$;
 
@@ -217,7 +217,7 @@ select pg_temp.ok((select count(*) from kulube.saha_mac) = 1, 'gerçek maç notl
 select pg_temp.ok((select bool_and(adaylar = array[(select id from pid where name = 'S1'), (select id from pid where name = 'S3'), (select id from pid where name = 'S2')])
                      and count(*) = 13 and bool_and(durum = 'bekliyor') from kulube.saha_secim),
                   'her menajere aynı 3 aday: maç notu, eşitlikte gol + asist; misafir aday değil');
-select pg_temp.ok((select count(*) from kulube.gelen g, jsonb_array_elements(g.kayitlar) e where e->>'tur' = 'is' and e->'veri'->>'tur' = 'sahadan_kart') = 13,
+select pg_temp.ok((select count(*) from kulube.gelen_kayit e where e.tur = 'is' and e.veri->>'tur' = 'sahadan_kart') = 13,
                   'gelen kutusunda İş: Sahadan kart seç');
 select pg_temp.ok((select count(*) = 1 and bool_and(player_id = (select id from pid where name = 'S1'))
                           and bool_and((kapanis at time zone 'Europe/Istanbul') = '2027-01-20 21:00') from kulube.artirma),
@@ -257,13 +257,19 @@ select pg_temp.ok((select count(*) from kulube.saha_secim where durum = 'bekliyo
 select pg_temp.ok((select count(*) from kulube.artirma) = 1 and exists (select 1 from kulube.hafta_oyuncu where hafta = 3),
                   'veri Çarşamba 21.00''den sonra işlenince o hafta açık artırma açılmıyor');
 -- kart değeri çarpanı: haftada en çok ±%10, toplamda %70 – %130
-select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), 25) = 110, 'çarpan haftada en çok +%10');
-select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -40) = 90, 'aynı hafta en çok −%10 (haftanın başındaki değere göre)');
+select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), 25) = 110, 'çarpan değişimi en çok +%10');
+select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -40) = 99, 'değişim en çok −%10, çarpılarak (110 × 0,90 = 99)');
+select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), 10) = 109
+                  and kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), 10) = 110, 'aynı hafta haftanın başına göre en çok +%10');
 select pg_temp.saat('2027-01-26 12:00+03');
 select from kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -10);
 select pg_temp.saat('2027-02-02 12:00+03');
 select from kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -10);
 select pg_temp.saat('2027-02-09 12:00+03');
+select from kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -10);
+select pg_temp.saat('2027-02-16 12:00+03');
+select from kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -10);
+select pg_temp.saat('2027-02-23 12:00+03');
 select pg_temp.ok(kulube.carpan_uygula(1, (select id from public.players where name = 'S6'), -10) = 70, 'çarpan toplamda %70''in altına inmiyor');
 -- telefon zamanlanmış işleri çağıramaz
 select pg_temp.kim(pg_temp.uye(1)::text);

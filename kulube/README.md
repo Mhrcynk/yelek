@@ -62,3 +62,10 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Maç sonu (`kulube.mac_bitir`, bir kez): son plan ve ilk 7, kondisyon, maç geliri (Stadyum +%10/seviye), lig maçında sponsor, kupada sonraki tur; Meydan'da Meydan sonucu ve savunanın günlük kaydı.
 - Canlıya alırken: işlev JWT denetimi kapalı yüklenir (verify_jwt: false; kimliği kendisi denetler: zamanlanmış işin anahtarı ya da `kb_nabiz` ile üye oturumu). Vault'a `kulube_mac_url` (işlevin adresi) ve `kulube_mac_anahtar`; işlevin ortamına aynı anahtar `KULUBE_MAC_ANAHTAR`. Motor ya da `oynat.js` değişince `sh tools/kulube-surum.sh`.
 - Testler: `tests/kulube-mac.js` (gerçek motorla; `tools/kulube-sunucu-test.sh` çağırır).
+
+## Gerçek maç, çarpan ve Ekranlar'ın sunucu işleri
+- Göç: `migrations/20261208_kulube_ek.sql` (canlıya uygulanmadı). Testler: `tests/kulube-gercek.sql`.
+- Mevki içi not = maç notu − mevki ortalaması (takımın önceki 8 gerçek maçı; mevkide 10'dan az kayıt varsa takım ortalaması, hiç yoksa 7,0; misafir sayılmaz): `kulube.mevki_ort`, `kulube.saha_notlar`. Sahadan kart adayları ve Haftanın oyuncusu buna göre (`saha_adaylar`).
+- Çarpan (`carpan_isle`, gerçek maç işlenince): oynayan her oyuncuya değişim = (not − ortalama) × 5, ±10; yeni = eski × (1 + değişim/100), %70 – %130; oynamayan değişmez; sezon başında %100. Geçmiş `deger_gecmis`; kartı değişen menajere maç başına tek Bilgi.
+- Geç başlayan sezon: başlangıç Pazartesisi 13 menajer yoksa sezon bekler; sayı o Pazartesi tamamlanırsa hemen, daha sonra tamamlanırsa bir sonraki Pazartesi 00.00'da başlar.
+- Gelen kutusu `gelen_kayit` (İş / Bilgi, okundu, İş bitti, 7 gün sonra arşiv): `kb_gelen(arsiv)`, `kb_gelen_okundu(ids)`. Bildirim ayarları: `kb_bildirim_ayar` (`kb_ben` → `bildirim`). Manşetler (son 7 gün): `kb_mansetler`. Meydan rakip listesi: `kb_meydan_rakipler`. Kart değer geçmişi: `kb_kart_gecmis(kart)`.
