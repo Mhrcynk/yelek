@@ -5711,7 +5711,8 @@ function ultCmDevam(r,n){const c=r.cm;document.getElementById("ulKarar")?.remove
   if(c.as>=3)ultCmKayit(r);
   if(c.yer==="ht"){c.yer=null;ultHt(r,false);if(!r.P0.ev[r.i]){ultTick();return}r.lbl=null;r.ds=45;ultSantra(r,false);ultFeed("46'","İkinci yarı başladı","");ultDraw();setTimeout(ultTick,800*ULT_TM/r.hiz);return}
   c.yer=null;r.lbl=null;setTimeout(ultTick,300)})}
-async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await ultCmYaz(c.D);ultCmIz(c,e?"bitti":"yazilamadi");if(!e){c.kay=0;setTimeout(async()=>{if(ULT.run!==r)return;if(ult20Sk(c)){const x=await rpc("ult_cm_durum",{p_kind:c.kind,p_k:c.k,p_tam:false}).catch(()=>null);if(x&&x.ok&&ULT.run===r)c.D={...c.D,...x}}if(ULT.run===r)ultCmKayit(r)},4000);return}
+// sunucu maçı kendi saatine göre bitirir; telefon 1–3 sn önce bitirirse kayıt "erken" döner ve 1,2 sn sonra yeniden denenir
+async function ultCmKayit(r){const c=r.cm;if(c.kay)return;c.kay=1;const e=await ultCmYaz(c.D);ultCmIz(c,e?"bitti":"yazilamadi");if(!e){c.kay=0;setTimeout(async()=>{if(ULT.run!==r)return;if(ult20Sk(c)){const x=await rpc("ult_cm_durum",{p_kind:c.kind,p_k:c.k,p_tam:false}).catch(()=>null);if(x&&x.ok&&ULT.run===r)c.D={...c.D,...x}}if(ULT.run===r)ultCmKayit(r)},1200);return}
   const st=ultSt(),kind=c.kind,k=c.k,p=e.p||{};st.izG=(st.izG||[]).concat([kind+":"+k]).slice(-80);
   if(kind==="sk"){const me=myPid(),wn=shortName(nameOf(p.w));ultEvoMac("sk",k,p,Date.now(),p.h===me||p.aw===me);st.ozG=st.ozG||[];if(!st.ozG.includes(k))st.ozG=st.ozG.concat([k]).slice(-40);ultSave();
     r.rs=p.pa!=null?`${p.w===me?"Penaltılarla kazandın":wn+" penaltılarla kazandı"} · ${c.flip?p.pb+"-"+p.pa:p.pa+"-"+p.pb}`:p.w===me?"Süper Kupa senin":wn+" Süper Kupa'yı kazandı";ultOzOdul()}
