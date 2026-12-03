@@ -6579,10 +6579,7 @@ const ultSaat=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60);retu
 const ultAyakAd=n=>n===2?"Rövanş":n===3?"3. maç":"1. maç";
 // 24 saat içinde başlatılmayan seri maçı: iki tarafın kayıtlı kadrosuyla oynanır
 async function ultSeriOto(nk){const s=ultSeri(ultChBaz(nk)),me=myPid();if(!s||!s.nx||s.ld)return;const o=s.home===s.d.a?s.d.b:s.d.a;
-  const ka=ultSnap(s.home===me?ultMy():ultRakipKadro(s.home)),kb=ultSnap(o===me?ultMy():ultRakipKadro(o));const mv=ultMvYeni(),R0=ultResult(await ultPlanA(ultFromSnap(ka),ultFromSnap(kb),TID+"ch"+nk,mv));
-  const pay={h:s.home,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,oto:1,v:mv,motor_v:mv};const r=await rpc("ult_event",{p_kind:"ch",p_b:me===s.home?o:s.home,p_k:nk,p_payload:pay}).catch(()=>null);
-  if(!r||!r.ok){toast(r&&r.error==="erken"?"6 saat dolmadı":"Maç kaydedilemedi, tekrar dene");return}
-  if(!ULT_SRV.ev.some(e=>e.kind==="ch"&&e.k===nk))ULT_SRV.ev.push({kind:"ch",k:nk,id:r.id,a:r.ev?r.ev.a:me,b:r.ev?r.ev.b:o,p:r.ev&&r.ev.p?r.ev.p:pay,at:new Date().toISOString()});ultMkTaze();ultDvIzle("ch",nk)}
+  const ka=ultSnap(s.home===me?ultMy():ultRakipKadro(s.home)),kb=ultSnap(o===me?ultMy():ultRakipKadro(o));await ultCmOtoOyna(nk,s.home,ka,kb)}
 async function ultLigAks(opp){const lgS=ultLigS();if(!lgS||!lgS.key||!ULT_SRV.ok){toast("Lig maçı şu an açılamadı");return}if(ultCmYon("lig",lgS.key))return;return ultDvAks("lig",lgS.key,opp)}
 async function ultDvAks(kind,k,opp){const me=myPid();ULT_SRV.dv=ULT_SRV.dv||{};if(!ULT_SRV.ok){toast("Sunucuya ulaşılamadı");return}
   if((ULT_SRV.ev||[]).some(e=>e.kind===kind&&e.k===k)){ultDvIzle(kind,k);return}
@@ -6598,6 +6595,12 @@ async function ultDvAks(kind,k,opp){const me=myPid();ULT_SRV.dv=ULT_SRV.dv||{};i
     const r=await rpc("ult_davet_kabul",{p_k:k,p_kb:kb}).catch(()=>null);if(!r||!r.ok){toast(r&&r.error==="sure"?"Süre doldu, meydan okuma düştü":r&&r.error==="limit"?"Bugünkü 3 kabul hakkın doldu":"Kabul edilemedi, tekrar dene");return}ULT_SRV.dv[k]=r.dv;ultKilitYan(L);ultSave();if(kind==="ch"&&await ultCmGelenVar(k)){S.sheet=null;render(true);await ultCmKabul(k);return}if(kind==="ch"&&ultMusait(r.dv.a)){S.sheet=null;render(true);await ultCmCagriBasla(k,r.dv.a,true);return}await ultDvOyna(kind,k,r.dv,true);return}
   if(d.accepted_at||exp&&(kind==="lig"||ay>1)){await ultDvOyna(kind,k,d,!!d.accepted_at);return}
   toast("Rakibin onayı bekleniyor")}
+// canlı olmayan Meydan maçı (rakip yokken plana karşı ya da 6 saat sonra otomatik): maç sunucuda açılır, skoru sunucu hesaplar, sonra izlenir
+async function ultCmOtoOyna(k,h,ka,kb){const D=await rpc("ult_cm_oto",{p_k:k,p_h:h,p_ka:ka,p_kb:kb,p_mv:ULT_MV}).catch(()=>null);
+  if(D&&D.error==="oynandi"){ULT_SRV.at=0;await ultLoad(true);ultDvIzle("ch",k);return true}
+  if(!D||!D.ok){toast(D&&D.error==="erken"?"Rakibin onayı ya da 6 saat bekleniyor":"Maç başlatılamadı, biraz sonra tekrar dene");return false}
+  if(D.now)ULT_SRV.dt=Date.parse(D.now)-Date.now();const e=D.r2?await ultCmYaz(D):null;if(!e){toast("Maç kaydedilemedi, biraz sonra tekrar dene");return false}
+  ultMkTaze();ultDvIzle("ch",k);return true}
 async function ultDvOyna(kind,k,d,canli){const me=myPid(),a=d.a,b=d.b;let kb=d.kb;
   if(!kb)kb=ultSnap(me===b?ultMy():ultRakipKadro(b));
   if(canli&&(me===a||me===b)&&!(ULT_SRV.ev||[]).some(e=>e.kind===kind&&e.k===k)){
@@ -6605,8 +6608,10 @@ async function ultDvOyna(kind,k,d,canli){const me=myPid(),a=d.a,b=d.b;let kb=d.k
     if(ultDvCm(kind)){const D=await rpc("ult_cm_tek",{p_k:k}).catch(()=>null);
       if(D&&D.ok&&D.t0){if(D.now)ULT_SRV.dt=Date.parse(D.now)-Date.now();ULT_CM.oda={kind,k,D,son:"",hata:null};S.sheet={type:"ult",v:"cmoda",kind,k};render(true);ultCmOdaTik();return}
       if(D&&D.error==="oynandi"){ULT_SRV.at=0;await ultLoad(true);ultDvIzle(kind,k);return}
-      if(D&&(D.error==="mesgul"||D.error==="mesgul_ben")){toast(ultMesgulYazi(D.error));return}}
+      if(D&&(D.error==="mesgul"||D.error==="mesgul_ben")){toast(ultMesgulYazi(D.error));return}
+      if(kind==="ch"){toast("Maç başlatılamadı, biraz sonra tekrar dene");return}}
     ultCanliBasla(kind,k,d,ultSnapA(d.ka),kb);return}
+  if(kind==="ch"){await ultCmOtoOyna(k,a,ultSnapA(d.ka),kb);return}
   const mv=ultMvYeni();let pay;if(kind==="kp")pay=await ultKpPay(k,d,d.ka,kb,0,null,null,mv);else{const ka=ultSnapA(d.ka);const R0=ultResult(await ultPlanA(ultFromSnap(ka),ultFromSnap(kb),TID+kind+k,mv));pay={h:a,ga:R0.ga,gb:R0.gb,ka,kb,dv:1,v:mv,motor_v:mv}}
   const r=await rpc("ult_event",{p_kind:kind,p_b:me===a?b:a,p_k:k,p_payload:pay}).catch(()=>null);
   if(!r||!r.ok){toast(r&&r.error==="erken"?"Rakibin onayı ya da 24 saat bekleniyor":"Maç kaydedilemedi, tekrar dene");return}
