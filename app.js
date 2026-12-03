@@ -6883,6 +6883,9 @@ function ult20Yakin(r,cam,ts){if(ts-(ULT_AN.yk||0)<120)return;ULT_AN.yk=ts;const
   L.forEach(([t],i)=>t.classList.toggle("yk",i<3));
   const iz=document.getElementById("ulIz");if(iz){const H=ULT_AN.iz||(ULT_AN.iz=[]);const son=H[H.length-1];if(!son||Math.abs(son[0]-bx)+Math.abs(son[1]-by)>.3)H.push([bx,by,ts]);while(H.length&&(ts-H[0][2]>450||H.length>7))H.shift();
     iz.setAttribute("points",H.length>1?H.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")+" "+bx.toFixed(1)+","+by.toFixed(1):"")}}
+// Motor 20 ekranı: büyütülen oyuncu topa gerçekten sahip olandır (en yakın, 5,5 birim içinde); top havadayken ya da küçük haritada kimse büyümez
+function ult20OnTop(r,har){const B=ULT_AN.B;let k0=null;if(B&&!har&&!r.done){let bd=5.5;for(const k in ULT_AN.P){if((r.red||[]).includes(k))continue;const p=ULT_AN.P[k],d=Math.hypot(p[0]-B[0],p[1]-B[1]);if(d<bd){bd=d;k0=k}}}
+  if(r.onK===k0)return;r.onK=k0;document.querySelectorAll(".ulm-p.on").forEach(x=>x.classList.remove("on"));if(k0){const el=ULT_AN.E[k0]&&ULT_AN.E[k0].isConnected?ULT_AN.E[k0]:document.querySelector(`.ulm-p[data-s="${k0}"]`);if(el)el.classList.add("on")}}
 function ultAnKare(ts){const r=ULT.run,cam=document.getElementById("ulCam");if(!r||!cam||!S.sheet||S.sheet.v!=="mac"){ULT_AN.on=false;ULT_AN.P={};ULT_AN.E={};ULT_AN.B=null;ULT_AN.t=0;return}
   requestAnimationFrame(ultAnKare);const har=r.katT!=null&&!r.done&&r.P0&&r.P0.v>=20;if(r.P0&&r.P0.v>=20&&!har)ult20Yakin(r,cam,ts);const dt=Math.min(.05,(ts-(ULT_AN.t||ts))/1000);ULT_AN.t=ts;
   if(r.fr){const F=r.fr.F,n=Math.floor(F.length/30);if(n>=2){const tt=performance.now()-r.fr.t0,W2=r.fr.w,u=Math.max(0,Math.min(1,W2&&W2[1]>0&&W2[1]<r.fr.dur?(tt<W2[1]?tt/W2[1]*W2[0]:W2[0]+(tt-W2[1])/(r.fr.dur-W2[1])*(1-W2[0])):tt/r.fr.dur)),fi=u*(n-1),i0=Math.floor(fi),i1=Math.min(n-1,i0+1),w=fi-i0,V=q=>F[i0*30+q]<0?-1:F[i0*30+q]*(1-w)+(F[i1*30+q]<0?F[i0*30+q]:F[i1*30+q])*w;
@@ -6891,6 +6894,7 @@ function ultAnKare(ts){const r=ULT.run,cam=document.getElementById("ulCam");if(!
     if(!r.fr.S){r.fr.S={};for(const k in ULT_AN.P)r.fr.S[k]=ULT_AN.P[k].slice();if(ULT_AN.B)r.fr.S._b=ULT_AN.B.slice()}const g=Math.min(1,u/.2),gg=g*g*(3-2*g),K=(k,x,y)=>{const o=r.fr.S[k];return o&&g<1?[o[0]+(x-o[0])*gg,o[1]+(y-o[1])*gg]:[x,y]};
     for(let q=0;q<14;q++){const k=(q<7?"a":"b")+(q%7);let x=V(q*2),y=V(q*2+1);if(x>=0)[x,y]=K(k,x,y);if(x<0||(r.red||[]).includes(k))continue;let el=ULT_AN.E[k];if(!el||!el.isConnected)el=ULT_AN.E[k]=document.querySelector(`.ulm-p[data-s="${k}"]`);if(!el)continue;ULT_AN.P[k]=[x,y];el.style.left=Math.max(4,Math.min(96,x))+"%";el.style.top=Math.max(4,Math.min(96,y))+"%"}
     let bx=V(28),by=V(29);if(bx>=0){[bx,by]=K("_b",bx,by);ULT_AN.B=[bx,by];r.bp=[bx,by];let bl=ULT_AN.E._b;if(!bl||!bl.isConnected)bl=ULT_AN.E._b=document.getElementById("ulBall");if(bl){bl.style.left=Math.max(2,Math.min(98,bx))+"%";bl.style.top=by+"%"}}
+    if(r.P0&&r.P0.v>=20)ult20OnTop(r,har);
     if(u>=1){const pos={};for(const k in ULT_AN.P)pos[k]=ULT_AN.P[k].slice();r.pos=Object.assign(r.pos||{},pos);r.fr=null}return}r.fr=null}
   if(!r.pos||!dt)return;{const m2=cam.closest(".ulm2");if(m2&&!m2.classList.contains("can"))m2.classList.add("can")}
   const hz=Math.min(6,r.hiz||1)*(r.onem?3:1)/(r.yv||1)*(r.dizT>Date.now()?4:1),cl=(v,x,y)=>Math.max(x,Math.min(y,v)),T=ts/1000,bt=r.bp||[50,50],B=ULT_AN.B||(ULT_AN.B=bt.slice());
@@ -6902,6 +6906,7 @@ function ultAnKare(ts){const r=ULT.run,cam=document.getElementById("ulCam");if(!
     const en=r.P0&&(r.P0.v===3||r.P0.v>=20)?ultEn(r.P0,k[0],+k.slice(1),r.done?40:(r.dk||0)):null,yf=en!=null&&en<60?.72+.28*en/60:1;if(en!=null){const yo=en<50;if(el.classList.contains("yor")!==yo)el.classList.toggle("yor",yo);if(m20k&&(r.dk||0)>=31){const v=Math.round(en);if(el._en!==v){el._en=v;el.style.setProperty("--en",v);el.style.setProperty("--enc",en>60?"#4ADE80":en>35?"#F5C542":"#FF6B8A")}}}
     const c=ULT_AN.P[k]||(ULT_AN.P[k]=[tx,ty]),dx=tx-c[0],dy=ty-c[1],d=Math.hypot(dx,dy);if(har&&d<=.25)continue;if(d>.02){const s=Math.min(d,Math.min(on?26:r.pres===k?36:18,3+d*2.6)*hz*dt*yf);c[0]+=dx/d*s;c[1]+=dy/d*s}
     el.style.left=cl(c[0],m20k?4:13,m20k?96:87)+"%";el.style.top=cl(c[1],4,96)+"%"}
+  if(m20k)ult20OnTop(r,har);
   if(!dur){const G=r.gz||(r.gz={z:[0,0,0],k:[0,0,0],t:[0,0]}),w=dt*hz;G.z[B[1]<33.3?2:B[1]<66.7?1:0]+=w;if(r.tops!=null){G.t[r.tops?0:1]+=w;if(r.tops&&B[1]<62)G.k[B[0]<36?0:B[0]>64?2:1]+=w}}}
 function ultPlace(r,pos){r.pos=pos;if(typeof requestAnimationFrame==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){if(!ULT_AN.on){ULT_AN.on=true;requestAnimationFrame(ultAnKare)}return}for(const[k,p]of Object.entries(pos)){const t=document.querySelector(`.ulm-p[data-s="${k}"]`);if(t){t.style.left=Math.min(93,Math.max(7,p[0]))+"%";t.style.top=Math.min(96,Math.max(4,p[1]))+"%"}}}
 // golden sonra santra: herkes kendi yarı sahasındaki yerine döner, gol yiyen takım ortadan başlar
@@ -6920,7 +6925,7 @@ function ultBub(p,txt,cls,ms){const c=document.getElementById("ulCam");if(!c||!p
 function ultOkCiz(a,b,cls,bend){const g=document.getElementById("ulTr");if(!g||!a||!b)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let k=(bend||0)*L;
   // eğri sahanın dışına taşmasın: kavis her zaman saha ortasına doğru bükülür
   {const c1=[mx-dy/L*k,my+dx/L*k],c2=[mx+dy/L*k,my-dx/L*k];if(Math.hypot(c2[0]-50,c2[1]-50)<Math.hypot(c1[0]-50,c1[1]-50))k=-k;const qx=mx-dy/L*k,qy=my+dx/L*k;if(qx<4||qx>96||qy<3||qy>97)k*=.4}
-  g.insertAdjacentHTML("beforeend",`<path class="ok ${cls||""}" d="M${a[0]} ${a[1]} Q${mx-dy/L*k} ${my+dx/L*k} ${b[0]} ${b[1]}" marker-end="url(#ulOkU)"/>`)}
+  g.insertAdjacentHTML("beforeend",`<path class="ok ${cls||""}" d="M${a[0]} ${a[1]} Q${mx-dy/L*k} ${my+dx/L*k} ${b[0]} ${b[1]}" marker-end="url(#ulOkU)"/>`);ultTrSon(g)}
 function ultKoseIsaret(p){const g=document.getElementById("ulTr");if(!g||!p)return;const cx=p[0]<50?5:95,cy=p[1]<50?4.5:95.5;g.insertAdjacentHTML("beforeend",`<circle class="kark" cx="${cx}" cy="${cy}" r="3"/><line class="kbay" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+(cy<50?-0:0)}"/>`)}
 // atağın aşaması: Kurulum › Kilit Pas › Şut. Durum: "" (sönük), on (sürüyor), ok (geçildi), no (takıldı)
 function ultAs(a,b,c){const el=document.getElementById("ulAs");if(!el)return;[a,b,c].forEach((v,i)=>{const s=el.children[i];if(s)s.className=v||""})}
@@ -6996,14 +7001,8 @@ function ult20KrSahne(r,e){const m=document.querySelector(".ulmac.ul20 .ulm2");i
   document.getElementById("ulKr")?.remove();const el=document.createElement("div");el.className="ul20kr";el.id="ulKr";el.setAttribute("role","dialog");el.setAttribute("aria-label","Kırmızı kart");
   el.innerHTML=`<div class="ul20kr-h"><i class="krt" aria-hidden="true"></i><b>${esc(ad)}${e.us?"":" (rakip)"} oyundan atıldı</b></div><p>${e.us?`${n} kişi kaldınız. Savunmaya geçmek gol yemeyi zorlaştırır.`:`Rakip ${n} kişi kaldı. Baskıyı artırmanın tam zamanı.`}</p><div class="ul20kr-b"><button class="btn primary sm" data-act="ult20Kr" data-v="${t}">${e.us?"Savunmaya geç":"Hücuma geç"}</button><button class="btn ghost sm" data-act="ult20Kr" data-v="">Böyle kalsın</button></div>`;
   m.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},9000)}
-// gol: "GOL!" yazısından sonra an yavaş tekrar oynar (süre yetmezse atlanır), sonra santra
-function ult20GolSon(r,e,rec,next){if(ULT.run!==r)return;const go=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}r.yv=1;ult20Et(r,null);ultSantra(r,!e.us);setTimeout(next,450)};
-  const b=ult20Butce(r),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(RM||!rec||!(rec.F||rec.S&&rec.S.length)||!rec.g||(b!=null&&b<3800)){go();return}
-  ult20Tekrar(r,e,rec,Math.min(4200,b==null?4200:b-1500),go)}
-function ult20Tekrar(r,e,rec,ms,next){r.yv=2;ult20Et(r,"tkr",true,"Tekrar · gol",e);ultTrail(null);const g=document.getElementById("ulTr");if(g)g.innerHTML="";const t=Math.round(ms*.72);
-  const son=()=>{if(ULT.run!==r)return;if(rec.g){ultSut(rec.g.a,rec.g.b,"gol");ultBall(rec.g.b);const net=document.getElementById(e.us?"ulNetT":"ulNetB");if(net){net.classList.remove("sal");void net.getBBox;net.classList.add("sal");setTimeout(()=>net.classList.remove("sal"),1100)}}setTimeout(next,ms-t)};
-  if(rec.F){r.fr={F:rec.F,t0:performance.now(),dur:t};if(!ULT_AN.on){ULT_AN.on=true;requestAnimationFrame(ultAnKare)}setTimeout(()=>{if(ULT.run!==r)return;r.fr=null;son()},t+40);return}
-  const S=rec.S;let k=0;const adim=()=>{if(ULT.run!==r)return;if(k<S.length){const s=S[k++];if(s.p)ultPlace(r,JSON.parse(JSON.stringify(s.p)));if(s.b)ultBall(s.b);setTimeout(adim,t/S.length)}else son()};adim()}
+// gol: "GOL!" kartından sonra doğrudan santra (pozisyon tekrarı kaldırıldı, 3 Aralık)
+function ult20GolSon(r,e,rec,next){if(ULT.run!==r)return;if(r.skip){ultFinish();return}r.yv=1;ult20Et(r,null);ultSantra(r,!e.us);setTimeout(next,450)}
 // ===== Motor 22 ekranı: uzatma, ses, baskı grafiği, alt satır, yakınlaşma, gol kartı, devre arası, sakatlık önerisi, yorgunluk =====
 // uzatma (Motor 22): P0.uz=[ilk yarı, ikinci yarı] dakika. Devrenin son motor dakikaları 45+ / 90+ gösterilir; sayısal dakika 45 / 90'da kalır (devre arası ve hesaplar bozulmaz).
 function ultUz(){const r=typeof ULT!=="undefined"&&ULT.run;return r&&r.P0&&Array.isArray(r.P0.uz)?r.P0.uz:null}
@@ -7207,7 +7206,9 @@ function ultTick(){const r=ULT.run;if(!r||r.done)return;if(r.dur&&!r.cm&&(r.kind
   if(an&&r.anKur&&!kur)yavas();
   const rec={S:[]};let k=0;const go=()=>{if(ULT.run!==r)return;if(r.skip){ultFinish();return}if(k<steps.length){r.sonAdim=Date.now();steps[k++]();if(an&&r.pos)rec.S.push({p:JSON.parse(JSON.stringify(r.pos)),b:r.bp&&r.bp.slice()});ultDraw();if(kur&&k===nk)yavas();setTimeout(go,kur&&k<nk?ad:adY)}else{r.pres=null;r.vi=r.i+1;const kw=an&&!e.goal&&!e.fx?ult20AksSut(r,e):0;if(an&&e.goal){rec.g=r.anG;rec.S.pop();setTimeout(()=>ult20GolSon(r,e,rec,()=>{r.i++;ultTick()}),Math.min(son,1300));return}r.i++;setTimeout(ultTick,Math.max(son,kw))}};go()}
 // şut çizgisi: topun bulunduğu yerden kaleye
-function ultSut(a,b,cls){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";g.insertAdjacentHTML("beforeend",`<line class="sut ${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)}
+function ultSut(a,b,cls){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";g.insertAdjacentHTML("beforeend",`<line class="sut ${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);ultTrSon(g)}
+// çizgi kalıcı olmasın: Motor 20 ekranında son çizilen şut/duran top oku 1,2 sn sonra silinir (top ve oyuncular yer değiştirince eski çizgi yanlış yeri göstermesin)
+function ultTrSon(g){const r=ULT.run;if(!r||!r.P0||r.P0.v<20)return;const n=g.lastElementChild;setTimeout(()=>{if(n&&n.isConnected)n.remove()},1200)}
 // saat: olaylar arasında da dakika ilerler
 setInterval(()=>{const r=ULT.run,d=document.getElementById("ulDk");if(!r||!d)return;if(r.done){d.textContent="MS";return}if(r.lbl){d.textContent=r.lbl;return}const t=ultD(r.dk||0);r.ds=r.ds||0;if(r.ds<t-2)r.ds=t-2;else if(r.ds<t)r.ds=Math.min(t,r.ds+.12*(r.onem?6:r.hiz));else if(r.ds>t)r.ds=t;{const s=ultUz()?ultDs(r.dk||0):"";d.textContent=s.includes("+")?s+"'":(Math.floor(r.ds)||1)+"'"}const kd=document.getElementById("ulKatDk");if(kd)kd.textContent=d.textContent},100);
 const R2=()=>Math.random();
@@ -7219,9 +7220,9 @@ function ultFinish(){const r=ULT.run;if(!r)return;if(!r.done&&r.P0&&r.P0.v>=20){
   // canlı kararlar sonucu değiştirir: maç sonu özeti güncel sonuçla yeniden çizilir
   if((r.cm||r.htSor)&&S.sheet&&S.sheet.v==="mac"){render(true);const m2=document.querySelector(".ulmac");if(m2&&!m2.classList.contains("ulyat"))setTimeout(()=>m2.scrollIntoView({behavior:"smooth",block:"start"}),60)}}
 function ultBall(p){if(ULT.run)ULT.run.bp=p;const cm=document.getElementById("ulCam");if(cm){cm.style.setProperty("--cx",p[0]);cm.style.setProperty("--cy",p[1])}const b=ULT_AN.on?null:document.getElementById("ulBall");if(b){b.style.left=p[0]+"%";b.style.top=p[1]+"%"}}
-function ultOn2(us,j){if(ULT.run)ULT.run.tops=!!us;document.querySelectorAll(".ulm-p.on").forEach(x=>x.classList.remove("on"));const t=document.querySelector(`.ulm-p[data-s="${us?"a":"b"}${j}"]`);if(t)t.classList.add("on")}
+function ultOn2(us,j){if(ULT.run)ULT.run.tops=!!us;if(ULT.run&&ULT.run.P0&&ULT.run.P0.v>=20)return;document.querySelectorAll(".ulm-p.on").forEach(x=>x.classList.remove("on"));const t=document.querySelector(`.ulm-p[data-s="${us?"a":"b"}${j}"]`);if(t)t.classList.add("on")}
 // pas çizgisi: topun gerçekten bulunduğu yerden alıcıya, tek çizgi; oyuncular yer değiştirirken eski çizgiler ekranda kalmaz, kısa sürede söner
-function ultTrail(l){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";if(!l)return;const[a0,b,k,us]=l;const a=(ULT.run&&ULT.run.bp)||a0;if(Math.hypot(a[0]-b[0],a[1]-b[1])<3)return;
+function ultTrail(l){const g=document.getElementById("ulTr");if(!g)return;g.innerHTML="";if(!l)return;if(ULT.run&&ULT.run.P0&&ULT.run.P0.v>=20)return;const[a0,b,k,us]=l;const a=(ULT.run&&ULT.run.bp)||a0;if(Math.hypot(a[0]-b[0],a[1]-b[1])<3)return;
   g.insertAdjacentHTML("beforeend",`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="${k?"k":""} ${us?"":"o"}"/>`)}
 // kupa maçı berabere bitince penaltılar oynatılır (sonuç kayıttaki seriyle aynı)
 function ultPenVar(r){
