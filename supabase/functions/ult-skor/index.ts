@@ -1,4 +1,4 @@
-// Yelek Ultimate · sunucuda skor (Motor 20 senkron maçlar: Lig, Kupa, Süper Kupa, Meydan çağrısı, Hazırlık) ve Meydan Kralı
+// Yelek Ultimate · sunucuda skor (Motor 20 senkron maçlar: Lig, Kupa, Süper Kupa, Meydan çağrısı, Hazırlık, Draft) ve Meydan Kralı
 // İstemci maç bitince {kind,k} gönderir. Fonksiyon maçın sunucu kaydını kullanıcının yetkisiyle okur (ult_cm_durum),
 // aynı motorla (motor20.js, uygulamadakiyle aynı dosya) skoru hesaplar ve service_role ile ult_cm.sonuc'a yazar.
 // Kayıt (ult_event / ult_ozel_yaz) skoru, kazananı ve penaltıları buradan alır; istemcinin gönderdiği skor geçersizdir.
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       return yanit({ ok: !!(o && o.ok), wk, p: o && o.p, uc: t.ok.slice(0, 3).map((x: { id: string }) => x.id) });
     }
     const kind = g && g.kind, k = g && g.k;
-    if (!["lig", "kp", "ch", "sk", "hz"].includes(kind) || typeof k !== "string" || !k || k.length > 140) return yanit({ ok: false, error: "bad" }, 400);
+    if (!["lig", "kp", "ch", "sk", "hz", "dr"].includes(kind) || typeof k !== "string" || !k || k.length > 140) return yanit({ ok: false, error: "bad" }, 400);
     const auth = req.headers.get("authorization") || "";
     const team = req.headers.get("x-team");
     const tid = team && /^\d{1,9}$/.test(team) ? +team : 1;

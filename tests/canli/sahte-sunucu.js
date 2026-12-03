@@ -39,6 +39,9 @@
    if(fn==="ult_hz_gonder"){FS.dv={k:"hz|"+me+"|"+a.p_b+"|"+n,a:me,b:a.p_b,ka:a.p_ka,created_at:iso(n),accepted_at:null,red_at:null};return{ok:true,dv:FS.dv}}
    if(fn==="ult_hz_kabul"){const d=FS.dv&&FS.dv.k===a.p_k?FS.dv:{k:a.p_k,a:__OPP,b:me,ka:botSnap(),created_at:iso(n-5000),red_at:null};FS.dv={...d,kb:a.p_kb,accepted_at:iso(n)};FS.hzKabul=(FS.hzKabul||0)+1;return{ok:true,dv:FS.dv}}
    if(fn==="ult_hz_iptal")return{ok:true};
+   // Draft: sunucu maç kaydı (tür 'dr'); rakip yoksa b = ben (kura kadrosu)
+   if(fn==="ult_dr_cm"){FS.drCm=a;FS.row={kind:"dr",k:"dr|t|"+me+"|"+a.p_n,a:me,b:a.p_opp||me,t0:n+3000,my:"a",ka:a.p_ka,kb:a.p_kb,pra:true,prb:false,gi:[],mv:ULT_MV,tuz:"tz"+n%997,ja:n};return{...view(FS.row,true),yeni:true}}
+   if(fn==="ult_dr_mac"){const r=FS.row,sk=r&&r.r2?skor(r):null;FS.drMac=a;FS.drSkor=sk;if(!sk)return{ok:false,error:"erken"};return{ok:true,ms:[{opp:a.p_opp,ga:sk.ga,gb:sk.gb}]}}
    if(fn==="ult_cm_sk"){FS.sk=(FS.sk||0)+1;return{ok:true}}
    if(fn==="ult_ozel_yaz"){const r=FS.row;if(!r||!r.r2)return{ok:false,error:"erken"};const kr={};for(const q of["a","b"]){const x=KRS(r["c1"+q],r["c2"+q],MV(r));if(x)kr[q]=x}const p={...a.p_payload,ka:r.ka,kb:r.kb,h:r.a,aw:r.b,cm:1};delete p.kr;if(kr.a||kr.b)p.kr=kr;FS.evs.push({kind:"sk",k:a.p_k,gelen:a.p_payload,p});return{ok:true,k:a.p_k,p,at:iso(n)}}
    if(fn==="ult_cm_iptal"){FS.iptal=(FS.iptal||0)+1;FS.row=null;return{ok:true}}
