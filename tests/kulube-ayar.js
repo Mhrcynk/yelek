@@ -7,7 +7,10 @@ const m = s.match(/-- AYAR BAŞI\n\s*select '(.*)'::jsonb\n-- AYAR SONU/s);
 assert(m, "göçte AYAR bölümü yok");
 assert.deepStrictEqual(JSON.parse(m[1].replace(/''/g, "'")), a, "sunucu sayıları ayar.json'dan farklı: node tools/kulube-ayar.js");
 // onaylı sayılar (kulube-sayilar-taslak.md) yanlışlıkla değişmesin
-assert.deepStrictEqual(a.paket.fiyatlar, [350, 440, 550, 685]);
+const fiyat = n => Math.round(a.paket.taban * (a.paket.artis_yuzde / 100) ** n / a.paket.yuvarla) * a.paket.yuvarla;
+assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6].map(fiyat), [350, 440, 550, 680, 850, 1070, 1340]);
+assert.deepStrictEqual(a.sponsor.hedefler.map(h => h.zorluk).sort(), ["katilim", "katilim", "kolay", "kolay", "orta", "orta"]);
+assert.strictEqual(a.sponsor.odul, 70);
 assert.deepStrictEqual(a.meydan.kademe.map(x => x[0]), [50, 120, 180, 260]);
 assert.deepStrictEqual(a.meydan.kademe.map(x => x[1]), [40, 80, 140, 220]);
 assert.deepStrictEqual(a.tesis.maliyet, [400, 800, 1400, 2200]);

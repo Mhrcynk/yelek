@@ -10,7 +10,7 @@
 -- ---------- sayılar ----------
 create or replace function kulube.ayar() returns jsonb language sql immutable set search_path to '' as $f$
 -- AYAR BAŞI
-  select '{"kart":{"oran":[6500,2700,800],"deger_taban":40,"deger_ref":60,"deger_adim":6,"deger_en_az":10,"kademe_carpan_yuzde":[100,250,600],"satis_yuzde":50,"deger_oynama_haftalik_yuzde":10,"deger_oynama_toplam_yuzde":30},"baslangic":{"K":1,"D":3,"O":3,"F":2},"paket":{"fiyatlar":[350,440,550,685],"artis_yuzde":125,"yuvarla":5,"kart":3},"vitrin":{"kademeler":[1,1,2],"fiyat_yuzde":125,"haftalik":1},"tesis":{"maliyet":[400,800,1400,2200],"en_cok":5,"etki_yuzde":10},"artirma":{"acilis":400,"adim":25,"uzama_dk":5,"kart_gun":14},"antrenman":{"artis":5,"tavan":300},"kondisyon":{"gunluk":1200},"meydan":{"gunluk_hak":3,"en_cok_hak":5,"cift":3,"galibiyet":20,"maglubiyet":10,"savunan":5,"ter":10,"k_bolen":8,"k_en_az_yuzde":50,"k_en_cok_yuzde":150,"kademe":[[50,40],[120,80],[180,140],[260,220]]},"sponsor":{"haftalik":3,"odul":70,"hedefler":[]},"gelir":{"lig":50,"lig_gal":40,"lig_ber":15,"kupa":60,"kupa_gal":50},"odul":{"kupa":[800,500,300],"kupa2":[400,250,150],"lig_indirim":[100,50,25]}}'::jsonb
+  select '{"kart":{"oran":[6500,2700,800],"deger_taban":40,"deger_ref":60,"deger_adim":6,"deger_en_az":10,"kademe_carpan_yuzde":[100,250,600],"satis_yuzde":50,"deger_oynama_haftalik_yuzde":10,"deger_oynama_toplam_yuzde":30},"baslangic":{"K":1,"D":3,"O":3,"F":2},"paket":{"taban":350,"artis_yuzde":125,"yuvarla":10,"kart":3},"vitrin":{"kademeler":[1,1,2],"fiyat_yuzde":125,"haftalik":1},"tesis":{"maliyet":[400,800,1400,2200],"en_cok":5,"etki_yuzde":10},"artirma":{"acilis":400,"adim":25,"uzama_dk":5,"kart_gun":14},"antrenman":{"artis":5,"tavan":300},"kondisyon":{"gunluk":1200},"meydan":{"gunluk_hak":3,"en_cok_hak":5,"cift":3,"galibiyet":20,"maglubiyet":10,"savunan":5,"ter":10,"k_bolen":8,"k_en_az_yuzde":50,"k_en_cok_yuzde":150,"kademe":[[50,40],[120,80],[180,140],[260,220]]},"sponsor":{"odul":70,"hedefler":[{"kod":"gol3","zorluk":"kolay","metin":"Lig maçlarından birinde en az 3 gol at","tip":"lig_gol_at","esik":3},{"kod":"yenilme","zorluk":"kolay","metin":"Lig maçlarından en az birini kaybetme","tip":"lig_yenilmeme","esik":1},{"kod":"az_gol","zorluk":"orta","metin":"İki lig maçında toplam en çok 4 gol ye","tip":"lig_toplam_ye","esik":4,"mac_sayisi":2},{"kod":"top","zorluk":"orta","metin":"Bir lig maçında topa %57''den fazla sahip ol","tip":"lig_sahiplik","esik":570},{"kod":"meydan4","zorluk":"katilim","metin":"Haftada 4 Meydan galibiyeti","tip":"meydan_gal","esik":4},{"kod":"antrenman5","zorluk":"katilim","metin":"Haftada 5 gün antrenman seç","tip":"antrenman","esik":5}]},"gelir":{"lig":50,"lig_gal":40,"lig_ber":15,"kupa":60,"kupa_gal":50},"odul":{"kupa":[800,500,300],"kupa2":[400,250,150],"lig_indirim":[100,50,25]}}'::jsonb
 -- AYAR SONU
 $f$;
 create or replace function kulube.ai(p text[]) returns integer language sql immutable set search_path to '' as
@@ -53,12 +53,19 @@ create table kulube.deger_carpan (
   guncelleme timestamptz not null default now(),
   primary key (team_id, player_id)
 );
--- sponsor hedefleri: haftada 3, her biri 70 Ter. Hedef listesi Mantık'ta kararlaşacak (ayar.json sponsor.hedefler; şimdilik boş).
+-- kulübün bu haftaki sponsor hedefleri ve ilerlemesi (hedef listesi ayar.json sponsor.hedefler; 6 hedef, Mantık kararı)
 create table kulube.sponsor (
   kulup_id bigint not null references kulube.kulup on delete cascade,
   hafta date not null,                            -- takvim haftasının Pazartesi'si
   hedefler jsonb not null,                        -- [{kod, metin, hedef, ilerleme, odendi}]
   primary key (kulup_id, hafta)
+);
+-- haftanın sponsor hedefleri: takımda herkese aynı 3 hedef (Kolay, Orta, Katılım birer tane), Pazartesi 00.00 seçilir
+create table kulube.sponsor_secim (
+  team_id integer not null,
+  hafta date not null,
+  kodlar text[] not null,
+  primary key (team_id, hafta)
 );
 -- zamanlanmış işlerin tek seferlik kaydı (aynı iş aynı dönem için iki kez çalışmaz)
 create table kulube.is_kaydi (
@@ -70,7 +77,7 @@ create table kulube.is_kaydi (
 );
 do $$ declare t text;
 begin
-  foreach t in array array['istek','deger_carpan','sponsor','is_kaydi'] loop
+  foreach t in array array['istek','deger_carpan','sponsor','sponsor_secim','is_kaydi'] loop
     execute format('alter table kulube.%I enable row level security', t);
     execute format('revoke all on kulube.%I from public, anon, authenticated', t);
   end loop;
@@ -188,15 +195,11 @@ begin
 end $f$;
 
 -- ---------- paket ----------
--- bu haftaki n. paketin fiyatı (n = 0'dan): listeden; liste biterse %25 artıp 5'e yuvarlanır
-create or replace function kulube.paket_fiyat(n integer) returns integer language plpgsql immutable set search_path to '' as $f$
-declare l jsonb := kulube.ayar() #> '{paket,fiyatlar}'; f integer; i integer;
-begin
-  if n < jsonb_array_length(l) then return (l->>n)::int; end if;
-  f := (l->>(jsonb_array_length(l) - 1))::int;
-  for i in jsonb_array_length(l) .. n loop f := round(f * kulube.ai('{paket,artis_yuzde}') / 100.0 / kulube.ai('{paket,yuvarla}')) * kulube.ai('{paket,yuvarla}'); end loop;
-  return f;
-end $f$;
+-- bu haftaki n. paketin fiyatı (n = 0'dan): 350 × 1,25ⁿ, onlara yuvarlanır; her fiyat doğrudan formülden (yuvarlama birikmez). Sınır yok.
+create or replace function kulube.paket_fiyat(n integer) returns integer language sql immutable set search_path to '' as $f$
+  select (round(kulube.ai('{paket,taban}') * power(kulube.ai('{paket,artis_yuzde}') / 100.0, greatest(n, 0)) / kulube.ai('{paket,yuvarla}'))
+          * kulube.ai('{paket,yuvarla}'))::int
+$f$;
 create or replace function kulube.paket_sayisi(p_kulup bigint) returns integer language sql stable security definer set search_path to '' as
 $f$ select count(*)::int from kulube.paket where kulup_id = p_kulup and zaman >= kulube.hafta_bas() $f$;
 
@@ -435,6 +438,7 @@ begin
   if art <= 0 then return kulube.hata('tavan'); end if;
   update kulube.kulup set antrenman = jsonb_set(antrenman, array[p_ozellik], to_jsonb((antrenman->>p_ozellik)::int + art)), antrenman_gun = kulube.bugun()
     where id = k.id returning * into k;
+  perform kulube.sponsor_olay(k.id, '{"tur":"antrenman"}');
   return jsonb_build_object('ok', true, 'artis', art, 'antrenman', k.antrenman);
 end $f$;
 
@@ -503,6 +507,7 @@ begin
     puan := round(kulube.ai('{meydan,galibiyet}') * k);
     update kulube.kulup set meydan_puan = meydan_puan + puan where id = m.ev;
     perform kulube.ter(m.ev, kulube.ai('{meydan,ter}'), 'meydan', m.id::text, md5('meydan' || m.id)::uuid);
+    perform kulube.sponsor_olay(m.ev, '{"tur":"meydan_gal"}');   -- yalnız menajerin kendi başlattığı Meydan maçı
   else
     puan := -round(kulube.ai('{meydan,maglubiyet}') * (2 - k));
     update kulube.kulup set meydan_puan = greatest(0, meydan_puan + puan) where id = m.ev;
@@ -537,33 +542,78 @@ begin
   return n;
 end $f$;
 
--- ---------- sponsor hedefleri (altyapı; hedef listesi Mantık'ta kararlaşacak) ----------
--- haftanın hedefleri ayar.json sponsor.hedefler listesinden seçilir: [{kod, metin, hedef}]. Liste boşsa hedef kurulmaz.
-create or replace function kulube.sponsor_kur(p_kulup bigint) returns jsonb language plpgsql security definer set search_path to '' as $f$
-declare hb date := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date; l jsonb;
+-- ---------- gelen kutusu: tek kayıt (İş ya da Bilgi) ----------
+create or replace function kulube.gelen_ekle(p_kulup bigint, p_tur text, p_metin text, p_veri jsonb) returns void language sql security definer set search_path to '' as $f$
+  update kulube.gelen set kayitlar = kayitlar || jsonb_build_array(jsonb_build_object('tur', p_tur, 'zaman', kulube.simdi(), 'metin', p_metin, 'veri', p_veri))
+  where kulup_id = p_kulup
+$f$;
+
+-- ---------- sponsor hedefleri ----------
+-- Haftada herkese aynı 3 hedef: her zorluktan (kolay, orta, katilim) bir tane, rastgele; aynı hedef iki hafta üst üste gelmez.
+-- Pazartesi 00.00 işi (4. adım) çağırır; ilk olayda da gerekirse kurulur.
+create or replace function kulube.sponsor_sec(p_team integer) returns text[] language plpgsql security definer set search_path to '' as $f$
+declare hb date := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date; onceki text[]; secim text[] := '{}'; z text; kod text;
 begin
-  if exists (select 1 from kulube.sponsor where kulup_id = p_kulup and hafta = hb) then
-    return (select hedefler from kulube.sponsor where kulup_id = p_kulup and hafta = hb);
-  end if;
-  select coalesce(jsonb_agg(e || '{"ilerleme":0,"odendi":false}'::jsonb), '[]'::jsonb) into l from (
-    select e from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e order by random() limit kulube.ai('{sponsor,haftalik}')) x;
-  if jsonb_array_length(l) = 0 then return l; end if;
-  insert into kulube.sponsor (kulup_id, hafta, hedefler) values (p_kulup, hb, l);
-  return l;
+  select kodlar into secim from kulube.sponsor_secim where team_id = p_team and hafta = hb;
+  if secim is not null then return secim; end if;
+  secim := '{}';
+  select kodlar into onceki from kulube.sponsor_secim where team_id = p_team and hafta < hb order by hafta desc limit 1;
+  foreach z in array array['kolay', 'orta', 'katilim'] loop
+    select e->>'kod' into kod from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e
+      where e->>'zorluk' = z order by (e->>'kod') = any(coalesce(onceki, '{}')), random() limit 1;
+    if kod is not null then secim := secim || kod; end if;
+  end loop;
+  insert into kulube.sponsor_secim (team_id, hafta, kodlar) values (p_team, hb, secim) on conflict do nothing;
+  return (select kodlar from kulube.sponsor_secim where team_id = p_team and hafta = hb);
 end $f$;
--- bir olay hedefin ilerlemesini artırır; hedef dolunca 70 Ter bir kez ödenir (olayları 5. adım ve ekonomi işlevleri çağıracak)
-create or replace function kulube.sponsor_ilerle(p_kulup bigint, p_kod text, p_artis integer) returns integer language plpgsql security definer set search_path to '' as $f$
-declare hb date := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date; h jsonb; i integer; yeni jsonb := '[]'::jsonb; odeme integer := 0; e jsonb;
+
+-- kulübün bu haftaki hedef kaydı (yoksa takımın seçiminden kurulur)
+create or replace function kulube.sponsor_kur(p_kulup bigint) returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare hb date := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date; t integer; l jsonb;
 begin
+  select hedefler into l from kulube.sponsor where kulup_id = p_kulup and hafta = hb;
+  if l is not null then return l; end if;
+  select team_id into t from kulube.kulup where id = p_kulup;
+  select coalesce(jsonb_agg(e || '{"ilerleme":0,"mac":0,"durum":"suruyor"}'::jsonb order by array_position(kodlar, e->>'kod')), '[]'::jsonb) into l
+    from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e, (select kulube.sponsor_sec(t) kodlar) s
+    where e->>'kod' = any(s.kodlar);
+  insert into kulube.sponsor (kulup_id, hafta, hedefler) values (p_kulup, hb, l) on conflict do nothing;
+  return (select hedefler from kulube.sponsor where kulup_id = p_kulup and hafta = hb);
+end $f$;
+
+-- olay: {"tur":"lig","at":n,"ye":n,"sahiplik":binde} (yalnız lig maçı; 5. adım çağırır) · {"tur":"meydan_gal"} (menajerin kendi
+-- başlattığı Meydan galibiyeti) · {"tur":"antrenman"}. Tutan hedef için anında 70 Ter ve gelen kutusuna Bilgi; telefona bildirim yok.
+create or replace function kulube.sponsor_olay(p_kulup bigint, p_olay jsonb) returns integer language plpgsql security definer set search_path to '' as $f$
+declare hb date := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date; h jsonb; i integer; yeni jsonb := '[]'::jsonb; odeme integer := 0; e jsonb;
+        tutt boolean; t text := p_olay->>'tur'; at_ integer := (p_olay->>'at')::int; ye integer := (p_olay->>'ye')::int;
+begin
+  perform kulube.sponsor_kur(p_kulup);
   select hedefler into h from kulube.sponsor where kulup_id = p_kulup and hafta = hb for update;
-  if h is null then return 0; end if;
   for i in 0 .. jsonb_array_length(h) - 1 loop
-    e := h->i;
-    if e->>'kod' = p_kod and not (e->>'odendi')::boolean then
-      e := jsonb_set(e, '{ilerleme}', to_jsonb(least((e->>'hedef')::int, (e->>'ilerleme')::int + p_artis)));
-      if (e->>'ilerleme')::int >= (e->>'hedef')::int then
-        e := jsonb_set(e, '{odendi}', 'true');
-        perform kulube.ter(p_kulup, kulube.ai('{sponsor,odul}'), 'sponsor', p_kod, md5('sponsor' || p_kulup || hb || i)::uuid);
+    e := h->i; tutt := false;
+    if e->>'durum' = 'suruyor' then
+      case e->>'tip'
+        when 'lig_gol_at' then tutt := t = 'lig' and at_ >= (e->>'esik')::int;
+        when 'lig_yenilmeme' then tutt := t = 'lig' and at_ >= ye;
+        when 'lig_sahiplik' then tutt := t = 'lig' and (p_olay->>'sahiplik')::int > (e->>'esik')::int;
+        when 'lig_toplam_ye' then
+          if t = 'lig' then
+            e := e || jsonb_build_object('mac', (e->>'mac')::int + 1, 'ilerleme', (e->>'ilerleme')::int + ye);
+            if (e->>'mac')::int >= coalesce((e->>'mac_sayisi')::int, 2) then
+              if (e->>'ilerleme')::int <= (e->>'esik')::int then tutt := true; else e := jsonb_set(e, '{durum}', '"tutmadi"'); end if;
+            end if;
+          end if;
+        when 'meydan_gal' then
+          if t = 'meydan_gal' then e := jsonb_set(e, '{ilerleme}', to_jsonb((e->>'ilerleme')::int + 1)); tutt := (e->>'ilerleme')::int >= (e->>'esik')::int; end if;
+        when 'antrenman' then
+          if t = 'antrenman' then e := jsonb_set(e, '{ilerleme}', to_jsonb((e->>'ilerleme')::int + 1)); tutt := (e->>'ilerleme')::int >= (e->>'esik')::int; end if;
+        else null;
+      end case;
+      if tutt then
+        e := jsonb_set(e, '{durum}', '"tuttu"');
+        perform kulube.ter(p_kulup, kulube.ai('{sponsor,odul}'), 'sponsor', e->>'kod', md5('sponsor' || p_kulup || hb || (e->>'kod'))::uuid);
+        perform kulube.gelen_ekle(p_kulup, 'bilgi', '+' || kulube.ai('{sponsor,odul}') || ' Ter — Sponsor hedefi tamam: ' || (e->>'metin'),
+                                  jsonb_build_object('kod', e->>'kod'));
         odeme := odeme + kulube.ai('{sponsor,odul}');
       end if;
     end if;
@@ -594,7 +644,9 @@ begin
     'meydan', jsonb_build_object('hak', kulube.meydan_hak(k), 'puan', k.meydan_puan,
       'bugun', coalesce((select jsonb_object_agg(case when c.a = me then c.b else c.a end, c.n) from kulube.meydan_cift c
                          where c.gun = kulube.bugun() and me in (c.a, c.b)), '{}'::jsonb)),
-    'sponsor', (select hedefler from kulube.sponsor sp where sp.kulup_id = me and sp.hafta = (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date));
+    'sponsor', coalesce((select hedefler from kulube.sponsor sp where sp.kulup_id = me and sp.hafta = (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date),
+      (select jsonb_agg(e || '{"ilerleme":0,"durum":"suruyor"}'::jsonb) from kulube.sponsor_secim ss, jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e
+       where ss.team_id = k.team_id and ss.hafta = (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date and e->>'kod' = any(ss.kodlar))));
 end $f$;
 
 -- kb_ben: kondisyon toparlanmış haliyle, antrenman ve Meydan hakkı ile

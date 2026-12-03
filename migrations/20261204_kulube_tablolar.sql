@@ -339,9 +339,9 @@ begin
 end $f$;
 
 -- ---------- okuma: başka bir kulüp (görülmesi gereken kadar) ----------
--- Görünür: ad, seviye, tesisler, son resmî maçtaki plan (diziliş, tarz), ilk 7 ve takım gücü.
--- Görünmez: Ter, Meydan hakkı, kayıtlı plan ve kadro, kart listesi, kondisyon, gelen kutusu.
--- (İlk 7 ve takım gücünün ekranda gösterilip gösterilmeyeceği Arayüz kararı; şu an ekranda yalnız "rakibin son planı".)
+-- Görünür: ad, seviye, tesisler, son resmî maçtaki plan (diziliş, tarz) ve ilk 7 (oyuncu, mevki, kademe; Arayüz kararı 13: kademe renkli kartlar).
+-- Görünmez: takım gücü ve reyting (Arayüz kararı 13), Ter, Meydan hakkı, kayıtlı plan ve kadro, kart listesi, kondisyon, gelen kutusu.
+-- son_guc sunucuda kalır (Meydan puanı hesabı), telefona verilmez.
 create or replace function public.kb_kulup(p_id bigint) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare k kulube.kulup;
 begin
@@ -351,7 +351,7 @@ begin
   return jsonb_build_object('ok', true, 'kulup', jsonb_build_object(
     'id', k.id, 'ad', k.ad, 'sistem', k.sistem, 'seviye', k.seviye,
     'tesis', jsonb_build_object('std', k.tes_std, 'ant', k.tes_ant, 'sag', k.tes_sag),
-    'son_plan', k.son_plan, 'son_ilk7', k.son_ilk7, 'son_guc', k.son_guc));
+    'son_plan', k.son_plan, 'son_ilk7', k.son_ilk7));
 end $f$;
 
 -- ---------- okuma: lig tablosu ----------

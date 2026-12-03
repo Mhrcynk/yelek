@@ -1,11 +1,12 @@
 // Kulübe sayılar denemesi, JS maç motoruyla (Python ekonomi.py karşılığı; Motor sohbeti, kulube-motor-kod-2.md).
 // Kullanım: node tools/kulube-ekonomi.js [tekrar=24] [sezon=10]
-// Ortam: MEYDAN=180,260 (Altın/Elmas eşiği; varsayılan onaylı 180 / 260), CIFT_SINIR=3, VITRIN=yok, IS=2 (işçi sayısı)
+// Ortam: MOTOR='{...}' motor ayarı, ESIK='{...}' sponsor eşikleri, MEYDAN=180,260 (Altın/Elmas eşiği; varsayılan onaylı 180 / 260), CIFT_SINIR=3, VITRIN=yok, IS=2 (işçi sayısı)
 // 16 menajer: 5 çok, 6 orta, 5 az oynayan. Sayılar kulube-sayilar-taslak.md'den.
 const { Worker, isMainThread, parentPort, workerData } = require("worker_threads");
 const O = require("./kulube-olcum-lib.js"), K = O.K, MS = O.S;
 
 const Pp = O.HAVUZ, NP = Pp.length;
+if (process.env.MOTOR) Object.assign(MS, JSON.parse(process.env.MOTOR));   // ör. MOTOR='{"MEYDAN_KOND":0,"KOND_GUNLUK":2400}'
 const [mA, mE] = (process.env.MEYDAN || "180,260").split(",").map(Number);
 const C = {
   oran: [0.65, 0.27, 0.08], deger_taban: r => 40 + (r - 60) * 6, deger_carpan: [1, 2.5, 6], satis: 0.5,
@@ -18,6 +19,9 @@ const C = {
   vitrin: process.env.VITRIN === "yok" ? null : { kartlar: [1, 1, 2], carpan: 1.25, haftalik_sinir: 1 },
 };
 const CIFT_SINIR = +(process.env.CIFT_SINIR || 3);
+const AYAR = require("../kulube/ayar.json");
+const ESIK = Object.fromEntries(AYAR.sponsor.hedefler.map(h => [h.kod, h.esik]));
+if (process.env.ESIK) Object.assign(ESIK, JSON.parse(process.env.ESIK));   // ör. ESIK='{"gol3":2}'
 const PROF = { aktif: { mey: 0.9, spo: 3, ant: 6, canli: 0.9 }, orta: { mey: 0.6, spo: 2, ant: 4, canli: 0.6 }, az: { mey: 0.25, spo: 1, ant: 2, canli: 0.3 } };
 const deger = (p, t) => C.deger_taban(Pp[p].reyting / 100) * C.deger_carpan[t];
 const kart = (p, t) => O.kart(Pp[p], t);
@@ -68,12 +72,18 @@ class M {
 }
 
 let SAYAC = 0;
+const KOND = {}, KCEZA = {};
 function mac(a, b, tur) {
   SAYAC++;
   const ta = a.takimVs(b.son), tb = b.takimVs(a.son);
   const ca = tur !== "meydan" && a.r() < PROF[a.prof].canli ? K.canliMenajer : null;
   const cb = tur !== "meydan" && b.r() < PROF[b.prof].canli ? K.canliMenajer : null;
+  if (tur === "lig") for (const [m, t] of [[a, ta], [b, tb]]) {
+    let top = 0, ceza = 0; for (const k of t.sahada) { const v = t.kondisyon[k.id] == null ? 10000 : t.kondisyon[k.id]; top += v; ceza += v < 7000 ? (7000 - v) / 400 : 0; }
+    push(KOND, m.prof, top / t.sahada.length / 100); push(KCEZA, m.prof, ceza / t.sahada.length);
+  }
   const s = K.mac(ta, tb, tur, a.r.int(1 << 30), { menajerler: [ca, cb] });
+  if (tur === "lig") { const ist = K.istatistik(s); a.ligH.push({ at: s.skor[0], ye: s.skor[1], sah: ist.sahiplik[0] }); b.ligH.push({ at: s.skor[1], ye: s.skor[0], sah: ist.sahiplik[1] }); }
   a.son = ta.plan; b.son = tb.plan;
   Object.assign(a.kond, s.kalanKondisyon[0]); Object.assign(b.kond, s.kalanKondisyon[1]);
   return s.galip === 0 ? 1 : s.galip === 1 ? -1 : 0;
@@ -97,7 +107,7 @@ function vitrinHafta(ms, R) {
 }
 
 const push = (o, k, v) => (o[k] = o[k] || []).push(v);
-function bos() { return { kademe: { aktif: [0, 0, 0, 0, 0], orta: [0, 0, 0, 0, 0], az: [0, 0, 0, 0, 0] }, artirma: [], mey_mac: 0, cift_dolu: 0, hafta_gelir: {}, guc: {}, altin: {}, gumus: {}, sira: {}, paket: {}, tes: {}, enyuk: [], endus: [], samp_max: [], vit: {}, vitter: {} }; }
+function bos() { return { sponsor: {}, kond: {}, kceza: {}, kademe: { aktif: [0, 0, 0, 0, 0], orta: [0, 0, 0, 0, 0], az: [0, 0, 0, 0, 0] }, artirma: [], mey_mac: 0, cift_dolu: 0, hafta_gelir: {}, guc: {}, altin: {}, gumus: {}, sira: {}, paket: {}, tes: {}, enyuk: [], endus: [], samp_max: [], vit: {}, vitter: {} }; }
 
 function sezon(ms, kay, R) {
   for (const m of ms) m.yeni();
@@ -105,7 +115,7 @@ function sezon(ms, kay, R) {
   const kupa = shuffle(R, ms.slice()), grup = [0, 1, 2, 3].map(i => kupa.filter((_, j) => j % 4 === i));
   let ana = [], iki = [];
   for (let h = 1; h <= 8; h++) {
-    const hg = {}; for (const m of ms) hg[m.i] = m.gelir;
+    const hg = {}; for (const m of ms) { hg[m.i] = m.gelir; m.ligH = []; m.meyGal = 0; }
     for (const m of ms) {
       m.mp *= 0.5; const a0 = m.ant;
       m.ant = Math.min(C.ant_tavan, m.ant + C.ant_gun * PROF[m.prof].ant * (1 + 0.1 * (m.tes.ant - 1)));
@@ -141,7 +151,7 @@ function sezon(ms, kay, R) {
         const b = O.choice(R, aday), kp = Math.min(a.i, b.i) + "-" + Math.max(a.i, b.i); cift[kp] = (cift[kp] || 0) + 1;
         kay.mey_mac++; if (cift[kp] === CIFT_SINIR) kay.cift_dolu++;
         const d = a.guc() - b.guc(), r = mac(a, b, "meydan"), k = Math.max(0.5, Math.min(1.5, 1 - d / 8));
-        if (r === 1) { a.mp += 20 * k; a.kazan(C.mey_gal); } else { a.mp = Math.max(0, a.mp - 10 * (2 - k)); b.mp += 5; }
+        if (r === 1) { a.mp += 20 * k; a.kazan(C.mey_gal); a.meyGal++; } else { a.mp = Math.max(0, a.mp - 10 * (2 - k)); b.mp += 5; }
       }
     }
     for (const m of ms) { let kd = 0, od = 0; C.mey_kademe.forEach(([es, o], i) => { if (m.mp >= es) { kd = i + 1; od = o; } }); if (kd) m.kazan(od); kay.kademe[m.prof][kd]++; }
@@ -159,6 +169,10 @@ function sezon(ms, kay, R) {
       }
     }
     for (const m of ms) {
+      const L = m.ligH, H = {
+        gol3: L.some(x => x.at >= ESIK.gol3), yenilme: L.some(x => x.at >= x.ye), az_gol: L.length >= 2 && L[0].ye + L[1].ye <= ESIK.az_gol,
+        top: L.some(x => x.sah > ESIK.top), meydan4: m.meyGal >= ESIK.meydan4, antrenman5: PROF[m.prof].ant >= ESIK.antrenman5 };
+      for (const h in H) push(kay.sponsor, m.prof + ":" + h, H[h] ? 1 : 0);
       push(kay.hafta_gelir, m.prof, m.gelir - hg[m.i]);
       push(kay.guc, m.prof + h, m.guc());
       push(kay.altin, m.prof + h, [...m.own.values()].filter(t => t === 2).length);
@@ -181,6 +195,7 @@ function tekrar(rep, S) {
     const k = bos(); sezon(ms, k, R);
     for (const m of ms) push(k.tes, m.prof, Object.values(m.tes).reduce((a, b) => a + b, 0));
     const ts = ms.map(m => Object.values(m.tes).reduce((a, b) => a + b, 0));
+    for (const p in KOND) { (k.kond[p] = k.kond[p] || []).push(...KOND[p]); (k.kceza[p] = k.kceza[p] || []).push(...KCEZA[p]); KOND[p] = []; KCEZA[p] = []; }
     k.enyuk.push(Math.max(...ts)); k.endus.push(Math.min(...ts)); k.samp_max.push(Math.max(...ms.map(m => m.samp)));
     Kay.push(k);
   }
@@ -213,6 +228,21 @@ else {
         console.log(`${p.padEnd(6)} haftalık gelir ${mu(k.hafta_gelir[p])} | paket ${mu(k.paket[p])} | lig sırası ${mu(k.sira[p])} | tesis ${mu(k.tes[p])} | güç 1→8. hafta ${mu(k.guc[p + 1])}→${mu(k.guc[p + 8])} | Altın/Gümüş ${mu(k.altin[p + 8])}/${mu(k.gumus[p + 8])} | vitrin kart ${mu(k.vit[p])} | Meydan kademe % ${k.kademe[p].map(x => Math.round(100 * x / t)).join(" · ")}`);
       }
       console.log(`tesis en yüksek/düşük ${mu(k.enyuk)}/${mu(k.endus)} | en çok şampiyonluk ${mu(k.samp_max)} | artırma ort ${mu(k.artirma)} | meydan maçı ${k.mey_mac} | sınıra dayanan çift ${k.cift_dolu}`);
+    }
+    const hedefler = AYAR.sponsor.hedefler.map(h => h.kod), yuzde = x => x && x.length ? Math.round(100 * x.reduce((a, b) => a + b, 0) / x.length) : null;
+    console.log("== Sponsor hedeflerinin tutma oranı, % (bütün sezonlar; eşikler " + JSON.stringify(ESIK) + ")");
+    for (const p of ["aktif", "orta", "az"]) {
+      const all = h => K_.flatMap(k => k.sponsor[p + ":" + h] || []);
+      const o = Object.fromEntries(hedefler.map(h => [h, yuzde(all(h))]));
+      const zor = z => AYAR.sponsor.hedefler.filter(h => h.zorluk === z).map(h => o[h.kod]);
+      const bek = ["kolay", "orta", "katilim"].reduce((t, z) => t + zor(z).reduce((a, b) => a + b, 0) / zor(z).length / 100, 0);
+      console.log(`${p.padEnd(6)} ${hedefler.map(h => h + " " + o[h]).join(" · ")} | haftada beklenen tutan hedef ${bek.toFixed(2)} (${Math.round(bek * 70)} Ter)`);
+    }
+    console.log("== Lig maçına çıkarken sahadakilerin ortalama kondisyonu ve güç kaybı (bütün sezonlar)");
+    for (const p of ["aktif", "orta", "az"]) {
+      const kk = K_.flatMap(k => k.kond[p] || []), cc = K_.flatMap(k => k.kceza[p] || []);
+      const ort = x => x.reduce((a, b) => a + b, 0) / x.length;
+      console.log(`${p.padEnd(6)} kondisyon ${ort(kk).toFixed(1)} | ortalama güç kaybı ${ort(cc).toFixed(2)} | 70'in altında çıkan maç %${Math.round(100 * kk.filter(v => v < 70).length / kk.length)}`);
     }
     const T = { aktif: [0, 0, 0, 0, 0], orta: [0, 0, 0, 0, 0], az: [0, 0, 0, 0, 0] };
     for (const k of K_) for (const p in T) T[p] = T[p].map((x, i) => x + k.kademe[p][i]);

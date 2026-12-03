@@ -94,11 +94,11 @@ select pg_temp.ok((public.kb_ben()->'kulup'->>'ter')::int = 99, 'menajer kendi T
 select pg_temp.ok(jsonb_array_length(public.kb_ben()->'kartlar') = 4, 'menajer kendi kartlarını görüyor');
 select pg_temp.ok(not (public.kb_ben()->'kulup' ? 'user_id'), 'kb_ben kullanıcı kimliğini döndürmüyor');
 select pg_temp.ok(
-  not ((public.kb_kulup((select a from k))->'kulup') ?| array['ter','kadro','plan','kartlar','kondisyon','meydan_hak','meydan_puan','gelen','user_id','indirim']),
+  not ((public.kb_kulup((select a from k))->'kulup') ?| array['ter','kadro','plan','kartlar','kondisyon','meydan_hak','meydan_puan','gelen','user_id','indirim','son_guc']),
   'başka kulübün Ter''i, kayıtlı planı, kartları, kondisyonu ve gelen kutusu okunamıyor');
 select pg_temp.ok(public.kb_kulup((select a from k))->'kulup'->'son_plan' = '{"dizilis":"3-2-1","tarz":"kontra"}', 'rakibin son maçtaki planı okunuyor');
-select pg_temp.ok((public.kb_kulup((select a from k))->'kulup'->>'son_guc')::int = 7250
-  and jsonb_array_length(public.kb_kulup((select a from k))->'kulup'->'son_ilk7') = 1, 'rakibin son maçtaki ilk 7''si ve takım gücü okunuyor');
+select pg_temp.ok(jsonb_array_length(public.kb_kulup((select a from k))->'kulup'->'son_ilk7') = 1
+  and not (public.kb_kulup((select a from k))->'kulup' ? 'son_guc'), 'rakibin son maçtaki ilk 7''si okunuyor; takım gücü okunmuyor (Arayüz kararı 13)');
 select pg_temp.ok(public.kb_kulup((select c from k))->>'error' = 'yok', 'başka takımın kulübü okunamıyor');
 reset role;
 

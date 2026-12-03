@@ -53,8 +53,9 @@ select pg_temp.ok(kulube.baslangic((select a from k), (select s from k)) = 0, 'b
 select from kulube.ter((select a from k), 20000, 'deneme', null, gen_random_uuid()) x1, kulube.ter((select b from k), 3000, 'deneme', null, gen_random_uuid()) x2;
 
 -- ---------- 2. paket ----------
-select pg_temp.ok(kulube.paket_fiyat(0) = 350 and kulube.paket_fiyat(1) = 440 and kulube.paket_fiyat(2) = 550 and kulube.paket_fiyat(3) = 685 and kulube.paket_fiyat(4) = 855,
-  'paket fiyatları 350, 440, 550, 685 (sonra %25 artıp 5''e yuvarlanır: 855)');
+select pg_temp.ok(kulube.paket_fiyat(0) = 350 and kulube.paket_fiyat(1) = 440 and kulube.paket_fiyat(2) = 550 and kulube.paket_fiyat(3) = 680
+  and kulube.paket_fiyat(4) = 850 and kulube.paket_fiyat(5) = 1070 and kulube.paket_fiyat(6) = 1340 and kulube.paket_fiyat(12) > 5000,
+  'paket fiyatı 350 × 1,25ⁿ, onlara yuvarlı: 350, 440, 550, 680, 850, 1.070, 1.340 … (sınır yok)');
 set local role authenticated;
 select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
 create temp table pk (n int, r jsonb, once int);
@@ -68,7 +69,8 @@ select pg_temp.ok((select public.kb_paket_ac('30000000-0000-4000-8000-0000000000
   and (public.kb_ben()->'kulup'->>'ter')::int = (select (r->>'ter')::int from pk), 'aynı istek ikinci kez gelince para alınmıyor, aynı kartlar dönüyor');
 select pg_temp.ok((public.kb_paket_ac('30000000-0000-4000-8000-000000000002')->>'fiyat')::int = 440
   and (public.kb_paket_ac('30000000-0000-4000-8000-000000000003')->>'fiyat')::int = 550
-  and (public.kb_paket_ac('30000000-0000-4000-8000-000000000004')->>'fiyat')::int = 685, 'aynı hafta her pakette fiyat artıyor');
+  and (public.kb_paket_ac('30000000-0000-4000-8000-000000000004')->>'fiyat')::int = 680
+  and (public.kb_paket_ac('30000000-0000-4000-8000-000000000005')->>'fiyat')::int = 850, 'aynı hafta her pakette fiyat artıyor, 4. paketten sonra da');
 select pg_temp.ok(public.kb_paket_ac(null)->>'error' = 'istek', 'istek numarası olmadan paket açılmıyor');
 reset role;
 select pg_temp.saat('2026-12-14 00:01+03');   -- Pazartesi
@@ -319,16 +321,47 @@ insert into rr values ('y2', to_jsonb(kulube.meydan_yariya(1)));
 select pg_temp.ok((select r::int from rr where ad = 'y1') = 3 and (select r::int from rr where ad = 'y2') = 0 and (select meydan_puan from kulube.kulup where id = (select a from k)) = 95,
   'Meydan puanı haftada bir kez yarıya iniyor');
 
--- ---------- 11. sponsor altyapısı ----------
-select pg_temp.ok(kulube.sponsor_kur((select a from k)) = '[]'::jsonb and not exists (select 1 from kulube.sponsor), 'hedef listesi boşken sponsor hedefi kurulmuyor');
-insert into kulube.sponsor (kulup_id, hafta, hedefler) values ((select a from k), (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date,
-  '[{"kod":"gol_yeme","metin":"3 maç gol yeme","hedef":3,"ilerleme":0,"odendi":false},{"kod":"meydan","metin":"5 Meydan","hedef":5,"ilerleme":0,"odendi":false}]');
-create temp table sp as select ter t0 from kulube.kulup where id = (select a from k);
-insert into rr values ('sp1', to_jsonb(kulube.sponsor_ilerle((select a from k), 'gol_yeme', 2)));
-insert into rr values ('sp2', to_jsonb(kulube.sponsor_ilerle((select a from k), 'gol_yeme', 1)));
-insert into rr values ('sp3', to_jsonb(kulube.sponsor_ilerle((select a from k), 'gol_yeme', 1)));
-select pg_temp.ok((select r::int from rr where ad = 'sp1') = 0 and (select r::int from rr where ad = 'sp2') = 70 and (select r::int from rr where ad = 'sp3') = 0 and (select ter from kulube.kulup where id = (select a from k)) = (select t0 + 70 from sp),
-  'sponsor hedefi dolunca 70 Ter bir kez ödeniyor');
+-- ---------- 11. sponsor hedefleri ----------
+select pg_temp.saat('2027-01-11 00:05+03');   -- Pazartesi
+create temp table ss as select kulube.sponsor_sec(1) k1;
+select pg_temp.ok((select cardinality(k1) = 3 from ss) and (select array_agg(e->>'zorluk' order by e->>'zorluk') from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e, ss
+  where e->>'kod' = any(ss.k1)) = '{katilim,kolay,orta}' and kulube.sponsor_sec(1) = (select k1 from ss), 'haftada herkese aynı 3 hedef: Kolay, Orta, Katılım birer tane');
+select pg_temp.saat('2027-01-18 00:05+03');
+select pg_temp.ok(not (kulube.sponsor_sec(1) && (select k1 from ss)), 'aynı hedef iki hafta üst üste gelmiyor');
+-- Alfa: gol3 + az_gol + antrenman5; Beta: yenilme + top + meydan4 (sınamak için elle kuruldu)
+insert into kulube.sponsor (kulup_id, hafta, hedefler)
+select x.kid, '2027-01-18', (select jsonb_agg(e || '{"ilerleme":0,"mac":0,"durum":"suruyor"}'::jsonb) from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e where e->>'kod' = any(x.kodlar))
+from (values ((select a from k), '{gol3,az_gol,antrenman5}'::text[]), ((select b from k), '{yenilme,top,meydan4}'::text[])) x(kid, kodlar);
+create temp table sp as select (select ter from kulube.kulup where id = (select a from k)) a0, (select ter from kulube.kulup where id = (select b from k)) b0,
+  (select jsonb_array_length(kayitlar) from kulube.gelen where kulup_id = (select a from k)) g0;
+insert into rr values ('so1', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"lig","at":2,"ye":3,"sahiplik":500}')));
+insert into rr values ('so2', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"lig","at":3,"ye":2,"sahiplik":480}')));
+select pg_temp.ok((select r::int from rr where ad = 'so1') = 0 and (select r::int from rr where ad = 'so2') = 70,
+  '"Bir lig maçında en az 3 gol at" 3 gol atılınca tutuyor (70 Ter)');
+select pg_temp.ok((select e->>'durum' from kulube.sponsor, jsonb_array_elements(hedefler) e where kulup_id = (select a from k) and hafta = '2027-01-18' and e->>'kod' = 'az_gol') = 'tutmadi',
+  '"İki lig maçında en çok 4 gol ye": 5 gol yenince tutmuyor');
+select from kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}') a1, kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}') a2,
+  kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}') a3, kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}') a4;
+insert into rr values ('so3', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}')));
+insert into rr values ('so4', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}')));
+select pg_temp.ok((select r::int from rr where ad = 'so3') = 70 and (select r::int from rr where ad = 'so4') = 0
+  and (select ter from kulube.kulup where id = (select a from k)) = (select a0 + 140 from sp), '"5 gün antrenman" 5. günde tutuyor; hedef bir kez ödeniyor');
+select pg_temp.ok((select jsonb_array_length(kayitlar) from kulube.gelen where kulup_id = (select a from k)) = (select g0 + 2 from sp)
+  and (select kayitlar->-1->>'metin' from kulube.gelen where kulup_id = (select a from k)) = '+70 Ter — Sponsor hedefi tamam: Haftada 5 gün antrenman seç'
+  and (select kayitlar->-1->>'tur' from kulube.gelen where kulup_id = (select a from k)) = 'bilgi', 'tutan hedef gelen kutusuna Bilgi olarak düşüyor');
+insert into rr values ('so5', to_jsonb(kulube.sponsor_olay((select b from k), '{"tur":"lig","at":1,"ye":1,"sahiplik":580}')));
+select pg_temp.ok((select r::int from rr where ad = 'so5') = 140, 'beraberlik "kaybetme" hedefini, %58 topa sahip olma "%57''den fazla" hedefini tutturuyor');
+select from kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}') a1, kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}') a2,
+  kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}') a3;
+insert into rr values ('so6', to_jsonb(kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}')));
+select pg_temp.ok((select r::int from rr where ad = 'so6') = 70 and (select ter from kulube.kulup where id = (select b from k)) = (select b0 + 210 from sp),
+  '"4 Meydan galibiyeti" 4. galibiyette tutuyor; haftada en çok 210 Ter');
+-- Meydan sonucu yalnız okuyanın galibiyetini sayar
+insert into kulube.mac (team_id, tur, ev, dep, zaman, tohum, mv, durum, ev_takim, dep_takim, sonuc)
+  values (1, 'meydan', (select c from k), (select b from k), kulube.simdi(), 'x', 1, 'bitti', '{"guc":7400}', '{"guc":7400}', '{"galip":1}');
+select from kulube.meydan_sonuc((select max(id) from kulube.mac)) x;
+select pg_temp.ok((select (e->>'ilerleme')::int from kulube.sponsor, jsonb_array_elements(hedefler) e where kulup_id = (select b from k) and hafta = '2027-01-18' and e->>'kod' = 'meydan4') = 4,
+  'savunurken kazanılan Meydan maçı sponsor hedefine sayılmıyor');
 
 -- ---------- 12. al-sat: paketin beklenen geri dönüşü fiyatın altında ----------
 select pg_temp.ok((select avg(geri) from (select sum(kulube.deger(p, kd) / 2) geri from generate_series(1, 2000) g,
