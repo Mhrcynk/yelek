@@ -168,5 +168,13 @@
       50,
       25
     ]
+  },
+  "mac": {
+    "bolum_sn": 25,
+    "meydan_canli_sn": 10,
+    "hazirlik_sn": 5,
+    "davet_sn": 60,
+    "burada_sn": 40,
+    "oyunda_sn": 60
   }
 }

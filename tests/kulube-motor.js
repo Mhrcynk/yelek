@@ -30,6 +30,13 @@ test("sunucu kopyası (motor.mjs) güncel", () => {
   const bek = "// kulube/motor.js kopyası (ES modülü), sunucu için. Elle düzenlenmez: sh tools/kulube-surum.sh\nconst module = { exports: {} };\n" + fs.readFileSync(path.join(__dirname, "../kulube/motor.js"), "utf8") + "\nexport default module.exports;\n";
   assert.strictEqual(once, bek, "sh tools/kulube-surum.sh çalıştırılmalı");
 });
+test("sunucu işlevinin kopyaları (oynat.mjs, supabase/functions/kulube-mac/) güncel", () => {
+  for (const f of ["motor", "oynat"]) {
+    const bek = `// kulube/${f}.js kopyası (ES modülü), sunucu için. Elle düzenlenmez: sh tools/kulube-surum.sh\nconst module = { exports: {} };\n` + fs.readFileSync(path.join(__dirname, `../kulube/${f}.js`), "utf8") + "\nexport default module.exports;\n";
+    assert.strictEqual(fs.readFileSync(path.join(__dirname, `../kulube/${f}.mjs`), "utf8"), bek, "sh tools/kulube-surum.sh çalıştırılmalı");
+    assert.strictEqual(fs.readFileSync(path.join(__dirname, `../supabase/functions/kulube-mac/${f}.mjs`), "utf8"), bek, "sh tools/kulube-surum.sh çalıştırılmalı");
+  }
+});
 test("aynı tohum ve girdiler: motor.js ile motor.mjs aynı maçı verir", () => {
   const g = [{ b: 0, taraf: 0, tur: "gel" }, { b: 4, taraf: 0, tur: "ayar", ayar: "tarz", deger: "kontra" }, { b: 9, taraf: 0, tur: "ayar", ayar: "tempo", deger: "yuksek" }];
   const a = takim({ talimat: [{ tur: "yorgunu_degistir", dakika: 40 }] }), b = takim({ tarz: "baski", talimat: [{ tur: "rakibe_gore_tarz", dakika: 30 }] });

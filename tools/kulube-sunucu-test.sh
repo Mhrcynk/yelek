@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göçler + tests/kulube-sunucu.sql, tests/kulube-ekonomi.sql, tests/kulube-sezon.sql.
+# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göçler + tests/kulube-sunucu.sql, tests/kulube-ekonomi.sql, tests/kulube-sezon.sql, tests/kulube-mac.js (gerçek motorla maç).
 # Canlı Supabase'e bağlanmaz. Bağlantı: PGHOST, PGPORT, PGUSER ortam değişkenleri (yetkili kullanıcı).
 # Örnek: PGHOST=/tmp/pg PGPORT=5433 PGUSER=postgres sh tools/kulube-sunucu-test.sh
 cd "$(dirname "$0")/.." || exit 1
@@ -11,4 +11,5 @@ $P -d $DB -f tests/kulube-sunucu-ortam.sql >/dev/null 2>&1 || { echo "ortam kuru
 for f in migrations/*kulube*.sql; do $P -d $DB -f "$f" >/dev/null || { echo "göç uygulanamadı: $f"; exit 1; }; done
 d=0; : > /tmp/$DB.log
 for t in tests/kulube-sunucu.sql tests/kulube-ekonomi.sql tests/kulube-sezon.sql; do $P -d $DB -f $t >> /tmp/$DB.log 2>&1 || { d=1; break; }; done
+[ $d = 0 ] && { node tests/kulube-mac.js $DB >> /tmp/$DB.log 2>&1 || d=1; }
 sed 's/^psql:[^ ]* NOTICE:  //' /tmp/$DB.log | grep -v '^$' | grep -v '^truncate cascades'; rm -f /tmp/$DB.log; exit $d

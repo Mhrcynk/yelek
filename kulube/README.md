@@ -52,3 +52,13 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Gerçek maç (`saha_tara`): Yelek'te biten iç maçın maç notları yazılınca bir kez işlenir. Her menajere aynı 3 aday (maç notu en yüksek 3; eşitlikte gol + asist, Maçın Adamı, reyting); seçim `kb_saha` / `kb_saha_sec`, kart Bronz, elde varsa değerin yarısı Ter. Seçmeyene bir sonraki gerçek maçta adayların birincisi verilir. Birinci aday Haftanın oyuncusu: Salı 12.00'de (veri sonra gelirse o an) açık artırma, Çarşamba 21.00'de biter.
 - Kart değeri çarpanının sınırları `carpan_uygula`'da (haftada ±%10, toplam %70 – %130); performanstan değişimi hesaplayan kural henüz yok.
 - Testler: `tests/kulube-sezon.sql` (13'ten 20'ye her menajer sayısıyla hızlandırılmış saatte tam sezon).
+
+## Maç (5. adım)
+- Göç: `migrations/20261207_kulube_mac.sql` (canlıya uygulanmadı). Sunucu işlevi: `supabase/functions/kulube-mac/` (canlıya yüklenmedi).
+- Bölümü sunucu işlevi oynatır (motor JavaScript): `kbs_oynat_al` vakti gelen maçları verir, `kulube/oynat.js` oynatır, `kbs_oynat_yaz` yazar. Yazma "bölüm hâlâ eskisiyse ve o bölümlere yeni girdi düşmediyse" yapılır; aynı bölüm iki kez yazılamaz. Maç her seferinde tohum ve girdilerden baştan oynatılır (son bölümde ≈ 1 ms); sunucu durum tutmaz.
+- Zaman: bölüm b, `t0 + b × bolum_sn`'de başlar. Lig ve kupa 21.30, 25 sn; canlı Meydan 10 sn (davet 60 sn, kabulden 5 sn sonra başlar); canlı olmayan Meydan 0 (hemen). Sayılar `ayar.json` → `mac`.
+- Çağıranlar: maç akşamları 5 sn'lik iş (`kulube-mac-5sn`, dakikalık iş `kulube-mac-dk` maç penceresinde açar), dakikalık iş (yedek), telefon (`kulube/mac-izle.js`: lig ve kupada 10 sn gecikmede, canlı Meydan'da her bölüm sınırında dürter).
+- Telefonun çağırdıkları: `kb_mac(id, olay_den)`, `kb_mac_hamle`, `kb_mac_burada` (20 sn'de bir; 40 sn sessiz kalan "yok"), `kb_nabiz` (oyunda + davetler), `kb_meydan_oku(rakip, istek, canli)`, `kb_meydan_kabul`. Kendi lig ya da kupa maçı başlayınca `kb_kadro` reddeder.
+- Maç sonu (`kulube.mac_bitir`, bir kez): son plan ve ilk 7, kondisyon, maç geliri (Stadyum +%10/seviye), lig maçında sponsor, kupada sonraki tur; Meydan'da Meydan sonucu ve savunanın günlük kaydı.
+- Canlıya alırken: işlev JWT denetimi kapalı yüklenir (verify_jwt: false; kimliği kendisi denetler: zamanlanmış işin anahtarı ya da `kb_nabiz` ile üye oturumu). Vault'a `kulube_mac_url` (işlevin adresi) ve `kulube_mac_anahtar`; işlevin ortamına aynı anahtar `KULUBE_MAC_ANAHTAR`. Motor ya da `oynat.js` değişince `sh tools/kulube-surum.sh`.
+- Testler: `tests/kulube-mac.js` (gerçek motorla; `tools/kulube-sunucu-test.sh` çağırır).
