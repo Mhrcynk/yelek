@@ -7571,3 +7571,14 @@ button.ulbas-b{width:100%;border:0;color:inherit;font:inherit;text-align:left;cu
 .ulmt-n{background:#E5007A}
 button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ulps-i:disabled,.ulys-y button:disabled,html.dk #modal .pmact .btn.pmgo:disabled,.ultp-b.dis,.ultp-b:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.8)}
 .ultp-b.dis,.ultp-b:disabled{background:rgba(255,255,255,.1)!important;color:var(--c-ink3)!important;box-shadow:none!important}
+/* Lig fikstürü: kayan tur kartları */
+.ulfk2{display:flex;gap:8px;margin:10px -4px 0;padding:2px 4px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ulfk2::-webkit-scrollbar{display:none}
+.ulfk2-k{flex:none;width:100px;display:grid;justify-items:center;gap:1px;padding:10px 6px;border:0;border-radius:16px;background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:center;scroll-snap-align:center}
+.ulfk2-k.bit{background:rgba(255,255,255,.08);cursor:pointer}.ulfk2-k.now{background:rgba(245,197,66,.09);box-shadow:inset 0 0 0 2px #F5C542}
+.ulfk2-u{font:800 .6875rem Inter,sans-serif;font-style:normal;letter-spacing:.05em;color:var(--c-ink3)}.ulfk2-k.now .ulfk2-u{color:#F5C542}
+.ulfk2-g{font:800 1.625rem/1 var(--display);margin-top:3px}.ulfk2-k small{font:700 .75rem Inter,sans-serif;color:var(--c-ink2,#D9D2F5)}
+.ulfk2-a{margin:8px 0 4px}.ulfk2-b{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--c-ink3)}
+.ulfk2-o{max-width:100%;font:800 .8125rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulfk2-s{font:800 .9375rem var(--display)}.ulfk2-s.G{color:var(--c-green)}.ulfk2-s.M{color:#FF5A6E}.ulfk2-s.B{color:#F5C542}
+.ulfk2-t{font:800 .9375rem var(--display);color:var(--c-ink2,#D9D2F5)}.ulfk2-k.now .ulfk2-t{color:#F5C542}.ulfk2-y{font:700 .75rem Inter,sans-serif;color:var(--c-ink3)}
+.ulfk2-f{margin:6px 2px 0;font:600 .75rem Inter,sans-serif;color:var(--c-ink3)}

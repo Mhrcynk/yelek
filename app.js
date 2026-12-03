@@ -8039,9 +8039,17 @@ function ultSonLig(lg){if(!lg.real||!lg.fx)return"";const me=myPid();const f=[lg
     ${mv?`<div class="ulsl-m">${avatar(mv,"sm")}<span><small>Takımının yıldızı</small><b>${esc(shortName(mv.name))}</b></span></div>`:""}
     <button class="btn primary ult-w" data-act="ultLigIz" data-v="${esc(f.k)}">Maçı tekrar izle</button></section>`}
 // 7 haftalık fikstür şeridi
-function ultFikstur(lg){if(!lg.real||!lg.fx)return"";const me=myPid(),T=lg.rows.find(r=>r.id===me);
-  return `<section class="card ulsec"><div class="ulsec-h"><h3>Fikstürün</h3>${T?`<span class="ulplan-s">${T.g}G ${T.b}B ${T.m}M · ${T.p} puan</span>`:""}</div><div class="ulfks">${lg.fx.map(f=>{const cur=f.w===lg.cr;const nm=f.op?shortName(nameOf(f.op)):"Bay";
-    return f.e?`<button class="${f.r}${cur?" now":""}" data-act="ultLigIz" data-v="${esc(f.k)}" aria-label="${f.w+1}. tur ${esc(nm)} ${f.g}-${f.y}, izle"><small>T${f.w+1}</small><b>${f.r}</b><em class="num">${f.g}-${f.y}</em></button>`:`<div class="${cur?"now":"s"}"><small>T${f.w+1}</small>${f.op?avatar(P(f.op)||{id:f.op,name:"?"},"xs"):"<b>–</b>"}<em>${esc(nm.split(" ")[0])}</em></div>`}).join("")}</div></section>`}
+function ultFikstur(lg){if(!lg.real||!lg.fx)return"";const me=myPid(),T=lg.rows.find(r=>r.id===me),c=ULT_SRV.cfg,now=ultNow();
+  const ak=c&&c.lig_d!=null?`her ${ULT_GUN[c.lig_d].toLocaleLowerCase("tr")}${c.lig_d2!=null?" ve "+ULT_GUN[c.lig_d2].toLocaleLowerCase("tr"):""} ${ultCmSaatAd(c.lig_m)}`:"maç günü henüz belirlenmedi";
+  const gK=t=>new Date(t).toLocaleDateString("tr-TR",{weekday:"short"}).toLocaleUpperCase("tr"),tK=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"}),sa=t=>new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}).replace(":",".");
+  const bg=new Date(now);bg.setHours(0,0,0,0);const gunF=t=>Math.round((new Date(t).setHours(0,0,0,0)-bg)/864e5);
+  setTimeout(()=>{const k=document.querySelector(".ulfk2 .now");if(k&&!k.dataset.ok){k.dataset.ok=1;const p=k.parentElement;p.scrollLeft=k.offsetLeft-(p.clientWidth-k.offsetWidth)/2}},60);
+  return `<section class="card ulsec"><div class="ulsec-h"><h3>Fikstürün</h3>${T?`<span class="ulplan-s">${T.g}G ${T.b}B ${T.m}M · ${T.p} puan</span>`:""}</div><div class="ulfk2">${lg.fx.map(f=>{const cur=f.w===lg.cr,t0=ultCmT0("lig",f.k||`${lg.sezon}|${f.w}`),nm=f.op?String(shortName(nameOf(f.op))).split(" ")[0]:"Bay",df=t0!=null?gunF(t0):null;
+    const ust=cur?(df===0?"BUGÜN":df===1?"YARIN":"BU HAFTA"):`${f.w+1}. TUR`;
+    const alt=f.e?`<b class="ulfk2-s ${f.r}">${f.r} ${f.g}-${f.y}</b>`:!f.op?`<b class="ulfk2-y">Maç yok</b>`:t0?`<b class="ulfk2-t">${sa(t0)}</b>`:`<b class="ulfk2-y">Saat yok</b>`;
+    const ic=`<i class="ulfk2-u">${ust}</i><b class="ulfk2-g">${t0?gK(t0):"–"}</b><small>${t0?tK(t0):`${f.w+1}. tur`}</small><span class="ulfk2-a">${f.op?avatar(P(f.op)||{id:f.op,name:"?"},""):`<span class="ulfk2-b">–</span>`}</span><span class="ulfk2-o">${esc(nm)}</span>${alt}`;
+    const cl=`ulfk2-k${cur?" now":""}${f.e?" bit":""}`;
+    return f.e?`<button class="${cl}" data-act="ultLigIz" data-v="${esc(f.k)}" aria-label="${f.w+1}. tur ${esc(nm)} ${f.g}-${f.y}, izle">${ic}</button>`:`<div class="${cl}">${ic}</div>`}).join("")}</div><p class="ulfk2-f">‹ kaydır › · ${lg.fx.length} tur · ${ak}</p></section>`}
 // son 24 saatte oynadığın bütün maçlar (lig ve meydan okuma): tekrar izle
 // meydan okuma sekmesi: hak ve rakip önerisi, gelen davetler, süren seriler, gönderdiklerin, bitenler
 // bildirimden gelince ilgili kart kısa süre parlar ve ekrana kaydırılır
