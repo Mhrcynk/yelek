@@ -4767,7 +4767,7 @@ html.dk .rk-eq{font-size:.7812rem}
 #odaMenu{position:fixed;inset:0;z-index:400}
 .oda-mbg{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:default}
 .oda-mhl{position:fixed;pointer-events:none;box-shadow:0 0 0 200vmax rgba(6,3,20,.62)}
-.oda-mn{position:fixed;width:min(250px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow-y:auto;display:grid;border-radius:20px;background:#2A2058;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:6px;animation:odaMn .14s ease-out}
+.oda-mn{position:fixed;width:min(250px,calc(100% - 24px));max-height:calc(100vh - 80px);overflow-y:auto;display:grid;border-radius:20px;background:#2A2058;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:6px;animation:odaMn .14s ease-out}
 @keyframes odaMn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.oda-mn{animation:none}}
 .oda-mn>button,.oda-mrp button{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:#fff;font:600 1rem/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
@@ -7481,7 +7481,7 @@ button.ulkt2-r{cursor:pointer}
 .ulbg-b{position:relative;display:flex;gap:2px;height:40px}
 .ulbg-b::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.18)}
 .ulbg-b>i{flex:1;position:relative}
-.ulbg-b>i::after{content:"";position:absolute;left:0;right:0;height:var(--h,0%);border-radius:1px;transition:height .4s}
+.ulbg-b>i::after{content:"";position:absolute;left:0;right:0;height:var(--h,0%);border-radius:1px}
 .ulbg-b>i.u::after{bottom:50%;background:#F5C542}.ulbg-b>i.o::after{top:50%;background:#8A7CFF}
 /* ses düğmesi */
 .ulhb.ulses{width:44px;padding:0;justify-content:center}.ulhb.ulses svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ulhb.ulses svg path:first-child{fill:currentColor}.ulhb.ulses.on{color:#F5C542}
@@ -7565,3 +7565,9 @@ button.ulkt2-r{cursor:pointer}
 .uldr-sbt{display:flex;gap:14px;margin:4px 2px 10px;font:700 .8125rem Inter,sans-serif;color:var(--c-ink3)}.uldr-sbt .ok{color:var(--c-green)}
 button.ulbas-b{width:100%;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ulbas-ok{align-self:center;font:800 1.25rem Inter,sans-serif;color:var(--c-ink3);margin-left:6px}
+/* hallmark denetimi düzeltmeleri */
+.ult-lv.now i{color:#03241D}
+.od2.oda-A .od2-go{background:#E5007A!important}
+.ulmt-n{background:#E5007A}
+button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ulps-i:disabled,.ulys-y button:disabled,html.dk #modal .pmact .btn.pmgo:disabled,.ultp-b.dis,.ultp-b:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.8)}
+.ultp-b.dis,.ultp-b:disabled{background:rgba(255,255,255,.1)!important;color:var(--c-ink3)!important;box-shadow:none!important}
