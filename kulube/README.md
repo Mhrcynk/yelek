@@ -29,3 +29,8 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - `node tools/kulube-olcum.js [2500]`: 15 tasarım hedefi (≈ 40 sn).
 - `node tools/kulube-ekonomi.js 24 10`: sayılar denemesi (Meydan 180 / 260, aynı çift günde 3, Vitrin) (≈ 2 dk).
 - `node tools/kulube-tablo.js` (ve `puan`): sabitler değişince planlayıcı tablosu ve oyuncu puanı tabanı yeniden kurulur.
+
+## Sunucu (2. adım)
+- Göç: `migrations/20261204_kulube_tablolar.sql` (canlıya uygulanmadı). Tablolar `kulube` şemasında; telefon yalnız `kb_kulup_ac`, `kb_ben`, `kb_kulup`, `kb_tablo`, `kb_fikstur`, `kb_mac` işlevlerini çağırır.
+- Motor kartı sunucuda `kulube.motor_kart(kart_id)` ile kurulur; kart kimliği motordaki `id`'dir. Reyting uygulamadaki `baseOf` ile aynı (`tests/kulube-reyting.js`).
+- Testler: `sh tools/kulube-sunucu-test.sh` (yerel Postgres gerekir).
