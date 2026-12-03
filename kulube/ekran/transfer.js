@@ -1,0 +1,1 @@
+/* Kulübe · transfer ekranı (yapımda). */

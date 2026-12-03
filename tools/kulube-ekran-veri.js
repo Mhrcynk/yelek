@@ -1,0 +1,114 @@
+// Kulübe ekranlarının deneme verisi (yapım planı 6. adım). Elle uydurulmaz: yerel Postgres'te gerçek göçler kurulur,
+// 16 menajerle bir sezon gerçek motorla belli bir ana kadar oynatılır ve ekranların çağırdığı kb_* işlevlerinin cevapları kaydedilir.
+// Canlıya bağlanmaz. Çalıştır: PGHOST=/tmp/pg PGPORT=5433 PGUSER=postgres node tools/kulube-ekran-veri.js [çıkış.json]
+// Varsayılan çıkış: kulube/deneme/veri.json
+const { spawnSync } = require("child_process");
+const fs = require("fs"), path = require("path");
+const K = require("../kulube/motor.js"), O = require("../kulube/oynat.js");
+const kok = path.join(__dirname, "..");
+const CIKIS = process.argv[2] || path.join(kok, "kulube/deneme/veri.json");
+const DB = "kulube_ekran_" + process.pid;
+
+const ps = (db, input) => spawnSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-d", db], { input, encoding: "utf8" });
+function kur() {
+  let r = ps("postgres", `create database ${DB}`);
+  if (r.status) throw new Error(r.stderr);
+  r = ps(DB, fs.readFileSync(path.join(kok, "tests/kulube-sunucu-ortam.sql"), "utf8"));
+  if (r.status) throw new Error("ortam: " + r.stderr);
+  for (const f of fs.readdirSync(path.join(kok, "migrations")).filter(f => /kulube.*\.sql$/.test(f)).sort()) {
+    r = ps(DB, fs.readFileSync(path.join(kok, "migrations", f), "utf8"));
+    if (r.status) throw new Error(f + ": " + r.stderr);
+  }
+}
+const uye = i => "00000000-0000-4000-8000-" + String(i).padStart(12, "0");
+let SAAT = null, KIM = null;
+function q(sql) {
+  let on = "";
+  if (SAAT) on += `select set_config('kulube.test_saat', '${SAAT}', false);`;
+  if (KIM === "servis") on += `select set_config('request.jwt.claims', '{"role":"service_role"}', false);`;
+  else if (KIM) on += `select set_config('request.jwt.claims', '{"sub":"${KIM}"}', false); select set_config('request.headers', '{"x-team":"1"}', false); set role authenticated;`;
+  const r = ps(DB, on + "\n" + sql);
+  if (r.status) throw new Error(r.stderr + "\n" + sql.slice(0, 300));
+  const s = r.stdout.split("\n").filter(x => x !== "");
+  return s.length ? s[s.length - 1] : "";
+}
+const j = sql => JSON.parse(q(sql) || "null");
+const lit = o => "$j$" + JSON.stringify(o) + "$j$::jsonb";
+function as(kim, f) { const k = KIM; KIM = kim; try { return f(); } finally { KIM = k; } }
+const kb = (kim, sql) => as(kim, () => j("select " + sql));
+function ilerlet() {
+  return as("servis", () => {
+    for (let tur = 0; tur < 3; tur++) {
+      const al = j("select public.kbs_oynat_al(40)");
+      if (!al.length) break;
+      let cak = 0;
+      for (const kayit of al) if (!j(`select public.kbs_oynat_yaz(${lit(O.isle(K, kayit))})`).ok) cak++;
+      if (!cak) break;
+    }
+  });
+}
+// TSİ saatinden ISO (UTC+3)
+const tsi = (y, ay, g, hh, mi, ss = 0) => new Date(Date.UTC(y, ay - 1, g, hh - 3, mi, ss)).toISOString();
+
+const OYUNCU = ["Barış Aksoy", "Mert Kaya", "Emre Yıldız", "Onur Demir", "Yiğit Şahin", "Cem Çelik", "Bora Arslan", "Kaan Öztürk", "Aras Koç",
+  "Tolga Aydın", "Serkan Kurt", "Ozan Polat", "Kerem Özkan", "Ali Erdem", "Can Güneş", "Deniz Acar", "Selim Tekin", "Umut Bulut", "Efe Karaca",
+  "Burak Uçar", "Arda Kılıç", "Ege Doğan", "Mehmet Avcı", "Hakan Sarı", "İlker Toprak", "Gökhan Ateş"];
+const ADLAR = ["Poyraz FK", "Kartal SK", "Demir Çelik", "Yıldız Gücü", "Rüzgâr 07", "Boğaz Spor", "Kuzey Yıldızı", "Mavi Şimşek",
+  "Çınar Gençlik", "Liman SK", "Tepe Gücü", "Anadolu Kaplanları", "Deniz Feneri", "Kızıl Kartal", "Sahil 34", "Gece Kuşları"];
+
+try {
+  kur();
+  q(fs.readFileSync(path.join(kok, "tests/kulube-mac-kur.sql"), "utf8"));
+  q("select kt_sezon_kur(16)");
+  q(OYUNCU.map((a, i) => `update public.players set name = '${a}' where name = 'M${i + 1}';`).join("\n"));
+  q(ADLAR.map((a, i) => `update kulube.kulup set ad = '${a}' where user_id = kt_uye(${i + 1});`).join("\n"));
+  const ac = kb(uye(0), "public.kb_sezon_ac('2027-02-01')");
+  if (!ac.ok) throw new Error("sezon açılamadı: " + JSON.stringify(ac));
+  // 3. haftanın Salısı 18.00'e kadar oynat (lig 5 tur, kupa 2 grup maçı)
+  const bitis = Date.parse(tsi(2027, 2, 16, 18, 0));
+  for (let gun = 0; gun <= 15; gun++) {
+    for (const sa of ["00:00:30", "12:00:30", "21:00:30", "21:36", "21:45"]) {
+      const [hh, mi, ss] = sa.split(":").map(Number);
+      SAAT = new Date(Date.UTC(2027, 1, 1 + gun, hh - 3, mi, ss || 0)).toISOString();
+      if (Date.parse(SAAT) > bitis) break;
+      if (sa === "21:36") ilerlet();
+      as(null, () => q("select kulube.tik()"));
+    }
+  }
+  SAAT = tsi(2027, 2, 16, 18, 0);
+  const ben = uye(1);
+  // menajerin bu hafta yaptıkları: bir paket, antrenman, iki Meydan
+  kb(ben, "public.kb_paket_ac(gen_random_uuid())");
+  kb(ben, "public.kb_antrenman('sut')");
+  const rakipler = j(`select jsonb_agg(id order by id) from kulube.kulup where team_id = 1 and not sistem and user_id <> '${ben}'`);
+  kb(ben, `public.kb_meydan_oku(${rakipler[0]}, gen_random_uuid())`);
+  kb(ben, `public.kb_meydan_oku(${rakipler[2]}, gen_random_uuid())`);
+  ilerlet();
+  q(`select kt_kadro(kt_kulup(1), (select id from kulube.sezon where team_id = 1 order by no desc limit 1))`);
+  kb(uye(2), `public.kb_nabiz()`);   // 2. menajer "oyunda"
+  // kaydedilecek cevaplar
+  const v = { uretildi: new Date().toISOString(), saat: SAAT, ben: {} };
+  const al = (ad, sql) => { v.ben[ad] = kb(ben, sql); };
+  al("kb_ben", "public.kb_ben()");
+  al("kb_pazar", "public.kb_pazar()");
+  al("kb_sezon", "public.kb_sezon()");
+  al("kb_tablo", "public.kb_tablo()");
+  al("kb_fikstur", "public.kb_fikstur()");
+  al("kb_saha", "public.kb_saha()");
+  al("kb_nabiz", "public.kb_nabiz()");
+  const kim = v.ben.kb_ben && v.ben.kb_ben.kulup ? v.ben.kb_ben.kulup.id : null;
+  v.kulupler = {};
+  for (const id of rakipler.slice(0, 4)) v.kulupler[id] = kb(ben, `public.kb_kulup(${id})`);
+  // maçlar: benim son biten lig maçım, son Meydan maçım
+  const sonLig = q(`select id from kulube.mac where tur = 'lig' and durum = 'bitti' and ${kim} in (ev, dep) order by zaman desc limit 1`);
+  const sonMey = q(`select id from kulube.mac where tur = 'meydan' and durum = 'bitti' and ${kim} in (ev, dep) order by id desc limit 1`);
+  v.maclar = {};
+  for (const id of [sonLig, sonMey].filter(Boolean)) v.maclar[id] = kb(ben, `public.kb_mac(${id})`);
+  v.oyuncular = j("select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'pos', pos)) from public.players");
+  v.yonetici = { kb_sezon: kb(uye(0), "public.kb_sezon()") };
+  fs.mkdirSync(path.dirname(CIKIS), { recursive: true });
+  fs.writeFileSync(CIKIS, JSON.stringify(v, null, 1) + "\n");
+  console.log("yazıldı: " + path.relative(kok, CIKIS) + " (" + Math.round(fs.statSync(CIKIS).size / 1024) + " KB)");
+} finally {
+  ps("postgres", `drop database if exists ${DB}`);
+}

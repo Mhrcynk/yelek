@@ -1,0 +1,8618 @@
+{
+ "uretildi": "2026-12-03T21:17:01.867Z",
+ "saat": "2027-02-16T15:00:00.000Z",
+ "ben": {
+  "kb_ben": {
+   "ok": true,
+   "now": "2027-02-16T18:00:00+03:00",
+   "gelen": {
+    "okundu": null,
+    "kayitlar": [
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 1,
+       "ter": 90,
+       "tur": "mac_geliri"
+      },
+      "metin": "+90 Ter · Maç geliri 50, galibiyet 40",
+      "zaman": "2027-02-02T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "kod": "gol3"
+      },
+      "metin": "+70 Ter — Sponsor hedefi tamam: Lig maçlarından birinde en az 3 gol at",
+      "zaman": "2027-02-02T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 10,
+       "ter": 50,
+       "tur": "mac_geliri"
+      },
+      "metin": "+50 Ter · Maç geliri 50",
+      "zaman": "2027-02-04T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 147,
+       "ter": 110,
+       "tur": "mac_geliri"
+      },
+      "metin": "+110 Ter · Maç geliri 60, galibiyet 50",
+      "zaman": "2027-02-06T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "ter": 320,
+       "tur": "haftalik_ozet",
+       "sira": 8,
+       "meydan": "kademesiz",
+       "sponsor": 1
+      },
+      "metin": "Haftalık özet · ligde 8. sıradasın · bu hafta +320 Ter · Meydan: kademesiz · sponsor: 1/3 hedef",
+      "zaman": "2027-02-07T21:00:30+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 19,
+       "ter": 65,
+       "tur": "mac_geliri"
+      },
+      "metin": "+65 Ter · Maç geliri 50, beraberlik 15",
+      "zaman": "2027-02-09T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "kod": "yenilme"
+      },
+      "metin": "+70 Ter — Sponsor hedefi tamam: Lig maçlarından en az birini kaybetme",
+      "zaman": "2027-02-09T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 28,
+       "ter": 90,
+       "tur": "mac_geliri"
+      },
+      "metin": "+90 Ter · Maç geliri 50, galibiyet 40",
+      "zaman": "2027-02-11T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "kod": "az_gol"
+      },
+      "metin": "+70 Ter — Sponsor hedefi tamam: İki lig maçında toplam en çok 4 gol ye",
+      "zaman": "2027-02-11T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "mac": 149,
+       "ter": 60,
+       "tur": "mac_geliri"
+      },
+      "metin": "+60 Ter · Maç geliri 60",
+      "zaman": "2027-02-13T21:36:00+03:00"
+     },
+     {
+      "tur": "bilgi",
+      "veri": {
+       "ter": 355,
+       "tur": "haftalik_ozet",
+       "sira": 7,
+       "meydan": "kademesiz",
+       "sponsor": 2
+      },
+      "metin": "Haftalık özet · ligde 7. sıradasın · bu hafta +355 Ter · Meydan: kademesiz · sponsor: 2/3 hedef",
+      "zaman": "2027-02-14T21:00:30+03:00"
+     }
+    ]
+   },
+   "kadro": {
+    "plan": {
+     "tarz": "pas",
+     "tempo": "normal",
+     "dizilis": "2-2-2",
+     "talimatlar": []
+    },
+    "yedek": [
+     148,
+     151,
+     298,
+     299
+    ],
+    "sahada": [
+     145,
+     146,
+     147,
+     149,
+     150,
+     152,
+     153
+    ],
+    "guncelleme": "2027-02-01T00:00:30+03:00"
+   },
+   "kulup": {
+    "ad": "Poyraz FK",
+    "id": 17,
+    "ter": 335,
+    "seviye": 1,
+    "sistem": false,
+    "indirim": 0,
+    "son_guc": 6728,
+    "team_id": 1,
+    "tes_ant": 1,
+    "tes_sag": 1,
+    "tes_std": 1,
+    "son_ilk7": [
+     {
+      "mevki": "K",
+      "kademe": 0,
+      "player_id": "21a55c84-bb12-45a1-b0c9-ce3f64b69086"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "bcadf18e-5beb-44f0-ae12-07a18b671ef9"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "b51da40b-d74d-49ef-bfaf-1bb795b79796"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "a2529983-7497-44ce-b89b-bcf98846b70c"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "7a5a50e7-55f2-4ef5-8c2f-be08354d2b6d"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "9eb96ac2-6303-4e9f-bae0-5261da6adf1a"
+     }
+    ],
+    "son_plan": {
+     "tarz": "pas",
+     "dizilis": "2-2-2"
+    },
+    "antrenman": {
+     "pas": 0,
+     "sut": 5,
+     "savunma": 0
+    },
+    "kondisyon": {
+     "145": 10000,
+     "146": 10000,
+     "147": 10000,
+     "148": 10000,
+     "149": 10000,
+     "150": 10000,
+     "151": 10000,
+     "152": 10000,
+     "153": 10000
+    },
+    "olusturma": "2026-12-04T00:16:53.418713+03:00",
+    "kond_zaman": "2027-02-13T21:36:00+03:00",
+    "meydan_hak": 3,
+    "meydan_puan": 19,
+    "son_gorulme": "2027-02-16T18:00:00+03:00",
+    "antrenman_gun": "2027-02-16",
+    "meydan_hak_gun": "2027-02-16"
+   },
+   "sezon": {
+    "id": 2,
+    "no": 1,
+    "hata": null,
+    "durum": "suruyor",
+    "hafta": 3,
+    "acilis": "2026-12-04T00:16:53.547032+03:00",
+    "baslangic": "2027-02-01"
+   },
+   "kartlar": [
+    {
+     "id": 145,
+     "hiz": 6200,
+     "pas": 6000,
+     "sut": 5600,
+     "bitis": null,
+     "deger": 88,
+     "mevki": "K",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6800,
+     "satilir": false,
+     "savunma": 5600,
+     "kalecilik": 6800,
+     "player_id": "21a55c84-bb12-45a1-b0c9-ce3f64b69086"
+    },
+    {
+     "id": 146,
+     "hiz": 7300,
+     "pas": 7200,
+     "sut": 7000,
+     "bitis": null,
+     "deger": 94,
+     "mevki": "D",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6900,
+     "satilir": false,
+     "savunma": 7100,
+     "kalecilik": 4400,
+     "player_id": "b51da40b-d74d-49ef-bfaf-1bb795b79796"
+    },
+    {
+     "id": 147,
+     "hiz": 6800,
+     "pas": 6700,
+     "sut": 6500,
+     "bitis": null,
+     "deger": 76,
+     "mevki": "D",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6600,
+     "satilir": false,
+     "savunma": 6600,
+     "kalecilik": 4100,
+     "player_id": "727023d8-c7cf-49d0-95da-94a0db9c9916"
+    },
+    {
+     "id": 148,
+     "hiz": 7400,
+     "pas": 7300,
+     "sut": 7100,
+     "bitis": null,
+     "deger": 100,
+     "mevki": "D",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 7000,
+     "satilir": false,
+     "savunma": 7200,
+     "kalecilik": 4500,
+     "player_id": "bcadf18e-5beb-44f0-ae12-07a18b671ef9"
+    },
+    {
+     "id": 149,
+     "hiz": 6100,
+     "pas": 7400,
+     "sut": 7200,
+     "bitis": null,
+     "deger": 528,
+     "mevki": "O",
+     "kademe": 2,
+     "kaynak": "paket",
+     "reyting": 6800,
+     "satilir": true,
+     "savunma": 7300,
+     "kalecilik": 4300,
+     "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+    },
+    {
+     "id": 150,
+     "hiz": 6400,
+     "pas": 6200,
+     "sut": 5800,
+     "bitis": null,
+     "deger": 52,
+     "mevki": "O",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6200,
+     "satilir": false,
+     "savunma": 6000,
+     "kalecilik": 3700,
+     "player_id": "eba50c11-5d35-4281-9cd2-989ad2cf4bc6"
+    },
+    {
+     "id": 151,
+     "hiz": 6700,
+     "pas": 6500,
+     "sut": 6100,
+     "bitis": null,
+     "deger": 64,
+     "mevki": "O",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6400,
+     "satilir": false,
+     "savunma": 6300,
+     "kalecilik": 3900,
+     "player_id": "a2529983-7497-44ce-b89b-bcf98846b70c"
+    },
+    {
+     "id": 152,
+     "hiz": 7300,
+     "pas": 7100,
+     "sut": 6700,
+     "bitis": null,
+     "deger": 82,
+     "mevki": "F",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6700,
+     "satilir": false,
+     "savunma": 6900,
+     "kalecilik": 4200,
+     "player_id": "7a5a50e7-55f2-4ef5-8c2f-be08354d2b6d"
+    },
+    {
+     "id": 153,
+     "hiz": 7000,
+     "pas": 6800,
+     "sut": 6400,
+     "bitis": null,
+     "deger": 70,
+     "mevki": "F",
+     "kademe": 0,
+     "kaynak": "baslangic",
+     "reyting": 6500,
+     "satilir": false,
+     "savunma": 6600,
+     "kalecilik": 4000,
+     "player_id": "9eb96ac2-6303-4e9f-bae0-5261da6adf1a"
+    },
+    {
+     "id": 298,
+     "hiz": 6300,
+     "pas": 6100,
+     "sut": 7400,
+     "bitis": null,
+     "deger": 58,
+     "mevki": "O",
+     "kademe": 0,
+     "kaynak": "paket",
+     "reyting": 6300,
+     "satilir": true,
+     "savunma": 5900,
+     "kalecilik": 3800,
+     "player_id": "9c9f5f2e-d34d-4949-88cf-9dd1c73dd7a5"
+    },
+    {
+     "id": 299,
+     "hiz": 6600,
+     "pas": 6400,
+     "sut": 6000,
+     "bitis": null,
+     "deger": 58,
+     "mevki": "O",
+     "kademe": 0,
+     "kaynak": "paket",
+     "reyting": 6300,
+     "satilir": true,
+     "savunma": 6200,
+     "kalecilik": 3800,
+     "player_id": "0a9746f0-633a-43c7-b3be-73b07771ef29"
+    }
+   ]
+  },
+  "kb_pazar": {
+   "ok": true,
+   "now": "2027-02-16T18:00:00+03:00",
+   "ter": 335,
+   "sezon": {
+    "id": 2,
+    "hafta": 3
+   },
+   "meydan": {
+    "hak": 3,
+    "puan": 19,
+    "bugun": {
+     "18": 1,
+     "20": 1
+    }
+   },
+   "vitrin": {
+    "hafta": 3,
+    "alindi": false,
+    "kartlar": [
+     {
+      "fiyat": 256,
+      "kademe": 1,
+      "player_id": "69ba49bb-7a76-478a-a5b0-e8ff58fec2d1",
+      "kadronda_var": false
+     },
+     {
+      "fiyat": 238,
+      "kademe": 1,
+      "player_id": "727023d8-c7cf-49d0-95da-94a0db9c9916",
+      "kadronda_var": false
+     },
+     {
+      "fiyat": 480,
+      "kademe": 2,
+      "player_id": "7093ee07-f843-47b4-a8ca-4de99d4de1bc",
+      "kadronda_var": false
+     }
+    ],
+    "son_hafta": false
+   },
+   "artirma": null,
+   "sponsor": [
+    {
+     "kod": "gol3",
+     "mac": 0,
+     "tip": "lig_gol_at",
+     "esik": 3,
+     "durum": "suruyor",
+     "metin": "Lig maçlarından birinde en az 3 gol at",
+     "zorluk": "kolay",
+     "ilerleme": 0
+    },
+    {
+     "kod": "top",
+     "mac": 0,
+     "tip": "lig_sahiplik",
+     "esik": 570,
+     "durum": "suruyor",
+     "metin": "Bir lig maçında topa %57'den fazla sahip ol",
+     "zorluk": "orta",
+     "ilerleme": 0
+    },
+    {
+     "kod": "meydan4",
+     "mac": 0,
+     "tip": "meydan_gal",
+     "esik": 4,
+     "durum": "suruyor",
+     "metin": "Haftada 4 Meydan galibiyeti",
+     "zorluk": "katilim",
+     "ilerleme": 1
+    }
+   ],
+   "paket_fiyat": 440,
+   "paket_bu_hafta": 1
+  },
+  "kb_sezon": {
+   "ok": true,
+   "sezon": {
+    "id": 2,
+    "no": 1,
+    "hata": null,
+    "bitis": "2027-03-28",
+    "durum": "suruyor",
+    "hafta": 3,
+    "baslangic": "2027-02-01"
+   },
+   "menajer": 16,
+   "yonetici": false
+  },
+  "kb_tablo": {
+   "ok": true,
+   "sezon": 2,
+   "tablo": [
+    {
+     "a": 10,
+     "b": 1,
+     "g": 3,
+     "m": 0,
+     "o": 4,
+     "p": 10,
+     "y": 5,
+     "ad": "Rüzgâr 07",
+     "sira": 1,
+     "kulup": 21,
+     "sistem": false
+    },
+    {
+     "a": 15,
+     "b": 0,
+     "g": 3,
+     "m": 1,
+     "o": 4,
+     "p": 9,
+     "y": 6,
+     "ad": "Kızıl Kartal",
+     "sira": 2,
+     "kulup": 30,
+     "sistem": false
+    },
+    {
+     "a": 14,
+     "b": 0,
+     "g": 3,
+     "m": 1,
+     "o": 4,
+     "p": 9,
+     "y": 8,
+     "ad": "Boğaz Spor",
+     "sira": 3,
+     "kulup": 22,
+     "sistem": false
+    },
+    {
+     "a": 7,
+     "b": 2,
+     "g": 2,
+     "m": 0,
+     "o": 4,
+     "p": 8,
+     "y": 5,
+     "ad": "Liman SK",
+     "sira": 4,
+     "kulup": 26,
+     "sistem": false
+    },
+    {
+     "a": 11,
+     "b": 1,
+     "g": 2,
+     "m": 1,
+     "o": 4,
+     "p": 7,
+     "y": 9,
+     "ad": "Kartal SK",
+     "sira": 5,
+     "kulup": 18,
+     "sistem": false
+    },
+    {
+     "a": 10,
+     "b": 1,
+     "g": 2,
+     "m": 1,
+     "o": 4,
+     "p": 7,
+     "y": 9,
+     "ad": "Gece Kuşları",
+     "sira": 6,
+     "kulup": 32,
+     "sistem": false
+    },
+    {
+     "a": 8,
+     "b": 1,
+     "g": 2,
+     "m": 1,
+     "o": 4,
+     "p": 7,
+     "y": 7,
+     "ad": "Poyraz FK",
+     "sira": 7,
+     "kulup": 17,
+     "sistem": false
+    },
+    {
+     "a": 9,
+     "b": 0,
+     "g": 2,
+     "m": 2,
+     "o": 4,
+     "p": 6,
+     "y": 13,
+     "ad": "Demir Çelik",
+     "sira": 8,
+     "kulup": 19,
+     "sistem": false
+    },
+    {
+     "a": 12,
+     "b": 2,
+     "g": 1,
+     "m": 1,
+     "o": 4,
+     "p": 5,
+     "y": 12,
+     "ad": "Deniz Feneri",
+     "sira": 9,
+     "kulup": 29,
+     "sistem": false
+    },
+    {
+     "a": 11,
+     "b": 2,
+     "g": 1,
+     "m": 1,
+     "o": 4,
+     "p": 5,
+     "y": 11,
+     "ad": "Çınar Gençlik",
+     "sira": 10,
+     "kulup": 25,
+     "sistem": false
+    },
+    {
+     "a": 9,
+     "b": 1,
+     "g": 1,
+     "m": 2,
+     "o": 4,
+     "p": 4,
+     "y": 9,
+     "ad": "Sahil 34",
+     "sira": 11,
+     "kulup": 31,
+     "sistem": false
+    },
+    {
+     "a": 8,
+     "b": 1,
+     "g": 1,
+     "m": 2,
+     "o": 4,
+     "p": 4,
+     "y": 11,
+     "ad": "Tepe Gücü",
+     "sira": 12,
+     "kulup": 27,
+     "sistem": false
+    },
+    {
+     "a": 10,
+     "b": 0,
+     "g": 1,
+     "m": 3,
+     "o": 4,
+     "p": 3,
+     "y": 13,
+     "ad": "Yıldız Gücü",
+     "sira": 13,
+     "kulup": 20,
+     "sistem": false
+    },
+    {
+     "a": 8,
+     "b": 2,
+     "g": 0,
+     "m": 2,
+     "o": 4,
+     "p": 2,
+     "y": 12,
+     "ad": "Mavi Şimşek",
+     "sira": 14,
+     "kulup": 24,
+     "sistem": false
+    },
+    {
+     "a": 7,
+     "b": 1,
+     "g": 0,
+     "m": 3,
+     "o": 4,
+     "p": 1,
+     "y": 12,
+     "ad": "Kuzey Yıldızı",
+     "sira": 15,
+     "kulup": 23,
+     "sistem": false
+    },
+    {
+     "a": 5,
+     "b": 1,
+     "g": 0,
+     "m": 3,
+     "o": 4,
+     "p": 1,
+     "y": 12,
+     "ad": "Anadolu Kaplanları",
+     "sira": 16,
+     "kulup": 28,
+     "sistem": false
+    }
+   ],
+   "gruplar": [
+    {
+     "a": 7,
+     "p": 4,
+     "ad": "Kartal SK",
+     "av": 2,
+     "grup": 1,
+     "kulup": 18,
+     "derece": 1,
+     "sistem": false
+    },
+    {
+     "a": 5,
+     "p": 4,
+     "ad": "Anadolu Kaplanları",
+     "av": 1,
+     "grup": 1,
+     "kulup": 28,
+     "derece": 2,
+     "sistem": false
+    },
+    {
+     "a": 7,
+     "p": 2,
+     "ad": "Yıldız Gücü",
+     "av": 0,
+     "grup": 1,
+     "kulup": 20,
+     "derece": 3,
+     "sistem": false
+    },
+    {
+     "a": 2,
+     "p": 0,
+     "ad": "Demir Çelik",
+     "av": -3,
+     "grup": 1,
+     "kulup": 19,
+     "derece": 4,
+     "sistem": false
+    },
+    {
+     "a": 6,
+     "p": 6,
+     "ad": "Deniz Feneri",
+     "av": 4,
+     "grup": 2,
+     "kulup": 29,
+     "derece": 1,
+     "sistem": false
+    },
+    {
+     "a": 6,
+     "p": 2,
+     "ad": "Rüzgâr 07",
+     "av": 0,
+     "grup": 2,
+     "kulup": 21,
+     "derece": 2,
+     "sistem": false
+    },
+    {
+     "a": 5,
+     "p": 1,
+     "ad": "Liman SK",
+     "av": -1,
+     "grup": 2,
+     "kulup": 26,
+     "derece": 3,
+     "sistem": false
+    },
+    {
+     "a": 3,
+     "p": 1,
+     "ad": "Sahil 34",
+     "av": -3,
+     "grup": 2,
+     "kulup": 31,
+     "derece": 4,
+     "sistem": false
+    },
+    {
+     "a": 8,
+     "p": 6,
+     "ad": "Çınar Gençlik",
+     "av": 5,
+     "grup": 3,
+     "kulup": 25,
+     "derece": 1,
+     "sistem": false
+    },
+    {
+     "a": 7,
+     "p": 3,
+     "ad": "Gece Kuşları",
+     "av": 1,
+     "grup": 3,
+     "kulup": 32,
+     "derece": 2,
+     "sistem": false
+    },
+    {
+     "a": 7,
+     "p": 3,
+     "ad": "Kızıl Kartal",
+     "av": 0,
+     "grup": 3,
+     "kulup": 30,
+     "derece": 3,
+     "sistem": false
+    },
+    {
+     "a": 2,
+     "p": 0,
+     "ad": "Tepe Gücü",
+     "av": -6,
+     "grup": 3,
+     "kulup": 27,
+     "derece": 4,
+     "sistem": false
+    },
+    {
+     "a": 3,
+     "p": 6,
+     "ad": "Boğaz Spor",
+     "av": 2,
+     "grup": 4,
+     "kulup": 22,
+     "derece": 1,
+     "sistem": false
+    },
+    {
+     "a": 3,
+     "p": 3,
+     "ad": "Kuzey Yıldızı",
+     "av": 1,
+     "grup": 4,
+     "kulup": 23,
+     "derece": 2,
+     "sistem": false
+    },
+    {
+     "a": 3,
+     "p": 3,
+     "ad": "Poyraz FK",
+     "av": -1,
+     "grup": 4,
+     "kulup": 17,
+     "derece": 3,
+     "sistem": false
+    },
+    {
+     "a": 2,
+     "p": 0,
+     "ad": "Mavi Şimşek",
+     "av": -2,
+     "grup": 4,
+     "kulup": 24,
+     "derece": 4,
+     "sistem": false
+    }
+   ]
+  },
+  "kb_fikstur": {
+   "ok": true,
+   "sezon": 2,
+   "maclar": [
+    {
+     "ev": 32,
+     "id": 1,
+     "dep": 17,
+     "mac": 1,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      1,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 2,
+     "dep": 21,
+     "mac": 2,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      4
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 3,
+     "dep": 24,
+     "mac": 3,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      4,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 4,
+     "dep": 23,
+     "mac": 4,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      4,
+      4
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 5,
+     "dep": 30,
+     "mac": 5,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      4,
+      1
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 6,
+     "dep": 18,
+     "mac": 6,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 7,
+     "dep": 20,
+     "mac": 7,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      5,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 8,
+     "dep": 26,
+     "mac": 8,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-02T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 9,
+     "dep": 32,
+     "mac": 9,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 10,
+     "dep": 22,
+     "mac": 10,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      0,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 11,
+     "dep": 27,
+     "mac": 11,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 12,
+     "dep": 25,
+     "mac": 12,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 13,
+     "dep": 29,
+     "mac": 13,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      3,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 14,
+     "dep": 31,
+     "mac": 14,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      1
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 15,
+     "dep": 28,
+     "mac": 15,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      1,
+      0
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 16,
+     "dep": 19,
+     "mac": 16,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      1,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-04T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 129,
+     "dep": 19,
+     "mac": 129,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": [
+      4,
+      2
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 130,
+     "dep": 20,
+     "mac": 130,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": [
+      4,
+      4
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": [
+      3,
+      2
+     ]
+    },
+    {
+     "ev": 26,
+     "id": 135,
+     "dep": 21,
+     "mac": 135,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": [
+      3,
+      3
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": [
+      4,
+      2
+     ]
+    },
+    {
+     "ev": 31,
+     "id": 136,
+     "dep": 29,
+     "mac": 136,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": [
+      0,
+      3
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 141,
+     "dep": 25,
+     "mac": 141,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": [
+      3,
+      5
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 142,
+     "dep": 32,
+     "mac": 142,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": [
+      2,
+      5
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 147,
+     "dep": 24,
+     "mac": 147,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": [
+      3,
+      2
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 148,
+     "dep": 23,
+     "mac": 148,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": [
+      2,
+      1
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 1,
+     "zaman": "2027-02-06T21:30:00+03:00",
+     "tur_no": 1,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 17,
+     "dep": 22,
+     "mac": 17,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      4,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 18,
+     "dep": 23,
+     "mac": 18,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      0
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 19,
+     "dep": 17,
+     "mac": 19,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      3,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 20,
+     "dep": 18,
+     "mac": 20,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      3,
+      5
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 21,
+     "dep": 24,
+     "mac": 21,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 22,
+     "dep": 26,
+     "mac": 22,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      3,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 23,
+     "dep": 30,
+     "mac": 23,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      0,
+      7
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 24,
+     "dep": 20,
+     "mac": 24,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      4
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-09T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 25,
+     "dep": 32,
+     "mac": 25,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      1,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 26,
+     "dep": 25,
+     "mac": 26,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      5,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 27,
+     "dep": 21,
+     "mac": 27,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      1,
+      2
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 28,
+     "dep": 31,
+     "mac": 28,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      1
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 29,
+     "dep": 27,
+     "mac": 29,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      0,
+      0
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 30,
+     "dep": 19,
+     "mac": 30,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      4
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 31,
+     "dep": 29,
+     "mac": 31,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      2,
+      3
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 32,
+     "dep": 28,
+     "mac": 32,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": [
+      5,
+      1
+     ],
+     "asama": null,
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-11T21:30:00+03:00",
+     "tur_no": 4,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 131,
+     "dep": 18,
+     "mac": 131,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": [
+      3,
+      3
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": [
+      4,
+      2
+     ]
+    },
+    {
+     "ev": 19,
+     "id": 132,
+     "dep": 28,
+     "mac": 132,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": [
+      0,
+      1
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 137,
+     "dep": 26,
+     "mac": 137,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": [
+      3,
+      2
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 138,
+     "dep": 31,
+     "mac": 138,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": [
+      3,
+      3
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": [
+      3,
+      1
+     ]
+    },
+    {
+     "ev": 32,
+     "id": 143,
+     "dep": 30,
+     "mac": 143,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": [
+      2,
+      4
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 144,
+     "dep": 27,
+     "mac": 144,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": [
+      3,
+      0
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 149,
+     "dep": 17,
+     "mac": 149,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": [
+      2,
+      0
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 150,
+     "dep": 22,
+     "mac": 150,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": [
+      0,
+      1
+     ],
+     "asama": "grup",
+     "durum": "bitti",
+     "hafta": 2,
+     "zaman": "2027-02-13T21:30:00+03:00",
+     "tur_no": 2,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 33,
+     "dep": 25,
+     "mac": 33,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 34,
+     "dep": 18,
+     "mac": 34,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 35,
+     "dep": 22,
+     "mac": 35,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 36,
+     "dep": 26,
+     "mac": 36,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 37,
+     "dep": 17,
+     "mac": 37,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 38,
+     "dep": 20,
+     "mac": 38,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 39,
+     "dep": 24,
+     "mac": 39,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 40,
+     "dep": 30,
+     "mac": 40,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-16T21:30:00+03:00",
+     "tur_no": 5,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 41,
+     "dep": 32,
+     "mac": 41,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 42,
+     "dep": 31,
+     "mac": 42,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 43,
+     "dep": 23,
+     "mac": 43,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 44,
+     "dep": 19,
+     "mac": 44,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 45,
+     "dep": 21,
+     "mac": 45,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 46,
+     "dep": 28,
+     "mac": 46,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 47,
+     "dep": 27,
+     "mac": 47,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 48,
+     "dep": 29,
+     "mac": 48,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-18T21:30:00+03:00",
+     "tur_no": 6,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 133,
+     "dep": 28,
+     "mac": 133,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 134,
+     "dep": 19,
+     "mac": 134,
+     "tur": "kupa",
+     "grup": 1,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 139,
+     "dep": 31,
+     "mac": 139,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 140,
+     "dep": 21,
+     "mac": 140,
+     "tur": "kupa",
+     "grup": 2,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 145,
+     "dep": 27,
+     "mac": 145,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 146,
+     "dep": 25,
+     "mac": 146,
+     "tur": "kupa",
+     "grup": 3,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 151,
+     "dep": 22,
+     "mac": 151,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 152,
+     "dep": 24,
+     "mac": 152,
+     "tur": "kupa",
+     "grup": 4,
+     "sira": null,
+     "skor": null,
+     "asama": "grup",
+     "durum": "bekliyor",
+     "hafta": 3,
+     "zaman": "2027-02-20T21:30:00+03:00",
+     "tur_no": 3,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 49,
+     "dep": 31,
+     "mac": 49,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 50,
+     "dep": 26,
+     "mac": 50,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 51,
+     "dep": 25,
+     "mac": 51,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 52,
+     "dep": 20,
+     "mac": 52,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 53,
+     "dep": 22,
+     "mac": 53,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 54,
+     "dep": 30,
+     "mac": 54,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 55,
+     "dep": 17,
+     "mac": 55,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 56,
+     "dep": 24,
+     "mac": 56,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-23T21:30:00+03:00",
+     "tur_no": 7,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 57,
+     "dep": 32,
+     "mac": 57,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 58,
+     "dep": 19,
+     "mac": 58,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 59,
+     "dep": 18,
+     "mac": 59,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 60,
+     "dep": 28,
+     "mac": 60,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 61,
+     "dep": 23,
+     "mac": 61,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 62,
+     "dep": 29,
+     "mac": 62,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 63,
+     "dep": 21,
+     "mac": 63,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 64,
+     "dep": 27,
+     "mac": 64,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 4,
+     "zaman": "2027-02-25T21:30:00+03:00",
+     "tur_no": 8,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 65,
+     "dep": 19,
+     "mac": 65,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 66,
+     "dep": 20,
+     "mac": 66,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 67,
+     "dep": 31,
+     "mac": 67,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 68,
+     "dep": 30,
+     "mac": 68,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 69,
+     "dep": 25,
+     "mac": 69,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 70,
+     "dep": 24,
+     "mac": 70,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 71,
+     "dep": 22,
+     "mac": 71,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 72,
+     "dep": 17,
+     "mac": 72,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-02T21:30:00+03:00",
+     "tur_no": 9,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 73,
+     "dep": 32,
+     "mac": 73,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 74,
+     "dep": 28,
+     "mac": 74,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 75,
+     "dep": 26,
+     "mac": 75,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 76,
+     "dep": 29,
+     "mac": 76,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 77,
+     "dep": 18,
+     "mac": 77,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 78,
+     "dep": 27,
+     "mac": 78,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 79,
+     "dep": 23,
+     "mac": 79,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 80,
+     "dep": 21,
+     "mac": 80,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 5,
+     "zaman": "2027-03-04T21:30:00+03:00",
+     "tur_no": 10,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 81,
+     "dep": 28,
+     "mac": 81,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 82,
+     "dep": 30,
+     "mac": 82,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 83,
+     "dep": 19,
+     "mac": 83,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 84,
+     "dep": 24,
+     "mac": 84,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 85,
+     "dep": 31,
+     "mac": 85,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 86,
+     "dep": 17,
+     "mac": 86,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 87,
+     "dep": 25,
+     "mac": 87,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 88,
+     "dep": 22,
+     "mac": 88,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-09T21:30:00+03:00",
+     "tur_no": 11,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 89,
+     "dep": 32,
+     "mac": 89,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 90,
+     "dep": 29,
+     "mac": 90,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 91,
+     "dep": 20,
+     "mac": 91,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 92,
+     "dep": 27,
+     "mac": 92,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 93,
+     "dep": 26,
+     "mac": 93,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 94,
+     "dep": 21,
+     "mac": 94,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 95,
+     "dep": 18,
+     "mac": 95,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 96,
+     "dep": 23,
+     "mac": 96,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 6,
+     "zaman": "2027-03-11T21:30:00+03:00",
+     "tur_no": 12,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 97,
+     "dep": 29,
+     "mac": 97,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 98,
+     "dep": 24,
+     "mac": 98,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 27,
+     "id": 99,
+     "dep": 28,
+     "mac": 99,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 100,
+     "dep": 17,
+     "mac": 100,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 101,
+     "dep": 19,
+     "mac": 101,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 102,
+     "dep": 22,
+     "mac": 102,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 103,
+     "dep": 31,
+     "mac": 103,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 104,
+     "dep": 25,
+     "mac": 104,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-16T21:30:00+03:00",
+     "tur_no": 13,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 105,
+     "dep": 32,
+     "mac": 105,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 29,
+     "id": 106,
+     "dep": 27,
+     "mac": 106,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 107,
+     "dep": 30,
+     "mac": 107,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 28,
+     "id": 108,
+     "dep": 21,
+     "mac": 108,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 22,
+     "id": 109,
+     "dep": 20,
+     "mac": 109,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 19,
+     "id": 110,
+     "dep": 23,
+     "mac": 110,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 25,
+     "id": 111,
+     "dep": 26,
+     "mac": 111,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 31,
+     "id": 112,
+     "dep": 18,
+     "mac": 112,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 7,
+     "zaman": "2027-03-18T21:30:00+03:00",
+     "tur_no": 14,
+     "penalti": null
+    },
+    {
+     "ev": 32,
+     "id": 113,
+     "dep": 27,
+     "mac": 113,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 114,
+     "dep": 17,
+     "mac": 114,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 115,
+     "dep": 29,
+     "mac": 115,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 116,
+     "dep": 22,
+     "mac": 116,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 117,
+     "dep": 28,
+     "mac": 117,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 118,
+     "dep": 25,
+     "mac": 118,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 119,
+     "dep": 19,
+     "mac": 119,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 120,
+     "dep": 31,
+     "mac": 120,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-23T21:30:00+03:00",
+     "tur_no": 15,
+     "penalti": null
+    },
+    {
+     "ev": 17,
+     "id": 121,
+     "dep": 32,
+     "mac": 121,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 21,
+     "id": 122,
+     "dep": 27,
+     "mac": 122,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 24,
+     "id": 123,
+     "dep": 22,
+     "mac": 123,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 23,
+     "id": 124,
+     "dep": 29,
+     "mac": 124,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 30,
+     "id": 125,
+     "dep": 25,
+     "mac": 125,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 18,
+     "id": 126,
+     "dep": 28,
+     "mac": 126,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 20,
+     "id": 127,
+     "dep": 31,
+     "mac": 127,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    },
+    {
+     "ev": 26,
+     "id": 128,
+     "dep": 19,
+     "mac": 128,
+     "tur": "lig",
+     "grup": null,
+     "sira": null,
+     "skor": null,
+     "asama": null,
+     "durum": "bekliyor",
+     "hafta": 8,
+     "zaman": "2027-03-25T21:30:00+03:00",
+     "tur_no": 16,
+     "penalti": null
+    }
+   ]
+  },
+  "kb_saha": {
+   "ok": true,
+   "secimler": []
+  },
+  "kb_nabiz": {
+   "ok": true,
+   "now": "2027-02-16T18:00:00+03:00",
+   "davetler": []
+  }
+ },
+ "kulupler": {
+  "18": {
+   "ok": true,
+   "kulup": {
+    "ad": "Kartal SK",
+    "id": 18,
+    "tesis": {
+     "ant": 1,
+     "sag": 1,
+     "std": 1
+    },
+    "seviye": 1,
+    "sistem": false,
+    "son_ilk7": [
+     {
+      "mevki": "K",
+      "kademe": 0,
+      "player_id": "21a55c84-bb12-45a1-b0c9-ce3f64b69086"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "dbde8992-ff93-48ee-bd27-9f2d600f3abf"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "3b3dbd91-6b8e-4f1b-b2e7-ca01e16745e9"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "ab1223b8-0ba8-4b22-ab52-f093fb6dae16"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "7a5a50e7-55f2-4ef5-8c2f-be08354d2b6d"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "9eb96ac2-6303-4e9f-bae0-5261da6adf1a"
+     }
+    ],
+    "son_plan": {
+     "tarz": "pas",
+     "dizilis": "2-2-2"
+    }
+   }
+  },
+  "19": {
+   "ok": true,
+   "kulup": {
+    "ad": "Demir Çelik",
+    "id": 19,
+    "tesis": {
+     "ant": 1,
+     "sag": 1,
+     "std": 1
+    },
+    "seviye": 1,
+    "sistem": false,
+    "son_ilk7": [
+     {
+      "mevki": "K",
+      "kademe": 0,
+      "player_id": "9c9dfb13-39ba-4d31-899d-0ce48d82302e"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "b51da40b-d74d-49ef-bfaf-1bb795b79796"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "e896deab-5595-4231-8581-917835c86538"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "ab1223b8-0ba8-4b22-ab52-f093fb6dae16"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "7a5a50e7-55f2-4ef5-8c2f-be08354d2b6d"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "bbafe58b-77be-4685-8c82-45467677ebf1"
+     }
+    ],
+    "son_plan": {
+     "tarz": "pas",
+     "dizilis": "2-2-2"
+    }
+   }
+  },
+  "20": {
+   "ok": true,
+   "kulup": {
+    "ad": "Yıldız Gücü",
+    "id": 20,
+    "tesis": {
+     "ant": 1,
+     "sag": 1,
+     "std": 1
+    },
+    "seviye": 1,
+    "sistem": false,
+    "son_ilk7": [
+     {
+      "mevki": "K",
+      "kademe": 0,
+      "player_id": "9c9dfb13-39ba-4d31-899d-0ce48d82302e"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "bcadf18e-5beb-44f0-ae12-07a18b671ef9"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "5085bc44-bc69-45ca-ae0b-ea3671c9b018"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "ab1223b8-0ba8-4b22-ab52-f093fb6dae16"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "69ba49bb-7a76-478a-a5b0-e8ff58fec2d1"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "45140cf4-4802-4c39-b8a7-f16209f4981e"
+     }
+    ],
+    "son_plan": {
+     "tarz": "pas",
+     "dizilis": "2-2-2"
+    }
+   }
+  },
+  "21": {
+   "ok": true,
+   "kulup": {
+    "ad": "Rüzgâr 07",
+    "id": 21,
+    "tesis": {
+     "ant": 1,
+     "sag": 1,
+     "std": 1
+    },
+    "seviye": 1,
+    "sistem": false,
+    "son_ilk7": [
+     {
+      "mevki": "K",
+      "kademe": 0,
+      "player_id": "9c9dfb13-39ba-4d31-899d-0ce48d82302e"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "dbde8992-ff93-48ee-bd27-9f2d600f3abf"
+     },
+     {
+      "mevki": "D",
+      "kademe": 0,
+      "player_id": "727023d8-c7cf-49d0-95da-94a0db9c9916"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "220e402d-7480-4f0b-b49d-446dc0018f49"
+     },
+     {
+      "mevki": "O",
+      "kademe": 0,
+      "player_id": "9c9f5f2e-d34d-4949-88cf-9dd1c73dd7a5"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "69ba49bb-7a76-478a-a5b0-e8ff58fec2d1"
+     },
+     {
+      "mevki": "F",
+      "kademe": 0,
+      "player_id": "bbafe58b-77be-4685-8c82-45467677ebf1"
+     }
+    ],
+    "son_plan": {
+     "tarz": "pas",
+     "dizilis": "2-2-2"
+    }
+   }
+  }
+ },
+ "maclar": {
+  "28": {
+   "ev": 17,
+   "id": 28,
+   "mv": 1,
+   "ok": true,
+   "t0": "2027-02-11T21:30:00+03:00",
+   "dep": 31,
+   "now": "2027-02-16T18:00:00+03:00",
+   "tur": "lig",
+   "ozet": {
+    "hak": [
+     1,
+     1
+    ],
+    "plan": [
+     {
+      "tarz": "pas",
+      "tempo": "normal",
+      "dizilis": "3-2-1"
+     },
+     {
+      "tarz": "pas",
+      "tempo": "normal",
+      "dizilis": "3-2-1"
+     }
+    ],
+    "skor": [
+     2,
+     1
+    ],
+    "burada": [
+     false,
+     false
+    ],
+    "sahiplik": [
+     567,
+     433
+    ],
+    "kondisyon": [
+     7845,
+     7845
+    ]
+   },
+   "sira": 12,
+   "bitis": "2027-02-11T21:36:00+03:00",
+   "bolum": 12,
+   "canli": false,
+   "durum": "bitti",
+   "sonuc": {
+    "mv": 1,
+    "hash": 2452097056,
+    "skor": [
+     2,
+     1
+    ],
+    "galip": 0,
+    "rapor": {
+     "oneri": [
+      [
+       [
+        "zayif_hat",
+        "kurulum"
+       ]
+      ],
+      [
+       [
+        "zayif_hat",
+        "orta_saha"
+       ]
+      ]
+     ],
+     "hat_ozeti": [
+      {
+       "hucum": 56,
+       "bitiris": 50,
+       "kurulum": 48,
+       "orta_saha": 57
+      },
+      {
+       "hucum": 44,
+       "bitiris": 50,
+       "kurulum": 52,
+       "orta_saha": 43
+      }
+     ],
+     "belirleyen_anlar": [
+      {
+       "dk": 98,
+       "tur": "gol",
+       "adim": 4,
+       "taraf": 0,
+       "kazanan": 0,
+       "oyuncular": [
+        152,
+        151
+       ]
+      },
+      {
+       "dk": 162,
+       "tur": "gol",
+       "adim": 4,
+       "taraf": 0,
+       "kazanan": 0,
+       "oyuncular": [
+        152,
+        148
+       ]
+      },
+      {
+       "dk": 300,
+       "tur": "ayar_degisikligi",
+       "adim": 0,
+       "ayar": "tarz",
+       "deger": "pas",
+       "taraf": 0,
+       "kazanan": -1,
+       "oyuncular": []
+      },
+      {
+       "dk": 300,
+       "tur": "ayar_degisikligi",
+       "adim": 0,
+       "ayar": "tarz",
+       "deger": "pas",
+       "taraf": 1,
+       "kazanan": -1,
+       "oyuncular": []
+      },
+      {
+       "dk": 400,
+       "tur": "degisiklik",
+       "adim": 0,
+       "taraf": 0,
+       "kazanan": -1,
+       "oyuncular": [
+        150,
+        149
+       ]
+      },
+      {
+       "dk": 400,
+       "tur": "degisiklik",
+       "adim": 0,
+       "taraf": 1,
+       "kazanan": -1,
+       "oyuncular": [
+        277,
+        275
+       ]
+      },
+      {
+       "dk": 502,
+       "tur": "gol",
+       "adim": 4,
+       "taraf": 1,
+       "kazanan": 1,
+       "oyuncular": [
+        278
+       ]
+      }
+     ]
+    },
+    "penalti": null,
+    "puanlar": {
+     "0:145": 69,
+     "0:146": 64,
+     "0:147": 72,
+     "0:148": 87,
+     "0:149": 52,
+     "0:150": 42,
+     "0:151": 58,
+     "0:152": 76,
+     "1:271": 62,
+     "1:272": 70,
+     "1:273": 55,
+     "1:274": 62,
+     "1:275": 51,
+     "1:276": 45,
+     "1:277": 36,
+     "1:278": 60
+    },
+    "uygulanan": [
+     {
+      "b": 6,
+      "m": {
+       "tur": "ayar",
+       "ayar": "tarz",
+       "deger": "pas"
+      },
+      "taraf": 0
+     },
+     {
+      "b": 6,
+      "m": {
+       "tur": "ayar",
+       "ayar": "tarz",
+       "deger": "pas"
+      },
+      "taraf": 1
+     },
+     {
+      "b": 8,
+      "m": {
+       "tur": "degisiklik",
+       "cikan": 149,
+       "giren": 150
+      },
+      "taraf": 0
+     },
+     {
+      "b": 8,
+      "m": {
+       "tur": "degisiklik",
+       "cikan": 275,
+       "giren": 277
+      },
+      "taraf": 1
+     }
+    ],
+    "istatistik": {
+     "sut": [
+      5,
+      3
+     ],
+     "korner": [
+      2,
+      2
+     ],
+     "isabetli": [
+      5,
+      3
+     ],
+     "kurtaris": [
+      2,
+      3
+     ],
+     "sahiplik": [
+      567,
+      433
+     ],
+     "net_firsat": [
+      3,
+      1
+     ]
+    },
+    "kalanKondisyon": [
+     {
+      "145": 7186,
+      "146": 7492,
+      "147": 7492,
+      "148": 7492,
+      "149": 8066,
+      "150": 8814,
+      "151": 7186,
+      "152": 7186,
+      "153": 9694
+     },
+     {
+      "271": 7186,
+      "272": 7492,
+      "273": 7492,
+      "274": 7492,
+      "275": 8066,
+      "276": 7186,
+      "277": 8814,
+      "278": 7186,
+      "279": 9694
+     }
+    ]
+   },
+   "taraf": 0,
+   "tohum": "c1e945463445818426d749b048e027d4",
+   "zaman": "2027-02-11T21:30:00+03:00",
+   "burada": false,
+   "olay_n": 176,
+   "olaylar": [
+    {
+     "dk": 5,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 5,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 17,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 17,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 25,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 25,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 30,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 30,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 48,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 48,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 48,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 54,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 54,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 69,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 71,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 71,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 71,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 87,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 87,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 98,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 98,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 98,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 98,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 98,
+     "tur": "gol",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      152,
+      151
+     ]
+    },
+    {
+     "dk": 105,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 105,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 114,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 114,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 127,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 127,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 136,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 136,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 136,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 146,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 146,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      273
+     ]
+    },
+    {
+     "dk": 152,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 152,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 162,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 162,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 162,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 162,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 162,
+     "tur": "gol",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      152,
+      148
+     ]
+    },
+    {
+     "dk": 172,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 172,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 172,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 188,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 188,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 188,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      273
+     ]
+    },
+    {
+     "dk": 198,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 198,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 198,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 198,
+     "tur": "serbest_vurus",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 198,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 198,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      271,
+      149
+     ]
+    },
+    {
+     "dk": 202,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 202,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 202,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 215,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 215,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 227,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 227,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 236,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 236,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 247,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 247,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 247,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 255,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 255,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 260,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 260,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 276,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 276,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 289,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 289,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 289,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 289,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 289,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      278
+     ]
+    },
+    {
+     "dk": 289,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      145,
+      278
+     ]
+    },
+    {
+     "dk": 291,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 291,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 300,
+     "tur": "devre",
+     "adim": 0,
+     "taraf": -1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "ayar_degisikligi",
+     "adim": 0,
+     "ayar": "tarz",
+     "deger": "pas",
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "ayar_degisikligi",
+     "adim": 0,
+     "ayar": "tarz",
+     "deger": "pas",
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 300,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 300,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      145,
+      276
+     ]
+    },
+    {
+     "dk": 317,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 317,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 321,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 321,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 321,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 332,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 332,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 332,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      273
+     ]
+    },
+    {
+     "dk": 332,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 340,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 340,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 357,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 357,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 357,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 357,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 357,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      271,
+      149
+     ]
+    },
+    {
+     "dk": 364,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 364,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 364,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 377,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 377,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 382,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 382,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 391,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      275
+     ]
+    },
+    {
+     "dk": 391,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 400,
+     "tur": "degisiklik",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      150,
+      149
+     ]
+    },
+    {
+     "dk": 400,
+     "tur": "degisiklik",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      277,
+      275
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 408,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "serbest_vurus",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 408,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      271,
+      152
+     ]
+    },
+    {
+     "dk": 415,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 415,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 426,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 426,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 426,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 436,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 436,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 448,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 448,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 454,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 454,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 459,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 459,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 469,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 469,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 479,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 479,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 479,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 484,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 484,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 496,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 496,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 496,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 502,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      147
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "serbest_vurus",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 502,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      278
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "gol",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      278
+     ]
+    },
+    {
+     "dk": 512,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 512,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 522,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 528,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 528,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      274
+     ]
+    },
+    {
+     "dk": 534,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 534,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 545,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 545,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 545,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 557,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 557,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 562,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 562,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 575,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      150
+     ]
+    },
+    {
+     "dk": 575,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 575,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      272
+     ]
+    },
+    {
+     "dk": 582,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      277
+     ]
+    },
+    {
+     "dk": 582,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 582,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 595,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 595,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      276
+     ]
+    },
+    {
+     "dk": 600,
+     "tur": "mac_sonu",
+     "adim": 0,
+     "taraf": -1,
+     "kazanan": -1,
+     "oyuncular": []
+    }
+   ],
+   "bolum_sn": 25,
+   "ev_takim": {
+    "ad": "Poyraz FK",
+    "guc": 6742,
+    "plan": {
+     "tarz": "kontra",
+     "tempo": "normal",
+     "dizilis": "3-2-1",
+     "talimatlar": [
+      {
+       "tur": "rakibe_gore_tarz",
+       "dakika": 30
+      },
+      {
+       "tur": "yorgunu_degistir",
+       "dakika": 40
+      }
+     ]
+    },
+    "yedek": [
+     {
+      "id": 153,
+      "hiz": 7000,
+      "pas": 6800,
+      "sut": 6400,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6600,
+      "kalecilik": 4000
+     },
+     {
+      "id": 150,
+      "hiz": 6400,
+      "pas": 6200,
+      "sut": 5800,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6200,
+      "savunma": 6000,
+      "kalecilik": 3700
+     }
+    ],
+    "sahada": [
+     {
+      "id": 145,
+      "hiz": 6200,
+      "pas": 6000,
+      "sut": 5600,
+      "mevki": "K",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 5600,
+      "kalecilik": 6800
+     },
+     {
+      "id": 148,
+      "hiz": 7400,
+      "pas": 7300,
+      "sut": 7100,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 7000,
+      "savunma": 7200,
+      "kalecilik": 4500
+     },
+     {
+      "id": 146,
+      "hiz": 7300,
+      "pas": 7200,
+      "sut": 7000,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6900,
+      "savunma": 7100,
+      "kalecilik": 4400
+     },
+     {
+      "id": 147,
+      "hiz": 6800,
+      "pas": 6700,
+      "sut": 6500,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6600,
+      "savunma": 6600,
+      "kalecilik": 4100
+     },
+     {
+      "id": 149,
+      "hiz": 6100,
+      "pas": 7400,
+      "sut": 7200,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 7300,
+      "kalecilik": 4300
+     },
+     {
+      "id": 151,
+      "hiz": 6700,
+      "pas": 6500,
+      "sut": 6100,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6400,
+      "savunma": 6300,
+      "kalecilik": 3900
+     },
+     {
+      "id": 152,
+      "hiz": 7300,
+      "pas": 7100,
+      "sut": 6700,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6700,
+      "savunma": 6900,
+      "kalecilik": 4200
+     }
+    ],
+    "stadyum": 1,
+    "otomatik": true,
+    "kondisyon": {
+     "145": 9694,
+     "146": 10000,
+     "147": 10000,
+     "148": 10000,
+     "149": 9694,
+     "150": 9694,
+     "151": 9694,
+     "152": 9694,
+     "153": 9694
+    }
+   },
+   "girdiler": [],
+   "dep_takim": {
+    "ad": "Sahil 34",
+    "guc": 6685,
+    "plan": {
+     "tarz": "kontra",
+     "tempo": "normal",
+     "dizilis": "3-2-1",
+     "talimatlar": [
+      {
+       "tur": "rakibe_gore_tarz",
+       "dakika": 30
+      },
+      {
+       "tur": "yorgunu_degistir",
+       "dakika": 40
+      }
+     ]
+    },
+    "yedek": [
+     {
+      "id": 279,
+      "hiz": 7000,
+      "pas": 6800,
+      "sut": 6400,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6600,
+      "kalecilik": 4000
+     },
+     {
+      "id": 277,
+      "hiz": 6600,
+      "pas": 6400,
+      "sut": 6000,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6300,
+      "savunma": 6200,
+      "kalecilik": 3800
+     }
+    ],
+    "sahada": [
+     {
+      "id": 271,
+      "hiz": 6300,
+      "pas": 6000,
+      "sut": 5600,
+      "mevki": "K",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 5600,
+      "kalecilik": 6800
+     },
+     {
+      "id": 274,
+      "hiz": 7400,
+      "pas": 7300,
+      "sut": 7100,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 7000,
+      "savunma": 7200,
+      "kalecilik": 4500
+     },
+     {
+      "id": 273,
+      "hiz": 7200,
+      "pas": 7100,
+      "sut": 6900,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6900,
+      "savunma": 7000,
+      "kalecilik": 4400
+     },
+     {
+      "id": 272,
+      "hiz": 7100,
+      "pas": 7000,
+      "sut": 6800,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 6900,
+      "kalecilik": 4300
+     },
+     {
+      "id": 275,
+      "hiz": 6800,
+      "pas": 6600,
+      "sut": 6200,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6400,
+      "kalecilik": 4000
+     },
+     {
+      "id": 276,
+      "hiz": 6300,
+      "pas": 6100,
+      "sut": 7400,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6300,
+      "savunma": 5900,
+      "kalecilik": 3800
+     },
+     {
+      "id": 278,
+      "hiz": 6900,
+      "pas": 6700,
+      "sut": 6300,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6500,
+      "kalecilik": 4000
+     }
+    ],
+    "stadyum": 1,
+    "otomatik": true,
+    "kondisyon": {
+     "271": 9694,
+     "272": 10000,
+     "273": 10000,
+     "274": 10000,
+     "275": 9694,
+     "276": 9694,
+     "277": 9694,
+     "278": 9694,
+     "279": 9694
+    }
+   },
+   "davet_bitis": null
+  },
+  "154": {
+   "ev": 17,
+   "id": 154,
+   "mv": 1,
+   "ok": true,
+   "t0": "2027-02-16T18:00:00+03:00",
+   "dep": 20,
+   "now": "2027-02-16T18:00:00+03:00",
+   "tur": "meydan",
+   "ozet": {
+    "hak": [
+     1,
+     1
+    ],
+    "plan": [
+     {
+      "tarz": "kontra",
+      "tempo": "normal",
+      "dizilis": "1-4-1"
+     },
+     {
+      "tarz": "kontra",
+      "tempo": "normal",
+      "dizilis": "1-3-2"
+     }
+    ],
+    "skor": [
+     1,
+     1
+    ],
+    "burada": [
+     false,
+     false
+    ],
+    "sahiplik": [
+     547,
+     453
+    ],
+    "kondisyon": [
+     10000,
+     10000
+    ]
+   },
+   "sira": 12,
+   "bitis": "2027-02-16T18:00:00+03:00",
+   "bolum": 12,
+   "canli": false,
+   "durum": "bitti",
+   "sonuc": {
+    "mv": 1,
+    "hash": 4129058149,
+    "skor": [
+     1,
+     1
+    ],
+    "galip": 0,
+    "rapor": {
+     "oneri": [
+      [
+       [
+        "zayif_hat",
+        "bitiris"
+       ]
+      ],
+      [
+       [
+        "zayif_hat",
+        "orta_saha"
+       ]
+      ]
+     ],
+     "hat_ozeti": [
+      {
+       "hucum": 51,
+       "bitiris": 40,
+       "kurulum": 53,
+       "orta_saha": 55
+      },
+      {
+       "hucum": 49,
+       "bitiris": 60,
+       "kurulum": 47,
+       "orta_saha": 45
+      }
+     ],
+     "belirleyen_anlar": [
+      {
+       "dk": 53,
+       "tur": "gol",
+       "adim": 4,
+       "taraf": 1,
+       "kazanan": 1,
+       "oyuncular": [
+        176,
+        180
+       ]
+      },
+      {
+       "dk": 63,
+       "tur": "gol",
+       "adim": 4,
+       "taraf": 0,
+       "kazanan": 0,
+       "oyuncular": [
+        152
+       ]
+      },
+      {
+       "dk": 300,
+       "tur": "ayar_degisikligi",
+       "adim": 0,
+       "ayar": "tarz",
+       "deger": "kontra",
+       "taraf": 0,
+       "kazanan": -1,
+       "oyuncular": []
+      },
+      {
+       "dk": 300,
+       "tur": "ayar_degisikligi",
+       "adim": 0,
+       "ayar": "tarz",
+       "deger": "kontra",
+       "taraf": 1,
+       "kazanan": -1,
+       "oyuncular": []
+      },
+      {
+       "dk": 400,
+       "tur": "degisiklik",
+       "adim": 0,
+       "taraf": 0,
+       "kazanan": -1,
+       "oyuncular": [
+        146,
+        148
+       ]
+      },
+      {
+       "dk": 400,
+       "tur": "degisiklik",
+       "adim": 0,
+       "taraf": 1,
+       "kazanan": -1,
+       "oyuncular": [
+        173,
+        174
+       ]
+      }
+     ]
+    },
+    "penalti": [
+     4,
+     3
+    ],
+    "puanlar": {
+     "0:145": 69,
+     "0:146": 63,
+     "0:148": 76,
+     "0:149": 63,
+     "0:151": 49,
+     "0:152": 65,
+     "0:298": 41,
+     "0:299": 42,
+     "1:172": 66,
+     "1:173": 64,
+     "1:174": 69,
+     "1:176": 47,
+     "1:177": 41,
+     "1:178": 60,
+     "1:179": 51,
+     "1:180": 55
+    },
+    "uygulanan": [
+     {
+      "b": 6,
+      "m": {
+       "tur": "ayar",
+       "ayar": "tarz",
+       "deger": "kontra"
+      },
+      "taraf": 0
+     },
+     {
+      "b": 6,
+      "m": {
+       "tur": "ayar",
+       "ayar": "tarz",
+       "deger": "kontra"
+      },
+      "taraf": 1
+     },
+     {
+      "b": 8,
+      "m": {
+       "tur": "degisiklik",
+       "cikan": 148,
+       "giren": 146
+      },
+      "taraf": 0
+     },
+     {
+      "b": 8,
+      "m": {
+       "tur": "degisiklik",
+       "cikan": 174,
+       "giren": 173
+      },
+      "taraf": 1
+     }
+    ],
+    "istatistik": {
+     "sut": [
+      9,
+      6
+     ],
+     "korner": [
+      2,
+      3
+     ],
+     "isabetli": [
+      4,
+      3
+     ],
+     "kurtaris": [
+      2,
+      3
+     ],
+     "sahiplik": [
+      547,
+      453
+     ],
+     "net_firsat": [
+      7,
+      5
+     ]
+    },
+    "kalanKondisyon": [
+     {
+      "145": 10000,
+      "146": 10000,
+      "147": 10000,
+      "148": 10000,
+      "149": 10000,
+      "150": 10000,
+      "151": 10000,
+      "152": 10000,
+      "153": 10000,
+      "298": 10000,
+      "299": 10000
+     },
+     {
+      "172": 10000,
+      "173": 10000,
+      "174": 10000,
+      "175": 10000,
+      "176": 10000,
+      "177": 10000,
+      "178": 10000,
+      "179": 10000,
+      "180": 10000
+     }
+    ]
+   },
+   "taraf": 0,
+   "tohum": "0f5bae4251d162543173136e945a73ce",
+   "zaman": "2027-02-16T18:00:00+03:00",
+   "burada": false,
+   "olay_n": 205,
+   "olaylar": [
+    {
+     "dk": 3,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 3,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 17,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 17,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 17,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 17,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 17,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 0,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 22,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 22,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 34,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 34,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 34,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 43,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 43,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 53,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 53,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 53,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 53,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 53,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 53,
+     "tur": "gol",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176,
+      180
+     ]
+    },
+    {
+     "dk": 63,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 63,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 63,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 63,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 63,
+     "tur": "gol",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 73,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 73,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 79,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 79,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 87,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 87,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 87,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 93,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 93,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 93,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 93,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 106,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 106,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 108,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 108,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 120,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 120,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 120,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 120,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 120,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 132,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 132,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 132,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 135,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 135,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 135,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 147,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 147,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 147,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 147,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 147,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 159,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 159,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 159,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 161,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 161,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 176,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 176,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 187,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 187,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 187,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 192,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 192,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 206,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 206,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 215,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 215,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 221,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 221,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 231,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 231,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 235,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 235,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 235,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 242,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 242,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 242,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 242,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      180
+     ]
+    },
+    {
+     "dk": 242,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      145,
+      180
+     ]
+    },
+    {
+     "dk": 254,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 254,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 254,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 254,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 254,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 0,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 263,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 263,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 267,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 267,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 283,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 283,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 283,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 283,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 283,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 1,
+     "oyuncular": [
+      152
+     ]
+    },
+    {
+     "dk": 290,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 290,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 290,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 290,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 290,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      172,
+      149
+     ]
+    },
+    {
+     "dk": 298,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 298,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 300,
+     "tur": "devre",
+     "adim": 0,
+     "taraf": -1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "ayar_degisikligi",
+     "adim": 0,
+     "ayar": "tarz",
+     "deger": "kontra",
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 300,
+     "tur": "ayar_degisikligi",
+     "adim": 0,
+     "ayar": "tarz",
+     "deger": "kontra",
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 304,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 304,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 304,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 314,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 314,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 314,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 314,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 314,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      172,
+      149
+     ]
+    },
+    {
+     "dk": 319,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 319,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 319,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 319,
+     "tur": "serbest_vurus",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 319,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 319,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 330,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 330,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 334,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 334,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 346,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 346,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 357,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 365,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 365,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 365,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      148
+     ]
+    },
+    {
+     "dk": 371,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 371,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 371,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 371,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 371,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 371,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 1,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 383,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 383,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 383,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 383,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 390,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 390,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      174
+     ]
+    },
+    {
+     "dk": 400,
+     "tur": "degisiklik",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      146,
+      148
+     ]
+    },
+    {
+     "dk": 400,
+     "tur": "degisiklik",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      173,
+      174
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 408,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 408,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 412,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 412,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 428,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 428,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 431,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 431,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      180
+     ]
+    },
+    {
+     "dk": 431,
+     "tur": "isabetsiz",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 0,
+     "oyuncular": [
+      180
+     ]
+    },
+    {
+     "dk": 445,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 445,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 451,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 451,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 451,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 461,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 461,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 461,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 479,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 479,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 479,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 479,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 0,
+     "kazanan": -1,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 479,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      172,
+      298
+     ]
+    },
+    {
+     "dk": 487,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 487,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      298
+     ]
+    },
+    {
+     "dk": 498,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 498,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 498,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      176
+     ]
+    },
+    {
+     "dk": 502,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 517,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 517,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 522,
+     "tur": "firsat",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 522,
+     "tur": "sut",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 522,
+     "tur": "kurtaris",
+     "adim": 4,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      145,
+      177
+     ]
+    },
+    {
+     "dk": 533,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 533,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 543,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      149
+     ]
+    },
+    {
+     "dk": 543,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      177
+     ]
+    },
+    {
+     "dk": 554,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 554,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 554,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 566,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 566,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": []
+    },
+    {
+     "dk": 566,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      146
+     ]
+    },
+    {
+     "dk": 566,
+     "tur": "korner",
+     "adim": 0,
+     "taraf": 1,
+     "kazanan": -1,
+     "oyuncular": []
+    },
+    {
+     "dk": 567,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 567,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 580,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 580,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 580,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 588,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      151
+     ]
+    },
+    {
+     "dk": 588,
+     "tur": "kesilen_atak",
+     "adim": 2,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      178
+     ]
+    },
+    {
+     "dk": 595,
+     "tur": "top_kazanma",
+     "adim": 1,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": [
+      299
+     ]
+    },
+    {
+     "dk": 595,
+     "tur": "atak",
+     "adim": 2,
+     "taraf": 0,
+     "kazanan": 0,
+     "oyuncular": []
+    },
+    {
+     "dk": 595,
+     "tur": "firsat_kesildi",
+     "adim": 3,
+     "taraf": 1,
+     "kazanan": 1,
+     "oyuncular": [
+      173
+     ]
+    },
+    {
+     "dk": 600,
+     "tur": "mac_sonu",
+     "adim": 0,
+     "taraf": -1,
+     "kazanan": -1,
+     "oyuncular": []
+    }
+   ],
+   "bolum_sn": 0,
+   "ev_takim": {
+    "ad": "Poyraz FK",
+    "guc": 6705,
+    "plan": {
+     "tarz": "baski",
+     "tempo": "normal",
+     "dizilis": "1-4-1",
+     "talimatlar": [
+      {
+       "tur": "rakibe_gore_tarz",
+       "dakika": 30
+      },
+      {
+       "tur": "yorgunu_degistir",
+       "dakika": 40
+      }
+     ]
+    },
+    "yedek": [
+     {
+      "id": 146,
+      "hiz": 7300,
+      "pas": 7200,
+      "sut": 7005,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6905,
+      "savunma": 7100,
+      "kalecilik": 4405
+     },
+     {
+      "id": 147,
+      "hiz": 6800,
+      "pas": 6700,
+      "sut": 6505,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6605,
+      "savunma": 6600,
+      "kalecilik": 4105
+     },
+     {
+      "id": 153,
+      "hiz": 7000,
+      "pas": 6800,
+      "sut": 6405,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6505,
+      "savunma": 6600,
+      "kalecilik": 4005
+     },
+     {
+      "id": 150,
+      "hiz": 6400,
+      "pas": 6200,
+      "sut": 5805,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6205,
+      "savunma": 6000,
+      "kalecilik": 3705
+     }
+    ],
+    "sahada": [
+     {
+      "id": 145,
+      "hiz": 6200,
+      "pas": 6000,
+      "sut": 5605,
+      "mevki": "K",
+      "kademe": 0,
+      "reyting": 6805,
+      "savunma": 5600,
+      "kalecilik": 6805
+     },
+     {
+      "id": 148,
+      "hiz": 7400,
+      "pas": 7300,
+      "sut": 7105,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 7005,
+      "savunma": 7200,
+      "kalecilik": 4505
+     },
+     {
+      "id": 149,
+      "hiz": 6100,
+      "pas": 7400,
+      "sut": 7205,
+      "mevki": "O",
+      "kademe": 2,
+      "reyting": 6805,
+      "savunma": 7300,
+      "kalecilik": 4305
+     },
+     {
+      "id": 151,
+      "hiz": 6700,
+      "pas": 6500,
+      "sut": 6105,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6405,
+      "savunma": 6300,
+      "kalecilik": 3905
+     },
+     {
+      "id": 298,
+      "hiz": 6300,
+      "pas": 6100,
+      "sut": 7405,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6305,
+      "savunma": 5900,
+      "kalecilik": 3805
+     },
+     {
+      "id": 299,
+      "hiz": 6600,
+      "pas": 6400,
+      "sut": 6005,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6305,
+      "savunma": 6200,
+      "kalecilik": 3805
+     },
+     {
+      "id": 152,
+      "hiz": 7300,
+      "pas": 7100,
+      "sut": 6705,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6705,
+      "savunma": 6900,
+      "kalecilik": 4205
+     }
+    ],
+    "stadyum": 1,
+    "otomatik": true,
+    "kondisyon": {
+     "145": 10000,
+     "146": 10000,
+     "147": 10000,
+     "148": 10000,
+     "149": 10000,
+     "150": 10000,
+     "151": 10000,
+     "152": 10000,
+     "153": 10000,
+     "298": 10000,
+     "299": 10000
+    }
+   },
+   "girdiler": [],
+   "dep_takim": {
+    "ad": "Yıldız Gücü",
+    "guc": 6671,
+    "plan": {
+     "tarz": "baski",
+     "tempo": "normal",
+     "dizilis": "1-3-2",
+     "talimatlar": [
+      {
+       "tur": "rakibe_gore_tarz",
+       "dakika": 30
+      },
+      {
+       "tur": "yorgunu_degistir",
+       "dakika": 40
+      }
+     ]
+    },
+    "yedek": [
+     {
+      "id": 173,
+      "hiz": 6700,
+      "pas": 6600,
+      "sut": 6400,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6500,
+      "kalecilik": 4000
+     },
+     {
+      "id": 175,
+      "hiz": 6600,
+      "pas": 6500,
+      "sut": 6300,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 6400,
+      "savunma": 6400,
+      "kalecilik": 3900
+     }
+    ],
+    "sahada": [
+     {
+      "id": 172,
+      "hiz": 6300,
+      "pas": 6000,
+      "sut": 5600,
+      "mevki": "K",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 5600,
+      "kalecilik": 6800
+     },
+     {
+      "id": 174,
+      "hiz": 7400,
+      "pas": 7300,
+      "sut": 7100,
+      "mevki": "D",
+      "kademe": 0,
+      "reyting": 7000,
+      "savunma": 7200,
+      "kalecilik": 4500
+     },
+     {
+      "id": 178,
+      "hiz": 6100,
+      "pas": 7400,
+      "sut": 7200,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6800,
+      "savunma": 7300,
+      "kalecilik": 4300
+     },
+     {
+      "id": 177,
+      "hiz": 6800,
+      "pas": 6600,
+      "sut": 6200,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6500,
+      "savunma": 6400,
+      "kalecilik": 4000
+     },
+     {
+      "id": 176,
+      "hiz": 6600,
+      "pas": 6400,
+      "sut": 6000,
+      "mevki": "O",
+      "kademe": 0,
+      "reyting": 6300,
+      "savunma": 6200,
+      "kalecilik": 3800
+     },
+     {
+      "id": 180,
+      "hiz": 7200,
+      "pas": 7000,
+      "sut": 6600,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6700,
+      "savunma": 6800,
+      "kalecilik": 4200
+     },
+     {
+      "id": 179,
+      "hiz": 7100,
+      "pas": 6900,
+      "sut": 6500,
+      "mevki": "F",
+      "kademe": 0,
+      "reyting": 6600,
+      "savunma": 6700,
+      "kalecilik": 4100
+     }
+    ],
+    "stadyum": 1,
+    "otomatik": true,
+    "kondisyon": {
+     "172": 10000,
+     "173": 10000,
+     "174": 10000,
+     "175": 10000,
+     "176": 10000,
+     "177": 10000,
+     "178": 10000,
+     "179": 10000,
+     "180": 10000
+    }
+   },
+   "davet_bitis": null
+  }
+ },
+ "oyuncular": [
+  {
+   "id": "9c9dfb13-39ba-4d31-899d-0ce48d82302e",
+   "pos": "Kaleci",
+   "name": "Mert Kaya"
+  },
+  {
+   "id": "c7088f11-a60f-4ad8-a093-2c0ed65f9d0d",
+   "pos": "Defans",
+   "name": "Emre Yıldız"
+  },
+  {
+   "id": "1ca43490-9ffd-492e-a915-b3154f9848de",
+   "pos": "Defans",
+   "name": "Onur Demir"
+  },
+  {
+   "id": "664a4cd5-a50f-496e-ab9c-f63bba12da3e",
+   "pos": "Defans",
+   "name": "Yiğit Şahin"
+  },
+  {
+   "id": "5085bc44-bc69-45ca-ae0b-ea3671c9b018",
+   "pos": "Defans",
+   "name": "Cem Çelik"
+  },
+  {
+   "id": "727023d8-c7cf-49d0-95da-94a0db9c9916",
+   "pos": "Defans",
+   "name": "Bora Arslan"
+  },
+  {
+   "id": "3b3dbd91-6b8e-4f1b-b2e7-ca01e16745e9",
+   "pos": "Defans",
+   "name": "Kaan Öztürk"
+  },
+  {
+   "id": "dbde8992-ff93-48ee-bd27-9f2d600f3abf",
+   "pos": "Defans",
+   "name": "Aras Koç"
+  },
+  {
+   "id": "e896deab-5595-4231-8581-917835c86538",
+   "pos": "Defans",
+   "name": "Tolga Aydın"
+  },
+  {
+   "id": "4226c169-f0d8-430d-8b6a-3c6dd2528769",
+   "pos": "Defans",
+   "name": "Serkan Kurt"
+  },
+  {
+   "id": "b51da40b-d74d-49ef-bfaf-1bb795b79796",
+   "pos": "Defans",
+   "name": "Ozan Polat"
+  },
+  {
+   "id": "bcadf18e-5beb-44f0-ae12-07a18b671ef9",
+   "pos": "Defans",
+   "name": "Kerem Özkan"
+  },
+  {
+   "id": "220e402d-7480-4f0b-b49d-446dc0018f49",
+   "pos": "Orta saha",
+   "name": "Ali Erdem"
+  },
+  {
+   "id": "7093ee07-f843-47b4-a8ca-4de99d4de1bc",
+   "pos": "Orta saha",
+   "name": "Can Güneş"
+  },
+  {
+   "id": "9c9f5f2e-d34d-4949-88cf-9dd1c73dd7a5",
+   "pos": "Orta saha",
+   "name": "Deniz Acar"
+  },
+  {
+   "id": "eba50c11-5d35-4281-9cd2-989ad2cf4bc6",
+   "pos": "Orta saha",
+   "name": "Selim Tekin"
+  },
+  {
+   "id": "580e5280-615c-4a7c-a948-73bcc467fad6",
+   "pos": "Orta saha",
+   "name": "Umut Bulut"
+  },
+  {
+   "id": "0a9746f0-633a-43c7-b3be-73b07771ef29",
+   "pos": "Orta saha",
+   "name": "Efe Karaca"
+  },
+  {
+   "id": "a2529983-7497-44ce-b89b-bcf98846b70c",
+   "pos": "Orta saha",
+   "name": "Burak Uçar"
+  },
+  {
+   "id": "ab1223b8-0ba8-4b22-ab52-f093fb6dae16",
+   "pos": "Orta saha",
+   "name": "Arda Kılıç"
+  },
+  {
+   "id": "bbafe58b-77be-4685-8c82-45467677ebf1",
+   "pos": "Forvet",
+   "name": "Ege Doğan"
+  },
+  {
+   "id": "9eb96ac2-6303-4e9f-bae0-5261da6adf1a",
+   "pos": "Forvet",
+   "name": "Mehmet Avcı"
+  },
+  {
+   "id": "45140cf4-4802-4c39-b8a7-f16209f4981e",
+   "pos": "Forvet",
+   "name": "Hakan Sarı"
+  },
+  {
+   "id": "7a5a50e7-55f2-4ef5-8c2f-be08354d2b6d",
+   "pos": "Forvet",
+   "name": "Gökhan Ateş"
+  },
+  {
+   "id": "21a55c84-bb12-45a1-b0c9-ce3f64b69086",
+   "pos": "Kaleci",
+   "name": "Barış Aksoy"
+  },
+  {
+   "id": "69ba49bb-7a76-478a-a5b0-e8ff58fec2d1",
+   "pos": "Forvet",
+   "name": "İlker Toprak"
+  }
+ ],
+ "yonetici": {
+  "kb_sezon": {
+   "ok": true,
+   "sezon": {
+    "id": 2,
+    "no": 1,
+    "hata": null,
+    "bitis": "2027-03-28",
+    "durum": "suruyor",
+    "hafta": 3,
+    "baslangic": "2027-02-01"
+   },
+   "menajer": 16,
+   "yonetici": true
+  }
+ }
+}

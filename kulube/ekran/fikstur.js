@@ -1,0 +1,1 @@
+/* Kulübe · fikstur ekranı (yapımda). */
