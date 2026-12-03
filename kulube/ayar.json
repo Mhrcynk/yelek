@@ -17,7 +17,8 @@
     ],
     "satis_yuzde": 50,
     "deger_oynama_haftalik_yuzde": 10,
-    "deger_oynama_toplam_yuzde": 30
+    "deger_oynama_toplam_yuzde": 30,
+    "deger_not_yuzde": 5
   },
   "baslangic": {
     "K": 1,

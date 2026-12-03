@@ -333,7 +333,7 @@ insert into kulube.sponsor (kulup_id, hafta, hedefler)
 select x.kid, '2027-01-18', (select jsonb_agg(e || '{"ilerleme":0,"mac":0,"durum":"suruyor"}'::jsonb) from jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e where e->>'kod' = any(x.kodlar))
 from (values ((select a from k), '{gol3,az_gol,antrenman5}'::text[]), ((select b from k), '{yenilme,top,meydan4}'::text[])) x(kid, kodlar);
 create temp table sp as select (select ter from kulube.kulup where id = (select a from k)) a0, (select ter from kulube.kulup where id = (select b from k)) b0,
-  (select jsonb_array_length(kayitlar) from kulube.gelen where kulup_id = (select a from k)) g0;
+  (select count(*) from kulube.gelen_kayit where kulup_id = (select a from k)) g0;
 insert into rr values ('so1', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"lig","at":2,"ye":3,"sahiplik":500}')));
 insert into rr values ('so2', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"lig","at":3,"ye":2,"sahiplik":480}')));
 select pg_temp.ok((select r::int from rr where ad = 'so1') = 0 and (select r::int from rr where ad = 'so2') = 70,
@@ -346,9 +346,9 @@ insert into rr values ('so3', to_jsonb(kulube.sponsor_olay((select a from k), '{
 insert into rr values ('so4', to_jsonb(kulube.sponsor_olay((select a from k), '{"tur":"antrenman"}')));
 select pg_temp.ok((select r::int from rr where ad = 'so3') = 70 and (select r::int from rr where ad = 'so4') = 0
   and (select ter from kulube.kulup where id = (select a from k)) = (select a0 + 140 from sp), '"5 gün antrenman" 5. günde tutuyor; hedef bir kez ödeniyor');
-select pg_temp.ok((select jsonb_array_length(kayitlar) from kulube.gelen where kulup_id = (select a from k)) = (select g0 + 2 from sp)
-  and (select kayitlar->-1->>'metin' from kulube.gelen where kulup_id = (select a from k)) = '+70 Ter — Sponsor hedefi tamam: Haftada 5 gün antrenman seç'
-  and (select kayitlar->-1->>'tur' from kulube.gelen where kulup_id = (select a from k)) = 'bilgi', 'tutan hedef gelen kutusuna Bilgi olarak düşüyor');
+select pg_temp.ok((select count(*) from kulube.gelen_kayit where kulup_id = (select a from k)) = (select g0 + 2 from sp)
+  and (select metin from kulube.gelen_kayit where kulup_id = (select a from k) order by id desc limit 1) = '+70 Ter — Sponsor hedefi tamam: Haftada 5 gün antrenman seç'
+  and (select tur from kulube.gelen_kayit where kulup_id = (select a from k) order by id desc limit 1) = 'bilgi', 'tutan hedef gelen kutusuna Bilgi olarak düşüyor');
 insert into rr values ('so5', to_jsonb(kulube.sponsor_olay((select b from k), '{"tur":"lig","at":1,"ye":1,"sahiplik":580}')));
 select pg_temp.ok((select r::int from rr where ad = 'so5') = 140, 'beraberlik "kaybetme" hedefini, %58 topa sahip olma "%57''den fazla" hedefini tutturuyor');
 select from kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}') a1, kulube.sponsor_olay((select b from k), '{"tur":"meydan_gal"}') a2,
