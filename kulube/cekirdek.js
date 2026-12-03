@@ -242,6 +242,27 @@ KB.minikart = function (c, o) {
   return KB.h`<span class="kb-minikart ${o.sinif || ""}"><span class="kb-minikart-yuz" style="background:${renk}">${ust}</span><span class="kb-minikart-ad">${KB.kisaAd(c.player_id)}</span></span>`;
 };
 
+/* ---------------- alt sayfa (seçim listeleri, onaylar) ----------------
+   KB.levha({baslik, govde (HTML), alt (HTML), sinif}) → {el, kapat}. Dışına ya da "Kapat"a dokununca kapanır. */
+KB.levha = function (o) {
+  const k = document.querySelector(".kb-cerceve");
+  const perde = document.createElement("div");
+  perde.className = "kb-perde";
+  perde.innerHTML = KB.h`<div class="kb-levha ${o.sinif || ""}" role="dialog" aria-modal="true" aria-label="${o.baslik || ""}">
+    <div class="kb-levha-bas"><span class="kb-baslik" style="font-size:18px">${o.baslik || ""}</span>
+    <button type="button" class="kb-levha-kapat" data-kapat aria-label="Kapat">×</button></div>
+    <div class="kb-levha-govde">${KB.ham(o.govde || "")}</div>${o.alt ? KB.ham('<div class="kb-levha-alt">' + o.alt + "</div>") : ""}</div>`;
+  const kapat = () => { perde.classList.remove("gor"); setTimeout(() => perde.remove(), 200); document.removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") kapat(); };
+  perde.addEventListener("click", e => { if (e.target === perde || e.target.closest("[data-kapat]")) kapat(); });
+  document.addEventListener("keydown", esc);
+  k.appendChild(perde);
+  requestAnimationFrame(() => perde.classList.add("gor"));
+  const ilk = perde.querySelector("button:not([data-kapat]),a,input");
+  if (ilk) setTimeout(() => ilk.focus({ preventScroll: true }), 50);
+  return { el: perde.querySelector(".kb-levha"), kapat };
+};
+
 /* ---------------- ekranlar ve geçiş ---------------- */
 const EKRAN = {};
 let SIMDIKI = null, TEMIZLE = null;

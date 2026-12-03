@@ -114,3 +114,40 @@ button:disabled{cursor:default}
 /* form */
 .kb-girdi{background:var(--kutu);color:#fff;border:3px solid var(--sari);border-radius:14px;padding:12px 14px;font-family:inherit;font-weight:600;font-size:18px;width:100%;min-height:48px}
 .kb-etiket{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--acik);font-weight:600;letter-spacing:.5px}
+
+/* alt sayfa */
+.kb-perde{position:absolute;inset:0;z-index:40;background:rgba(4,12,26,.55);display:flex;align-items:flex-end;opacity:0;transition:opacity .2s}
+.kb-perde.gor{opacity:1}
+.kb-levha{width:100%;max-height:82%;display:flex;flex-direction:column;background:#0D2447;border-radius:24px 24px 0 0;box-shadow:0 -6px 0 rgba(0,0,0,.25);
+  transform:translateY(30px);transition:transform .2s;padding-bottom:env(safe-area-inset-bottom)}
+.kb-perde.gor .kb-levha{transform:none}
+.kb-levha-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 12px 6px 16px}
+.kb-levha-kapat{width:44px;height:44px;border:0;border-radius:12px;background:var(--kutu);color:#fff;font-size:24px;line-height:1}
+.kb-levha-govde{overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.kb-levha-alt{padding:10px 16px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.kb-secenek{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;background:var(--kutu);color:#fff;border:0;border-radius:12px;padding:6px 12px;text-align:left;font-size:15px;font-weight:500}
+.kb-secenek[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sari)}
+.kb-secenek .sag{margin-left:auto;color:var(--acik);font-size:13px;white-space:nowrap}
+.kb-grup-bas{font-size:12px;color:var(--acik);font-weight:600;letter-spacing:.5px;margin-top:6px}
+.kb-izgara3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kb-izgara3 .kb-secenek{justify-content:center;text-align:center;font-weight:600}
+.kb-yuz{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--lac2);font-weight:700;font-size:15px;border:3px solid var(--yesil)}
+
+/* kadro */
+.kb-saha-cerceve{position:absolute;left:12px;top:56px;width:366px;height:322px;border-radius:22px;background:repeating-linear-gradient(90deg,#0B5FDB 0 10px,#2A7BF0 10px 20px);padding:12px 24px 12px 12px;box-shadow:0 6px 0 rgba(0,0,0,.25);left:50%;transform:translateX(-50%)}
+.kb-saha{position:relative;width:330px;height:298px;border-radius:10px;background:repeating-linear-gradient(180deg,#2FBE6C 0 37px,#27AE61 37px 74px);overflow:hidden}
+.kb-saha .cz{position:absolute;border:2.5px solid rgba(255,255,255,.85);pointer-events:none}
+.kb-jeton{position:absolute;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;background:none;border:0;padding:0;animation:bob 2.6s ease-in-out infinite;min-height:60px}
+.kb-jeton .yuz{width:42px;height:42px;border-radius:50%;background:#DCE6F2;color:var(--lac2);border:3px solid var(--yesil);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.kb-jeton .ad{background:rgba(10,30,62,.9);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:600;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-jeton.disi .ad{background:#8A2A1A}
+.kb-jeton.bos .yuz{background:rgba(255,255,255,.2);border:3px dashed #fff;color:#fff;font-size:22px}
+.kb-kulube{position:absolute;right:-4px;top:96px;width:30px;height:130px;border:0;border-radius:10px;background:var(--sari);box-shadow:0 5px 0 var(--sari-g);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+.kb-kulube span{width:20px;height:20px;border-radius:50%;border:2px solid var(--lac2)}
+.kb-kulube-ad{border:0;background:none;padding:0;z-index:2;top:282px;right:-2px;left:auto;transform:none}
+.kb-plan-dug{flex:1;min-width:0;background:var(--kutu);color:#fff;border:0;border-radius:14px;padding:9px 12px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3);min-height:52px}
+.kb-plan-dug .e{display:block;font-size:12px;color:var(--acik);font-weight:500}
+.kb-plan-dug .d{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-talimat{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:var(--kutu);border:0;border-radius:12px;padding:4px 12px;color:#fff;font-size:14px;font-weight:500;line-height:1.25;text-align:left}
+.kb-talimat .nokta{flex:none;width:8px;height:8px;border-radius:50%}
+.kb-talimat .ok{color:var(--sari);font-weight:600}

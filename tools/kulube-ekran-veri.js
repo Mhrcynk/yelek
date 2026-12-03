@@ -96,9 +96,16 @@ try {
   al("kb_fikstur", "public.kb_fikstur()");
   al("kb_saha", "public.kb_saha()");
   al("kb_nabiz", "public.kb_nabiz()");
+  al("kb_gelen", "public.kb_gelen(false)");
+  al("kb_gelen_arsiv", "public.kb_gelen(true)");
+  al("kb_mansetler", "public.kb_mansetler()");
+  al("kb_meydan_rakipler", "public.kb_meydan_rakipler()");
+  const kartId = v.ben.kb_ben && v.ben.kb_ben.kartlar && v.ben.kb_ben.kartlar[0] && v.ben.kb_ben.kartlar[0].id;
+  v.kart_gecmis = {};
+  for (const c of (v.ben.kb_ben.kartlar || []).slice(0, 12)) v.kart_gecmis[c.id] = kb(ben, `public.kb_kart_gecmis(${c.id})`);
   const kim = v.ben.kb_ben && v.ben.kb_ben.kulup ? v.ben.kb_ben.kulup.id : null;
   v.kulupler = {};
-  for (const id of rakipler.slice(0, 4)) v.kulupler[id] = kb(ben, `public.kb_kulup(${id})`);
+  for (const id of rakipler) v.kulupler[id] = kb(ben, `public.kb_kulup(${id})`);
   // maçlar: benim son biten lig maçım, son Meydan maçım
   const sonLig = q(`select id from kulube.mac where tur = 'lig' and durum = 'bitti' and ${kim} in (ev, dep) order by zaman desc limit 1`);
   const sonMey = q(`select id from kulube.mac where tur = 'meydan' and durum = 'bitti' and ${kim} in (ev, dep) order by id desc limit 1`);

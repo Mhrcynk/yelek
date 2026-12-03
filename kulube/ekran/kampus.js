@@ -42,10 +42,12 @@ KB.isler = function () {
   const is = [];
   const p = D.pazar || {}, b = D.ben || {}, k = b.kulup || {};
   const hz = KB.hazirlik();
-  (b.gelen && b.gelen.kayitlar || []).filter(x => x.tur === "is" && !x.yapildi).forEach(x =>
-    is.push({ kod: "gelen", ad: x.kisa || "İş", git: x.git || "gelen", bina: x.bina || null, metin: x.metin }));
-  if (p.saha_bekliyor || (KB.durum.saha && KB.durum.saha.secimler && KB.durum.saha.secimler.some(s => !s.secilen)))
-    is.push({ kod: "saha", ad: "Kart seç", git: "sahadan", bina: "transfer", balon: "Seç", renk: "sari" });
+  // açık İşler (kb_ben.isler; gelen kutusunun İş panosuyla aynı kayıtlar)
+  for (const x of b.isler || []) {
+    const t = (x.veri && x.veri.tur) || x.kod || "";
+    if (/saha/.test(t) || /Sahadan/i.test(x.metin || "")) is.push({ kod: "saha", ad: "Kart seç", git: "sahadan", bina: "transfer", balon: "Seç", renk: "sari", id: x.id });
+    else is.push({ kod: "gelen", ad: x.kisa || "İş", git: "gelen", bina: null, metin: x.metin, id: x.id });
+  }
   if (!hz && D.sezon && D.sezon.sezon && D.sezon.sezon.durum === "suruyor" && k.antrenman_gun !== Z.tr(Z.simdi()).y + "-" + String(Z.tr(Z.simdi()).ay).padStart(2, "0") + "-" + String(Z.tr(Z.simdi()).g).padStart(2, "0"))
     is.push({ kod: "antrenman", ad: "Çalışma seç", git: "antrenman", bina: "antrenman", balon: "Çalışma seç!", renk: "sari" });
   if (!hz && p.artirma && p.artirma.durum !== "kapandi" && p.artirma.bitis && Date.parse(p.artirma.bitis) > Z.simdi())
@@ -85,10 +87,13 @@ KB.ekran("kampus", {
     // durum satırı (sezon bekliyor / hazırlık)
     let durum = "";
     const sz = D.sezon && D.sezon.sezon;
-    if (sz && sz.durum !== "suruyor" && sz.durum !== "bitti") {
-      const gerek = 13, n = D.sezon.menajer || 0;
-      if (n < gerek && sz.baslangic && Date.parse(sz.baslangic + "T00:00:00+03:00") <= Z.simdi())
-        durum = `Sezon ${gerek}. menajeri bekliyor (${n}/${gerek})`;
+    const EN_AZ = 13, EN_COK = 24, n = (D.sezon && D.sezon.menajer) || 0;
+    if (sz && (D.sezon.dolu || D.sezon.ben_dahil === false) && n >= EN_COK && sz.durum !== "bitti") {
+      durum = `Sezon dolu (${n}/${EN_COK})`;
+    } else if (sz && sz.durum !== "suruyor" && sz.durum !== "bitti") {
+      // bekliyor: başlangıç günü geldi, sayı eksik. Sayı tamamlanınca sunucu başlangıcı ileri alır ("Sezon 18 Ocak'ta başlıyor").
+      if (n < EN_AZ && sz.baslangic && Date.parse(sz.baslangic + "T00:00:00+03:00") <= Z.simdi())
+        durum = `Sezon ${EN_AZ}. menajeri bekliyor (${n}/${EN_AZ})`;
       else if (sz.baslangic) durum = `Sezon ${Z.ayGunDa(sz.baslangic + "T12:00:00+03:00")} başlıyor`;
     }
 

@@ -56,10 +56,17 @@ async function ac() {
   let oturum = null;
   try { oturum = (await sb.auth.getSession()).data.session; } catch (_) {}
   if (!oturum) return geri();
+  // 1) kb_kapi: test bayrağı açıkken izin listesini denetler (Yapım, kulube-test-hazirlik-plan.md §2).
+  //    İşlev henüz yoksa (404) bu adım atlanır. 2) kb_ben: üyelik ve kulüp.
   let r;
+  try { r = await sb.rpc("kb_kapi"); } catch (_) { return baglantiYok(ac); }
+  if (r.error) {
+    if (!r.status || r.status >= 500) return baglantiYok(ac);
+    if (r.status !== 404) return geri();
+  } else if (!r.data || r.data.ok !== true) return geri();
   try { r = await sb.rpc("kb_ben"); } catch (_) { return baglantiYok(ac); }
   if (r.error) {
-    // ağ hatası yeniden denenir; sunucunun reddi (işlev yok, izin listesinde yok) "Sayfa bulunamadı"
+    // ağ hatası yeniden denenir; sunucunun reddi (işlev yok, izin yok) "Sayfa bulunamadı"
     if (!r.status || r.status >= 500) return baglantiYok(ac);
     return geri();
   }
