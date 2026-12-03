@@ -12,4 +12,6 @@ Lig haftası (`private.ult_wk`) bilinçli olarak UTC'de bırakıldı. Fikstür b
 
 ## Kulübe
 
-`*_kulube_*.sql` dosyaları Kulübe'nin tablolarını `kulube` şemasına kurar; telefon yalnız `public.kb_*` işlevlerini çağırabilir. Canlıya uygulanmadı. Uygulamadan önce yerel Postgres'te sına: `PGHOST=… PGPORT=… PGUSER=… sh tools/kulube-sunucu-test.sh` (Supabase taklidi + göç + `tests/kulube-sunucu.sql`, hepsi geri alınır).
+`*_kulube_*.sql` dosyaları Kulübe'nin tablolarını `kulube` şemasına kurar; telefon yalnız `public.kb_*` işlevlerini çağırabilir. Canlıya uygulanmadı. Uygulamadan önce yerel Postgres'te sına: `PGHOST=… PGPORT=… PGUSER=… sh tools/kulube-sunucu-test.sh` (Supabase taklidi + göçler + `tests/kulube-sunucu.sql`, `tests/kulube-ekonomi.sql`, `tests/kulube-sezon.sql`; hepsi geri alınır).
+
+`20261206_kulube_sezon.sql` canlıya uygulanınca dakikada bir çalışan `kulube-tik` işini kurar (pg_cron). Sezon yönetici `kb_sezon_ac` çağırmadan başlamaz; o zamana kadar iş yalnız Meydan puanını Pazartesi yarıya indirir.

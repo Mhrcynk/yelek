@@ -38,4 +38,17 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 ## Ekonomi (3. adım)
 - Sayılar tek yerde: `kulube/ayar.json`. Değişince `node tools/kulube-ayar.js` sunucu göçüne işler; `tests/kulube-ayar.js` ikisinin aynı olduğunu denetler.
 - Göç: `migrations/20261205_kulube_ekonomi.sql` (canlıya uygulanmadı). Telefonun çağırdıkları: `kb_paket_ac`, `kb_sat`, `kb_vitrin_al`, `kb_tesis`, `kb_teklif`, `kb_kadro`, `kb_antrenman`, `kb_meydan_oku`, `kb_pazar`. Ter değiştirenler bir istek numarası (`p_istek`, uuid) alır; aynı numara ikinci kez gelirse ilk sonuç döner.
-- Saate bağlanacak işlevler (4. adım): `kulube.vitrin_kur`, `kulube.artirma_ac`, `kulube.artirma_kapat`, `kulube.hafta_karti_sure`, `kulube.meydan_kademe_ode`, `kulube.meydan_yariya`, `kulube.sponsor_kur`. Meydan maçının sonucu: `kulube.meydan_sonuc` (5. adımda maç bitince).
+- Saate bağlı işlevler 4. adımda `kulube.tik()`'e bağlandı. Meydan maçının sonucu: `kulube.meydan_sonuc` (5. adımda maç bitince).
+- Meydan maçı kondisyon harcamaz (`MEYDAN_KOND: 0`, `ayar.json` → `kondisyon.meydan_yuzde`; kullanıcı kararı, 3 Aralık).
+
+## Sezon ve takvim (4. adım)
+- Göç: `migrations/20261206_kulube_sezon.sql` (canlıya uygulanmadı).
+- Sezonu yönetici açar: `kb_sezon_ac(başlangıç Pazartesisi)`, başlamadan `kb_sezon_iptal()`. Herkes okur: `kb_sezon()`. Yeni sezon kendiliğinden açılmaz.
+- Saat: tek zamanlanmış iş dakikada bir `kulube.tik()` (pg_cron, `kulube-tik`). Her iş dönem anahtarıyla bir kez çalışır (`kulube.is_kaydi`); kaçan iş ilk fırsatta yapılır; bir takımın hatası `kulube.is_hata`'ya yazılır, diğerleri sürer.
+  - Başlangıç Pazartesisi 00.00: lig (`lig_kur`), kupa grupları (`kupa_kur`), başlangıç paketi, sistem takımı (`sistem_ayarla`), maç kayıtları.
+  - Her Pazartesi 00.00: Meydan puanı yarıya, sponsor hedefleri, sezon haftası. Salı 12.00: vitrin, sistem takımının gücü, Haftanın oyuncusu belliyse açık artırma (Çarşamba 21.00'de kapanır). Pazar 21.00: Meydan kademe ödülü ve haftalık özet (gelen kutusu).
+  - Her dakika: süresi dolan açık artırma ve Haftanın oyuncusu kartı, kupa ilerlemesi (gruplar bitince ağaç, sonra turlar, final ve 3.'lük ödülü), Yelek'te biten gerçek maçlar (`saha_tara`).
+  - 8. haftadan sonraki Pazartesi 00.00: sezon sonu (`sezon_bitir`): lig ödülü, müze, karma sıfırlama.
+- Gerçek maç (`saha_tara`): Yelek'te biten iç maçın maç notları yazılınca bir kez işlenir. Her menajere aynı 3 aday (maç notu en yüksek 3; eşitlikte gol + asist, Maçın Adamı, reyting); seçim `kb_saha` / `kb_saha_sec`, kart Bronz, elde varsa değerin yarısı Ter. Seçmeyene bir sonraki gerçek maçta adayların birincisi verilir. Birinci aday Haftanın oyuncusu: Salı 12.00'de (veri sonra gelirse o an) açık artırma, Çarşamba 21.00'de biter.
+- Kart değeri çarpanının sınırları `carpan_uygula`'da (haftada ±%10, toplam %70 – %130); performanstan değişimi hesaplayan kural henüz yok.
+- Testler: `tests/kulube-sezon.sql` (13'ten 20'ye her menajer sayısıyla hızlandırılmış saatte tam sezon).

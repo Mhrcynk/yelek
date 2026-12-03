@@ -43,7 +43,7 @@ const S={
   POZ_BOLUM:{dusuk:460,normal:540,yuksek:620},     // yüzde bir pozisyon
   KOND_DUSUS:{dusuk:160,normal:220,yuksek:300},    // bölüm başına
   KOND_TARZ:{baski:115,pas:100,kontra:90},          // yüzde
-  MEYDAN_KOND:50,
+  MEYDAN_KOND:0,                                    // Meydan maçı kondisyon harcamaz (kullanıcı kararı, 3 Aralık); yüzde
   EV_AVANTAJ:{1:0,2:50,3:100,4:150,5:200},
   HAK:3, GECIS_CEZA:1100, GECIS_BOLUM:2,
   PUAN:{gol:100,asist:60,top_kazanma:12,kesilen_atak:20,firsat_kesildi:25,kurtaris:35,isabetsiz:-10,

@@ -42,3 +42,9 @@ create table if not exists public.players (
   epos text, alt_pos text, yedek boolean, birth_year integer, team_id integer default 1);
 alter table public.players enable row level security;
 grant usage on schema public to anon, authenticated;
+
+-- Yelek'in gerçek maç tablosu (Kulübe yalnız okur; 4. adımın kullandığı sütunlar)
+create table if not exists public.matches (
+  id uuid primary key default gen_random_uuid(), date date, state text, kind text, stats jsonb, notes jsonb, motm uuid, finished_at timestamptz,
+  created_at timestamptz default now(), team_id integer default 1);
+alter table public.matches enable row level security;

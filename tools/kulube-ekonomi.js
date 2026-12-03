@@ -1,6 +1,6 @@
 // Kulübe sayılar denemesi, JS maç motoruyla (Python ekonomi.py karşılığı; Motor sohbeti, kulube-motor-kod-2.md).
 // Kullanım: node tools/kulube-ekonomi.js [tekrar=24] [sezon=10]
-// Ortam: MOTOR='{...}' motor ayarı, ESIK='{...}' sponsor eşikleri, MEYDAN=180,260 (Altın/Elmas eşiği; varsayılan onaylı 180 / 260), CIFT_SINIR=3, VITRIN=yok, IS=2 (işçi sayısı)
+// Ortam: SAHA=yok (sahadan kart kapalı), MOTOR='{...}' motor ayarı, ESIK='{...}' sponsor eşikleri, MEYDAN=180,260 (Altın/Elmas eşiği; varsayılan onaylı 180 / 260), CIFT_SINIR=3, VITRIN=yok, IS=2 (işçi sayısı)
 // 16 menajer: 5 çok, 6 orta, 5 az oynayan. Sayılar kulube-sayilar-taslak.md'den.
 const { Worker, isMainThread, parentPort, workerData } = require("worker_threads");
 const O = require("./kulube-olcum-lib.js"), K = O.K, MS = O.S;
@@ -19,6 +19,7 @@ const C = {
   vitrin: process.env.VITRIN === "yok" ? null : { kartlar: [1, 1, 2], carpan: 1.25, haftalik_sinir: 1 },
 };
 const CIFT_SINIR = +(process.env.CIFT_SINIR || 3);
+const SAHA = process.env.SAHA !== "yok";   // sahadan kart (haftada 1 Bronz, 3 adaydan) ve maç notuna göre Haftanın oyuncusu
 const AYAR = require("../kulube/ayar.json");
 const ESIK = Object.fromEntries(AYAR.sponsor.hedefler.map(h => [h.kod, h.esik]));
 if (process.env.ESIK) Object.assign(ESIK, JSON.parse(process.env.ESIK));   // ör. ESIK='{"gol3":2}'
@@ -107,7 +108,7 @@ function vitrinHafta(ms, R) {
 }
 
 const push = (o, k, v) => (o[k] = o[k] || []).push(v);
-function bos() { return { sponsor: {}, kond: {}, kceza: {}, kademe: { aktif: [0, 0, 0, 0, 0], orta: [0, 0, 0, 0, 0], az: [0, 0, 0, 0, 0] }, artirma: [], mey_mac: 0, cift_dolu: 0, hafta_gelir: {}, guc: {}, altin: {}, gumus: {}, sira: {}, paket: {}, tes: {}, enyuk: [], endus: [], samp_max: [], vit: {}, vitter: {} }; }
+function bos() { return { sponsor: {}, kond: {}, kceza: {}, kademe: { aktif: [0, 0, 0, 0, 0], orta: [0, 0, 0, 0, 0], az: [0, 0, 0, 0, 0] }, artirma: [], mey_mac: 0, cift_dolu: 0, hafta_gelir: {}, guc: {}, altin: {}, gumus: {}, sira: {}, paket: {}, tes: {}, enyuk: [], endus: [], samp_max: [], vit: {}, vitter: {}, saha: 0 }; }
 
 function sezon(ms, kay, R) {
   for (const m of ms) m.yeni();
@@ -121,6 +122,22 @@ function sezon(ms, kay, R) {
       m.ant = Math.min(C.ant_tavan, m.ant + C.ant_gun * PROF[m.prof].ant * (1 + 0.1 * (m.tes.ant - 1)));
       if (Math.trunc(m.ant * 2) !== Math.trunc(a0 * 2)) m._takim = null;
       m.kazan(C.sponsor * PROF[m.prof].spo);
+    }
+    // sahadan kart: gerçek maçın maç notu en yüksek 3 oyuncusu (denemede rastgele 3), herkese aynı; menajer birini seçer, Bronz gelir.
+    // Elde varsa değerin yarısı Ter'e döner. Seçmeyene (az oynayan daha sık) adayların birincisi verilir. Birinci aday Haftanın oyuncusu.
+    let aday = null;
+    if (SAHA) {
+      aday = O.sample(R, Pp.map(o => o.id), 3);
+      for (const m of ms) {
+        let p = aday[0];
+        if (R() < { aktif: 0.95, orta: 0.75, az: 0.45 }[m.prof]) {
+          const g0 = m.gucOwn(m.own); let en = null;
+          for (const q of aday) { const o = new Map(m.own); if (!o.has(q)) o.set(q, 0); const k = [m.gucOwn(o) - g0, m.own.has(q) ? deger(q, 0) * C.satis : 0]; if (!en || k[0] > en[0] + 1e-9 || (Math.abs(k[0] - en[0]) < 1e-9 && k[1] > en[1])) en = [k[0], k[1], q]; }
+          p = en[2];
+        }
+        if (m.own.has(p)) m.ter += deger(p, 0) * C.satis; else { m.own.set(p, 0); m._takim = null; }
+        kay.saha = (kay.saha || 0) + 1;
+      }
     }
     for (let l = 0; l < 2; l++) {
       for (const m of ms) m.toparla(2);
@@ -157,7 +174,7 @@ function sezon(ms, kay, R) {
     for (const m of ms) { let kd = 0, od = 0; C.mey_kademe.forEach(([es, o], i) => { if (m.mp >= es) { kd = i + 1; od = o; } }); if (kd) m.kazan(od); kay.kademe[m.prof][kd]++; }
     for (const m of ms) if (m.hk && m.hk[1] < h) { m.hk = null; m._takim = null; }
     const t = ms.slice().sort((x, y) => y.ter - x.ter);
-    if (t[1].ter >= C.hafta_oyuncu_bas) { const f = Math.max(C.hafta_oyuncu_bas, Math.min(t[0].ter, t[1].ter * (0.6 + 0.4 * R()))); t[0].ter -= f; t[0].hk = [R.int(NP), h + 2]; t[0]._takim = null; kay.artirma.push(f); }
+    if (t[1].ter >= C.hafta_oyuncu_bas) { const f = Math.max(C.hafta_oyuncu_bas, Math.min(t[0].ter, t[1].ter * (0.6 + 0.4 * R()))); t[0].ter -= f; t[0].hk = [aday ? aday[0] : R.int(NP), h + 2]; t[0]._takim = null; kay.artirma.push(f); }
     vitrinHafta(ms, R);
     for (const m of ms) {
       const f = Object.keys(m.tes).reduce((a, b) => m.tes[b] < m.tes[a] ? b : a);
@@ -220,7 +237,7 @@ else {
   Promise.all(gruplar.map(reps => new Promise((ok, no) => { const w = new Worker(__filename, { workerData: { reps, S } }); w.on("message", ok); w.on("error", no); }))).then(sonuc => {
     const K_ = birlestir(sonuc.flat(), S);
     const mu = x => x && x.length ? Math.round(10 * x.reduce((a, b) => a + b, 0) / x.length) / 10 : null;
-    console.log(`${N} tekrar × ${S} sezon, 16 menajer (5 çok, 6 orta, 5 az oynayan); Meydan ${mA}/${mE}, aynı çift günde en çok ${CIFT_SINIR}, vitrin ${C.vitrin ? "açık" : "yok"} · ${Math.round((Date.now() - t0) / 1000)} sn`);
+    console.log(`${N} tekrar × ${S} sezon, 16 menajer (5 çok, 6 orta, 5 az oynayan); Meydan ${mA}/${mE}, aynı çift günde en çok ${CIFT_SINIR}, vitrin ${C.vitrin ? "açık" : "yok"}, sahadan kart ${SAHA ? "açık" : "yok"} · ${Math.round((Date.now() - t0) / 1000)} sn`);
     for (const s of [...new Set([0, Math.min(5, S - 1), S - 1])]) {
       const k = K_[s]; console.log(`== SEZON ${s + 1}`);
       for (const p of ["aktif", "orta", "az"]) {

@@ -89,7 +89,7 @@ test("aynı tohum aynı maç", () => assert.deepStrictEqual(K.mac(takim(), takim
 test("kupada her zaman galip var", () => { for (let i = 0; i < 500; i++) { const s = K.mac(takim(), takim(), "kupa", i); if (s.skor[0] === s.skor[1]) { assert(s.penalti && s.penalti[0] !== s.penalti[1]); } assert([0, 1].includes(s.galip)); } });
 test("ligde beraberlik olabilir", () => { let v = false; for (let i = 0; i < 500 && !v; i++) v = K.mac(takim(), takim(), "lig", i).galip === -1; assert(v); });
 test("kondisyon sıfırın altına inmez", () => { const s = K.mac(takim({ tempo: "yuksek", tarz: "baski", kond: 500 }), takim(), "lig", 2); for (const v of Object.values(s.kalanKondisyon[0])) assert(v >= 0); });
-test("Meydan maçı yarı kondisyon harcar", () => { const l = K.mac(takim(), takim(), "lig", 4).kalanKondisyon[0], m = K.mac(takim(), takim(), "meydan", 4).kalanKondisyon[0]; for (const id in l) assert(Math.abs((10000 - m[id]) - (10000 - l[id]) / 2) <= 0.05 * (10000 - l[id])); });
+test("Meydan maçı kondisyon harcamaz, lig maçı harcar", () => { const l = K.mac(takim(), takim(), "lig", 4).kalanKondisyon[0], m = K.mac(takim(), takim(), "meydan", 4).kalanKondisyon[0]; for (const id in m) assert.strictEqual(m[id], 10000); assert(Object.values(l).some(v => v < 10000)); });
 test("ev avantajı yalnız ligde", () => {
   assert.deepStrictEqual(K.mac(takim({ stadyum: 5 }), takim(), "kupa", 7).olaylar, K.mac(takim(), takim(), "kupa", 7).olaylar);
   let fark = 0; for (let i = 0; i < 20; i++) fark += K.mac(takim({ stadyum: 5 }), takim(), "lig", i).hash !== K.mac(takim(), takim(), "lig", i).hash;
