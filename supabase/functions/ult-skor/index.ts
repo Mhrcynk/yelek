@@ -6,7 +6,7 @@
 // Motor değişince: sh tools/skor-surum.sh, depoya gönder, sonra bu fonksiyonu yeniden yükle.
 import M from "https://cdn.jsdelivr.net/gh/Mhrcynk/yelek@9c19a7d4679748966fc9f5ceeca34b42b876bd83/motor20.mjs";
 // Meydan Kralı hesabı: uygulamadaki meydan.js ile aynı dosya (meydan.mjs kopyası), aynı commit
-import MY from "https://cdn.jsdelivr.net/gh/Mhrcynk/yelek@9c19a7d4679748966fc9f5ceeca34b42b876bd83/meydan.mjs";
+import MY from "https://cdn.jsdelivr.net/gh/Mhrcynk/yelek@df1b3f9406bfe0b9f32b48be0a26a8ad3388827d/meydan.mjs";
 const motor = () => M;
 
 const SB = Deno.env.get("SUPABASE_URL")!;
