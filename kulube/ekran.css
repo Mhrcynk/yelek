@@ -151,3 +151,85 @@ button:disabled{cursor:default}
 .kb-talimat{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:var(--kutu);border:0;border-radius:12px;padding:4px 12px;color:#fff;font-size:14px;font-weight:500;line-height:1.25;text-align:left}
 .kb-talimat .nokta{flex:none;width:8px;height:8px;border-radius:50%}
 .kb-talimat .ok{color:var(--sari);font-weight:600}
+
+/* canlı maç */
+.kb-tabela{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#06142B;border:3px solid var(--sari);border-radius:16px;padding:8px 16px;text-align:center;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.35);z-index:2}
+.kb-tabela-skor{font-weight:700;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.kb-tabela-alt{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sari);margin-top:3px;font-variant-numeric:tabular-nums}
+.kb-canli-nokta{width:8px;height:8px;border-radius:50%;background:var(--kirmizi);animation:blink 1s ease-in-out infinite}
+.kb-gol{position:absolute;left:50%;top:176px;transform:translateX(-50%);background:var(--sari);color:var(--sari-y);border-radius:20px;padding:10px 22px;text-align:center;white-space:nowrap;box-shadow:0 6px 0 var(--sari-g);z-index:2;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
+.kb-gol .b{font-weight:700;font-size:32px;line-height:1}.kb-gol .a{font-weight:600;font-size:14px}
+.kb-gol.rakip{background:#FF8A6B;color:#3B0E04;box-shadow:0 6px 0 #B5321B}
+.kb-sayac-buyuk{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:3;text-align:center;background:#06142B;border:3px solid var(--sari);border-radius:22px;padding:10px 26px 12px}
+.kb-sayac-buyuk .n{display:block;font-weight:700;font-size:56px;line-height:1;color:var(--sari);font-variant-numeric:tabular-nums}
+.kb-sayac-buyuk .e{display:block;font-weight:600;font-size:14px}
+.kb-mac-panel{overflow:hidden}
+.kb-serit{display:flex;gap:5px}
+.kb-serit .b{flex:1;text-align:center}
+.kb-serit .cubuk{position:relative;display:block;height:12px;border-radius:999px;background:var(--kutu);transition:background .3s}
+.kb-serit .cubuk.aktif{background:#3DA5FF}
+.kb-serit .top{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid var(--lac);animation:bob 1.2s ease-in-out infinite}
+.kb-serit .ad{display:block;margin-top:4px;font-size:12px;font-weight:500;color:var(--acik)}
+.kb-serit .ad.aktif{color:#fff;font-weight:600}
+.kb-ipucu{display:flex;align-items:center;gap:8px;border-radius:12px;padding:7px 12px;font-size:14px;font-weight:600}
+.kb-ipucu .e{font-size:12px;font-weight:700;letter-spacing:.5px}
+.kb-ipucu.iyi{background:rgba(35,193,107,.16);border:2px solid var(--yesil)}.kb-ipucu.iyi .e{color:#6FE3A4}
+.kb-ipucu.kotu{background:rgba(255,90,60,.14);border:2px solid var(--kirmizi)}.kb-ipucu.kotu .e{color:var(--kirmizi-a)}
+.kb-istat{display:flex;gap:12px}
+.kb-istat:empty{display:none}
+.kb-istat-k{flex:1;min-width:0}
+.kb-istat-k .u{display:flex;justify-content:space-between;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.kb-istat-k .e{color:var(--acik);font-weight:500}
+.kb-istat-k .cubuk{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--kirmizi);margin-top:3px}
+.kb-istat-k .cubuk span{background:#3DA5FF}
+.kb-akis{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}
+.kb-satir-a{display:flex;gap:10px;align-items:center;min-height:36px;padding:3px 12px 3px 8px;border-radius:12px;border-left:4px solid #3DA5FF;background:var(--kutu);animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both;flex:none}
+.kb-satir-a .dk{width:30px;font-weight:700;font-size:13px;color:var(--acik);flex:none;font-variant-numeric:tabular-nums}
+.kb-satir-a .m{flex:1;min-width:0}
+.kb-satir-a .t{display:block;font-weight:600;font-size:14px;line-height:1.2}
+.kb-satir-a .alt{display:block;font-size:12px;font-weight:500;color:var(--sari)}
+.kb-satir-a.o{flex-direction:row-reverse;text-align:right;border-left:0;border-right:4px solid var(--kirmizi);background:rgba(255,90,60,.14);padding:3px 8px 3px 12px;opacity:.92}
+.kb-satir-a.o .dk{text-align:right}
+.kb-satir-a.plan{border-left-color:var(--sari)}
+.kb-satir-a.rakip-plan{background:rgba(255,90,60,.22);opacity:1}
+.kb-satir-a.gol{background:var(--sari);color:var(--sari-y);border:0;min-height:48px;padding:3px 12px}
+.kb-satir-a.gol .t{font-weight:700;font-size:16px}.kb-satir-a.gol .dk{color:var(--sari-y)}.kb-satir-a.gol .alt{color:#6B4A00}
+.kb-satir-a.gol.o{background:#FF8A6B;color:#3B0E04}
+.kb-satir-a.ara{background:transparent;border:0;justify-content:center;color:var(--acik);min-height:28px}
+.kb-satir-a.ara .t{font-size:13px;font-weight:600;text-align:center}.kb-satir-a.ara .dk{display:none}
+.kb-hak{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--sari)}
+.kb-hak .nokta{width:12px;height:12px;border-radius:50%;border:2px solid #5A77A8}
+.kb-hak .nokta.dolu{background:var(--sari);border-color:var(--sari)}
+.kb-mud{flex:1;min-width:0;background:var(--kutu);color:#fff;border:3px solid var(--kutu);border-radius:14px;padding:7px 9px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3);min-height:52px}
+.kb-mud .b{display:block;font-size:15px;font-weight:700}
+.kb-mud .a{display:block;font-size:12px;color:var(--acik);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-mud .a.sari{color:var(--sari)}
+.kb-mud.parla{border-color:var(--sari);--g:rgba(255,194,26,.45);animation:glow 1.6s ease-in-out infinite}
+.kb-secenek.kb-mini{flex:1;justify-content:center;flex-direction:column;gap:0;font-weight:600;font-size:14px;min-height:44px;padding:4px 2px;text-align:center}
+.kb-secenek .simdi{display:block;font-size:11px;font-weight:500;color:var(--acik)}
+.kb-istat-k .cubuk.ters{background:#3DA5FF}.kb-istat-k .cubuk.ters span{background:var(--kirmizi)}
+
+/* maç sonu */
+.kb-rise{animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+.kb-ms-rozet{position:absolute;left:50%;transform:translateX(-50%);border-radius:999px;padding:8px 24px;font-weight:700;font-size:22px;letter-spacing:1px;box-shadow:0 5px 0 rgba(0,0,0,.3);z-index:2;white-space:nowrap}
+.kb-ms-rozet.sari{background:var(--sari);color:var(--sari-y);box-shadow:0 5px 0 var(--sari-g)}
+.kb-ms-rozet.koyu{background:var(--lac);color:#fff;border:3px solid var(--cizgi)}
+.kb-ms-rozet.beyaz{background:#fff;color:var(--lac2)}
+.kb-ms-rozet.buyuk{font-size:30px;padding:10px 28px}
+.kb-ms-skor{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}
+.kb-ms-skor .ad{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.kb-ms-skor .sk{font-weight:700;font-size:52px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kb-ms-skor .sk.buyuk{font-size:56px}
+.kb-ms-yuz{width:44px;height:44px;flex:none;border-radius:50%;color:var(--lac2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.kb-ms-yuz.buyuk{width:52px;height:52px;font-size:19px}
+.kb-fisek{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:repeating-conic-gradient(var(--sari) 0 10deg,transparent 10deg 30deg);mask:radial-gradient(circle,transparent 30%,#000 32%,#000 60%,transparent 62%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 32%,#000 60%,transparent 62%);animation:twinkle 2.2s ease-in-out infinite;z-index:1}
+.kb-an{display:flex;align-items:center;gap:12px;min-height:52px}
+.kb-an .dk{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.kb-an .dk.iyi{background:#1E6B4A}.kb-an .dk.kotu{background:#7A2A22}
+.kb-an .m{flex:1;font-weight:500;font-size:14px;line-height:1.25}
+.kb-oy-satir{display:flex;align-items:center;gap:10px;min-height:32px;font-weight:600;font-size:14px}
+.kb-oy-satir .mv{width:64px;color:var(--acik);font-size:12px;font-weight:500}
+.kb-oy-satir .ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-oy-satir .kd{width:70px;height:6px;border-radius:999px;background:var(--kutu);overflow:hidden}
+.kb-oy-satir .kd span{display:block;height:6px;border-radius:999px}
+.kb-oy-satir .p{width:30px;text-align:right}

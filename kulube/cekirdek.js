@@ -104,6 +104,14 @@ KB.cagir = async function (fn, args) {
     return { ok: false, error: "ag" };
   }
 };
+// maçı ilerleten sunucu işlevini dürt (kulube-mac; mac-izle.js kuralıyla). Hata sessizce geçer: asıl ilerletici zamanlanmış iştir.
+KB.durt = async function () {
+  try {
+    if (window.KB_DENEME) return await window.KB_DENEME.cagir("durt", {});
+    const r = await BAG.sb.functions.invoke("kulube-mac", { body: {} });
+    return r.data;
+  } catch (_) { return null; }
+};
 // sık okunanlar: kb_ben, kb_pazar, kb_sezon
 KB.yenile = async function (...adlar) {
   const is = adlar.length ? adlar : ["ben", "pazar", "sezon"];
@@ -149,6 +157,8 @@ KB.hazirlik = () => {
   const s = D.sezon && D.sezon.sezon;
   return !!(s && (s.hazirlik === true || s.durum === "hazirlik" || s.durum === "acik" || s.durum === "bekliyor"));
 };
+// "sezon dolu": kulübü var ama 24 dolduğu için bu sezona giremedi (alan adı Yapım'dan gelince burada bağlanır)
+KB.sezonDolu = () => !!(D.sezon && (D.sezon.dolu === true || D.sezon.ben_dahil === false || (D.sezon.sezon && D.sezon.sezon.dolu === true)));
 KB.sezonBaslangic = () => { const s = D.sezon && D.sezon.sezon; return s && s.baslangic ? s.baslangic + "T00:00:00+03:00" : null; };
 KB.test = () => !!(D.sezon && (D.sezon.test || (D.sezon.sezon && D.sezon.sezon.test)));
 

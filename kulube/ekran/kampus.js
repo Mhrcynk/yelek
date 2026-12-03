@@ -88,8 +88,10 @@ KB.ekran("kampus", {
     let durum = "";
     const sz = D.sezon && D.sezon.sezon;
     const EN_AZ = 13, EN_COK = 24, n = (D.sezon && D.sezon.menajer) || 0;
-    if (sz && (D.sezon.dolu || D.sezon.ben_dahil === false) && n >= EN_COK && sz.durum !== "bitti") {
-      durum = `Sezon dolu (${n}/${EN_COK})`;
+    const dolu = KB.sezonDolu();
+    if (dolu) {
+      // bu kulüp sezona giremedi (24 dolu): yalnız hazırlık maçı (Meydan, ödülsüz); sayılar kayıttan
+      durum = `Sezon dolu (${Math.min(n, EN_COK)}/${EN_COK}) · Sonraki sezonda yerin hazır`;
     } else if (sz && sz.durum !== "suruyor" && sz.durum !== "bitti") {
       // bekliyor: başlangıç günü geldi, sayı eksik. Sayı tamamlanınca sunucu başlangıcı ileri alır ("Sezon 18 Ocak'ta başlıyor").
       if (n < EN_AZ && sz.baslangic && Date.parse(sz.baslangic + "T00:00:00+03:00") <= Z.simdi())
@@ -99,7 +101,8 @@ KB.ekran("kampus", {
 
     // köşe düğmeleri
     let maqUst, macAlt = "Maç", macGit = "kadro", macCanli = false;
-    if (canli) {
+    if (dolu) { maqUst = "Ödülsüz"; macAlt = "Hazırlık maçı"; macGit = "meydan"; }
+    else if (canli) {
       const s = canli.ozet && canli.ozet.skor || [0, 0];
       const [bz, rk] = mac.ev === k.id ? [s[0], s[1]] : [s[1], s[0]];
       const dk = Math.min(60, Math.max(0, Math.floor((Z.simdi() - Date.parse(canli.t0)) / ((canli.bolum_sn || 25) * 12 * 1000) * 60)));

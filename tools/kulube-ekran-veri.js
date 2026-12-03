@@ -111,6 +111,16 @@ try {
   const sonMey = q(`select id from kulube.mac where tur = 'meydan' and durum = 'bitti' and ${kim} in (ev, dep) order by id desc limit 1`);
   v.maclar = {};
   for (const id of [sonLig, sonMey].filter(Boolean)) v.maclar[id] = kb(ben, `public.kb_mac(${id})`);
+  // canlı maç için: sıradaki maçımı 21.30.01'de gerçek sunucu kuralıyla başlat (0. bölümde takımlar kilitlenir),
+  // kilitli kaydı al. Deneme sayfası maçı aynı tohum ve takımlarla tarayıcıda bölüm bölüm sürdürür.
+  const L = q(`select id from kulube.mac where durum = 'bekliyor' and ${kim} in (ev, dep) and tur in ('lig','kupa') order by zaman limit 1`);
+  if (L) {
+    const z = j(`select to_jsonb(zaman) from kulube.mac where id = ${L}`);
+    SAAT = new Date(Date.parse(z) + 1000).toISOString();
+    ilerlet();
+    v.canli = { kayit: j(`select to_jsonb(m) - 'ham' from kulube.mac m where id = ${L}`), kb_mac: kb(ben, `public.kb_mac(${L})`) };
+    SAAT = tsi(2027, 2, 16, 18, 0);
+  }
   v.oyuncular = j("select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'pos', pos)) from public.players");
   v.yonetici = { kb_sezon: kb(uye(0), "public.kb_sezon()") };
   fs.mkdirSync(path.dirname(CIKIS), { recursive: true });
