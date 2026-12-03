@@ -8047,7 +8047,9 @@ function ultHiGit(){if(!ULT.hi||Date.now()-(ULT.hiT||0)>8000)return;const el=doc
 const ULT_ON={};
 async function ultOnYukle(){if(!ULT_SRV.ok||!S.session||ULT_ON.yk)return;if(ULT_ON.at&&Date.now()-ULT_ON.at<120000)return;ULT_ON.yk=1;
   try{const r=await rpc("ult_onur",{});ULT_ON.at=Date.now();if(Array.isArray(r)){const k=r.map(x=>x.k).join();if(k!==ULT_ON.k){ULT_ON.L=r;ULT_ON.k=k;render(true)}}}catch(_){}ULT_ON.yk=0}
-function ultOnYaz(k,p,b){if(!ULT_SRV.ok||!p)return;ULT_ON.L=ULT_ON.L||[];if(ULT_ON.L.some(x=>x.k===k))return;ULT_ON.L.push({k,p,b:b||{},at:new Date().toISOString()});rpc("ult_onur_yaz",{p_k:k,p_p:p,p_bilgi:b||{}}).catch(()=>{})}
+function ultOnYaz(k,p,b){if(!ULT_SRV.ok||!p)return;ULT_ON.L=ULT_ON.L||[];if(ULT_ON.L.some(x=>x.k===k))return;const x={k,p,b:b||{},at:new Date().toISOString()};ULT_ON.L.push(x);
+  // lig ve kupa şampiyonunu sunucu belirler: sunucunun yazdığı kişi esas alınır
+  rpc("ult_onur_yaz",{p_k:k,p_p:p,p_bilgi:b||{}}).then(r=>{if(r&&r.ok&&r.p&&r.p!==x.p){x.p=r.p;render(true)}if(r&&r.dup){ULT_ON.at=0;ultOnYukle&&ultOnYukle(true)}}).catch(()=>{})}
 // bir tarihin hangi gerçek sezona düştüğü: o tarihe kadar oynanmış son maçın sezonu
 const ultSzT=d=>{const B=ultBuild();let s=B.F[0]?B.F[0].season:B.cur;for(const m of B.F)if(m.date<=d)s=m.season;return s};
 // bir oyuncunun şampiyonlukları (oyuncu sayfası için)
