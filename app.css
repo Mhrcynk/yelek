@@ -7602,3 +7602,6 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .ul20t>button:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.8)}
 .ul20i{font-size:.6875rem}
 .ulgs>button{min-height:40px}
+/* form işareti: son gerçek maçtaki reyting değişimi; mevkinin yanında, yerleşimi kaydırmaz */
+.ulc .ulc-fm{margin-left:2px;font-weight:800;font-style:normal;letter-spacing:0;white-space:nowrap}
+.ulc .ulc-fm.u{color:#3ddc84}.ulc .ulc-fm.d{color:#ff6b6b}
