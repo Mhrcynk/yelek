@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göç + tests/kulube-sunucu.sql.
+# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göçler + tests/kulube-sunucu.sql, tests/kulube-ekonomi.sql.
 # Canlı Supabase'e bağlanmaz. Bağlantı: PGHOST, PGPORT, PGUSER ortam değişkenleri (yetkili kullanıcı).
 # Örnek: PGHOST=/tmp/pg PGPORT=5433 PGUSER=postgres sh tools/kulube-sunucu-test.sh
 cd "$(dirname "$0")/.." || exit 1
@@ -9,5 +9,6 @@ $P -d postgres -c "create database $DB" >/dev/null || exit 1
 trap '$P -d postgres -c "drop database if exists $DB" >/dev/null' EXIT
 $P -d $DB -f tests/kulube-sunucu-ortam.sql >/dev/null 2>&1 || { echo "ortam kurulamadı"; exit 1; }
 for f in migrations/*kulube*.sql; do $P -d $DB -f "$f" >/dev/null || { echo "göç uygulanamadı: $f"; exit 1; }; done
-$P -d $DB -f tests/kulube-sunucu.sql > /tmp/$DB.log 2>&1; d=$?
+d=0; : > /tmp/$DB.log
+for t in tests/kulube-sunucu.sql tests/kulube-ekonomi.sql; do $P -d $DB -f $t >> /tmp/$DB.log 2>&1 || { d=1; break; }; done
 sed 's/^psql:[^ ]* NOTICE:  //' /tmp/$DB.log | grep -v '^$'; rm -f /tmp/$DB.log; exit $d

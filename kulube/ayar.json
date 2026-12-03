@@ -1,0 +1,26 @@
+{
+  "_not": "Kulübe sayıları tek yerde. Kaynak: Kulübe projesi kulube-sayilar-taslak.md (onaylı). Değişince: node tools/kulube-ayar.js (sunucu göçüne işler). Birimler: Ter tam sayı; oranlar onbinde; yüzde alanları yüzde; güç yüzde bir.",
+  "kart": {
+    "oran": [6500, 2700, 800],
+    "deger_taban": 40, "deger_ref": 60, "deger_adim": 6, "deger_en_az": 10,
+    "kademe_carpan_yuzde": [100, 250, 600],
+    "satis_yuzde": 50,
+    "deger_oynama_haftalik_yuzde": 10, "deger_oynama_toplam_yuzde": 30
+  },
+  "baslangic": { "K": 1, "D": 3, "O": 3, "F": 2 },
+  "paket": { "fiyatlar": [350, 440, 550, 685], "artis_yuzde": 125, "yuvarla": 5, "kart": 3 },
+  "vitrin": { "kademeler": [1, 1, 2], "fiyat_yuzde": 125, "haftalik": 1 },
+  "tesis": { "maliyet": [400, 800, 1400, 2200], "en_cok": 5, "etki_yuzde": 10 },
+  "artirma": { "acilis": 400, "adim": 25, "uzama_dk": 5, "kart_gun": 14 },
+  "antrenman": { "artis": 5, "tavan": 300 },
+  "kondisyon": { "gunluk": 1200 },
+  "meydan": {
+    "gunluk_hak": 3, "en_cok_hak": 5, "cift": 3,
+    "galibiyet": 20, "maglubiyet": 10, "savunan": 5, "ter": 10,
+    "k_bolen": 8, "k_en_az_yuzde": 50, "k_en_cok_yuzde": 150,
+    "kademe": [[50, 40], [120, 80], [180, 140], [260, 220]]
+  },
+  "sponsor": { "haftalik": 3, "odul": 70, "hedefler": [] },
+  "gelir": { "lig": 50, "lig_gal": 40, "lig_ber": 15, "kupa": 60, "kupa_gal": 50 },
+  "odul": { "kupa": [800, 500, 300], "kupa2": [400, 250, 150], "lig_indirim": [100, 50, 25] }
+}
