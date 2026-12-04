@@ -193,8 +193,10 @@ select pg_temp.ok((select count(distinct x.k) from kulube.fikstur f cross join l
                   and not exists (select 1 from kulube.kupa_grup g join kulube.kulup k on k.id = g.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')),
                   'bekleyen kulüpler ligde ve kupada yok; 24 takımlık lig, sistem takımı yok');
 select pg_temp.ok((select count(distinct grup) from kulube.kupa_grup) = 6, '24 menajerle 6 kupa grubu');
-select pg_temp.ok(not exists (select 1 from kulube.kart c join kulube.kulup k on k.id = c.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')),
-                  'bekleyene sezonun başlangıç paketi verilmedi');
+-- 5. gün: başlangıç paketi hazırlık haftasında verilir; sezon dolu kalan kulüp onu tutar (hazırlık maçları için), yenisi verilmez
+select pg_temp.ok((select count(*) from kulube.kart c join kulube.kulup k on k.id = c.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')) = 18
+                  and not exists (select 1 from kulube.kart c join kulube.kulup k on k.id = c.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26') and c.kaynak <> 'baslangic'),
+                  'bekleyen kulüp hazırlıkta aldığı 9 başlangıç kartını tutuyor; başka kart verilmedi');
 select pg_temp.ok((select count(*) from kulube.gelen_kayit e join kulube.kulup k on k.id = e.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')
                      and e.veri->>'tur' = 'sezon_dolu'
                      and e.metin = 'Hocam, sezon dolu (24/24); bu sezon dışarıda kaldık. Hazırlık maçlarıyla takımı hazırlarız, sonraki sezonda öncelik bizde.') = 2

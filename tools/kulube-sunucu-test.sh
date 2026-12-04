@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göçler + tests/kulube-sunucu.sql, tests/kulube-ekonomi.sql, tests/kulube-sezon.sql, tests/kulube-gercek.sql, tests/kulube-test.sql, tests/kulube-mac.js (gerçek motorla maç), tests/kulube-bot.js (botlar, ayrı veritabanında).
+# Kulübe sunucu testleri yerel bir Postgres'te: geçici veritabanı + Supabase taklidi + göçler + tests/kulube-sunucu.sql, tests/kulube-ekonomi.sql, tests/kulube-sezon.sql, tests/kulube-gercek.sql, tests/kulube-test.sql, tests/kulube-hazirlik.sql, tests/kulube-mac.js (gerçek motorla maç), tests/kulube-bot.js (botlar, ayrı veritabanında).
 # Canlı Supabase'e bağlanmaz. Bağlantı: PGHOST, PGPORT, PGUSER ortam değişkenleri (yetkili kullanıcı).
 # Örnek: PGHOST=/tmp/pg PGPORT=5433 PGUSER=postgres sh tools/kulube-sunucu-test.sh
 cd "$(dirname "$0")/.." || exit 1
@@ -13,7 +13,7 @@ for f in migrations/*kulube*.sql; do $P -d $DB -f "$f" >/dev/null || { echo "gö
 # Bayrak açıkken kapı tests/kulube-test.sql'de denenir (kendi işlemi içinde açar, sonunda geri alır).
 $P -d $DB -c "update kulube.test set acik = false" >/dev/null || exit 1
 d=0; : > /tmp/$DB.log
-for t in tests/kulube-sunucu.sql tests/kulube-ekonomi.sql tests/kulube-sezon.sql tests/kulube-gercek.sql tests/kulube-test.sql; do $P -d $DB -f $t >> /tmp/$DB.log 2>&1 || { d=1; break; }; done
+for t in tests/kulube-sunucu.sql tests/kulube-ekonomi.sql tests/kulube-sezon.sql tests/kulube-gercek.sql tests/kulube-test.sql tests/kulube-hazirlik.sql; do $P -d $DB -f $t >> /tmp/$DB.log 2>&1 || { d=1; break; }; done
 [ $d = 0 ] && { node tests/kulube-mac.js $DB >> /tmp/$DB.log 2>&1 || d=1; }
 # botlar: temiz veritabanında (bayrak açık; test kendi kurar)
 if [ $d = 0 ]; then
