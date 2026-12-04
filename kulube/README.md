@@ -93,3 +93,9 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Göç: `migrations/20261214_kulube_mac_ekran.sql`. `kb_mac` üç alan ekler: `oyuncular` (iki takımın oyuncu listesi; taraf, mevki, kademe; güç yok), `kendi_kondisyon` (maç sürerken yalnız çağıranın tarafının oyuncu kondisyonu), `meydan_ozet` (Meydan maçı bitince yalnız meydan okuyana: galip, puan değişimi, yeni puan, kademe, Ter, ödülsüz).
 - Bilinen not: maç bitince `ev_takim` / `dep_takim` tekrar için takım gücünü de taşır; ekranlar bunu göstermez.
 - Yerel prova: `node tools/kulube-prova.js <veritabanı> <veri.json> [bot] [başlangıç]`. Veri dosyası canlıdan yalnız okunarak, adsız hazırlanır ve depoya girmez.
+
+## Hazırlık haftası, test paneli, Pazar kartları (10 Aralık)
+- Göç: `migrations/20261215_kulube_hazirlik.sql`. Test: `tests/kulube-hazirlik.sql`.
+- Hazırlık haftası (sezon `kurulum`da, süren sezon yokken; `kulube.hazirlik`): başlangıç paketi kulüp kurulunca ya da sezon açılınca hemen (tetikleyiciler `kulup_hazirlik`, `sezon_hazirlik`); kadro ve plan açık (`kulube.kart_sezonu`), sezon başında kadro bozulmaz. Pazar, tesis, antrenman kapalı (hata `hazirlik`). Meydan ödülsüz; sezon dolu kulübün Meydan'ı da (`meydan_ozet.odulsuz: true`).
+- Test paneli: `kb_test_durum()` (yalnız listedeki yönetici, bayrak açıkken), `kb_test_durdur()` (süren test sezonunu ödülsüz kapatır), `kb_test_sil('Kulübe test verisini sil')` (önce `kulube_yedek_<zaman>` şemasına tam kopya, sonra Kulübe tabloları boşalır, bayrak kapanır; süren sezon varken yapılmaz). Yedek şemaları 30 gün sonra silinir (`kulube.yedek_temizle`, günlük iş).
+- Pazar: vitrin, paket ve açık artırma kartlarında motor kartı (reyting ×100, mevki, özellikler) ve `deger`; `kb_pazar.vitrin_sonraki`; `kb_saha` adaylarında `not`, `gol`, `asist`, `mac_adami` (eski maçta kaynak maçtan).
