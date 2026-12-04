@@ -25,6 +25,25 @@ $f$ select (kulube.simdi() at time zone 'Europe/Istanbul')::date $f$;
 -- takvim haftasının başı: Pazartesi 00.00 (TSİ)
 create or replace function kulube.hafta_bas() returns timestamptz language sql stable set search_path to '' as
 $f$ select (date_trunc('week', kulube.simdi() at time zone 'Europe/Istanbul')) at time zone 'Europe/Istanbul' $f$;
+-- hızlı test modu yardımcıları (kurallar 20261211_kulube_hizli.sql'de; burada önce tanımlanır ki öbür işlevler kullanabilsin).
+-- Hızlı mod yalnız test bayrağı açıkken ve hızlı işaretli bir sezon kurulum ya da sürüyorken açık; kapalıyken hepsi bugünkü değeri verir.
+create or replace function kulube.hizli() returns boolean language plpgsql stable security definer set search_path to '' as $f$
+begin
+  return coalesce((select t.acik from kulube.test t), false)
+     and exists (select 1 from kulube.sezon s where s.hizli and s.durum in ('kurulum', 'suruyor'));
+end $f$;
+-- gün sayaçlarının kaç kat hızlı aktığı: hızlı modda 7 (bir oyun günü ≈ 3 sa 25 dk), değilse 1
+create or replace function kulube.gun_kat() returns integer language plpgsql stable security definer set search_path to '' as $f$
+begin return case when kulube.hizli() then 7 else 1 end; end $f$;
+-- oyun günü: antrenman, Meydan hakkı ve birikimi, aynı çift sayacı bunu kullanır. Hızlı modda gerçek gün 7 oyun gününe bölünür.
+create or replace function kulube.oyun_gunu() returns date language plpgsql stable security definer set search_path to '' as $f$
+begin
+  if not kulube.hizli() then return kulube.bugun(); end if;
+  return date '2000-01-01' + floor(extract(epoch from (kulube.simdi() at time zone 'Europe/Istanbul') - timestamp '2000-01-01') * 7 / 86400)::int;
+end $f$;
+-- n oyun günü süren aralık (Haftanın oyuncusu kartının 14 günü: hızlı modda 2 gerçek gün)
+create or replace function kulube.oyun_sure(p_gun integer) returns interval language plpgsql stable security definer set search_path to '' as $f$
+begin return make_interval(secs => p_gun * 86400.0 / kulube.gun_kat()); end $f$;
 
 -- ---------- yeni sütunlar ve tablolar ----------
 alter table kulube.kulup
@@ -188,7 +207,7 @@ begin
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   if char_length(ad) < 2 or char_length(ad) > 24 then return kulube.hata('ad'); end if;
   if kulube.benim() is not null then return kulube.hata('var'); end if;
-  insert into kulube.kulup (team_id, user_id, ad, meydan_hak_gun, kond_zaman) values (t, auth.uid(), ad, kulube.bugun(), kulube.simdi()) returning kulup.id into yeni;
+  insert into kulube.kulup (team_id, user_id, ad, meydan_hak_gun, kond_zaman) values (t, auth.uid(), ad, kulube.oyun_gunu(), kulube.simdi()) returning kulup.id into yeni;
   insert into kulube.kadro (kulup_id) values (yeni);
   insert into kulube.gelen (kulup_id) values (yeni);
   s := kulube.aktif_sezon(t);
@@ -378,7 +397,7 @@ begin
   for a in select * from kulube.artirma where durum = 'acik' and kapanis <= kulube.simdi() for update skip locked loop
     if a.lider is not null then
       insert into kulube.kart (kulup_id, sezon_id, player_id, kademe, kaynak, alinma, bitis)
-        values (a.lider, a.sezon_id, a.player_id, 3, 'hafta', kulube.simdi(), kulube.simdi() + make_interval(days => kulube.ai('{artirma,kart_gun}')));
+        values (a.lider, a.sezon_id, a.player_id, 3, 'hafta', kulube.simdi(), kulube.simdi() + kulube.oyun_sure(kulube.ai('{artirma,kart_gun}')));
     end if;
     update kulube.artirma set durum = 'kapandi', kazanan = a.lider, fiyat = a.lider_miktar where id = a.id;
     n := n + 1;
@@ -440,12 +459,12 @@ begin
   if kulube.giris_hatasi(b.me) is not null then return kulube.giris_hatasi(b.me); end if;
   if p_ozellik not in ('sut', 'pas', 'savunma') then return kulube.hata('ozellik'); end if;
   select * into k from kulube.kulup where id = b.me;
-  if k.antrenman_gun = kulube.bugun() then return kulube.hata('bugun_yapildi'); end if;
+  if k.antrenman_gun = kulube.oyun_gunu() then return kulube.hata('bugun_yapildi'); end if;
   top := (k.antrenman->>'sut')::int + (k.antrenman->>'pas')::int + (k.antrenman->>'savunma')::int;
   art := least(kulube.ai('{antrenman,tavan}') - top,
                kulube.ai('{antrenman,artis}') * (100 + kulube.ai('{tesis,etki_yuzde}') * (k.tes_ant - 1)) / 100);
   if art <= 0 then return kulube.hata('tavan'); end if;
-  update kulube.kulup set antrenman = jsonb_set(antrenman, array[p_ozellik], to_jsonb((antrenman->>p_ozellik)::int + art)), antrenman_gun = kulube.bugun()
+  update kulube.kulup set antrenman = jsonb_set(antrenman, array[p_ozellik], to_jsonb((antrenman->>p_ozellik)::int + art)), antrenman_gun = kulube.oyun_gunu()
     where id = k.id returning * into k;
   perform kulube.sponsor_olay(k.id, '{"tur":"antrenman"}');
   return jsonb_build_object('ok', true, 'artis', art, 'antrenman', k.antrenman);
@@ -456,7 +475,7 @@ create or replace function kulube.kond_simdi(p_kulup bigint) returns jsonb langu
 declare k kulube.kulup; gun numeric; art integer; o jsonb := '{}'::jsonb; e record;
 begin
   select * into k from kulube.kulup where id = p_kulup;
-  gun := greatest(0, extract(epoch from (kulube.simdi() - coalesce(k.kond_zaman, kulube.simdi()))) / 86400.0);
+  gun := greatest(0, extract(epoch from (kulube.simdi() - coalesce(k.kond_zaman, kulube.simdi()))) * kulube.gun_kat() / 86400.0);   -- hızlı modda 7 kat
   art := floor(kulube.ai('{kondisyon,gunluk}') * (100 + kulube.ai('{tesis,etki_yuzde}') * (k.tes_sag - 1)) / 100.0 * gun);
   for e in select * from jsonb_each_text(k.kondisyon) loop o := o || jsonb_build_object(e.key, least(10000, e.value::int + art)); end loop;
   return o;
@@ -469,11 +488,11 @@ $f$;
 -- ---------- Meydan ----------
 -- günlük hak: her gün 3 eklenir, en çok 5 birikir (okunduğu anda hesaplanır)
 create or replace function kulube.meydan_hak(k kulube.kulup) returns integer language sql stable set search_path to '' as $f$
-  select case when k.meydan_hak_gun is null or k.meydan_hak_gun >= kulube.bugun() then k.meydan_hak
-    else least(kulube.ai('{meydan,en_cok_hak}'), k.meydan_hak + kulube.ai('{meydan,gunluk_hak}') * (kulube.bugun() - k.meydan_hak_gun)) end
+  select case when k.meydan_hak_gun is null or k.meydan_hak_gun >= kulube.oyun_gunu() then k.meydan_hak
+    else least(kulube.ai('{meydan,en_cok_hak}'), k.meydan_hak + kulube.ai('{meydan,gunluk_hak}') * (kulube.oyun_gunu() - k.meydan_hak_gun)) end
 $f$;
 create or replace function kulube.cift_n(p_a bigint, p_b bigint) returns integer language sql stable security definer set search_path to '' as $f$
-  select coalesce((select n from kulube.meydan_cift where gun = kulube.bugun() and a = least(p_a, p_b) and b = greatest(p_a, p_b)), 0)
+  select coalesce((select n from kulube.meydan_cift where gun = kulube.oyun_gunu() and a = least(p_a, p_b) and b = greatest(p_a, p_b)), 0)
 $f$;
 
 -- meydan okuma: hak düşer, aynı çift için günlük sayaç işler, maç kaydı açılır (maç 5. adımda oynatılır)
@@ -491,9 +510,9 @@ begin
   hak := kulube.meydan_hak(k);
   if hak <= 0 then return kulube.hata('hak'); end if;
   if kulube.cift_n(k.id, rk.id) >= kulube.ai('{meydan,cift}') then return kulube.hata('cift_sinir'); end if;
-  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.bugun(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
+  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.oyun_gunu(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
     on conflict (gun, a, b) do update set n = kulube.meydan_cift.n + 1;
-  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.bugun() where id = k.id;
+  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.oyun_gunu() where id = k.id;
   s := kulube.aktif_sezon(k.team_id);
   insert into kulube.mac (team_id, sezon_id, tur, ev, dep, zaman, tohum, mv, durum)
     values (k.team_id, s.id, 'meydan', k.id, rk.id, kulube.simdi(), md5(random()::text || clock_timestamp()::text || k.id || rk.id), 1, 'bekliyor')
@@ -654,7 +673,7 @@ begin
       'en_az', coalesce(a.lider_miktar + kulube.ai('{artirma,adim}'), a.baslangic_fiyat), 'kazanan_benim', a.kazanan = me) end,
     'meydan', jsonb_build_object('hak', kulube.meydan_hak(k), 'puan', k.meydan_puan,
       'bugun', coalesce((select jsonb_object_agg(case when c.a = me then c.b else c.a end, c.n) from kulube.meydan_cift c
-                         where c.gun = kulube.bugun() and me in (c.a, c.b)), '{}'::jsonb)),
+                         where c.gun = kulube.oyun_gunu() and me in (c.a, c.b)), '{}'::jsonb)),
     'sponsor', coalesce((select hedefler from kulube.sponsor sp where sp.kulup_id = me and sp.hafta = (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date),
       (select jsonb_agg(e || '{"ilerleme":0,"durum":"suruyor"}'::jsonb) from kulube.sponsor_secim ss, jsonb_array_elements(kulube.ayar() #> '{sponsor,hedefler}') e
        where ss.team_id = k.team_id and ss.hafta = (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date and e->>'kod' = any(ss.kodlar))));

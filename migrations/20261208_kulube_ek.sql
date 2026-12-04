@@ -42,7 +42,7 @@ create or replace function kulube.is_bitir(p_kulup bigint, p_tur text, p_ref tex
 $f$;
 -- savunanın günlük toplu kaydı (5. adım) yeni tabloyla
 create or replace function kulube.meydan_gun(p_kulup bigint, p_kazandi boolean) returns void language plpgsql security definer set search_path to '' as $f$
-declare gun text := kulube.bugun()::text; v jsonb; n integer; gl integer; yn integer;
+declare gun text := kulube.oyun_gunu()::text; v jsonb; n integer; gl integer; yn integer;
 begin
   select veri into v from kulube.gelen_kayit where kulup_id = p_kulup and anahtar = 'meydan_gun:' || gun;
   n := coalesce((v->>'n')::int, 0) + 1; gl := coalesce((v->>'g')::int, 0) + case when p_kazandi then 1 else 0 end; yn := n - gl;

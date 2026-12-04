@@ -99,7 +99,7 @@ begin
   select id into yeni from kulube.kulup where team_id = p_team and sistem order by id limit 1;
   if yeni is not null then return yeni; end if;
   insert into kulube.kulup (team_id, user_id, sistem, ad, meydan_hak_gun, kond_zaman)
-    values (p_team, null, true, 'Kulübe Karması', kulube.bugun(), kulube.simdi()) returning kulup.id into yeni;
+    values (p_team, null, true, 'Kulübe Karması', kulube.oyun_gunu(), kulube.simdi()) returning kulup.id into yeni;
   insert into kulube.kadro (kulup_id) values (yeni);
   insert into kulube.gelen (kulup_id) values (yeni);
   return yeni;
@@ -727,7 +727,7 @@ begin
   end if;
   s := kulube.aktif_sezon(p_team);
   -- sezon sonu: 8. haftadan sonraki Pazartesi 00.00
-  if s.id is not null and su >= ((s.baslangic + 56)::timestamp at time zone 'Europe/Istanbul') then
+  if s.id is not null and su >= kulube.sezon_an(s.baslangic, 9, 0, time '00:00') then   -- hızlı modda 8 gün
     perform kulube.kupa_ilerle(s.id);
     if kulube.sezon_bitir(s.id) then y := y || '{"sezon_bitti":true}'; end if;
     s := null;
@@ -739,7 +739,7 @@ begin
     y := y || '{"pazartesi":true}';
   end if;
   if s.id is not null then
-    h := least(8, greatest(1, (hbd - s.baslangic) / 7 + 1));
+    h := least(8, greatest(1, (hbd - s.baslangic) / (7 / kulube.gun_kat()) + 1));   -- hızlı modda her gün bir oyun haftası
     if s.hafta <> h then update kulube.sezon set hafta = h where id = s.id; s.hafta := h; end if;
     if kulube.bir_kez(p_team, 'sponsor', an) then perform kulube.sponsor_sec(p_team); end if;
     -- Salı 12.00: kart günü

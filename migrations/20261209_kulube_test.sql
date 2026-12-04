@@ -316,12 +316,12 @@ begin
   if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if p_ozellik is null or p_ozellik not in ('sut', 'pas', 'savunma') then return kulube.hata('ozellik'); end if;
   select * into k from kulube.kulup where id = b.me;
-  if k.antrenman_gun = kulube.bugun() then return kulube.hata('bugun_yapildi'); end if;
+  if k.antrenman_gun = kulube.oyun_gunu() then return kulube.hata('bugun_yapildi'); end if;
   top := (k.antrenman->>'sut')::int + (k.antrenman->>'pas')::int + (k.antrenman->>'savunma')::int;
   art := least(kulube.ai('{antrenman,tavan}') - top,
                kulube.ai('{antrenman,artis}') * (100 + kulube.ai('{tesis,etki_yuzde}') * (k.tes_ant - 1)) / 100);
   if art <= 0 then return kulube.hata('tavan'); end if;
-  update kulube.kulup set antrenman = jsonb_set(antrenman, array[p_ozellik], to_jsonb((antrenman->>p_ozellik)::int + art)), antrenman_gun = kulube.bugun()
+  update kulube.kulup set antrenman = jsonb_set(antrenman, array[p_ozellik], to_jsonb((antrenman->>p_ozellik)::int + art)), antrenman_gun = kulube.oyun_gunu()
     where id = k.id returning * into k;
   perform kulube.sponsor_olay(k.id, '{"tur":"antrenman"}');
   return jsonb_build_object('ok', true, 'artis', art, 'antrenman', k.antrenman);
@@ -350,9 +350,9 @@ begin
   hak := kulube.meydan_hak(k);
   if hak <= 0 then return kulube.hata('hak'); end if;
   if kulube.cift_n(k.id, rk.id) >= kulube.ai('{meydan,cift}') then return kulube.hata('cift_sinir'); end if;
-  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.bugun(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
+  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.oyun_gunu(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
     on conflict (gun, a, b) do update set n = kulube.meydan_cift.n + 1;
-  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.bugun(), son_gorulme = su where id = k.id;
+  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.oyun_gunu(), son_gorulme = su where id = k.id;
   s := kulube.aktif_sezon(k.team_id);
   canli := coalesce(p_canli, false) and rk.son_gorulme > su - make_interval(secs => kulube.ai('{mac,oyunda_sn}'));
   if canli then

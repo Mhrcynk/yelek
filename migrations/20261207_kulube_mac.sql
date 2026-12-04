@@ -137,7 +137,7 @@ end $f$;
 -- ---------- maç sonu (bir kez; oynat_yaz son bölümü yazınca aynı işlemde) ----------
 -- savunanın gelen kutusunda meydan okumalar günde tek kayıt (bildirim kararı)
 create or replace function kulube.meydan_gun(p_kulup bigint, p_kazandi boolean) returns void language plpgsql security definer set search_path to '' as $f$
-declare g jsonb; i integer; e jsonb; n integer := 0; gl integer := 0; yn integer := 0; gun text := kulube.bugun()::text;
+declare g jsonb; i integer; e jsonb; n integer := 0; gl integer := 0; yn integer := 0; gun text := kulube.oyun_gunu()::text;
 begin
   select kayitlar into g from kulube.gelen where kulup_id = p_kulup for update;
   if g is null then return; end if;
@@ -350,9 +350,9 @@ begin
   hak := kulube.meydan_hak(k);
   if hak <= 0 then return kulube.hata('hak'); end if;
   if kulube.cift_n(k.id, rk.id) >= kulube.ai('{meydan,cift}') then return kulube.hata('cift_sinir'); end if;
-  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.bugun(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
+  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.oyun_gunu(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
     on conflict (gun, a, b) do update set n = kulube.meydan_cift.n + 1;
-  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.bugun(), son_gorulme = su where id = k.id;
+  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.oyun_gunu(), son_gorulme = su where id = k.id;
   s := kulube.aktif_sezon(k.team_id);
   canli := coalesce(p_canli, false) and rk.son_gorulme > su - make_interval(secs => kulube.ai('{mac,oyunda_sn}'));
   if canli then

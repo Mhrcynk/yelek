@@ -365,5 +365,90 @@ select from public.kb_sezon_ac('2027-03-08');
 insert into rr values ('iptal', public.kb_sezon_iptal());
 select pg_temp.ok((select (r->>'ok')::boolean from rr where ad = 'iptal') and not exists (select 1 from kulube.sezon), 'başlamamış sezon iptal edilebiliyor');
 
+-- ---------- hızlı test modu: 1 oyun haftası = 1 gerçek gün (yalnız test bayrağı açıkken) ----------
+create function pg_temp.hizli_dene() returns void language plpgsql as $$
+declare gun integer; sa text; t timestamptz; s kulube.sezon; k1 bigint; c bigint; g0 date; r jsonb;
+begin
+  perform setseed(0.42);
+  perform pg_temp.kur(17);
+  update kulube.test set acik = true, izin = array[pg_temp.uye(0)];
+  perform pg_temp.kim(pg_temp.uye(0)::text);
+  insert into kulube.sezon (team_id, no, baslangic, ilk_baslangic, hafta, durum, hizli) values (1, 1, '2026-12-14', '2026-12-14', 1, 'kurulum', true);
+  perform pg_temp.ok(kulube.hizli(), 'hızlı: bayrak açık ve hızlı sezon kurulumdayken hızlı mod açık');
+  select id into k1 from kulube.kulup where ad = 'Kulüp 1';
+  for gun in 0 .. 8 loop
+    foreach sa in array array['00:00:30', '00:30', '01:00', '04:00', '09:00:30', '10:00', '12:31', '17:00:30', '19:31', '21:31', '22:30:30'] loop
+      t := (('2026-12-14'::date + gun) + sa::time) at time zone 'Europe/Istanbul';
+      perform pg_temp.saat(t);
+      if sa in ('12:31', '19:31', '21:31') then perform pg_temp.oyna(); end if;
+      perform kulube.tik();
+      exit when gun = 8;
+      if gun = 0 and sa = '00:00:30' then
+        select * into s from kulube.sezon where team_id = 1;
+        perform pg_temp.ok(s.durum = 'suruyor' and s.hafta = 1, 'hızlı: sezon 14 Aralık 00.00''da başladı');
+        perform pg_temp.ok((select bool_and((f.zaman at time zone 'Europe/Istanbul')::time = case when f.tur_no % 2 = 1 then time '12:30' else time '19:30' end
+                                            and (f.zaman at time zone 'Europe/Istanbul')::date = '2026-12-14'::date + (f.tur_no - 1) / 2)
+                              from kulube.fikstur f where f.sezon_id = s.id and f.tur = 'lig'),
+                           'hızlı: her gün iki lig turu, 12.30 ve 19.30; 16 tur 8 günde');
+        perform pg_temp.ok((select bool_and((f.zaman at time zone 'Europe/Istanbul')::time = time '21:30'
+                                            and (f.zaman at time zone 'Europe/Istanbul')::date = '2026-12-14'::date + f.hafta - 1)
+                              from kulube.fikstur f where f.sezon_id = s.id and f.tur <> 'lig'),
+                           'hızlı: kupa maçları o günün 21.30''unda (grup 1. – 3. gün)');
+        r := public.kb_sezon();
+        perform pg_temp.ok(r->'sezon'->>'bitis' = '2026-12-21' and (r->'sezon'->>'hizli')::boolean, 'hızlı: kb_sezon bitişi 21 Aralık, hızlı işaretli');
+        perform kulube.ter(k1, 5000, 'deneme', null, gen_random_uuid());
+      end if;
+      if gun = 0 and sa = '00:30' then
+        g0 := kulube.oyun_gunu();
+        perform pg_temp.ok((kulube.antrenman_sec(k1, 'pas')->>'ok')::boolean, 'hızlı: 00.30 antrenman');
+        update kulube.kulup set meydan_hak = 0, meydan_hak_gun = g0 where id = k1;
+        select min(x.id) into c from kulube.kart x where x.kulup_id = k1;
+        update kulube.kulup set kondisyon = jsonb_build_object(c::text, 5000), kond_zaman = kulube.simdi() where id = k1;
+      end if;
+      if gun = 0 and sa = '01:00' then
+        perform pg_temp.ok(kulube.oyun_gunu() = g0 and kulube.antrenman_sec(k1, 'sut')->>'error' = 'bugun_yapildi', 'hızlı: aynı oyun gününde ikinci antrenman yok');
+      end if;
+      if gun = 0 and sa = '04:00' then
+        perform pg_temp.ok(kulube.oyun_gunu() = g0 + 1 and (kulube.antrenman_sec(k1, 'sut')->>'ok')::boolean,
+                           'hızlı: ≈ 3 sa 25 dk sonra yeni oyun günü; antrenman yeniden açık');
+        perform pg_temp.ok(kulube.meydan_hak((select k from kulube.kulup k where k.id = k1)) = 3, 'hızlı: yeni oyun gününde Meydan hakkı 3');
+        perform pg_temp.ok(((kulube.kond_simdi(k1))->>c::text)::int between 6150 and 6300,
+                           'hızlı: kondisyon 3,5 saatte ≈ 1 oyun günü toparlandı (' || ((kulube.kond_simdi(k1))->>c::text) || ')');
+      end if;
+      if sa = '10:00' and gun in (0, 1) then
+        perform pg_temp.ok((kulube.paket_ac(k1, gen_random_uuid())->>'fiyat')::int = 350 and (kulube.paket_ac(k1, gen_random_uuid())->>'fiyat')::int = 440,
+                           'hızlı: ' || (gun + 1) || '. gün paket 350, sonra 440 (fiyat her gerçek gün başa döner)');
+      end if;
+      if gun = 0 and sa = '09:00:30' then
+        perform pg_temp.ok((select count(*) from kulube.vitrin where sezon_id = s.id) = 1, 'hızlı: kart günü 09.00''da (vitrin kuruldu)');
+      end if;
+      if gun = 3 and sa = '00:00:30' then
+        perform pg_temp.ok((select hafta from kulube.sezon where id = s.id) = 4 and (select count(*) from kulube.fikstur where sezon_id = s.id and asama = 'ceyrek') >= 4,
+                           'hızlı: 4. gün 4. oyun haftası; gruplar bitti, ağaç kuruldu');
+      end if;
+    end loop;
+  end loop;
+  select * into s from kulube.sezon where team_id = 1;
+  perform pg_temp.ok(s.durum = 'bitti' and not kulube.hizli(), 'hızlı: sezon 22 Aralık 00.00''da bitti; hızlı mod kapandı');
+  perform pg_temp.ok(not exists (select 1 from kulube.fikstur f left join kulube.mac mc on mc.id = f.mac_id where f.sezon_id = s.id and coalesce(mc.durum, '') <> 'bitti'),
+                     'hızlı: bütün maçlar (lig, grup, eleme) 8 günde oynandı');
+  perform pg_temp.ok((select count(*) from kulube.is_kaydi where ad = 'kart_gunu') = 8 and (select count(*) from kulube.is_kaydi where ad = 'pazar') = 8
+                     and (select count(*) from kulube.vitrin where sezon_id = s.id) = 8,
+                     'hızlı: 8 kart günü (09.00) ve 8 Pazar işi (22.30), her biri bir kez');
+  perform pg_temp.ok((select bool_and(n = 8) from (select (select count(*) from kulube.gelen_kayit e where e.kulup_id = k.id and e.veri->>'tur' = 'haftalik_ozet') n
+                       from kulube.kulup k where not k.sistem) z), 'hızlı: herkese 8 haftalık özet');
+  perform pg_temp.ok((select count(*) from kulube.ter_hareket where neden = 'kupa_odul') = 6, 'hızlı: kupa ödülleri bir kez ödendi');
+  perform pg_temp.ok(not exists (select 1 from kulube.is_hata), 'hızlı: zamanlanmış işte hata yok');
+  -- bayrak kapalıyken hızlı işaret hiçbir şey yapmaz
+  update kulube.test set acik = false;
+  update kulube.sezon set durum = 'kurulum' where id = s.id;
+  perform pg_temp.ok(not kulube.hizli() and kulube.gun_kat() = 1
+                     and kulube.sezon_an('2026-12-14', 1, 1, time '21:30') = '2026-12-15 21:30+03'
+                     and kulube.hafta_bas() = date_trunc('week', kulube.simdi() at time zone 'Europe/Istanbul') at time zone 'Europe/Istanbul',
+                     'hızlı: bayrak kapalıyken takvim ve sayaçlar gerçek hafta');
+  update kulube.sezon set durum = 'bitti' where id = s.id;
+end $$;
+select pg_temp.hizli_dene();
+
 rollback;
 \echo Tamam: Kulübe sezon testleri geçti.

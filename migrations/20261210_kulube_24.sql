@@ -80,7 +80,7 @@ begin
   end if;
   -- başlangıç Pazartesisi geçtiyse bir sonraki Pazartesi 00.00'a ertelenir
   if kulube.bugun() > s.baslangic then
-    yeni := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date + 7;
+    yeni := (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date + 7 / kulube.gun_kat();   -- hızlı modda ertesi gün
     update kulube.sezon set ilk_baslangic = coalesce(ilk_baslangic, baslangic), baslangic = yeni, hata = null where id = s.id;
     for k in select x from kulube.adaylar(s.team_id) x loop
       perform kulube.gelen_yaz(k, 'bilgi', 'sezon_bekliyor:' || s.id,
@@ -136,7 +136,7 @@ begin
   if p_baslangic < kulube.bugun() then return kulube.hata('gecmis'); end if;
   perform pg_advisory_xact_lock(hashtext('kulube_sezon:' || t));
   if exists (select 1 from kulube.sezon where team_id = t and durum in ('kurulum', 'suruyor')) then return kulube.hata('sezon_var'); end if;
-  if exists (select 1 from kulube.sezon where team_id = t and baslangic + 56 > p_baslangic) then return kulube.hata('cakisma'); end if;
+  if exists (select 1 from kulube.sezon where team_id = t and not hizli and baslangic + 56 > p_baslangic) then return kulube.hata('cakisma'); end if;
   select coalesce(max(s.no), 0) + 1 into no from kulube.sezon s where s.team_id = t;
   insert into kulube.sezon (team_id, no, baslangic, ilk_baslangic, hafta, durum, acan, acilis)
     values (t, no, p_baslangic, p_baslangic, 1, 'kurulum', auth.uid(), kulube.simdi()) returning sezon.id into yeni;
@@ -179,7 +179,8 @@ begin
   else yer := 'sezonda';
   end if;
   return jsonb_build_object('ok', true, 'sezon', case when s.id is not null then
-    jsonb_build_object('id', s.id, 'no', s.no, 'baslangic', s.baslangic, 'ilk_baslangic', coalesce(s.ilk_baslangic, s.baslangic), 'bitis', s.baslangic + 55,
+    jsonb_build_object('id', s.id, 'no', s.no, 'baslangic', s.baslangic, 'ilk_baslangic', coalesce(s.ilk_baslangic, s.baslangic),
+                       'bitis', (kulube.sezon_an(s.baslangic, 9, 0, time '00:00') at time zone 'Europe/Istanbul')::date - 1, 'hizli', s.hizli,
                        'hafta', s.hafta, 'durum', durum, 'hata', s.hata) end,
     'menajer', m, 'en_az', kulube.sezon_en_az(), 'en_cok', kulube.sezon_en_cok(), 'dolu', dolu,
     'yer', yer, 'sira', sira, 'sigiyor', case when yer = 'aday' then sira <= kulube.sezon_en_cok() end,
