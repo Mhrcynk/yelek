@@ -50,7 +50,9 @@ const maliyet = (ayar, t) => {
   return { tam: m, odenecek: Math.trunc(m * (100 - (kulup().indirim || 0)) / 100) };
 };
 const etki = ayar => (ayar.tesis || {}).etki_yuzde || 10;
-const calismaArtisi = (ayar, seviye) => Math.trunc(((ayar.antrenman || {}).artis || 5) * (100 + etki(ayar) * (seviye - 1)) / 100);
+// antrenman hızı onda bir birimde (sunucu 20261221: 50, 55, 60, 65, 70); tam kısmı eklenir, kesir sonraki çalışmaya kalır
+const calismaHizi = (ayar, seviye) => Math.trunc(((ayar.antrenman || {}).artis || 5) * 10 * (100 + etki(ayar) * (seviye - 1)) / 100);
+const onda = x => "+" + (x / 10).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const kondYuzde = (ayar, seviye) => ((ayar.kondisyon || {}).gunluk || 1200) * (100 + etki(ayar) * (seviye - 1)) / 100 / 100;
 const yuzde1 = x => "%" + x.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const galGelir = (ayar, seviye) => { const g = ayar.gelir || {}; return Math.round(((g.lig || 50) + (g.lig_gal || 40)) * (100 + etki(ayar) * (seviye - 1)) / 100); };
@@ -60,7 +62,7 @@ function satirlar(ayar, t, a, b) {
     ["Lig galibiyetinde gelir", KB.ter(galGelir(ayar, a)), b && KB.ter(galGelir(ayar, b))],
     ["Bütün maç gelirleri", a > 1 ? "+%" + etki(ayar) * (a - 1) : "Taban", b && "+%" + etki(ayar) * (b - 1)],
     ["Ev maçında seyirci desteği", SEYIRCI[a - 1], b && SEYIRCI[b - 1]]];
-  if (t === "ant") return [["Her çalışmada gelişim", "+" + calismaArtisi(ayar, a), b && "+" + calismaArtisi(ayar, b)]];
+  if (t === "ant") return [["Her çalışmada gelişim", onda(calismaHizi(ayar, a)), b && onda(calismaHizi(ayar, b))]];
   return [["Günlük kondisyon toparlanması", yuzde1(kondYuzde(ayar, a)), b && yuzde1(kondYuzde(ayar, b))]];
 }
 const INDIRIM = { 100: "Lig ödülü: bu yükseltme ücretsiz", 50: "Lig ödülü: yarı fiyat", 25: "Lig ödülü: %25 indirim" };
@@ -132,7 +134,7 @@ KB.ekran("antrenman", {
     const k = kulup(), s = sv("ant"), a = k.antrenman || { sut: 0, pas: 0, savunma: 0 };
     const tavan = (ayar.antrenman || {}).tavan || 300;
     const top = (a.sut | 0) + (a.pas | 0) + (a.savunma | 0);
-    const art = Math.min(tavan - top, calismaArtisi(ayar, s));
+    const art = Math.min(tavan - top, Math.floor(((a.kesir | 0) + calismaHizi(ayar, s)) / 10));
     const gelisim = h`<div class="kb-bolum">Bu sezon gelişim</div>
       <div class="kb-ant-liste">${j(OZELLIK, o => h`<div class="kb-ant-satir"><span class="ad">${o.ad}</span>
         <span class="kb-cubuk"><span style="width:${Math.min(100, (a[o.k] | 0) / tavan * 100)}%;background:${o.renk}"></span></span><b>+${a[o.k] | 0}</b></div>`)}</div>
@@ -187,6 +189,7 @@ KB.ekran("sponsor", {
     const p = el.querySelector("[data-panel]");
     if (kapaliMi()) { p.innerHTML = kapali("Sponsor hedefleri"); return; }
     const sp = (D.pazar && D.pazar.sponsor) || [];
+    const bitis = D.pazar && D.pazar.sponsor_bitis ? new Date(Date.parse(D.pazar.sponsor_bitis) - 60e3).toISOString() : null;   // bitiş anı yeni haftanın başı → bir dakika öncesi
     const kart = e => {
       const [zad, zrenk] = ZOR[e.zorluk] || ["Hedef", "mor"];
       const il = ilerleme(e), tut = e.durum === "tuttu", tutmadi = e.durum === "tutmadi";
@@ -196,7 +199,7 @@ KB.ekran("sponsor", {
         <span class="kb-cubuk"><span style="width:${tut ? 100 : Math.min(100, Math.round(il.oran * 100))}%"></span></span>
         <div class="kb-kucuk alt">${tut ? "Tuttu · ödül kasana girdi" : tutmadi ? "Bu hafta tutmadı" : il.metin}</div></div>`;
     };
-    p.innerHTML = h`<div class="kb-baslik-satir"><span class="kb-baslik">Sponsor hedefleri</span><span class="kb-kucuk">Bu hafta</span></div>
+    p.innerHTML = h`<div class="kb-baslik-satir"><span class="kb-baslik">Sponsor hedefleri</span><span class="kb-kucuk">${bitis ? `Bu hafta · ${Z.gunKisa(bitis)} ${Z.saat(bitis)}'a kadar` : "Bu hafta"}</span></div>
       ${sp.length ? j(sp, kart) : ham('<p class="kb-acik">Bu haftanın hedefleri henüz gelmedi.</p>')}
       <p class="kb-kucuk" style="margin:0">Tutan hedefin ${KB.ter(odul)}'i hemen kasana girer. Yalnız lig maçların ve senin başlattığın Meydan maçların sayılır. Yeni hedefler yeni haftada gelir.</p>`;
   }
