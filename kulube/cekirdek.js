@@ -200,6 +200,7 @@ const HATA = {
   test_kapali: "Test kapalı.",
   sezon_suruyor: "Sezon sürerken değişmez.",
   sezon_dolu: "Sezon dolu; bu sezon yalnız hazırlık maçı.",
+  hazirlik: "Hazırlık haftasında kapalı; sezon başlayınca açılır.",
   rakip: "Bu rakibe meydan okunamaz.",
   sayi: "Sayı geçerli değil.",
   yok: "Bulunamadı."

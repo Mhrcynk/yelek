@@ -157,7 +157,9 @@ function testPaneli(st, z) {
   const izin = Array.isArray(t.izin) ? t.izin : [];
   return h`<div class="kb-test">
     <div class="kb-satir" style="justify-content:space-between"><span style="font-weight:700;font-size:17px">Test paneli</span><span class="kb-rozet sari">Test açık</span></div>
-    <div class="kb-ozet-satir"><span>İzin listesi</span><b>${izin.length ? izin.map(x => x.ad || x).join(", ") : (t.izin_sayi || 1) + " kişi"}</b></div>
+    <div class="kb-ozet-satir"><span>İzin listesi</span><b>${izin.length && izin.every(x => x && (x.ad || typeof x === "string")) ? izin.map(x => x.ad || x).join(", ") : (t.izin_sayi || izin.length || 1) + " kişi"}</b></div>
+    ${t.profil ? ham(h`<div class="kb-ozet-satir"><span>Bot profili</span><b>çok ${t.profil.cok} · orta ${t.profil.orta} · az ${t.profil.az}</b></div>`) : ""}
+    ${t.sezon ? ham(h`<div class="kb-ozet-satir"><span>Test sezonu</span><b>${t.sezon.no}. sezon · ${t.sezon.durum === "suruyor" ? (t.sezon.hafta ? t.sezon.hafta + ". hafta" : "sürüyor") : t.sezon.durum === "kurulum" ? "hazırlık" : t.sezon.durum}${t.sezon.hizli ? " · hızlı" : ""}${t.sezon.durduruldu ? " · durduruldu" : ""}</b></div>`) : ""}
     ${t.hizli != null ? ham(h`<div class="kb-ozet-satir"><span>Hızlı mod</span><b>${t.hizli ? "Açık" : "Kapalı"}</b></div>`) : ""}
     ${t.dusen != null ? ham(h`<div class="kb-ozet-satir"><span>Düşürülen bildirim (24 sa)</span><b>${t.dusen}</b></div>`) : ""}
     ${t.hata != null ? ham(h`<div class="kb-ozet-satir"><span>İş hataları</span><b style="color:${t.hata ? "var(--kirmizi-a)" : "#6FE3A4"}">${t.hata}</b></div>`) : ""}

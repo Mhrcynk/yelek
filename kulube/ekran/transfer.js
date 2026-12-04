@@ -51,7 +51,7 @@ function vitrin(el, ic, ayar) {
   const son = !!v.son_hafta, alindi = !!v.alindi;
   const oran = ((ayar.vitrin || {}).fiyat_yuzde || 125) / 100;
   const satir = c => {
-    const m = KB.oyuncuMevki(c.player_id), deger = Math.round(c.fiyat / oran);
+    const m = c.mevki || KB.oyuncuMevki(c.player_id), deger = c.deger != null ? c.deger : Math.round(c.fiyat / oran);
     return h`<div class="kb-kart-satir ${c.kadronda_var ? "soluk" : ""}">
       ${ham(yuz(c.kademe, c.reyting ? KB.reyting(c.reyting) : (KB.MEVKI[m] || "")))}
       <span class="ad"><b>${KB.kisaAd(c.player_id)}</b><span>${[KB.MEVKI_UZUN[m], kdAd(c.kademe), "değeri " + KB.ter(deger)].filter(Boolean).join(" · ")}</span>
@@ -64,7 +64,7 @@ function vitrin(el, ic, ayar) {
     ${a && a.durum === "acik" ? ham(h`<a class="kb-ho-serit" href="#/transfer/artirma">${ham(yuz(3, "★"))}<span class="m"><span class="e">HAFTANIN OYUNCUSU</span><b>${KB.kisaAd(a.player_id)} · ${a.en_yuksek ? "teklif " + KB.ter(a.en_yuksek) : "açılış " + KB.ter(a.en_az)}</b></span><span class="s">${Z.gunKisa(a.kapanis)} ${Z.saat(a.kapanis)}'de biter ›</span></a>`) : ""}
     <div class="kb-baslik-satir"><span class="kb-bolum">${son ? v.hafta + ". hafta · Vitrin" : "Bu hafta vitrinde"}</span><span class="kb-kucuk" style="color:${alindi ? "var(--acik)" : "var(--sari)"};font-weight:600">${alindi ? "Bu haftaki alımını yaptın" : "Bu hafta 1 alım hakkın var"}</span></div>
     <div>${(v.kartlar || []).length ? ham(v.kartlar.map(satir).join("")) : ham('<p class="kb-acik">Vitrin henüz kurulmadı.</p>')}</div>
-    <p class="kb-kucuk" style="margin:0">${son ? "Sezonun son vitrini." : "Yeni vitrin kart gününde gelir."} Sisteme satış değerin yarısıdır.</p>`;
+    <p class="kb-kucuk" style="margin:0">${son ? "Sezonun son vitrini." : p.vitrin_sonraki ? `Yeni vitrin ${Z.goreli(p.vitrin_sonraki)} gelir.` : "Yeni vitrin kart gününde gelir."} Sisteme satış değerin yarısıdır.</p>`;
   ic.querySelectorAll("[data-al]").forEach(b => b.onclick = () => KB.kilitle(b, async () => {
     const r = await KB.cagir("kb_vitrin_al", { p_player: b.dataset.al, p_istek: KB.istek() });
     if (!r || r.ok === false) { KB.not(KB.hataMetni(r), "hata"); return; }
@@ -103,7 +103,12 @@ function paketler(el, ic, ayar) {
 }
 // paket açılışı: Altın çıkarsa uzun (K-Paket), değilse kısa (K-PaketKisa) — Arayüz kararı 4
 function paketAcilis(r, kapandi, yeniden) {
-  const kart = x => (D.ben.kartlar || []).filter(c => c.player_id === x.player_id).sort((a, b) => b.kademe - a.kademe)[0] || {};
+  const kart = x => {
+    const benim = (D.ben.kartlar || []).filter(c => c.player_id === x.player_id).sort((a, b) => b.kademe - a.kademe)[0] || {};
+    const o = {};
+    for (const k of ["reyting", "mevki", "hiz", "sut", "pas", "deger"]) if (x[k] != null) o[k] = x[k];
+    return Object.assign({}, benim, o);
+  };
   const uzun = r.kartlar.some(x => x.kademe >= 2 && x.sonuc !== "var");
   const kok = document.querySelector(".kb-cerceve");
   const t = document.createElement("div");
@@ -151,8 +156,8 @@ function artirma(el, ic, ayar) {
     ic.innerHTML = '<div class="kb-kutu" style="text-align:center"><b style="font-size:17px">Bu hafta açık artırma yok</b><p class="kb-acik" style="margin-top:4px">Haftanın oyuncusu gerçek maçın notlarından çıkar; maç işlenince artırma kart gününde açılır.</p></div>';
     return;
   }
-  const p = D.oyuncu.get(a.player_id) || {}, m = KB.oyuncuMevki(a.player_id);
-  if (ho) ho.innerHTML = h`<div class="kb-ho-buyuk"><span class="yuz">${ham(yuz(3, "★", "buyuk"))}<span class="kb-kucuk" style="color:#fff">${KB.MEVKI_UZUN[m] || ""}</span></span><span class="ad">${KB.kisaAd(a.player_id).toLocaleUpperCase("tr-TR")}</span><span class="e">HAFTANIN OYUNCUSU</span></div>`;
+  const ak = a.kart || {}, m = ak.mevki || KB.oyuncuMevki(a.player_id);
+  if (ho) ho.innerHTML = h`<div class="kb-ho-buyuk"><span class="yuz">${ham(yuz(3, ak.reyting ? KB.reyting(ak.reyting) : "★", "buyuk"))}<span class="kb-kucuk" style="color:#fff">${[KB.MEVKI_UZUN[m], ak.deger ? "değeri " + KB.ter(ak.deger) : ""].filter(Boolean).join(" · ")}</span></span><span class="ad">${KB.kisaAd(a.player_id).toLocaleUpperCase("tr-TR")}</span><span class="e">HAFTANIN OYUNCUSU</span></div>`;
   const acik = a.durum === "acik" && Date.parse(a.kapanis) > Z.simdi();
   const lider = a.bende != null && a.en_yuksek != null && a.bende >= a.en_yuksek;
   const gecildi = a.bende != null && !lider;
@@ -277,7 +282,7 @@ KB.ekran("sahadan", {
             ${i === 0 ? ham('<span class="ho">Haftanın oyuncusu</span>') : ""}
             <span class="r">${x.reyting}</span><span class="m">${KB.MEVKI_UZUN[x.mevki]}</span><span class="ad">${KB.kisaAd(x.player_id).toLocaleUpperCase("tr-TR")}</span>
             <span class="d">${i + 1}.${x.not != null ? " · Not " + KB.virgul(x.not) : ""}</span>
-            ${x.ozet ? ham(h`<span class="kb-kucuk">${x.ozet}</span>`) : ""}
+            ${[x.gol ? x.gol + " gol" : "", x.asist ? x.asist + " asist" : "", x.mac_adami ? "maçın adamı" : ""].filter(Boolean).length ? ham(h`<span class="kb-kucuk">${[x.gol ? x.gol + " gol" : "", x.asist ? x.asist + " asist" : "", x.mac_adami ? "maçın adamı" : ""].filter(Boolean).join(" · ")}</span>`) : ""}
             <span class="d ${x.kadronda ? "sari" : "yeni"}">${x.kadronda ? "Kadronda var · +" + KB.ter(x.ter || 0) : "Yeni"}</span></button>`))}</div>
           <p class="kb-kucuk" style="margin:0;line-height:1.4">Kart Bronz gelir. Kadronda aynısı ya da daha iyisi varsa kart Ter'e döner. Seçim bir sonraki gerçek maça kadar açık; seçmezsen 1. aday kendiliğinden gelir.</p>
           <button type="button" class="kb-btn genis" data-sec>Seç: ${KB.kisaAd(a.player_id)}</button>
