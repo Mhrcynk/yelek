@@ -150,6 +150,15 @@ select pg_temp.ok(not exists (select 1 from kulube.manset where tur = 'lig_sampi
 delete from kulube.fikstur where mac_id is null and tur = 'lig';
 select kulube.manset_tara(1);
 select pg_temp.ok((select veri->>'kulup' from kulube.manset where tur = 'lig_sampiyon') = 'Demirspor', 'şampiyon kesinleşince manşet');
+-- lig bitince puan eşitliğinde de şampiyon manşeti (lider, eşitlik bozmayla); önce yalnız "yakalanamaz" durumunda yazılıyordu
+delete from kulube.manset where tur = 'lig_sampiyon';
+create temp table ls as select l.kulup, l.p from kulube.lig_sira((select s from k)) l join kulube.kulup kk on kk.id = l.kulup where not kk.sistem order by l.sira limit 2;
+select pg_temp.lig('2026-12-22 21:30+03'::timestamptz - i * interval '1 minute', (select kulup from ls order by p desc, kulup limit 1 offset 1), (select d from k), 0, 0)
+  from generate_series(1, (select max(p) - min(p) from ls)) i \g /dev/null
+select pg_temp.ok((select count(distinct l.p) from (select l.p from kulube.lig_sira((select s from k)) l join kulube.kulup kk on kk.id = l.kulup where not kk.sistem order by l.sira limit 2) l) = 1,
+  'ilk iki eşit puanda, lig bitti');
+select kulube.manset_tara(1);
+select pg_temp.ok(exists (select 1 from kulube.manset where tur = 'lig_sampiyon'), 'lig bitince eşit puanda da şampiyon manşeti');
 -- geri dönüş yalnız skorla kazanana (Kontrol merkezi, 7. gün): 0-2'den 2-2 biten, penaltıyla geçilen kupa maçında çıkmaz;
 -- aynı akşam 1-3'ten 4-3 kazanan çıkar
 select pg_temp.saat('2026-12-23 22:00+03');

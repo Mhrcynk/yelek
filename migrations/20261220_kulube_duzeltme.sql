@@ -3,6 +3,8 @@
 -- 2) Haftada 10 sınırı yalnız planlı bildirimleri keser ve yalnız onları sayar (kazandın, haftalık özet, tören, sezon açıldı, büyük manşetler);
 --    maç bildirimleri (15 dk, başladı, bitti) ve "teklifin geçildi" haftalık sınırla kesilmez (bildirimler-kararlar.md, Kontrol 2).
 --    "Maç bitti" günde 3 sınırına sayılmaya devam eder.
+-- 3) Lig şampiyonu manşeti: lig bitince puan eşitliğinde de yazılır (önce yalnız "kalan maçlarla yakalanamaz" durumunda yazılıyordu;
+--    son haftada eşit puanla biten ligde hiç çıkmıyordu — 7. günün bot testinde görüldü).
 
 create or replace function kulube.bildirim_haftalik(p_tur text) returns boolean language sql immutable set search_path to '' as $f$
   select kulube.bildirim_sinira(p_tur) and p_tur <> 'mac_bitti'
@@ -77,7 +79,10 @@ begin
       select max(l.p + 3 * (select count(*) from kulube.fikstur f left join kulube.mac m on m.id = f.mac_id
                              where f.sezon_id = s.id and f.tur = 'lig' and l.kulup in (f.ev, f.dep) and coalesce(m.durum, '') <> 'bitti'))
         into ust from kulube.lig_sira(s.id) l join kulube.kulup k on k.id = l.kulup where not k.sistem and l.kulup <> r.kulup;
-      if r.p > coalesce(ust, -1) and kulube.manset_yaz(p_team, 'lig_sampiyon', 'lig_sampiyon:' || s.id, 1, jsonb_build_object('kulup', r.kulup, 'sezon', s.no)) is not null then
+      -- kalan maçlarla yakalanamaz; ya da lig bitti (puan eşitliğinde sıralamanın lideri şampiyon)
+      if (r.p > coalesce(ust, -1) or not exists (select 1 from kulube.fikstur f left join kulube.mac m on m.id = f.mac_id
+                                                  where f.sezon_id = s.id and f.tur = 'lig' and coalesce(m.durum, '') <> 'bitti'))
+         and kulube.manset_yaz(p_team, 'lig_sampiyon', 'lig_sampiyon:' || s.id, 1, jsonb_build_object('kulup', r.kulup, 'sezon', s.no)) is not null then
         n := n + 1;
       end if;
     end if;
