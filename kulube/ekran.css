@@ -143,6 +143,7 @@ button:disabled{cursor:default}
 .kb-jeton.disi .ad{background:#8A2A1A}
 .kb-jeton.bos .yuz{background:rgba(255,255,255,.2);border:3px dashed #fff;color:#fff;font-size:22px}
 .kb-kulube{position:absolute;right:-4px;top:96px;width:30px;height:130px;border:0;border-radius:10px;background:var(--sari);box-shadow:0 5px 0 var(--sari-g);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+.kb-kulube::before{content:"";position:absolute;top:0;bottom:0;left:-12px;right:0}   /* dokunma alanı 42 px; çizimdeki ince kulübe görünüşü korunur */
 .kb-kulube span{width:20px;height:20px;border-radius:50%;border:2px solid var(--lac2)}
 .kb-kulube-ad{border:0;background:none;padding:0;z-index:2;top:282px;right:-2px;left:auto;transform:none}
 .kb-plan-dug{flex:1;min-width:0;background:var(--kutu);color:#fff;border:0;border-radius:14px;padding:9px 12px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3);min-height:52px}

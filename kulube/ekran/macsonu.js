@@ -66,6 +66,15 @@ const skorSatir = (c, buyuk) => h`<div class="kb-ms-skor"><span class="ad">${c.a
   ${c.s.penalti ? ham(h`<div class="kb-kucuk" style="text-align:center">Penaltılar ${c.s.penalti[0]} – ${c.s.penalti[1]}</div>`) : ""}`;
 const rozetRenk = c => c.sonuc === "GALİBİYET" ? "sari" : c.sonuc === "YENİLGİ" ? "koyu" : "beyaz";
 
+// Meydan: okuyana puan değişimi, yeni kademe, Ter (sunucu: kb_mac.meydan_ozet); hazırlıkta ödülsüz
+function meydanOzet(o) {
+  if (o.odulsuz) return h`<div class="kb-kutu kb-rise"><b style="display:block;font-size:16px">Hazırlık maçı · ödülsüz</b><span class="kb-acik">Puan, Ter ve sponsor sayılmaz.</span></div>`;
+  const art = o.puan > 0, ps = (art ? "+" : o.puan < 0 ? "−" : "±") + Math.abs(o.puan || 0);
+  return h`<div class="kb-kutu kb-rise kb-satir" style="justify-content:space-between;gap:10px">
+    <span><span style="display:block;font-weight:700;font-size:18px;color:${art ? "#6FE3A4" : o.puan < 0 ? "var(--kirmizi-a)" : "#fff"}">${o.puan ? ps + " Meydan puanı" : "Meydan puanı değişmedi"}</span>
+      <span style="display:block;font-size:14px">${o.yeni_puan} puan · ${({ bronz: "Bronz", gumus: "Gümüş", altin: "Altın", elmas: "Elmas" })[o.kademe] || "Kademesiz"}</span></span>
+    ${o.ter ? ham(h`<span style="font-weight:700;font-size:18px;color:#6FE3A4">+${KB.ter(o.ter)}</span>`) : ""}</div>`;
+}
 async function kisa(el, c) {
   const e = enIyi(c), g = gelir(c);
   el.classList.add("gece");
@@ -73,6 +82,7 @@ async function kisa(el, c) {
     <div class="kb-ms-rozet ${rozetRenk(c)}" style="top:96px">${c.sonuc}</div>
     <div class="kb-panel" style="top:194px;gap:12px">
       ${ham(skorSatir(c, false))}
+      ${c.m.meydan_ozet ? ham(meydanOzet(c.m.meydan_ozet)) : ""}
       ${g ? ham(h`<div class="kb-kutu kb-rise"><span style="display:block;font-weight:700;font-size:18px;color:#6FE3A4">${g.miktar}</span><span style="display:block;font-size:14px;line-height:1.35">${g.neden}. ${ligSira(c)}</span></div>`)
         : ligSira(c) ? ham(h`<div class="kb-kutu kb-rise" style="font-size:14px">${ligSira(c)}</div>`) : ""}
       ${e ? ham(h`<div class="kb-kutu kb-satir kb-rise" style="gap:12px">${ham(yuzKart(e))}<span style="flex:1"><span style="display:block;font-size:12px;color:var(--sari);font-weight:600">${e.baslik}</span><span style="display:block;font-weight:600;font-size:16px">${e.ad}${e.ozet ? " · " + e.ozet : ""}</span></span><span style="font-weight:700;font-size:22px;color:#6FE3A4">${not1(e.puan)}</span></div>`) : ""}
@@ -96,14 +106,15 @@ async function uzunCiz(el, c) {
 async function rapor(el, c) {
   const s = c.s, r = s.rapor || {}, t = c.t;
   const kartAd = new Map((D.ben.kartlar || []).map(k => [k.id, KB.kisaAd(k.player_id)]));
+  for (const o of c.m.oyuncular || []) if (!kartAd.get(o.id)) kartAd.set(o.id, KB.oyuncuKisa(o));   // rakip oyuncular da adıyla
   const anlar = (r.belirleyen_anlar || []).filter(a => a.tur !== "ayar_degisikligi" || a.taraf === t).slice(0, 5);
   const anMetin = a => {
-    const kim = a.oyuncular && a.oyuncular[0] != null ? (a.taraf === t ? kartAd.get(a.oyuncular[0]) : "") : "";
-    if (a.tur === "gol") return a.taraf === t ? `${kim || "Takım"} golü attı` : `${c.ad[a.taraf]} golü buldu`;
+    const kim = a.oyuncular && a.oyuncular[0] != null ? kartAd.get(a.oyuncular[0]) || "" : "";
+    if (a.tur === "gol") return a.taraf === t ? `${kim || "Takım"} golü attı` : kim ? `${c.ad[a.taraf]}: ${kim} golü attı` : `${c.ad[a.taraf]} golü buldu`;
     if (a.tur === "degisiklik") return a.taraf === t ? `Değişiklik: ${kartAd.get(a.oyuncular[0]) || "yedek"} girdi` : `${c.ad[a.taraf]} değişiklik yaptı`;
     if (a.tur === "ayar_degisikligi") return a.ayar === "tarz" ? `${KB.TARZ[a.deger]} tarzına geçtin` : a.ayar === "tempo" ? `Tempoyu ${(KB.TEMPO[a.deger] || "").toLocaleLowerCase("tr-TR")} yaptın` : `Dizilişi ${a.deger} yaptın`;
     if (a.tur === "kurtaris") return a.taraf === t ? `${kim || "Kalecimiz"} kritik kurtarış yaptı` : `${c.ad[a.taraf]} kalecisi kurtardı`;
-    const sa = window.KulubeAnlatim.satir(a, { biz: t, ad: c.ad.map(x => KB.kisaAd0(x)), oyuncu: (id, tr) => tr === t ? (kartAd.get(id) || "") : "" });
+    const sa = window.KulubeAnlatim.satir(a, { biz: t, ad: c.ad.map(x => KB.kisaAd0(x)), oyuncu: id => kartAd.get(id) || "" });
     return sa ? sa.metin : a.tur;
   };
   const iyi = a => a.kazanan === t || (a.kazanan === -1 && a.taraf === t);

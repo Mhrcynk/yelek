@@ -135,6 +135,8 @@ KB.oyunculariYukle = async function () {
 };
 KB.ad = id => { const p = D.oyuncu.get(id); return p ? p.name : "Oyuncu"; };
 KB.kisaAd = id => KB.ad(id).split(/\s+/)[0];
+// maç kaydındaki oyuncu ({player_id, ad}): bilinen oyuncuysa Yelek'teki adı, değilse sunucunun verdiği ad
+KB.oyuncuKisa = o => (o.player_id && D.oyuncu && D.oyuncu.get(o.player_id) ? KB.kisaAd(o.player_id) : String(o.ad || "").split(/\s+/)[0]) || "";
 
 /* ---------------- kart ve mevki ---------------- */
 KB.KADEME = ["Bronz", "Gümüş", "Altın", "Haftanın oyuncusu"];

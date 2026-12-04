@@ -44,6 +44,7 @@ function emMac(e, olayDen) {
   const tk = [0, 0]; for (const x of d.olaylar) if (x.tur === "top_kazanma" && x.kazanan >= 0) tk[x.kazanan]++;
   const top = tk[0] + tk[1] || 1;
   const ort = kd => { const v = Object.values(kd); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 10000; };
+  o.oyuncular = kopya(C.kb_mac.oyuncular || []);
   Object.assign(o, { olay_n: d.olaylar.length, olaylar: kopya(d.olaylar.slice(Math.max(0, olayDen || 0))),
     ozet: { skor: d.skor.slice(), hak: d.hak.slice(), plan: d.takimlar.map(x => ({ dizilis: x.plan.dizilis, tarz: x.plan.tarz, tempo: x.plan.tempo })),
             burada: d.burada.slice(), sahiplik: [Math.round(tk[0] * 1000 / top), 1000 - Math.round(tk[0] * 1000 / top)], kondisyon: d.takimlar.map(x => ort(x.kondisyon)) } });
@@ -54,7 +55,7 @@ function emMac(e, olayDen) {
   const bek = e.girdi.filter(g => g.taraf === t && (g.tur === "ayar" || g.tur === "degisiklik") && g.b >= d.bolum).length;
   const kendi = d.takimlar[t];
   return Object.assign(o, { takim: kopya(C.kb_mac.takim), kendi_sahada: kendi.sahada.map(k => k.id), kendi_yedek: kendi.yedek.map(k => k.id),
-    hak: Math.max(0, d.hak[t] - bek), rakip: kopya(C.kb_mac.rakip), girdiler: kopya(e.girdi.filter(g => g.taraf === t || g.b < d.bolum)) });
+    kendi_kondisyon: Object.assign({}, kendi.kondisyon), hak: Math.max(0, d.hak[t] - bek), rakip: kopya(C.kb_mac.rakip), girdiler: kopya(e.girdi.filter(g => g.taraf === t || g.b < d.bolum)) });
 }
 
 const TAKLIT = {

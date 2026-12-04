@@ -82,9 +82,14 @@ function birlestir(st, m, ilk) {
   const eski = st.m;
   st.m = Object.assign({}, eski, m, { olaylar: undefined });
   if (m.rakip && m.rakip.sahada) for (const c of m.rakip.sahada) st.kartAd.set(c.id, KB.kisaAd(c.player_id));
+  // iki takımın oyuncuları (sunucu, takımlar kilitlenince): kart kimliği → kısa ad
+  for (const o of m.oyuncular || []) if (!st.kartAd.get(o.id)) st.kartAd.set(o.id, KB.oyuncuKisa(o));
   if (m.olay_n != null) st.olay_n = m.olay_n;
 }
 function oyuncuAdi(st) { return id => st.kartAd.get(id) || ""; }
+// kendi oyuncunun anlık kondisyonu (0 – 10 000; yalnız maç sürerken, yalnız kendi tarafı)
+const kond = (st, id) => { const k = st.m.kendi_kondisyon; const v = k && (k[id] != null ? k[id] : k[String(id)]); return v == null ? null : +v; };
+const YORGUN = 7500;   // sahadaki oyuncu bunun altına düşünce "yorgun": Oyuncu düğmesi parlar (maç içinde ≈ 25 puan düşer; kadro uyarısı %70)
 
 function baslat(st) {
   let okumaT = null, ciziT = null, bitti = false;
@@ -247,6 +252,10 @@ function mudahale(st, bitti, basladi, dk) {
     const [dug, neden] = TALIMAT_DUG[t.tur] || [];
     if (dug && dk >= (t.dakika || 0) - 5 && dk <= (t.dakika || 0) + 5) parla[dug] = neden;
   }
+  if (!parla.oyuncu && (st.m.kendi_yedek || []).length) {
+    const yor = (st.m.kendi_sahada || []).map(id => [id, kond(st, id)]).filter(x => x[1] != null && x[1] < YORGUN).sort((a, b) => a[1] - b[1])[0];
+    if (yor) parla.oyuncu = `${st.kartAd.get(yor[0]) || "Bir oyuncu"} yorgun`;
+  }
   const noktalar = [0, 1, 2].map(i => h`<span class="nokta ${i < hak ? "dolu" : ""}" aria-hidden="true"></span>`).join("");
   const dug = (ad, baslik, alt) => h`<button type="button" class="kb-mud ${parla[ad] ? "parla" : ""}" data-mud="${ad}" ${hak <= 0 ? "disabled" : ""}>
     <span class="b">${baslik}</span><span class="a ${parla[ad] ? "sari" : ""}">${parla[ad] || alt}</span></button>`;
@@ -271,7 +280,7 @@ function oyuncuPanel(st) {
   const sa = st.m.kendi_sahada || [], yd = st.m.kendi_yedek || [];
   const kart = id => (D.ben.kartlar || []).find(c => c.id === id) || { id, mevki: "", reyting: 0, kademe: 0 };
   let cikan = null;
-  const satir = (id, ad) => { const c = kart(id); return h`<button type="button" class="kb-secenek" data-${ad}="${id}"><span class="kb-yuz" style="background:${KB.KADEME_RENK[c.kademe || 0]}">${KB.reyting(c.reyting)}</span><span><span style="display:block;font-weight:600">${st.kartAd.get(id) || "Oyuncu"}</span><span class="kb-kucuk">${KB.MEVKI_UZUN[c.mevki] || ""}</span></span></button>`; };
+  const satir = (id, ad) => { const c = kart(id); return h`<button type="button" class="kb-secenek" data-${ad}="${id}"><span class="kb-yuz" style="background:${KB.KADEME_RENK[c.kademe || 0]}">${KB.reyting(c.reyting)}</span><span><span style="display:block;font-weight:600">${st.kartAd.get(id) || "Oyuncu"}</span><span class="kb-kucuk">${KB.MEVKI_UZUN[c.mevki] || ""}${kond(st, id) != null ? ham(h` · <span style="color:${kond(st, id) < YORGUN ? "var(--kirmizi-a)" : "inherit"}">kondisyon %${Math.round(kond(st, id) / 100)}</span>`) : ""}</span></span></button>`; };
   const lv = KB.levha({ baslik: "Oyuncu değişikliği",
     govde: yd.length ? '<div class="kb-grup-bas">Çıkacak oyuncu</div>' + sa.map(id => satir(id, "c")).join("") + '<div class="kb-grup-bas" data-g hidden>Girecek oyuncu</div><div data-girenler hidden>' + yd.map(id => satir(id, "g")).join("") + "</div>"
       : '<p class="kb-acik">Yedek kulübende oyuncu yok.</p>',
