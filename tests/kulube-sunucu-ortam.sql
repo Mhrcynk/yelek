@@ -48,3 +48,10 @@ create table if not exists public.matches (
   id uuid primary key default gen_random_uuid(), date date, state text, kind text, stats jsonb, notes jsonb, motm uuid, finished_at timestamptz,
   created_at timestamptz default now(), team_id integer default 1);
 alter table public.matches enable row level security;
+
+-- Yelek'in bildirim göndericisi (canlıda private.push_send: Yelek'in tercihleri, abonelikleri ve ikimiz-push işlevi). Yerelde yalnız kaydeder.
+create table if not exists private.push_kayit (id bigserial primary key, users uuid[], title text, body text, url text, tag text, zaman timestamptz default now());
+create or replace function private.push_send(p_users uuid[], p_title text, p_body text, p_url text, p_tag text) returns void
+language sql security definer set search_path to '' as $f$
+  insert into private.push_kayit (users, title, body, url, tag) select p_users, p_title, p_body, p_url, p_tag where cardinality(coalesce(p_users, '{}')) > 0
+$f$;

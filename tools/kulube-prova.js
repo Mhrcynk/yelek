@@ -78,7 +78,7 @@ const SZ = +q("select id from kulube.sezon order by id desc limit 1");
 const t0 = Date.now();
 for (let gun = 0; gun < 8; gun++) for (let dk = 0; dk < 1440; dk += 10) {
   SAAT = an(gun, dk);
-  as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); });
+  as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); q("select kulube.bildirim_tik()"); });
   ilerlet(); botIs();
 }
 SAAT = an(8, 5);
@@ -120,3 +120,7 @@ console.log("Maçlar:", JSON.stringify(j(`select jsonb_object_agg(tur, n) from (
   "· bitmemiş lig/kupa:", q(`select count(*) from kulube.mac where sezon_id = ${SZ} and tur in ('lig','kupa') and durum <> 'bitti'`),
   "· iş hatası:", q("select count(*) from kulube.is_hata"),
   "· Ter defteri tutarsız kulüp:", q("select count(*) from kulube.kulup k where k.ter <> (select coalesce(sum(miktar),0) from kulube.ter_hareket h where h.kulup_id = k.id)"));
+console.log("Bildirimler (kullanıcı, gerçek gün başına gönderilen):", JSON.stringify(j(`select jsonb_agg(n order by h) from (select oyun_hafta h, count(*) n from kulube.bildirim
+  where user_id = '${uye(0)}' and durum = 'gonderildi' group by 1) z`)), "· düşen (neden):", JSON.stringify(j(`select jsonb_object_agg(neden, n) from (select neden, count(*) n
+  from kulube.bildirim where durum = 'dustu' group by 1) z`)));
+console.log("Manşetler (tür):", JSON.stringify(j(`select jsonb_object_agg(tur, n) from (select tur, count(*) n from kulube.manset where sezon_id = ${SZ} group by 1) z`)));

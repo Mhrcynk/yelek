@@ -129,7 +129,7 @@ let canliMeydan = null, sahaVar = false, artirmaVar = false, SUREN = null;
 for (let gun = 0; gun < 8; gun++) {
   for (let dk = 0; dk < 1440; dk += 20) {
     SAAT = an(gun, dk);
-    as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); });
+    as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); q("select kulube.bildirim_tik()"); });
     if (gun === 0 && dk === 20) ekTer();
     // 1. gün 10.00: sahadan kart seçimi (gerçek maç işlenmiş gibi) ve bir açık artırma
     if (gun === 1 && dk === 600) {
@@ -167,8 +167,36 @@ for (let gun = 0; gun < 8; gun++) {
   }
 }
 SAAT = an(8, 5);
-as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); });
+as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); q("select kulube.bildirim_tik()"); });
 ilerlet();
+as(null, () => q("select kulube.bildirim_tik()"));
+
+// ---------- bildirim yükü (gizli test: yalnız kullanıcı; bir gerçek gün = bir oyun haftası) ----------
+const yuk = j(`select jsonb_build_object(
+  'gunluk', (select jsonb_agg(n order by h) from (select oyun_hafta h, count(*) n from kulube.bildirim where user_id = '${uye(0)}' and durum = 'gonderildi' group by 1) z),
+  'planli_en_cok', (select max(n) from (select count(*) n from kulube.bildirim where user_id = '${uye(0)}' and durum = 'gonderildi' and sinira group by oyun_gunu) z),
+  'sinir_dusen', (select count(*) from kulube.bildirim where neden in ('sinir', 'hafta_sinir')),
+  'bot_disi', (select count(*) from kulube.bildirim b join kulube.kulup k on k.id = b.kulup_id where k.bot and b.durum <> 'dustu'),
+  'baska', (select count(*) from private.push_kayit p where not p.users <@ array['${uye(0)}']::uuid[]),
+  'push', (select count(*) from private.push_kayit),
+  'tur', (select jsonb_object_agg(tur, n) from (select tur, count(*) n from kulube.bildirim where user_id = '${uye(0)}' and durum in ('gonderildi', 'birlesti') group by 1) z))`);
+console.log("Bildirim yükü (kullanıcı, gün gün):", JSON.stringify(yuk));
+ok(yuk.gunluk && yuk.gunluk.length === 8 && yuk.gunluk.every(n => n >= 4 && n <= 10), "hızlı sezonda kullanıcıya her gerçek gün (oyun haftası) 4 – 10 bildirim");
+ok(yuk.planli_en_cok <= 3 && yuk.sinir_dusen === 0, "oyun gününde en çok 3 planlı bildirim; hiçbiri sınır yüzünden düşmedi");
+ok(yuk.bot_disi === 0 && yuk.baska === 0 && yuk.push > 0, "botlara ve kullanıcı dışındakilere hiç bildirim gitmedi");
+
+// ---------- manşetler (bütün sezon) ----------
+const ms = j(`select jsonb_build_object(
+  'tur', (select jsonb_object_agg(tur, n) from (select tur, count(*) n from kulube.manset where sezon_id = ${SZ} group by 1) z),
+  'gun_en_cok', (select max(n) from (select gun, count(*) n from kulube.manset where sezon_id = ${SZ} and oncelik > 1 group by gun) z),
+  'tur_gun', (select max(n) from (select gun, tur, count(*) n from kulube.manset where sezon_id = ${SZ} group by 1, 2) z),
+  'sistem', (select count(*) from kulube.manset m where (m.veri->>'kulup_id')::bigint in (select id from kulube.kulup where sistem)),
+  'ornek', (select jsonb_agg(metin order by id) from (select * from kulube.manset where sezon_id = ${SZ} order by id limit 6) z))`);
+console.log("Manşetler:", JSON.stringify(ms));
+ok(ms.gun_en_cok <= 3 && ms.tur_gun === 1 && ms.sistem === 0, "manşet: oyun gününde en çok 3 (öncelik 1 hariç), aynı türden 1; sistem takımı yok");
+ok(["sezon_acildi", "kupa_sampiyon", "ikinci_kupa_sampiyon", "lig_sampiyon", "sezon_toren", "kupa_gruplar_bitti", "kupa_finalistler", "haftanin_oyuncusu"].every(t => ms.tur && ms.tur[t] >= 1),
+   "hızlı sezonda sezon açılışı, kupa ve İkinci kupa şampiyonu, lig şampiyonu, tören, gruplar, finalistler ve Haftanın oyuncusu manşeti çıktı");
+ok(+q("select count(*) from kulube.is_hata") === 0, "zamanlanmış işlerde (bildirim ve manşet dahil) hata yok");
 
 const sz = j(`select to_jsonb(s) from kulube.sezon s where id = ${SZ}`);
 ok(sz.durum === "bitti", "hızlı test sezonu 8 günde bitti (kullanıcı + 16 bot)");
