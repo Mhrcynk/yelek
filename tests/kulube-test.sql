@@ -57,8 +57,8 @@ select from kulube.ter((select a from k), 5000, 'deneme', null, gen_random_uuid(
 -- ---------- 1. bayrak göçle açık kurulur ----------
 select pg_temp.ok((select column_default from information_schema.columns where table_schema = 'kulube' and table_name = 'test' and column_name = 'acik') = 'true'
   and (select count(*) from kulube.test) = 1, 'test bayrağı tek kayıt; göç onu açık kurar (canlıya yüklendiği an kapı kapalı)');
-select pg_temp.ok((select column_default from information_schema.columns where table_schema = 'kulube' and table_name = 'test' and column_name = 'izin') = '''{}''::uuid[]',
-  'izin listesi göçle boş kurulur');
+select pg_temp.ok((select izin from kulube.test) = array['d8bac3ce-40c8-4ef7-babe-0732872cd273']::uuid[],
+  'kurulumda izin listesinde kullanıcının Yelek kaydı var (liste boş kurulmuyor)');
 update kulube.test set acik = true, izin = '{}';
 
 -- ---------- 2. her kb_* işlevinin ilk işi kapı ----------
@@ -96,20 +96,37 @@ select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
 select pg_temp.ok(pg_temp.kapida('select public.kb_ben()') is not null, 'yönetici de listede değilken giremiyor');
 reset role;
 
--- ---------- 4. izin listesi: yalnız yönetici; liste boşken ilk yönetici kendini ekler ----------
+-- ---------- 4. izin listesi: liste boşken kimse kendini ekleyemez; yalnız listedeki yönetici ya da sunucu değiştirir ----------
 set local role authenticated;
 select pg_temp.kim('00000000-0000-4000-8000-0000000000b2');
 select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) like '{"code":"404"%', 'yönetici olmayan üye kendini ekleyemiyor (nötr cevap)');
 select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
-insert into rr values ('ekle', public.kb_test_izin('ekle'));
-select pg_temp.ok((select r from rr where ad = 'ekle') = '{"ok": true, "izin": 1}', 'liste boşken yönetici kendini ekliyor; cevapta yalnız sayı');
+select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) like '{"code":"404"%', 'liste boşken yönetici de kendini ekleyemiyor (eski "ilk yönetici" yolu yok)');
+reset role;
+select pg_temp.ok((select cardinality(izin) from kulube.test) = 0, 'liste boş kaldı');
+set local role authenticated;
+-- kurulum: sunucu (service_role) kullanıcıyı listeye yazar
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+insert into rr values ('ekle', public.kb_test_izin('ekle', '00000000-0000-4000-8000-0000000000a1'));
+select pg_temp.ok((select r from rr where ad = 'ekle') = '{"ok": true, "izin": 1}', 'sunucu (kurulum) listeye yazabiliyor; cevapta yalnız sayı');
+select pg_temp.ok(public.kb_test_izin('ekle', '00000000-0000-4000-8000-0000000000ff')->>'error' = 'uye', 'sunucu da üye olmayanı ekleyemiyor');
+select pg_temp.ok(public.kb_test_izin('ekle')->>'error' = 'uye', 'sunucu kimlik vermeden ekleyemiyor');
+select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
 select pg_temp.ok(public.kb_kapi() = '{"ok": true}', 'listedeki kullanıcıya kb_kapi {ok: true}');
 select pg_temp.ok(public.kb_ben()->'kulup'->>'ad' = 'Alfa', 'listedeki kullanıcı kendi kulübünü görüyor');
 select pg_temp.ok(public.kb_test_izin('ekle')->>'izin' = '1', 'aynı kişi iki kez eklenmiyor');
 select pg_temp.ok(public.kb_test_izin('ekle', '00000000-0000-4000-8000-0000000000ff')->>'error' = 'uye', 'takımın onaylı üyesi olmayan eklenemiyor');
 select pg_temp.ok(public.kb_test_izin('sil')->>'error' = 'islem', 'bilinmeyen işlem reddediliyor');
+select pg_temp.ok(public.kb_test_izin('ekle', '00000000-0000-4000-8000-0000000000c3')->>'izin' = '2', 'listedeki yönetici başka üyeyi ekleyebiliyor');
+select pg_temp.kim('00000000-0000-4000-8000-0000000000c3');
+select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('cikar', '00000000-0000-4000-8000-0000000000a1')$q$) like '{"code":"404"%',
+  'listede olan ama yönetici olmayan listeyi değiştiremiyor');
+select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
+select pg_temp.ok(public.kb_test_izin('cikar', '00000000-0000-4000-8000-0000000000c3')->>'izin' = '1', 'listedeki yönetici üyeyi çıkarabiliyor');
 select pg_temp.kim('00000000-0000-4000-8000-0000000000d4');
-select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) like '{"code":"404"%', 'liste doluyken listede olmayan ikinci yönetici kendini ekleyemiyor');
+select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) like '{"code":"404"%', 'listede olmayan ikinci yönetici kendini ekleyemiyor');
+select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('cikar', '00000000-0000-4000-8000-0000000000a1')$q$) like '{"code":"404"%',
+  'listede olmayan ikinci yönetici listedekini çıkaramıyor');
 select pg_temp.ok(pg_temp.kapida('select public.kb_ben()') is not null and public.kb_kapi() = '{"ok": false}', 'ikinci yönetici de nötr kapıyı görüyor');
 select pg_temp.kim('00000000-0000-4000-8000-0000000000b2');
 select pg_temp.ok(pg_temp.kapida('select public.kb_tablo()') is not null and pg_temp.kapida('select public.kb_mansetler()') is not null
@@ -178,16 +195,22 @@ select pg_temp.ok((kulube.antrenman_sec((select c from k), 'sut')->>'artis')::in
   'iç işlevle antrenman: günde bir');
 select pg_temp.ok((kulube.tesis_yukselt((select c from k), 'sag', gen_random_uuid())->>'maliyet')::int = 400, 'iç işlevle tesis yükseltme 400 Ter');
 insert into rr values ('vit', kulube.vitrin_kur((select s from k)));
-select pg_temp.ok((kulube.vitrin_al((select c from k), ((select r from rr where ad = 'vit')->0->>'player_id')::uuid, gen_random_uuid())->>'ok')::boolean
+-- vitrindeki oyunculardan Gama'nın kadrosunda olmayanı seç (rastgele havuz; hepsi kadrodaysa birinin kartını kaldır)
+insert into rr select 'vit1', to_jsonb(coalesce(
+  (select e->>'player_id' from jsonb_array_elements((select r from rr where ad = 'vit')) e
+    where not exists (select 1 from kulube.kart x where x.kulup_id = (select c from k) and x.player_id = (e->>'player_id')::uuid) limit 1),
+  (select r->0->>'player_id' from rr where ad = 'vit')));
+delete from kulube.kart x where x.kulup_id = (select c from k) and x.player_id = (select (r#>>'{}')::uuid from rr where ad = 'vit1');
+select pg_temp.ok((kulube.vitrin_al((select c from k), (select (r#>>'{}')::uuid from rr where ad = 'vit1'), gen_random_uuid())->>'ok')::boolean
   and kulube.vitrin_al((select c from k), ((select r from rr where ad = 'vit')->1->>'player_id')::uuid, gen_random_uuid())->>'error' = 'haftalik_hak',
   'iç işlevle vitrin: haftada bir kart');
 select pg_temp.ok((select (kulube.sat((select c from k), x.id, gen_random_uuid())->>'ok')::boolean from kulube.kart x
     where x.kulup_id = (select c from k) and x.kaynak = 'vitrin')
   and (select kulube.sat((select c from k), x.id, gen_random_uuid())->>'error' = 'baslangic' from kulube.kart x
     where x.kulup_id = (select c from k) and x.kaynak = 'baslangic' limit 1), 'iç işlevle satış; başlangıç kartı satılmıyor');
-select pg_temp.ok((select (kulube.kadro_kaydet((select c from k), array_agg(x.id order by x.id) filter (where x.kaynak = 'baslangic'), '{}',
-    '{"dizilis":"2-2-2","tarz":"kontra","tempo":"normal","talimatlar":[]}')->>'ok')::boolean
-  from kulube.kart x where x.kulup_id = (select c from k)) is false, 'iç işlevle kadro: 9 kart sahaya sığmıyor (en çok 7)');
+insert into rr select 'kd9', kulube.kadro_kaydet((select c from k), array_fill((select min(x.id) from kulube.kart x where x.kulup_id = (select c from k)), array[8]), '{}',
+    '{"dizilis":"2-2-2","tarz":"kontra","tempo":"normal","talimatlar":[]}');
+select pg_temp.ok((select r->>'error' = 'sayi' from rr where ad = 'kd9'), 'iç işlevle kadro: 8 kart sahaya sığmıyor (en çok 7)');
 select pg_temp.ok((select (kulube.kadro_kaydet((select c from k), (array_agg(x.id order by x.id))[1:7], '{}',
     '{"dizilis":"2-2-2","tarz":"kontra","tempo":"normal","talimatlar":[]}')->>'ok')::boolean
   from kulube.kart x where x.kulup_id = (select c from k) and x.kaynak = 'baslangic'), 'iç işlevle kadro ve plan kaydı');
@@ -202,13 +225,18 @@ select pg_temp.ok(kulube.saha_sec((select c from k), gen_random_uuid(), gen_rand
 select pg_temp.ok((select sum(miktar) from kulube.ter_hareket where kulup_id = (select c from k)) = (select ter from kulube.kulup where id = (select c from k)),
   'iç işlevlerden sonra Gama''nın Ter''i defterle tutarlı');
 
--- ---------- 8. yönetici kendini çıkarınca liste boşalır; yine yalnız yönetici ekleyebilir ----------
+-- ---------- 8. son kişi çıkarılamaz; liste hiç boşalmaz ----------
 set local role authenticated;
 select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
-select pg_temp.ok(public.kb_test_izin('cikar') = '{"ok": true, "izin": 0}', 'yönetici kendini çıkarıyor');
-select pg_temp.ok(pg_temp.kapida('select public.kb_ben()') is not null and public.kb_kapi() = '{"ok": false}', 'çıkınca o da kapıda kalıyor');
+select pg_temp.ok(public.kb_test_izin('cikar')->>'error' = 'son_kisi', 'yönetici listedeki son kişi olarak kendini çıkaramıyor');
+select pg_temp.ok(public.kb_kapi() = '{"ok": true}', 'kullanıcı içeride kaldı');
+reset role;
+select pg_temp.ok((select cardinality(izin) from kulube.test) = 1, 'liste boşalmadı');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select pg_temp.ok(public.kb_test_izin('cikar', '00000000-0000-4000-8000-0000000000a1')->>'error' = 'son_kisi', 'sunucu da son kişiyi çıkaramıyor');
 select pg_temp.kim('00000000-0000-4000-8000-0000000000b2');
-select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) is not null, 'liste boşken de yönetici olmayan ekleyemiyor');
+select pg_temp.ok(pg_temp.kapida($q$select public.kb_test_izin('ekle')$q$) is not null, 'yönetici olmayan yine ekleyemiyor');
 reset role;
 
 -- ---------- 9. bayrak kapalıyken liste işlemez ----------

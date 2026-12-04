@@ -3,7 +3,8 @@
 -- Plan: Kulübe projesi, kulube-test-hazirlik-plan.md (1., 2. ve 4. madde). Sonuç: kulube-hazirlik-sonuc.md.
 --
 -- Test bayrağı (kulube.test, tek kayıt) göçle AÇIK kurulur: canlıya yüklendiği an izin listesi boş, kimse giremez.
--- Yönetici kendini kb_test_izin('ekle') ile listeye ekler (liste boşken ilk yönetici; sonra yalnız listedeki yönetici değiştirir).
+-- Kurulumda izin listesine kullanıcının Yelek kaydı yazılır (aşağıda); liste hiçbir an boş kalmaz.
+-- Listeyi yalnız listedeki yönetici (ya da sunucu) kb_test_izin ile değiştirir; "liste boşken yönetici kendini ekler" yolu yok.
 -- Bayrak açıkken her public.kb_* işlevi önce kulube.kapi() çağırır; listede olmayana Kulübe adı geçmeyen tek bir cevap döner:
 -- HTTP 404, {"code":"404","message":"Bulunamadı"} (PostgREST'in PGRST yolu). Veri, Kulübe'ye özgü hata kodu ya da sayı yok.
 -- Bayrak kapalıyken kapı hiçbir şey yapmaz (bugünkü davranış). Bayrağı yalnız açılış silmesi (kb_test_sil, 10 Aralık) kapatır.
@@ -15,7 +16,10 @@ create table kulube.test (
   izin uuid[] not null default '{}',                    -- Kulübe'ye girebilen kullanıcılar (auth.uid); test boyunca yalnız kullanıcı
   guncelleme timestamptz not null default now()
 );
-insert into kulube.test default values on conflict do nothing;
+-- Kurulumda listeye yazılan tek kişi: kullanıcının Yelek'teki kendi kaydı (private.members.user_id; canlıdan yalnız okunarak
+-- bulundu, 4 Aralık: takımın tek onaylı yöneticisi). Canlıya alırken denetim: bu kimlik private.members'ta onaylı yönetici olmalı
+-- (kulube-test-hazirlik-plan.md, canlıya alma listesi). Değişirse yalnız bu satır değişir.
+insert into kulube.test (izin) values (array['d8bac3ce-40c8-4ef7-babe-0732872cd273']::uuid[]) on conflict do nothing;
 alter table kulube.test enable row level security;
 revoke all on kulube.test from public, anon, authenticated;
 
@@ -43,23 +47,27 @@ create or replace function public.kb_kapi() returns jsonb language sql stable se
   select jsonb_build_object('ok', auth.uid() is not null and kulube.izinli())
 $f$;
 
--- izin listesi: yalnız yönetici; liste boşken ilk yönetici kendini ekler, sonra yalnız listedeki yönetici değiştirir.
--- p_user boşsa çağıranın kendisi. Eklenecek kişi takımın onaylı üyesi olmalı. Sayı dışında bir şey dönmez (adlar kb_test_durum'da).
+-- izin listesi: yalnız listedeki yönetici (ya da sunucu, service_role) değiştirir; liste boşken kimse kendini ekleyemez.
+-- p_user boşsa çağıranın kendisi. Eklenecek kişi takımın onaylı üyesi olmalı. Son kişi çıkarılamaz (liste hiç boşalmaz).
+-- Sayı dışında bir şey dönmez (adlar kb_test_durum'da).
 create or replace function public.kb_test_izin(p_islem text, p_user uuid default null) returns jsonb language plpgsql security definer set search_path to '' as $f$
-declare t kulube.test; u uuid := coalesce(p_user, auth.uid());
+declare t kulube.test; u uuid := coalesce(p_user, auth.uid()); servis boolean := kulube.servis_mi();
 begin
   select * into t from kulube.test for update;
-  -- yönetici değilse ya da liste doluyken listede değilse: nötr cevap (listedeki ama yönetici olmayana da)
-  if auth.uid() is null or not private.is_admin() or not (cardinality(t.izin) = 0 or auth.uid() = any(t.izin)) then
+  -- sunucu değilse: yönetici ve listede olmalı; değilse nötr cevap (listedeki ama yönetici olmayana da, liste boşken herkese)
+  if not servis and (auth.uid() is null or not private.is_admin() or not auth.uid() = any(t.izin)) then
     perform kulube.bulunamadi();
   end if;
   if not t.acik then return kulube.hata('test_kapali'); end if;
+  if u is null then return kulube.hata('uye'); end if;
   if p_islem = 'ekle' then
-    if not exists (select 1 from private.members m where m.user_id = u and m.status = 'onayli' and m.team_id = private.cur_team()) then
+    if not exists (select 1 from private.members m where m.user_id = u and m.status = 'onayli'
+                   and (servis or m.team_id = private.cur_team())) then
       return kulube.hata('uye');
     end if;
     update kulube.test set izin = array_append(array_remove(izin, u), u), guncelleme = kulube.simdi() returning * into t;
   elsif p_islem = 'cikar' then
+    if t.izin = array[u] then return kulube.hata('son_kisi'); end if;
     update kulube.test set izin = array_remove(izin, u), guncelleme = kulube.simdi() returning * into t;
   else
     return kulube.hata('islem');
