@@ -167,6 +167,26 @@ set local role authenticated;
 select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
 select pg_temp.ok((select r #> '{secimler,1,adaylar,0}' @> '{"not":8.4,"gol":2}' from (select public.kb_saha() r) z), 'eski maçla açılan seçimde not ve gol kaynak maçtan');
 
+-- ---------- 4b. 6. gün: reyting birimi, kademe kapanışı, günlük Meydan özetinde son maç, grup tablosu ----------
+select pg_temp.ok((select (r #>> '{secimler,0,adaylar,0,reyting}')::int > 1000 from (select public.kb_saha() r) z), 'sahadan kart adayında reyting ×100 (Kartlarım ve Pazar ile aynı birim)');
+select pg_temp.ok((public.kb_meydan_rakipler()->>'kademe_kapanis')::timestamptz = '2026-12-20 21:00+03'
+  and (public.kb_pazar() #>> '{meydan,kademe_kapanis}')::timestamptz = '2026-12-20 21:00+03', 'kademenin kapanış anı: bu haftanın Pazar 21.00''ı');
+reset role;
+select pg_temp.ok(kulube.kademe_kapanis((select id from kulube.kulup where ad = 'Beta')) is not null
+  and (select kulube.kademe_kapanis(x.id) from kulube.kulup x where x.ad = 'Alfa') = '2026-12-20 21:00+03', 'kademe kapanışı sezondaki kulübe');
+select kulube.meydan_gun((select a from k), true, 4242);
+select kulube.meydan_gun((select a from k), false);
+select pg_temp.ok((select veri @> '{"n":2,"g":1,"son_mac":4242}' from kulube.gelen_kayit where kulup_id = (select a from k) and anahtar like 'meydan_gun:%' order by id desc limit 1),
+  'günlük Meydan özetinde son maçın kimliği (son_mac)');
+select pg_temp.ok((select count(*) from kulube.grup_tablo((select s from k))) = (select count(*) from kulube.kupa_grup where sezon_id = (select s from k))
+  and (select bool_and(o = 0 and g = 0) from kulube.grup_tablo((select s from k)))
+  and (select bool_and(ana_kupa = (derece <= 2)) from kulube.grup_tablo((select s from k)) where not sistem),
+  'grup tablosu: her kulüp bir satır; 4 grupta ilk iki ana kupaya (sunucunun derecesi)');
+set local role authenticated;
+select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
+select pg_temp.ok((select bool_and(e ? 'derece' and e ? 'o' and e ? 'ana_kupa' and e ? 'ikinci_sira') from jsonb_array_elements(public.kb_tablo()->'gruplar') e),
+  'kb_tablo grup satırlarında derece, oynanan, ana kupa ve ikinciler sırası');
+
 -- ---------- 5. test paneli: durum ----------
 select pg_temp.kim('00000000-0000-4000-8000-0000000000b2');
 select pg_temp.ok(pg_temp.kapida('select public.kb_test_durum()') ~ 'Bulunamadı', 'listedeki üye (yönetici değil) test durumunu göremiyor (nötr)');
