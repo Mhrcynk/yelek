@@ -275,3 +275,54 @@ button:disabled{cursor:default}
 .kb-ozet-satir span{color:var(--acik)}
 .kb-ozet-satir b{font-weight:600;text-align:right}
 .kb-test{margin-top:6px;border:2px dashed #5A77A8;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+
+/* Transfer ofisi */
+.kb-yuz2{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--lac2);font-weight:700;font-size:16px}
+.kb-yuz2.buyuk{width:64px;height:64px;font-size:24px}
+.kb-kart-satir{display:flex;align-items:center;gap:10px;min-height:60px;border-bottom:1px solid rgba(255,255,255,.06);padding:4px 0}
+.kb-kart-satir.soluk .ad,.kb-kart-satir.soluk .kb-yuz2{opacity:.55}
+.kb-kart-satir .ad{flex:1;min-width:0}
+.kb-kart-satir .ad b{display:block;font-weight:600;font-size:15px}
+.kb-kart-satir .ad span{display:block;font-size:12px;color:var(--acik);font-weight:500}
+.kb-kart-satir .ad span.sari{color:var(--sari);font-weight:600}
+.kb-kart-link{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px}
+.kb-ho-serit{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#7A2A22,#B5321B);border-radius:16px;padding:8px 12px;min-height:56px}
+.kb-ho-serit .m{flex:1;min-width:0}.kb-ho-serit .e{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;color:#FFD7CC}.kb-ho-serit b{display:block;font-size:14px}
+.kb-ho-serit .s{font-size:12px;font-weight:600;white-space:nowrap}
+.kb-paket-ikon{position:relative;width:54px;height:72px;flex:none;border-radius:10px;background:linear-gradient(160deg,var(--sari),#E58A00);box-shadow:0 4px 0 rgba(0,0,0,.3);overflow:hidden}
+.kb-paket-ikon span{position:absolute;left:-30%;top:0;width:30%;height:100%;background:rgba(255,255,255,.45);transform:skewX(-18deg);animation:sweep 2.4s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
+.kb-merdiven{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.kb-merdiven>span{display:flex;flex-direction:column;align-items:center;background:var(--kutu);border-radius:10px;padding:5px 2px}
+.kb-merdiven .e{font-size:11px;color:var(--acik)}.kb-merdiven .f{font-weight:700;font-size:15px}
+.kb-merdiven .alindi .f{text-decoration:line-through;opacity:.6}
+.kb-merdiven .sira{background:var(--sari);color:var(--sari-y)}.kb-merdiven .sira .e{color:var(--sari-y)}
+.kb-tam{position:absolute;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#1C3E78,#06142B 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:70px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s both}
+.kb-tam-ust{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between}
+.kb-tam-ust button{border:0}
+.kb-tam-alt{width:100%;display:flex;flex-direction:column;gap:12px}
+.kb-buyuk-kart{width:200px;height:270px;border-radius:22px;background:linear-gradient(160deg,var(--k),#fff 160%);color:var(--lac2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 0 50px 8px var(--k);animation:reveal 1.6s ease-out both}
+.kb-buyuk-kart .r{font-weight:700;font-size:56px;line-height:1}.kb-buyuk-kart .m{font-size:14px;font-weight:600}
+.kb-buyuk-kart .kd{font-size:12px;font-weight:700;letter-spacing:2px;margin-top:6px}.kb-buyuk-kart .ad{font-weight:700;font-size:24px}
+.kb-buyuk-kart .oz{display:flex;gap:10px;font-size:12px;margin-top:8px}.kb-buyuk-kart .oz b{font-size:15px}
+.kb-mini-k{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600}
+.kb-uc-kart{display:flex;gap:8px;width:100%}
+.kb-orta-kart{position:relative;flex:1;min-width:0;border-radius:16px;background:linear-gradient(160deg,var(--k),#fff 170%);color:var(--lac2);display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 10px;border:3px solid transparent;font-family:inherit;animation:rise .6s cubic-bezier(.2,.9,.3,1.2) both}
+.kb-orta-kart.soluk{opacity:.7}
+.kb-orta-kart .r{font-weight:700;font-size:28px;line-height:1}.kb-orta-kart .m{font-size:12px;font-weight:600}
+.kb-orta-kart .ad{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-orta-kart .d{font-size:12px;font-weight:600;background:rgba(10,30,62,.85);color:#fff;border-radius:8px;padding:1px 7px;margin-top:2px}
+.kb-orta-kart .d.yeni{background:var(--yesil);color:var(--yesil-y)}.kb-orta-kart .d.sari{background:var(--sari);color:var(--sari-y)}
+.kb-orta-kart .kb-kucuk{color:var(--lac2)}
+.kb-orta-kart.secim{cursor:pointer}
+.kb-orta-kart.secili{border-color:var(--sari);box-shadow:0 0 0 3px rgba(255,194,26,.35)}
+.kb-orta-kart .ho{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#FF8A6B;color:var(--lac2);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.kb-ho-buyuk{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:2;width:250px;background:linear-gradient(120deg,#7A2A22,#FF8A6B);border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.kb-ho-buyuk .yuz{display:flex;align-items:center;gap:10px}.kb-ho-buyuk .ad{font-weight:700;font-size:22px}.kb-ho-buyuk .e{font-size:12px;font-weight:700;letter-spacing:1px;color:#FFE5DC}
+.kb-sayac{display:block;font-weight:700;font-size:26px;font-variant-numeric:tabular-nums}
+.kb-tablo{display:flex;flex-direction:column}
+.kb-tablo-s{display:grid;grid-template-columns:56px minmax(0,1fr) 72px 48px;gap:6px;align-items:center;min-height:36px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)}
+.kb-tablo-s.bas{font-size:11px;color:var(--acik);font-weight:600;letter-spacing:.3px;min-height:24px}
+.kb-tablo-s>span:last-child{text-align:right;font-weight:600}
+.kb-tablo-s .art{color:#6FE3A4;font-weight:600}.kb-tablo-s .azal{color:var(--kirmizi-a);font-weight:600}
+.kb-sinir{display:inline-block;background:rgba(255,194,26,.2);color:var(--sari);border-radius:6px;padding:0 4px;font-size:11px}

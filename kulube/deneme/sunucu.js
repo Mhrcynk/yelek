@@ -99,6 +99,21 @@ const TAKLIT = {
     return { ok: true, b, hak: d.hak[t] - bek - 1 };
   },
   durt: () => ({ ok: true }),
+  // Pazar taklitleri (kurallar sunucu testlerinde; burada ekran denensin diye)
+  kb_paket_ac: () => {
+    const p = B.kb_pazar, f = p.paket_fiyat;
+    if (p.ter < f) return { ok: false, error: "ter" };
+    const ps = V.oyuncular.filter((_, i) => i % 3 === (p.paket_bu_hafta % 3)).slice(0, 3);
+    const kartlar = ps.map((x, i) => ({ player_id: x.id, kademe: i === 0 && p.paket_bu_hafta % 2 ? 2 : i === 1 ? 1 : 0, sonuc: i === 2 ? "var" : "yeni", iade: i === 2 ? 40 : 0 }));
+    p.paket_bu_hafta++; p.ter = p.ter - f + 40; B.kb_ben.kulup.ter = p.ter;
+    const sonraki = Math.round(350 * Math.pow(1.25, p.paket_bu_hafta) / 10) * 10; p.paket_fiyat = sonraki;
+    for (const k of kartlar) if (k.sonuc !== "var") B.kb_ben.kartlar.push({ id: 900 + B.kb_ben.kartlar.length, player_id: k.player_id, kademe: k.kademe, mevki: "O", reyting: 7000 + k.kademe * 300, hiz: 7100, sut: 7400, pas: 6900, deger: 120 * (k.kademe + 1), satilir: true, kaynak: "paket" });
+    return { ok: true, fiyat: f, iade: 40, kartlar, ter: p.ter, sonraki_fiyat: sonraki };
+  },
+  kb_vitrin_al: a => { const v = B.kb_pazar.vitrin, c = v.kartlar.find(x => x.player_id === a.p_player); if (v.alindi) return { ok: false, error: "haftalik_hak" }; if (B.kb_pazar.ter < c.fiyat) return { ok: false, error: "ter" }; v.alindi = true; B.kb_pazar.ter -= c.fiyat; B.kb_ben.kulup.ter = B.kb_pazar.ter; c.kadronda_var = true; return { ok: true, ter: B.kb_pazar.ter }; },
+  kb_sat: a => { const i = B.kb_ben.kartlar.findIndex(x => x.id === a.p_kart); if (i < 0 || !B.kb_ben.kartlar[i].satilir) return { ok: false, error: "kart" }; const c = B.kb_ben.kartlar.splice(i, 1)[0]; B.kb_ben.kulup.ter += Math.floor(c.deger / 2); B.kb_pazar.ter = B.kb_ben.kulup.ter; return { ok: true }; },
+  kb_teklif: a => { const r = B.kb_pazar.artirma; if (a.p_miktar < r.en_az) return { ok: false, error: "dusuk", en_az: r.en_az }; if (B.kb_pazar.ter < a.p_miktar) return { ok: false, error: "ter" }; r.bende = a.p_miktar; r.en_yuksek = a.p_miktar; r.en_az = a.p_miktar + 25; B.kb_pazar.ter -= a.p_miktar; B.kb_ben.kulup.ter = B.kb_pazar.ter; return { ok: true }; },
+  kb_saha_sec: a => { const s = B.kb_saha.secimler.find(x => x.match === a.p_match); s.secilen = a.p_player; return { ok: true }; },
   // Meydan: canlı değilse yerelde oynanmış Meydan maçının sonucu açılır (taklit); rakip oyundaysa davet 8 sn sonra kabul edilir gibi
   kb_meydan_oku: a => {
     const r = B.kb_meydan_rakipler, x = (r.rakipler || []).find(k => k.kulup === a.p_rakip);

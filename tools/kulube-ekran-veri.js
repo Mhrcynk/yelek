@@ -53,6 +53,16 @@ const tsi = (y, ay, g, hh, mi, ss = 0) => new Date(Date.UTC(y, ay - 1, g, hh - 3
 const OYUNCU = ["Barış Aksoy", "Mert Kaya", "Emre Yıldız", "Onur Demir", "Yiğit Şahin", "Cem Çelik", "Bora Arslan", "Kaan Öztürk", "Aras Koç",
   "Tolga Aydın", "Serkan Kurt", "Ozan Polat", "Kerem Özkan", "Ali Erdem", "Can Güneş", "Deniz Acar", "Selim Tekin", "Umut Bulut", "Efe Karaca",
   "Burak Uçar", "Arda Kılıç", "Ege Doğan", "Mehmet Avcı", "Hakan Sarı", "İlker Toprak", "Gökhan Ateş"];
+// deterministik iç maç: herkese 5,5 – 9,0 arası not, birkaç gol ve asist
+function gercekMac(tarih, tohum) {
+  const ps = j("select jsonb_agg(id order by id) from public.players where team_id = 1 and not coalesce(guest, false)");
+  let r = 1234567 + tohum * 7919;
+  const rnd = () => (r = (r * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const notlar = {}, stat = {};
+  ps.forEach(id => { notlar[id] = { n: Math.round((5.5 + rnd() * 3.5) * 10) / 10 }; });
+  for (let i = 0; i < 6; i++) { const id = ps[Math.floor(rnd() * ps.length)]; stat[id] = stat[id] || { g: 0, a: 0 }; stat[id][rnd() < .6 ? "g" : "a"]++; }
+  q(`insert into public.matches (date, state, kind, stats, notes, finished_at, team_id) values ('${tarih}', 'bitti', 'ic', ${lit(stat)}, ${lit(notlar)}, '${tarih} 22:10+03', 1)`);
+}
 const ADLAR = ["Poyraz FK", "Kartal SK", "Demir Çelik", "Yıldız Gücü", "Rüzgâr 07", "Boğaz Spor", "Kuzey Yıldızı", "Mavi Şimşek",
   "Çınar Gençlik", "Liman SK", "Tepe Gücü", "Anadolu Kaplanları", "Deniz Feneri", "Kızıl Kartal", "Sahil 34", "Gece Kuşları"];
 
@@ -76,6 +86,8 @@ try {
       SAAT = new Date(Date.UTC(2027, 1, 1 + gun, hh - 3, mi, ss || 0)).toISOString();
       if (Date.parse(SAAT) > bitis) break;
       if (sa === "21:36") ilerlet();
+      // her Pazartesi Yelek'te bir iç maç biter (notlar ve goller); sahadan kart, Haftanın oyuncusu ve çarpan bundan
+      if (sa === "21:45" && gun % 7 === 0) gercekMac(new Date(Date.UTC(2027, 1, 1 + gun)).toISOString().slice(0, 10), gun);
       as(null, () => q("select kulube.tik()"));
     }
   }
