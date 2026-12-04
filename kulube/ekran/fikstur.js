@@ -18,7 +18,8 @@ let ON = null;
 async function veri() {
   if (ON && Date.now() - ON.t < 20000) return ON;
   const [f, kl, ms] = await Promise.all([KB.cagir("kb_fikstur"), KB.kulupler(), KB.cagir("kb_mansetler")]);
-  ON = { t: Date.now(), maclar: (f && f.ok !== false && f.maclar) || [], kl, tablo: (KB.kulupler._tablo && KB.kulupler._tablo.tablo) || [], manset: (ms && ms.mansetler) || [] };
+  const T = KB.kulupler._tablo || {};
+  ON = { t: Date.now(), maclar: (f && f.ok !== false && f.maclar) || [], kl, tablo: T.tablo || [], sg: T.gruplar || [], manset: (ms && ms.mansetler) || [] };
   return ON;
 }
 KB.fiksturTazele = () => { ON = null; };
@@ -76,7 +77,21 @@ function macKart(m, o) {
 }
 
 // ---------- kupa grupları ----------
+// sunucunun sıralaması (kb_tablo.gruplar: derece, ana kupaya gidiş, en iyi ikinciler sırası) varsa o; yoksa maçlardan hesaplanır
 function gruplar(maclar) {
+  if (ON.sg && ON.sg.length) {
+    const G = new Map();
+    for (const r of ON.sg) { if (!G.has(r.grup)) G.set(r.grup, []); G.get(r.grup).push(Object.assign({}, r, { sunucu: true })); }
+    const liste = [...G.entries()].sort((a, b) => a[0] - b[0]).map(([no, sira]) => ({ no, sira,
+      bitti: maclar.filter(x => x.tur === "kupa" && x.asama === "grup" && x.grup === no).every(x => x.durum === "bitti") }));
+    const gs = liste.length;
+    return { gruplar: liste, gs, ikiYer: gs >= 5 ? 8 - gs : gs === 4 ? 4 : 0,
+      ikinciler: ON.sg.filter(r => r.ikinci_sira != null).sort((a, b) => a.ikinci_sira - b.ikinci_sira).map(r => liste.find(g => g.no === r.grup).sira.find(x => x.kulup === r.kulup)),
+      gider: new Set(ON.sg.filter(r => r.ana_kupa).map(r => r.kulup)) };
+  }
+  return gruplarHesap(maclar);
+}
+function gruplarHesap(maclar) {
   const G = new Map();
   for (const m of maclar.filter(x => x.tur === "kupa" && x.asama === "grup")) {
     if (!G.has(m.grup)) G.set(m.grup, new Map());
@@ -261,10 +276,10 @@ function grupGorunum(G, ben) {
       <p class="kb-kucuk" style="margin:0"><i class="kb-nokta" aria-hidden="true"></i> İlk 2 çeyrek finale, diğerleri İkinci kupaya${tumu ? "" : " (maçlar sürüyor, sıra değişebilir)"}.</p>
       <div class="kb-gruplar">${j(G.gruplar.filter(g => g !== benG), kucuk)}</div>`;
   }
-  const mb = r => r.xo ? (r.xp / r.xo).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : "0";
+  const mb = r => r.sunucu ? null : r.xo ? (r.xp / r.xo).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : "0";
   return h`<div class="kb-gruplar">${j(G.gruplar, kucuk)}</div>
     <div class="kb-kutu-koyu"><div class="kb-bolum">En iyi ikinciler (${G.ikiYer} yer)</div>
-      ${j(G.ikinciler, (r, i) => h`<div class="kb-ikinci ${i < G.ikiYer ? "gec" : ""} ${r.kulup === ben ? "ben" : ""}"><span class="n">${i + 1}.</span><span class="a">${ad(r.kulup, r.bot)} <span class="kb-kucuk">· Grup ${HARF[G.gruplar.find(g => g.sira.includes(r)).no - 1]}</span></span><span class="kb-kucuk">maç başı ${mb(r)} P</span></div>`)}
+      ${j(G.ikinciler, (r, i) => h`<div class="kb-ikinci ${i < G.ikiYer ? "gec" : ""} ${r.kulup === ben ? "ben" : ""}"><span class="n">${i + 1}.</span><span class="a">${ad(r.kulup, r.bot)} <span class="kb-kucuk">· Grup ${HARF[G.gruplar.find(g => g.sira.includes(r)).no - 1]}</span></span><span class="kb-kucuk">${mb(r) == null ? r.p + " P · " + r.o + " maç" : "maç başı " + mb(r) + " P"}</span></div>`)}
       <p class="kb-kucuk" style="margin:6px 0 0">Eşitlikte averaj. Grupta sistem takımı varsa onunla oynanan maç sayılmaz.</p></div>
     <p class="kb-kucuk" style="margin:0">Sarı çizgililer ana kupaya: ${G.gs} grup birincisi + en iyi ${G.ikiYer} ikinci. Geri kalan takımlar İkinci kupada.${tumu ? "" : " Maçlar sürüyor, sıra değişebilir."}</p>`;
 }

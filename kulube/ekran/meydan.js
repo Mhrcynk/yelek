@@ -43,7 +43,7 @@ function ciz(el, st) {
   const alt = sonraki === -1 ? 0 : sonraki === 0 ? 0 : esik[sonraki - 1];
   const ust = sonraki === -1 ? esik[esik.length - 1] : esik[sonraki];
   const yuz = sonraki === -1 ? 100 : Math.max(0, Math.min(100, Math.round((puan - alt) * 100 / (ust - alt))));
-  const kapanis = odulsuz ? "Ödülsüz" : sz !== "suruyor" ? "Sezon arası · kademe ödülü yok" : "Kademe ödülü hafta sonunda";
+  const kapanis = odulsuz ? "Ödülsüz" : sz !== "suruyor" ? "Sezon arası · kademe ödülü yok" : (r.kademe_kapanis && Date.parse(r.kademe_kapanis) > Z.simdi() ? `Kademe ${Z.goreli(r.kademe_kapanis)} kapanır` : "Kademe ödülü hafta sonunda");
   const senYokken = st.gelen.filter(x => x.veri && x.veri.tur === "meydan_gun").sort((a, b) => Date.parse(b.zaman) - Date.parse(a.zaman))[0];
 
   const rakipler = (r.rakipler || []).slice().sort((a, b) => (b.oyunda - a.oyunda) || a.ad.localeCompare(b.ad, "tr"));
@@ -71,7 +71,7 @@ function ciz(el, st) {
     <div data-davet-yer></div>
     <div>${rakipler.length ? ham(rakipler.map(satir).join("")) : ham('<p class="kb-acik">Henüz rakip yok.</p>')}</div>
     <div class="kb-kucuk">Aynı rakibe günde en çok ${cift} meydan okuma.</div>
-    ${senYokken ? ham(h`<div class="kb-kutu kb-satir" style="gap:10px"><span style="flex:1"><span class="kb-bolum" style="display:block">Sen yokken</span><span style="display:block;font-weight:600;font-size:14px">${senYokken.metin.replace(/^Hocam, /, "")}</span></span><a class="kb-btn" href="#/gelen">Gör</a></div>`) : ""}`;
+    ${senYokken ? ham(h`<div class="kb-kutu kb-satir" style="gap:10px"><span style="flex:1"><span class="kb-bolum" style="display:block">Sen yokken</span><span style="display:block;font-weight:600;font-size:14px">${senYokken.metin.replace(/^Hocam, /, "")}</span></span>${senYokken.veri.son_mac ? ham(h`<a class="kb-btn" href="#/macsonu/${senYokken.veri.son_mac}">İzle</a>`) : ham('<a class="kb-btn" href="#/gelen">Gör</a>')}</div>`) : ""}`;
   p.querySelectorAll("[data-oku]").forEach(b => b.onclick = () => oku(el, st, +b.dataset.oku, b));
   davetCiz(el, st);
 }

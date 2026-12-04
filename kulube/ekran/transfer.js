@@ -280,7 +280,7 @@ KB.ekran("sahadan", {
           <div><div class="kb-baslik">Sahadan kart seç</div><p class="kb-acik">${Z.gunUzun(sec.zaman)} maçı · mevkisine göre en iyi 3 oyuncu</p></div>
           <div class="kb-uc-kart" role="radiogroup" aria-label="Adaylar">${sec.adaylar.map((x, i) => ham(h`<button type="button" role="radio" aria-checked="${x.player_id === secili}" class="kb-orta-kart secim ${x.kadronda ? "soluk" : ""} ${x.player_id === secili ? "secili" : ""}" style="--k:${KB.KADEME_RENK[0]}" data-aday="${x.player_id}">
             ${i === 0 ? ham('<span class="ho">Haftanın oyuncusu</span>') : ""}
-            <span class="r">${x.reyting}</span><span class="m">${KB.MEVKI_UZUN[x.mevki]}</span><span class="ad">${KB.kisaAd(x.player_id).toLocaleUpperCase("tr-TR")}</span>
+            <span class="r">${KB.reyting(x.reyting)}</span><span class="m">${KB.MEVKI_UZUN[x.mevki]}</span><span class="ad">${KB.kisaAd(x.player_id).toLocaleUpperCase("tr-TR")}</span>
             <span class="d">${i + 1}.${x.not != null ? " · Not " + KB.virgul(x.not) : ""}</span>
             ${[x.gol ? x.gol + " gol" : "", x.asist ? x.asist + " asist" : "", x.mac_adami ? "maçın adamı" : ""].filter(Boolean).length ? ham(h`<span class="kb-kucuk">${[x.gol ? x.gol + " gol" : "", x.asist ? x.asist + " asist" : "", x.mac_adami ? "maçın adamı" : ""].filter(Boolean).join(" · ")}</span>`) : ""}
             <span class="d ${x.kadronda ? "sari" : "yeni"}">${x.kadronda ? "Kadronda var · +" + KB.ter(x.ter || 0) : "Yeni"}</span></button>`))}</div>

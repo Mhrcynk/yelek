@@ -29,7 +29,7 @@ const { chromium } = require(require("path").join(__dirname, "../../node_modules
     M.push(mk("kupa2", "ceyrek", 4, kalan[2], kalan[5], 4, false));
     M.push(mk("kupa2", "yari", 1, null, null, 5, false)); M.push(mk("kupa2", "yari", 2, null, null, 5, false));
     M.push(mk("kupa2", "final", 1, null, null, 7, false)); M.push(mk("kupa2", "ucunculuk", 1, null, null, 7, false));
-    KB.fiksturTazele(); KB.kulupler._c = null;
+    B.kb_tablo.gruplar = []; KB.fiksturTazele(); KB.kulupler._c = null;
     location.hash = "#/fikstur/kupa/grup";
   });
   await p.waitForTimeout(1200); await p.screenshot({ path: "/tmp/foto/f-k-grup.png" });
@@ -54,7 +54,7 @@ const { chromium } = require(require("path").join(__dirname, "../../node_modules
     for (let j = 0; j < 8; j++) M.push({ id: id++, tur: "kupa2", asama: "on_eleme", sira: j + 1, hafta: 4, ev: on[j], dep: on[15 - j], zaman: "2027-02-27T21:30:00+03:00", durum: j < 3 ? "bitti" : "bekliyor", skor: j < 3 ? [2, j] : null, penalti: null, mac: 8000 + j });
     for (let j = 0; j < 4; j++) M.push({ id: id++, tur: "kupa2", asama: "ceyrek", sira: j + 1, hafta: 5, ev: null, dep: null, zaman: "2027-03-06T21:30:00+03:00", durum: "bekliyor" });
     B.kb_fikstur.maclar = M;
-    KB.fiksturTazele(); KB.kulupler._c = null;
+    B.kb_tablo.gruplar = []; KB.fiksturTazele(); KB.kulupler._c = null;
     location.hash = "#/fikstur/kupa/grup";
   });
   await p.waitForTimeout(1200); await p.screenshot({ path: "/tmp/foto/f-6grup.png", fullPage: false });
