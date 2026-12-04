@@ -88,7 +88,7 @@ try {
       if (sa === "21:36") ilerlet();
       // her Pazartesi Yelek'te bir iç maç biter (notlar ve goller); sahadan kart, Haftanın oyuncusu ve çarpan bundan
       if (sa === "21:45" && gun % 7 === 0) gercekMac(new Date(Date.UTC(2027, 1, 1 + gun)).toISOString().slice(0, 10), gun);
-      as(null, () => q("select kulube.tik()"));
+      as(null, () => q("select kulube.tik(); select kulube.bildirim_tik();"));   // dakikalık işler (bildirim ve manşet taraması dahil)
     }
   }
   SAAT = tsi(2027, 2, 16, 18, 0);
@@ -115,6 +115,7 @@ try {
   al("kb_gelen", "public.kb_gelen(false)");
   al("kb_gelen_arsiv", "public.kb_gelen(true)");
   al("kb_mansetler", "public.kb_mansetler()");
+  al("kb_bildirim_turleri", "public.kb_bildirim_turleri()");
   al("kb_meydan_rakipler", "public.kb_meydan_rakipler()");
   const kartId = v.ben.kb_ben && v.ben.kb_ben.kartlar && v.ben.kb_ben.kartlar[0] && v.ben.kb_ben.kartlar[0].id;
   v.kart_gecmis = {};

@@ -96,15 +96,24 @@ const ekran = p => p.evaluate(() => ({
   const B2 = await B.c.newPage(); B2.hatalar = []; B2.on("pageerror", e => B2.hatalar.push(String(e)));
   await B2.goto(ADR + "/yelek/kulube/#/mac/" + idA);
   await bekle(6000);
-  const ea2 = await ekran(A.p), eb2 = await ekran(B2);
-  const dkA = parseInt(/(\d+)\. dakika/.exec(ea2.alt) && /(\d+)\. dakika/.exec(ea2.alt)[1]), dkB = parseInt(/(\d+)\. dakika/.exec(eb2.alt) && /(\d+)\. dakika/.exec(eb2.alt)[1]);
-  const skorA = (/(\d+) – (\d+)/.exec(ea2.tabela) || []).slice(1).join("-"), skorB = (/(\d+) – (\d+)/.exec(eb2.tabela) || []).slice(1).join("-");
+  // Not: yeni açılan ekran yazılmış bölümleri gecikmesiz gösterir; sürekli izleyen ekran her bölümü geldiği andan itibaren yayar
+  // (5. adımın gösterim kuralı). Bu yüzden iki ekran birkaç saniye ayrık olabilir; 15 sn'ye kadar aynı skora ve ≤ 1 dk farka gelmesi beklenir.
+  const dakika = e => { const x = /(\d+)\. dakika/.exec(e.alt); return x ? +x[1] : NaN; };
+  const skor = e => (/(\d+) – (\d+)/.exec(e.tabela) || []).slice(1).join("-");
+  let ea2, eb2, dkA, dkB, skorA, skorB, bekleme = 0;
+  for (; bekleme < 15; bekleme++) {
+    ea2 = await ekran(A.p); eb2 = await ekran(B2);
+    dkA = dakika(ea2); dkB = dakika(eb2); skorA = skor(ea2); skorB = skor(eb2);
+    if (skorA === skorB && Math.abs(dkA - dkB) <= 1) break;
+    await bekle(1000);
+  }
   kontrol("çıkıp giren B kaldığı yerden izliyor (aynı skor, saat farkı ≤ 1 dk)", skorA === skorB && Math.abs(dkA - dkB) <= 1,
-    `A ${skorA} ${dkA}' · B ${skorB} ${dkB}' · B'de ${eb2.satir.length} satır, A'da ${ea2.satir.length}`);
+    `A ${skorA} ${dkA}' · B ${skorB} ${dkB}' · eşitlenme ${bekleme} sn · B'de ${eb2.satir.length} satır, A'da ${ea2.satir.length}`);
   // akış iki ekranda aynı olaylardan: son 15 satırın dakikaları aynı (metin bakış açısına göre "biz" / rakip adı)
   const ust = e => e.satir.slice(0, 15).map(x => x.dk).join(",");
-  kontrol("yeniden girişte B'nin akışı A ile aynı olaylar", ust(ea2) === ust(eb2) || ea2.satir.slice(1, 15).map(x => x.dk).join(",") === eb2.satir.slice(0, 14).map(x => x.dk).join(",") || eb2.satir.slice(1, 15).map(x => x.dk).join(",") === ea2.satir.slice(0, 14).map(x => x.dk).join(","),
-    `A: ${ust(ea2)} · B: ${ust(eb2)}`);
+  // B'nin akışı A'nınkini içerir (A biraz geride olabilir): A'nın son 10 satırının dakikaları B'de aynı sırayla var
+  const a10 = ea2.satir.slice(0, 10).map(x => x.dk).join(","), bTum = eb2.satir.map(x => x.dk).join(",");
+  kontrol("yeniden girişte B'nin akışı A ile aynı olaylar", bTum.includes(a10), `A: ${ust(ea2)} · B: ${ust(eb2)}`);
 
   // maç sonu: iki ekranda aynı skor ve sunucuyla aynı
   await bekle(Math.max(0, T0 + 12 * bs + 15000 - Date.now()));

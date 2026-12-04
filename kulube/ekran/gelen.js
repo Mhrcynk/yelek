@@ -15,8 +15,10 @@ const j = (a, f) => ham(a.map(f).join(""));
 const AYAR = {
   maclarim: "Maçlarım", transfer: "Transfer ve açık artırma", haftalik_ozet: "Haftalık özet", buyuk_manset: "Büyük manşetler"
 };
+let TURLER = null;   // kb_bildirim_turleri; gelmezse ad kuralına düşülür
 function ayarAnahtar(tur) {
   if (!tur) return null;
+  if (TURLER) { const t = TURLER.get(tur); return t && t.telefon && t.ayar ? t.ayar : null; }
   if (/^mac_(bitti|basladi|hatirlat|15)/.test(tur)) return "maclarim";
   if (/teklif|artirma_kazan|artirma_gec/.test(tur)) return "transfer";
   if (tur === "haftalik_ozet") return "haftalik_ozet";
@@ -36,7 +38,11 @@ const NEDEN = {
   sezon_dolu: "Sezon en çok 24 menajer alır. Bu sezon dışarıda kaldık; sonraki sezonda öncelik bizde.",
   sponsor: "Haftanın sponsor hedeflerinden biri tuttu; ödülü kasana girdi. Telefona bildirim gitmez."
 };
-const neden = x => NEDEN[(x.veri || {}).tur] || ((x.veri || {}).kod ? NEDEN.sponsor : "Kulübünle ilgili bu olay gelen kutusuna yazıldı.");
+const neden = x => {
+  const tur = (x.veri || {}).tur, t = TURLER && TURLER.get(tur);
+  const temel = NEDEN[tur] || ((x.veri || {}).kod ? NEDEN.sponsor : "Kulübünle ilgili bu olay gelen kutusuna yazıldı.");
+  return t && t.telefon && t.ayar ? `${temel} Telefona da gelir; "${AYAR[t.ayar]}" ayarından kapatılabilir.` : temel;
+};
 
 // İş → düğme
 function isDugme(x) {
@@ -57,8 +63,7 @@ const alt = x => h`<span class="alt"><button type="button" class="kb-metin-dug" 
 KB.ekran("gelen", {
   async ciz(el, p) {
     const arsiv = p[0] === "arsiv";
-    await KB.yenile("ben");
-    const g = await KB.cagir("kb_gelen", { p_arsiv: arsiv });
+    const [g] = await Promise.all([KB.cagir("kb_gelen", { p_arsiv: arsiv }), KB.yenile("ben"), KB.bildirimTurleri().then(m => { TURLER = m; })]);
     const ok = g && g.ok !== false;
     el.classList.add("gunduz");
     const kayitlar = new Map();
@@ -125,6 +130,17 @@ const BASLIK = [
   ["transfer", "Transfer ve açık artırma", "Teklifin geçildi, kazandın"],
   ["haftalik_ozet", "Haftalık özet", "Hafta bitince, yalnız sezon içinde"]
 ];
+// sessiz saat ve bugün gönderilen (kb_ben.bildirim_durum); gelmezse yalnız kural cümlesi
+function durumKutu(d) {
+  if (!d) return h`<div class="kb-kutu-koyu"><p class="kb-acik" style="font-size:14px">Sessiz saatte telefona bildirim gitmez (Yelek ile ortak). Telefona günde en çok 3 bildirim gelir; maç hatırlatmaları sayılmaz.</p>
+    <p class="kb-kucuk" style="margin:6px 0 0">Kapattığın başlığın kayıtları gelen kutusunda durur.</p></div>`;
+  const sinir = d.gunluk_sinir || 3, n = Math.min(d.bugun || 0, sinir), ss = x => String(x || "").replace(":", ".");
+  return h`<div class="kb-kutu-koyu kb-bildirim-durum">
+    <div class="kb-satir" style="justify-content:space-between;min-height:30px"><span>Sessiz saat ${ss(d.sessiz && d.sessiz.bas)}–${ss(d.sessiz && d.sessiz.bit)} (Yelek ile ortak)</span></div>
+    <div class="kb-satir" style="justify-content:space-between;min-height:30px"><span>${d.oyun_gunu ? "Bu oyun günü" : "Bugün"} gönderilen: ${d.bugun || 0}/${sinir}</span>
+      <span class="kb-sinir-cubuk" role="img" aria-label="${d.bugun || 0} / ${sinir}">${ham([...Array(sinir)].map((_, i) => `<i class="${i < n ? "dolu" : ""}"></i>`).join(""))}</span></div>
+    <p class="kb-kucuk" style="margin:4px 0 0">Maç hatırlatmaları sınıra sayılmaz. Kapattığın başlığın kayıtları gelen kutusunda durur.</p></div>`;
+}
 const MANSET = [["kapali", "Kapalı"], ["sezon", "Yalnız sezon açılışı ve töreni"], ["hepsi", "Hepsi"]];
 KB.ekran("ayarlar", {
   async ciz(el) {
@@ -140,8 +156,7 @@ KB.ekran("ayarlar", {
           <div class="kb-ayar dik"><span class="m" id="ay-manset"><b>Büyük manşetler</b><span>Kupa ve İkinci kupa şampiyonu "Hepsi"nde</span></span>
             <div class="kb-uclu" role="radiogroup" aria-labelledby="ay-manset">${j(MANSET, ([v, a]) => h`<button type="button" role="radio" aria-checked="${b.buyuk_manset === v}" data-manset="${v}">${a}</button>`)}</div></div>
         </div>
-        <div class="kb-kutu-koyu"><p class="kb-acik" style="font-size:14px">Sessiz saatte telefona bildirim gitmez (Yelek ile ortak). Telefona günde en çok 3 bildirim gelir; maç hatırlatmaları sayılmaz.</p>
-          <p class="kb-kucuk" style="margin:6px 0 0">Kapattığın başlığın kayıtları gelen kutusunda durur.</p></div>
+        ${ham(durumKutu(D.ben.bildirim_durum))}
         ${KB.yonetici() ? ham(h`<a class="kb-kutu kb-yon-satir" href="#/sezon"><span class="m"><b>Sezon <span class="kb-rozet" style="background:#FF8A6B;color:var(--lac2);padding:2px 8px">Yalnız yönetici</span></b><span>Başlangıç seç, menajer sayısı, iptal${KB.test() ? ", test paneli" : ""}</span></span><span aria-hidden="true">›</span></a>`) : ""}
         <a class="kb-btn koyu genis" href="#/gelen">Gelen kutusu</a>
       </div>`;

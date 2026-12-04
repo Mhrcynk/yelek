@@ -431,3 +431,5 @@ button:disabled{cursor:default}
 .kb-uclu button[aria-checked=true]{background:var(--sari);color:var(--sari-y);font-weight:700}
 .kb-yon-satir{display:flex;align-items:center;gap:10px;min-height:60px}.kb-yon-satir .m{flex:1}.kb-yon-satir .m b{display:flex;align-items:center;gap:8px;font-size:16px}
 .kb-yon-satir .m>span{display:block;font-size:12px;color:var(--acik)}.kb-yon-satir>span:last-child{font-size:22px;font-weight:700}
+.kb-bildirim-durum{font-size:14px;font-weight:500}
+.kb-sinir-cubuk{display:flex;gap:4px}.kb-sinir-cubuk i{width:26px;height:8px;border-radius:4px;background:var(--cizgi)}.kb-sinir-cubuk i.dolu{background:var(--sari)}

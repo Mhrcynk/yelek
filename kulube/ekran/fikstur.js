@@ -41,8 +41,8 @@ const kaybeden = m => { const g = galip(m); return g == null ? null : g === m.ev
 function mansetSerit(liste) {
   if (!liste.length) return "";
   const bir = (m, i) => {
-    const k = m.veri && m.veri.kulup != null ? ON.kl.get(m.veri.kulup) : null;
-    return h`<span class="m ${i ? "" : "gor"}" data-m="${i}"><span class="kb-rozet kirmizi">MANŞET</span><span class="t">${m.metin}${k ? KB.etiket(k) : ""}</span></span>`;
+    const bot = m.bot || m.rakip_bot || (m.veri && m.veri.kulup != null && KB.botMu(ON.kl.get(m.veri.kulup)));
+    return h`<span class="m ${i ? "" : "gor"}" data-m="${i}"><span class="kb-rozet kirmizi">MANŞET</span><span class="t">${m.metin}${bot ? KB.etiket({ bot: true }) : ""}</span></span>`;
   };
   return h`<button type="button" class="kb-manset" data-manset aria-label="Manşetler, ${liste.length} tane; dokununca sıradaki">
     ${j(liste.slice(0, 8), bir)}<span class="n" aria-hidden="true">${j(liste.slice(0, 8), (_, i) => `<i class="${i ? "" : "on"}"></i>`)}</span></button>`;
@@ -256,7 +256,7 @@ function kupa(ic, asama, ayar) {
       if (m.asama === "yari") { const q = c[(m.sira - 1) * 2 + (sol ? 0 : 1)]; return q ? galip(q) : null; }
       const q = y[sol ? 0 : 1]; return q ? (m.asama === "final" ? galip(q) : kaybeden(q)) : null;
     };
-    const kart = m => macKart(Object.assign({}, m, { ev: tamam(m, true), dep: tamam(m, false) }), { yedekEv: yedek(m, true), yedekDep: yedek(m, false), parla: m.asama === "final" });
+    const kart = m => macKart(Object.assign({}, m, { ev: tamam(m, true), dep: tamam(m, false) }), { yedekEv: m.ev_kaynak || yedek(m, true), yedekDep: m.dep_kaynak || yedek(m, false), parla: m.asama === "final" });
     const liste = by(a);
     govde = h`<div class="kb-bolum">${ASAMA[a]}${liste[0] && liste[0].zaman && liste[0].durum !== "bitti" ? " · " + Z.gunKisa(liste[0].zaman) + " " + Z.saat(liste[0].zaman) : ""}</div>
       <div class="kb-eslesmeler ${liste.length > 1 ? "iki" : ""}">${j(liste, kart)}</div>
@@ -311,7 +311,7 @@ function ikinci(ic, asama, ayar) {
   const ilk = liste.find(m => m.durum !== "bitti" && m.zaman);
   ic.innerHTML = h`${ham(cubuk)}
     <div class="kb-bolum">${ASAMA[a]}${ilk ? " · " + Z.gunKisa(ilk.zaman) + " " + Z.saat(ilk.zaman) : ""}${a === "on_eleme" ? " · " + liste.length + " maç" : ""}</div>
-    <div class="kb-eslesmeler iki">${j(liste, (m, i) => macKart(m, { no: a === "on_eleme" ? i + 1 : m.asama === "ucunculuk" ? "3.'lük" : null, parla: m.asama === "final" }))}</div>
+    <div class="kb-eslesmeler iki">${j(liste, (m, i) => macKart(m, { no: a === "on_eleme" ? i + 1 : m.asama === "ucunculuk" ? "3.'lük" : null, parla: m.asama === "final", yedekEv: m.ev_kaynak, yedekDep: m.dep_kaynak }))}</div>
     ${a === "on_eleme" && bekleyen.length ? ham(h`<div class="kb-bolum">Çeyrek finalde bekleyenler</div><div class="kb-bekleyen">${j(bekleyen, r => h`<span>${ad(r.kulup, r.bot)}</span>`)}</div>`) : ""}
     ${a === "on_eleme" || a === sira[0] ? ham(h`<p class="kb-kucuk" style="margin:0">${aciklama}</p>`) : ""}
     ${ham(odul)}`;

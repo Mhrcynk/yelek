@@ -188,6 +188,6 @@ const sunucu = http.createServer(async (req, res) => {
   if (sz) await q(`select kt_kadro(kt_kulup(1), ${sz}); select kt_kadro(kt_kulup(2), ${sz});`);
   await imzalar();
   setInterval(() => ilerlet().catch(e => console.error("ilerlet", e.message)), 5000);
-  setInterval(() => q("select kulube.tik()").catch(e => console.error("tik", e.message)), 10000);
+  setInterval(() => q("select kulube.tik(); select kulube.bildirim_tik();").catch(e => console.error("tik", e.message)), 10000);
   sunucu.listen(PORT, () => console.log(`hazır: http://localhost:${PORT}/yelek/kulube/  (sezon ${pzt}, durum: ${JSON.stringify(ac && ac.sezon ? ac.sezon.durum : ac)})`));
 })().catch(e => { console.error(e.message); process.exit(1); });

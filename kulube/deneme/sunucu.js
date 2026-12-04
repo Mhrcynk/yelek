@@ -78,6 +78,8 @@ const TAKLIT = {
   kb_gelen_okundu: a => { for (const x of B.kb_gelen.bilgiler || []) if (!a.p_ids || a.p_ids.includes(x.id)) x.okundu = iso(simdi()); return { ok: true }; },
   kb_bildirim_ayar: a => { Object.assign(B.kb_ben.bildirim, a.p || {}); return { ok: true, bildirim: kopya(B.kb_ben.bildirim) }; },
   // Manşet üreten kural henüz yok (Yapım 11 – 12 Ara); deneme şeridi boş kalmasın diye tablodan üç örnek
+  kb_bildirim_turleri: () => kopya(B.kb_bildirim_turleri || { ok: false, error: "yok" }),
+  kb_bildirim_acildi: () => ({ ok: true }),
   kb_mansetler: () => {
     const m = kopya(B.kb_mansetler);
     if (!m.mansetler.length && B.kb_tablo.tablo.length) {

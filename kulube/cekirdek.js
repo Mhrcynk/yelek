@@ -392,5 +392,21 @@ KB.basla = async function (baglanti) {
   ciz();
   if (D.ben && D.ben.kulup) nabizBaslat();
   KB.nabizBaslat = nabizBaslat;
+  // telefon bildiriminden açıldıysa (adres ./kulube/?b=<id>#…): "dokunuldu" yazılır ("başladı" kuralı için), adres temizlenir
+  try {
+    const b = new URLSearchParams(location.search).get("b");
+    if (b && /^\d+$/.test(b) && D.ben && D.ben.kulup) {
+      KB.cagir("kb_bildirim_acildi", { p_id: +b });
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+  } catch (_) {}
+};
+// gelen kutusu kayıt türleri (sunucu: hangisi telefona gider, hangi ayar başlığı kapatır); bir kez okunur
+KB.bildirimTurleri = async function () {
+  if (!KB.bildirimTurleri._m) {
+    const r = await KB.cagir("kb_bildirim_turleri");
+    if (r && r.ok !== false && r.turler) KB.bildirimTurleri._m = new Map(r.turler.map(x => [x.tur, x]));
+  }
+  return KB.bildirimTurleri._m || null;
 };
 })();
