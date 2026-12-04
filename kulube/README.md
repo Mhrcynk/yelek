@@ -111,3 +111,9 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Açılış duyurusu: `kulube.duyuru` (28 Aralık 12.00), yalnız bayrak kapalıyken, bütün onaylı üyelere bir kez; açılış silmesinde silinmez.
 - Okumalar: `kb_ben.bildirim_durum` (bugün gönderilen, sınırlar, sessiz saat), `kb_bildirim_turleri`, `kb_bildirim_acildi(id)`, `kb_test_durum.dusen`.
 - Manşetler: `kulube.manset_yaz(takım, tür, anahtar, öncelik, veri)`; kalıplar `kulube.manset_kaliplari`, Türkçe ekler `kulube.ek`; olaylar `kulube.manset_tara` (dakikalık; geri dönüş yalnız skorla kazanana, penaltıyla geçilen berabere maçta yok), sezon açılışı / kupa şampiyonu / tören tetikleyicilerde. `kb_mansetler`: öncelik, kulüp, bot alanı.
+
+## İkinci yükleme öncesi (4 Aralık, Ekranlar'ın notları)
+- Göç: `migrations/20261221_kulube_ek_ekranlar.sql`.
+- Antrenman artışı onda bir birimde birikir: Antrenman sahası 1 – 5 → 50, 55, 60, 65, 70 (+5,0 … +7,0 yüzde bir güç); tam kısmı eklenir, kesir `antrenman.kesir`'de kalır (2. seviye +5, +6, +5, +6 …). `kb_antrenman` yanıtında `hiz` (onda bir) ve `kesir`.
+- Bildirim adresleri: kupa / İkinci kupa şampiyonu `#/toren/kupa/<fikstür>`, sezon töreni `#/toren/sezon/<sıra>`; birleşik bildirimde tören varsa tören ekranı.
+- `kb_pazar.sponsor_bitis`: sponsor hedeflerinin bitiş anı (bu oyun haftasının sonu; hızlı modda ertesi gün 00.00).
