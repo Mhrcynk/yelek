@@ -261,6 +261,29 @@ set local role authenticated;
 select pg_temp.kim('00000000-0000-4000-8000-0000000000a1');
 select pg_temp.ok(public.kb_antrenman('sut')->>'error' = 'tavan', 'tavana ulaşınca antrenman artış vermiyor');
 reset role;
+-- Antrenman sahası her seviyede gerçekten büyütür (onda bir birimde birikir): 4 çalışmanın toplamı 20, 22, 24, 26, 28
+create temp table ant_sv (sv int, artislar int[]);
+do $d$
+declare sv int; i int; r jsonb; l int[];
+begin
+  for sv in 1..5 loop
+    update kulube.kulup set tes_ant = sv, antrenman = '{"sut":0,"pas":0,"savunma":0}' where id = (select a from k);
+    l := '{}';
+    for i in 1..4 loop
+      update kulube.kulup set antrenman_gun = null where id = (select a from k);
+      r := kulube.antrenman_sec((select a from k), (array['sut','pas','savunma','sut'])[i]);
+      l := l || (r->>'artis')::int;
+    end loop;
+    insert into ant_sv values (sv, l);
+  end loop;
+end $d$;
+select pg_temp.ok((select array_agg((select sum(x) from unnest(artislar) x)::int order by sv) from ant_sv) = '{20,22,24,26,28}'
+  and (select artislar from ant_sv where sv = 2) = '{5,6,5,6}' and (select artislar from ant_sv where sv = 4) = '{6,7,6,7}',
+  'Antrenman sahası her seviyede büyütüyor (4 çalışma: 20, 22, 24, 26, 28; 2. seviye +5, +6, +5, +6): ' ||
+  (select string_agg(sv || ':' || artislar::text, ' ') from ant_sv));
+select pg_temp.ok((select (antrenman->>'sut')::int + (antrenman->>'pas')::int + (antrenman->>'savunma')::int from kulube.kulup where id = (select a from k)) = 28
+  and (select antrenman->>'kesir' from kulube.kulup where id = (select a from k)) = '0', 'kesir kayıtta tutuluyor; güç toplamı tam kısımlar');
+update kulube.kulup set tes_ant = 3 where id = (select a from k);
 
 -- ---------- 9. kondisyon ----------
 update kulube.kulup set kondisyon = '{"1":5000,"2":9900}', kond_zaman = '2026-12-31 10:00+03', tes_sag = 3 where id = (select c from k);

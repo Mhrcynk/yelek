@@ -186,6 +186,8 @@ select kulube.bildirim_tik();   -- (tik çağrılmaz: hafta sayısını tarihten
 select pg_temp.ok((select count(*) from private.push_kayit where users[1] = pg_temp.u('c3')) = 1
   and (select body from private.push_kayit where users[1] = pg_temp.u('c3')) ~ '^Haftanın özeti hazır: .* · Hocam, sezon bitti: ligi [0-9]+\. bitirdik.*\. Ter ve kartlar Pazartesi sıfırlanır\.$',
   'son hafta: haftalık özet ve tören tek bildirim: ' || coalesce((select body from private.push_kayit where users[1] = pg_temp.u('c3')), '-'));
+select pg_temp.ok((select url from private.push_kayit where users[1] = pg_temp.u('c3')) ~ '#/toren/sezon/[0-9]+$',
+  'birleşik özet + tören bildirimi tören ekranına açılıyor: ' || coalesce((select url from private.push_kayit where users[1] = pg_temp.u('c3')), '-'));
 update kulube.sezon set hafta = 1 where id = (select s from k);
 delete from private.push_kayit;
 update kulube.kulup set bildirim = bildirim || '{"buyuk_manset":"hepsi"}' where id = (select c from k);
@@ -200,6 +202,12 @@ select pg_temp.saat('2026-12-14 22:31:30+03');
 select kulube.bildirim_tik();
 select pg_temp.ok((select body from private.push_kayit where users[1] = pg_temp.u('c3')) = 'Kupa Gama''nın: finalde 3-1.',
   'kupa şampiyonu "Hepsi" seçene: ' || coalesce((select string_agg(body, ' | ') from private.push_kayit where users[1] = pg_temp.u('c3')), '-'));
+select pg_temp.ok((select url from private.push_kayit where users[1] = pg_temp.u('c3')) ~ ('^\./kulube/\?b=[0-9]+#/toren/kupa/' || (select id from kulube.fikstur where asama = 'final' and sezon_id = (select s from k) order by id desc limit 1) || '$'),
+  'kupa şampiyonu bildirimi tören ekranına açılıyor: ' || coalesce((select url from private.push_kayit where users[1] = pg_temp.u('c3')), '-'));
+select pg_temp.ok((select kulube.bildirim_yol(b) from kulube.bildirim b where b.tur = 'sezon_toren' and b.kulup_id = (select c from k) limit 1)
+  = '#/toren/sezon/' || (select veri->>'sira' from kulube.bildirim where tur = 'sezon_toren' and kulup_id = (select c from k) limit 1)
+  and (select veri->>'sira' from kulube.bildirim where tur = 'sezon_toren' and kulup_id = (select c from k) limit 1) ~ '^[0-9]+$',
+  'sezon töreni bildirimi tören ekranına (lig sırasıyla) açılıyor: ' || coalesce((select kulube.bildirim_yol(b) from kulube.bildirim b where b.tur = 'sezon_toren' and b.kulup_id = (select c from k) limit 1), '-'));
 select pg_temp.ok((select durum = 'dustu' and neden = 'ayar' from kulube.bildirim where tur = 'kupa_sampiyon' and kulup_id = (select a from k)),
   'kupa şampiyonu varsayılan ayarda ("Yalnız sezon açılışı ve töreni") gitmedi');
 
@@ -234,6 +242,8 @@ set local role authenticated;
 select pg_temp.kim(pg_temp.u('a1')::text);
 select pg_temp.ok((select count(*) filter (where (e->>'telefon')::boolean) = 10 and count(*) >= 20 from jsonb_array_elements(public.kb_bildirim_turleri()->'turler') e),
   'gelen kutusu türleri listesi: 10 tür telefona gidebilir');
+select pg_temp.ok((public.kb_pazar()->>'sponsor_bitis')::timestamptz = '2026-12-15 00:00+03',
+  'kb_pazar.sponsor_bitis: hızlı modda oyun haftasının sonu (ertesi gün 00.00): ' || coalesce(public.kb_pazar()->>'sponsor_bitis', '-'));
 
 -- ---------- 8. gizli test: hiçbir gönderimde liste dışı alıcı yok ----------
 reset role;
