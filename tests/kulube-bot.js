@@ -1,0 +1,210 @@
+// Kulübe bot testleri (gizli test hazırlığı, 3. gün): yerel Postgres + gerçek motor, hızlandırılmış saatle. Canlıya bağlanmaz.
+// Sunucu işlevlerinin yaptığını aynı dosyalarla burada yapar: kulube-mac (kbs_oynat_al → oynat.isle → kbs_oynat_yaz) ve
+// kulube-bot (kbs_bot_al → bot.karar → kbs_bot_yap).
+// Çalıştır: sh tools/kulube-sunucu-test.sh. Elle: node tests/kulube-bot.js <veritabanı> (göçleri uygulanmış, boş)
+const { spawnSync } = require("child_process");
+const K = require("../kulube/motor.js"), O = require("../kulube/oynat.js"), B = require("../kulube/bot.js");
+const DB = process.argv[2];
+if (!DB) { console.log("kullanım: node tests/kulube-bot.js <veritabanı>"); process.exit(2); }
+
+let gecen = 0;
+function ok(c, m) { if (!c) { console.log("BAŞARISIZ: " + m); process.exit(1); } gecen++; console.log("tamam  " + m); }
+const uye = i => "00000000-0000-4000-8000-" + String(i).padStart(12, "0");
+let SAAT = null, KIM = null;
+function q(sql) {
+  let on = "";
+  if (SAAT) on += `select set_config('kulube.test_saat', '${SAAT}', false);`;
+  if (KIM === "servis") on += `select set_config('request.jwt.claims', '{"role":"service_role"}', false);`;
+  else if (KIM) on += `select set_config('request.jwt.claims', '{"sub":"${KIM}"}', false); select set_config('request.headers', '{"x-team":"1"}', false); set role authenticated;`;
+  const r = spawnSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-d", DB], { input: on + "\n" + sql, encoding: "utf8" });
+  if (r.status) throw new Error(r.stderr + "\n" + sql.slice(0, 300));
+  const satir = r.stdout.split("\n").filter(x => x !== "");
+  return satir.length ? satir[satir.length - 1] : "";
+}
+const j = sql => JSON.parse(q(sql) || "null");
+const lit = o => "$j$" + JSON.stringify(o) + "$j$::jsonb";
+function as(kim, f) { const k = KIM; KIM = kim; try { return f(); } finally { KIM = k; } }
+const kb = (kim, sql) => as(kim, () => j("select " + sql));
+// nötr kapıya takıldı mı (PGRST 404)
+function kapida(kim, sql) { try { as(kim, () => q("select " + sql)); return false; } catch (e) { return /Bulunamadı/.test(String(e)); } }
+
+// rastgele sayı (tekrarlanabilir)
+let tohum = 12345;
+const r = () => { tohum = (tohum * 1103515245 + 12345) % 2147483648; return tohum / 2147483648; };
+
+function ilerlet() {
+  return as("servis", () => {
+    let yazilan = 0;
+    for (let tur = 0; tur < 3; tur++) {
+      const al = j("select public.kbs_oynat_al(100)");
+      if (!al.length) break;
+      let cak = 0;
+      for (const kayit of al) { const y = j(`select public.kbs_oynat_yaz(${lit(O.isle(K, kayit))})`); if (y.ok) yazilan++; else cak++; }
+      if (!cak) break;
+    }
+    return yazilan;
+  });
+}
+const BOT_SONUC = {};
+function botIs() {
+  return as("servis", () => {
+    let n = 0;
+    for (let tur = 0; tur < 5; tur++) {
+      const al = j("select public.kbs_bot_al(50)");
+      if (!al.length) break;
+      for (const d of al) {
+        const k = B.karar(K, d, r);
+        for (const x of k.islemler) BOT_SONUC[x.tur] = (BOT_SONUC[x.tur] || 0);
+        const y = j(`select public.kbs_bot_yap(${lit({ kulup: d.kulup, gun: d.gun, islemler: k.islemler, durum: k.durum })})`);
+        if (y.ok) n++;
+      }
+    }
+    return n;
+  });
+}
+
+// ---------- kurulum: yönetici (izin listesinde), üye, ikinci yönetici; 26 oyuncu ----------
+q(`insert into public.players (name, pos, attrs, team_id)
+   select 'B' || i, p, jsonb_build_object('sut', 58 + i % 17, 'pas', 60 + i % 15, 'def', 59 + i % 16, 'hiz', 61 + i % 14, 'dri', 64, 'fiz', 66,
+                                          'ref', 70, 'dal', 69, 'ell', 68, 'ayk', 60, 'poz', 70), 1
+   from generate_series(1, 26) i,
+        lateral (select case when i <= 2 then 'Kaleci' when i <= 13 then 'Defans' when i <= 21 then 'Orta saha' else 'Forvet' end p) x;
+   insert into private.members (user_id, role, status, team_id) values ('${uye(0)}', 'yonetici', 'onayli', 1), ('${uye(1)}', 'uye', 'onayli', 1),
+     ('${uye(2)}', 'yonetici', 'onayli', 1);
+   update kulube.test set acik = true, izin = array['${uye(0)}']::uuid[];`);
+SAAT = "2026-12-13T12:00:00Z";   // Pazar 15.00 TSİ
+ok(kb(uye(0), "public.kb_kulup_ac('Benim Kulübüm')").ok, "listedeki kullanıcı kulübünü kurdu");
+
+// ---------- 1. bot sayısı: yalnız listedeki yönetici, 12 – 24 ----------
+ok(kapida(uye(1), "public.kb_test_bot(16)"), "liste dışındaki üye bot ekleyemiyor (nötr cevap)");
+ok(kapida(uye(2), "public.kb_test_bot(16)"), "listede olmayan ikinci yönetici bot ekleyemiyor (nötr cevap)");
+q(`update kulube.test set izin = array['${uye(0)}', '${uye(1)}']::uuid[]`);
+ok(kapida(uye(1), "public.kb_test_bot(16)"), "listedeki ama yönetici olmayan üye bot ekleyemiyor");
+q(`update kulube.test set izin = array['${uye(0)}']::uuid[]`);
+ok(kb(uye(0), "public.kb_test_bot(11)").error === "sayi" && kb(uye(0), "public.kb_test_bot(25)").error === "sayi", "bot sayısı 12'nin altında ya da 24'ün üstünde olamaz");
+let b = kb(uye(0), "public.kb_test_bot(24)");
+ok(b.ok && b.bot === 24 && b.profil.cok === 8 && b.profil.orta === 8 && b.profil.az === 8, "24 bot: 8 çok, 8 orta, 8 az");
+b = kb(uye(0), "public.kb_test_bot(16)");
+ok(b.ok && b.profil.cok === 5 && b.profil.orta === 5 && b.profil.az === 6 && +q("select count(*) from kulube.kulup where bot") === 16,
+   "16 bota inildi: 5 çok, 5 orta, 6 az (fazlası silindi)");
+ok(+q("select count(*) from kulube.kulup where bot and (user_id is not null or sistem)") === 0 && +q("select count(distinct ad) from kulube.kulup where bot") === 16,
+   "botlar Yelek üyesi değil (kullanıcı kimliği yok), adları ayrı");
+ok(+q("select count(*) from kulube.adaylar(1)") === 17, "bayrak açıkken botlar menajer sayılıyor (kullanıcı + 16 bot = 17)");
+q("update kulube.test set acik = false");
+ok(+q("select count(*) from kulube.adaylar(1)") === 1, "bayrak kapalıyken botlar menajer sayılmıyor");
+ok(kb(uye(0), "public.kb_meydan_rakipler()").rakipler.every(x => !x.bot), "bayrak kapalıyken Meydan listesinde bot yok");
+q("update kulube.test set acik = true");
+const rk = kb(uye(0), "public.kb_meydan_rakipler()").rakipler;
+ok(rk.length === 16 && rk.every(x => x.bot === true), "Meydan rakip listesinde 16 bot, bot alanıyla");
+ok(rk.filter(x => x.oyunda).length === 5, "çok oynayan 5 bot \"oyunda\" görünüyor (canlı daveti kabul eder)");
+ok(kb(uye(0), `public.kb_kulup(${rk[0].kulup})`).kulup.bot === true, "kulüp okumasında bot alanı");
+
+const reddi = sql => { try { as(uye(0), () => q("select " + sql)); return false; } catch (e) { return /permission denied/.test(String(e)); } };
+ok(reddi("public.kbs_bot_al(5)") && reddi(`public.kbs_bot_yap('{}'::jsonb)`) && reddi(`kulube.bot_ayarla(1, 16)`) && reddi(`kulube.paket_ac(${rk[0].kulup}, gen_random_uuid())`),
+   "telefon bot işlerini alamıyor, uygulayamıyor, bot adına işlem yapamıyor");
+
+// ---------- 2. hızlı test sezonu ----------
+ok(kapida(uye(1), "public.kb_test_sezon('2026-12-14', true)"), "test sezonunu liste dışındaki açamıyor");
+const ts = kb(uye(0), "public.kb_test_sezon('2026-12-14', true)");
+ok(ts.ok && ts.hizli && ts.menajer === 17, "listedeki yönetici hızlı test sezonunu açtı (17 menajer)");
+ok(kb(uye(0), "public.kb_test_sezon('2026-12-21', true)").error === "sezon_var", "ikinci test sezonu açılamıyor");
+const SZ = ts.sezon;
+
+// her kulübe deneme Ter'i (artırma, vitrin, tesis ve paket kararları ilk günden görülsün)
+const ekTer = () => q(`select count(kulube.ter(k.id, 1500, 'deneme', null, gen_random_uuid())) from kulube.kulup k where not k.sistem`);
+const gunBas = Date.parse("2026-12-13T21:00:00Z");   // 14 Aralık 00.00 TSİ
+const an = (gun, dk) => new Date(gunBas + (gun * 1440 + dk) * 60000).toISOString();
+let canliMeydan = null, sahaVar = false, artirmaVar = false;
+for (let gun = 0; gun < 8; gun++) {
+  for (let dk = 0; dk < 1440; dk += 20) {
+    SAAT = an(gun, dk);
+    as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); });
+    if (gun === 0 && dk === 20) ekTer();
+    // 1. gün 10.00: sahadan kart seçimi (gerçek maç işlenmiş gibi) ve bir açık artırma
+    if (gun === 1 && dk === 600) {
+      q(`insert into kulube.saha_secim (kulup_id, match_id, sezon_id, adaylar)
+         select k.id, '11111111-1111-4111-8111-111111111111', ${SZ}, array(select id from public.players where name in ('B3', 'B14', 'B22') order by name)
+         from kulube.kulup k where k.bot`);
+      q(`select kulube.artirma_ac(${SZ}, (select id from public.players where name = 'B23'), kulube.simdi(), kulube.simdi() + interval '20 hours')`);
+      sahaVar = true; artirmaVar = true;
+    }
+    // 2. gün 15.00: kullanıcı çok oynayan bir bota canlı meydan okur
+    if (gun === 2 && dk === 900) {
+      const cok = j("select id from kulube.kulup where bot and bot_profil = 'cok' order by id limit 1");
+      const az = j("select id from kulube.kulup where bot and bot_profil = 'az' order by id limit 1");
+      canliMeydan = kb(uye(0), `public.kb_meydan_oku(${cok}, gen_random_uuid(), true)`);
+      const azM = kb(uye(0), `public.kb_meydan_oku(${az}, gen_random_uuid(), true)`);
+      ok(canliMeydan.ok && canliMeydan.canli && canliMeydan.kabul === true && canliMeydan.t0, "çok oynayan bot canlı daveti hemen kabul etti (5 sn sonra başlar)");
+      ok(azM.ok && !azM.canli, "az oynayan bota canlı davet gitmiyor; maç hemen oynanıyor");
+      ok(kb(uye(0), `public.kb_meydan_kabul(${canliMeydan.mac}, false)`).error === "yok", "kullanıcı botun yerine daveti cevaplayamıyor");
+      SAAT = new Date(Date.parse(SAAT) + 200000).toISOString();
+      ilerlet();
+    }
+    ilerlet();
+    botIs();
+  }
+}
+SAAT = an(8, 5);
+as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); });
+ilerlet();
+
+const sz = j(`select to_jsonb(s) from kulube.sezon s where id = ${SZ}`);
+ok(sz.durum === "bitti", "hızlı test sezonu 8 günde bitti (kullanıcı + 16 bot)");
+ok(+q(`select count(*) from kulube.mac where sezon_id = ${SZ} and tur in ('lig','kupa') and durum <> 'bitti'`) === 0 &&
+   +q(`select count(*) from kulube.mac where sezon_id = ${SZ} and tur = 'lig'`) === 17 * 16 / 2 + 8,
+   "bütün lig ve kupa maçları oynandı (sistem takımıyla 18 takım, 16 tur)");
+ok(+q("select count(*) from kulube.is_hata") === 0, "zamanlanmış işlerde hata yok");
+ok(+q(`select count(*) from kulube.kulup k where k.ter <> (select coalesce(sum(miktar),0) from kulube.ter_hareket h where h.kulup_id = k.id)`) === 0,
+   "her kulübün (botlar dahil) Ter'i defterle tutarlı");
+
+// botların günlük işi
+const isler = j(`select jsonb_build_object('n', count(*), 'yapildi', count(yapildi), 'gun', count(distinct gun), 'bot', count(distinct kulup_id)) from kulube.bot_is where vakit <= kulube.simdi()`);
+ok(isler.n === isler.yapildi && isler.bot === 16 && isler.gun >= 55 && isler.n === 16 * isler.gun, `her bot her oyun gününde bir iş yaptı (${isler.n} iş, ${isler.gun} oyun günü)`);
+const tur = j(`select jsonb_object_agg(t, n) from (select e->>'tur' t, count(*) filter (where (e->>'ok')::boolean) n
+               from kulube.bot_is, jsonb_array_elements(sonuc) e group by 1) z`);
+ok(tur.antrenman > 0 && tur.meydan > 0 && tur.paket > 0 && tur.vitrin > 0 && tur.tesis > 0 && tur.saha > 0 && tur.teklif > 0,
+   "botlar antrenman, Meydan, paket, vitrin, tesis, sahadan kart ve açık artırma işlemi yaptı: " + JSON.stringify(tur));
+const prof = j(`select jsonb_object_agg(bot_profil, n) from (select k.bot_profil, count(*)::numeric / count(distinct k.id) n
+                from kulube.mac m join kulube.kulup k on k.id = m.ev and k.bot where m.tur = 'meydan' and m.sezon_id = ${SZ} group by 1) z`);
+ok(prof.cok > prof.orta && prof.orta > prof.az, "çok oynayan bot daha çok meydan okuyor: " + JSON.stringify(prof));
+ok(+q(`select count(*) from kulube.mac where tur = 'meydan' and dep = (select id from kulube.kulup where user_id = '${uye(0)}') and ev in (select id from kulube.kulup where bot)`) > 0,
+   "botlar kullanıcıya da meydan okudu (canlı olmayan)");
+const saha = j("select jsonb_build_object('n', count(*), 'secti', count(*) filter (where durum = 'secti')) from kulube.saha_secim where kulup_id in (select id from kulube.kulup where bot)");
+ok(saha.n === 16 && saha.secti >= 6 && saha.secti < 16, `botlar sahadan kartta bir kez karar verdi; seçmeyen kendiliğinden kapandı (${saha.secti}/16 seçti)`);
+ok(+q("select count(*) from kulube.teklif where kulup_id in (select id from kulube.kulup where bot)") > 0 &&
+   +q("select count(*) from kulube.artirma where durum = 'kapandi' and kazanan in (select id from kulube.kulup where bot)") === 1,
+   "botlar açık artırmaya girdi; artırmayı bir bot kazandı");
+ok(+q(`select count(*) from kulube.teklif t join kulube.kulup k on k.id = t.kulup_id where k.bot and t.miktar > 0`) > 0, "teklifler kayıtlı");
+
+// canlı maçta bot kararları
+const lig = j(`select jsonb_build_object('mac', count(*), 'bot', count(*) filter (where exists (select 1 from jsonb_array_elements(m.girdiler) g where (g->>'bot')::boolean)),
+               'hamle', (select count(*) from kulube.mac x, jsonb_array_elements(x.girdiler) g where x.sezon_id = ${SZ} and (g->>'bot')::boolean and g->>'tur' <> 'gel'))
+               from kulube.mac m where m.sezon_id = ${SZ} and m.tur in ('lig', 'kupa')`);
+ok(lig.bot > lig.mac * 0.4 && lig.hamle > 0, `lig ve kupa maçlarında maça gelen botlar karar verdi (${lig.bot}/${lig.mac} maç, ${lig.hamle} hamle)`);
+const ornek = j(`select to_jsonb(m) from kulube.mac m where m.sezon_id = ${SZ} and m.tur = 'lig'
+                 and exists (select 1 from jsonb_array_elements(m.girdiler) g where (g->>'bot')::boolean and g->>'tur' <> 'gel') order by id limit 1`);
+ok(O.tekrar(K, ornek).hash === ornek.sonuc.hash, "bot kararlı maçın tekrarı sunucu sonucuyla aynı (kararlar girdi olarak yazıldı)");
+ok(ornek.girdiler.filter(g => g.bot).every(g => g.b >= 0 && g.b < 12), "bot girdileri bölümlere yazıldı");
+const cm = j(`select to_jsonb(m) from kulube.mac m where id = ${canliMeydan.mac}`);
+ok(cm.durum === "bitti" && cm.canli && cm.girdiler.some(g => g.bot && g.taraf === 1 && g.tur === "gel"), "canlı Meydan bot maçta oynanıp bitti");
+ok(O.tekrar(K, cm).hash === cm.sonuc.hash, "canlı Meydan'ın tekrarı da aynı");
+const bg = as("servis", () => j(`select public.kbs_oynat_yaz(${lit({ id: ornek.id, eski_bolum: 12, yeni_bolum: 12, girdi_n: 0, bot_girdiler: [{ b: 0, taraf: 0, tur: "ayar", ayar: "tempo", deger: "yuksek", bot: true }] })})`));
+ok(bg.ok === false, "biten maça bot girdisi yazılamıyor");
+
+// okumalar
+const tablo = kb(uye(0), `public.kb_tablo(${SZ})`).tablo;
+ok(tablo.filter(x => x.bot).length === 16 && tablo.filter(x => !x.bot && !x.sistem).length === 1, "lig tablosunda 16 bot, bot alanıyla");
+const fk = kb(uye(0), `public.kb_fikstur(${SZ})`).maclar;
+ok(fk.some(x => x.ev_bot) && fk.some(x => x.dep_bot) && fk.every(x => typeof x.ev_bot === "boolean"), "fikstürde ev_bot / dep_bot alanları");
+ok(+q("select count(*) from kulube.gelen_kayit g join kulube.kulup k on k.id = g.kulup_id where k.bot") > 0, "botların gelen kutusu kayıtları sunucuda tutuluyor");
+
+// bayrak kapanınca botlar durur
+q("update kulube.test set acik = false");
+SAAT = an(9, 30);
+const dk = as(null, () => j("select kulube.mac_dk()"));
+ok(dk.bot_is === 0 && !dk.bot_durt && as("servis", () => j("select public.kbs_bot_al(50)")).length === 0, "bayrak kapalıyken bot işi yazılmıyor, verilmiyor");
+ok(as("servis", () => j(`select kulube.bot_yap(${lit({ kulup: tablo.find(x => x.bot).kulup, gun: "2026-12-30", islemler: [{ tur: "paket" }] })})`)).ok === false,
+   "bayrak kapalıyken bot işlem yapamıyor");
+ok(kb(uye(0), "public.kb_test_bot(16)").error === "test_kapali", "bayrak kapalıyken bot sayısı değiştirilemiyor");
+
+console.log(`Tamam: Kulübe bot testleri geçti (${gecen} kontrol).`);

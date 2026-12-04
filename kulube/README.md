@@ -69,3 +69,19 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Çarpan (`carpan_isle`, gerçek maç işlenince): oynayan her oyuncuya değişim = (not − ortalama) × 5, ±10; yeni = eski × (1 + değişim/100), %70 – %130; oynamayan değişmez; sezon başında %100. Geçmiş `deger_gecmis`; kartı değişen menajere maç başına tek Bilgi.
 - Geç başlayan sezon: başlangıç Pazartesisi 13 menajer yoksa sezon bekler; sayı o Pazartesi tamamlanırsa hemen, daha sonra tamamlanırsa bir sonraki Pazartesi 00.00'da başlar.
 - Gelen kutusu `gelen_kayit` (İş / Bilgi, okundu, İş bitti, 7 gün sonra arşiv): `kb_gelen(arsiv)`, `kb_gelen_okundu(ids)`. Bildirim ayarları: `kb_bildirim_ayar` (`kb_ben` → `bildirim`). Manşetler (son 7 gün): `kb_mansetler`. Meydan rakip listesi: `kb_meydan_rakipler`. Kart değer geçmişi: `kb_kart_gecmis(kart)`.
+
+## Gizli test hazırlığı: test bayrağı, izin listesi, nötr kapı, iç işlevler
+- Göç: `migrations/20261209_kulube_test.sql` (canlıya uygulanmadı). Testler: `tests/kulube-test.sql`.
+- Test bayrağı `kulube.test` (tek kayıt) göçle **açık** kurulur, izin listesi boş: canlıya yüklendiği an kimse giremez. Yönetici kendini `kb_test_izin('ekle')` ile ekler (liste boşken ilk yönetici; sonra yalnız listedeki yönetici değiştirir; `'cikar'` çıkarır). Bayrağı yalnız açılış silmesi kapatır.
+- Her `kb_*` işlevinin ilk satırı `perform kulube.kapi();`: bayrak açıkken listede olmayana hepsi aynı cevabı verir: HTTP 404, `{"code":"404","message":"Bulunamadı"}` (Kulübe adı, işlev adı, sayı yok). Sunucunun kendisi (service_role) geçer. Bayrak kapalıyken kapı bir şey yapmaz. Yeni `kb_*` işlevi yazarken bu satır şart (`tests/kulube-test.sql` denetler).
+- Sayfa açılırken `kb_kapi()` → `{ok: true}` girebilir, `{ok: false}` nötr "Sayfa bulunamadı" (`kulube/kapi.js`).
+- Ter ve kart değiştiren işlemler kulüp kimliği alan iç işlevlerde (`kulube.paket_ac`, `sat`, `vitrin_al`, `tesis_yukselt`, `teklif_ver`, `kadro_kaydet`, `antrenman_sec`, `meydan_oku`, `meydan_kabul`, `saha_sec`); telefonun `kb_*` işlevi ince kabuk (kapı, üyelik, kendi kulübü). Botlar aynı iç işlevleri sunucudan çağıracak; telefon iç işlevleri çağıramaz.
+- Yerel testler: `tools/kulube-sunucu-test.sh` göçlerden sonra bayrağı kapatır (önceki adımların testleri açılıştan sonraki halde koşar); kapı `tests/kulube-test.sql`'de bayrak açıkken denenir. Yerelde `kb_*` çağıran araçlar (ör. deneme verisi) da önce `update kulube.test set acik = false` yapmalı.
+
+## Bot menajerler (gizli test)
+- Göç: `migrations/20261212_kulube_bot.sql`. Karar kodu: `kulube/bot.js` (ölçüm programının kuralları). Sunucu işlevi: `supabase/functions/kulube-bot/` (kopyalar `sh tools/kulube-surum.sh`). Test: `tests/kulube-bot.js` (ayrı veritabanında, `tools/kulube-sunucu-test.sh` çağırır).
+- Bot, kulüp kaydında `bot` işaretli, `bot_profil` çok / orta / az; Yelek üyesi değil. Menajer sayısına yalnız test bayrağı açıkken sayılır (`kulube.menajer_mi`).
+- `kb_test_bot(n)` (12 – 24; yalnız listedeki yönetici, süren sezon yokken), `kb_test_sezon(başlangıç, hızlı)` (hızlı test sezonu herhangi bir gün).
+- Günlük iş: dakikalık iş (`kulube.mac_dk`) her bota oyun gününde bir iş yazar (`kulube.bot_is`, günün rastgele bir anı) ve vakti gelen varsa `kulube-bot`'u dürter (Vault: `kulube_bot_url`, anahtar `kulube_mac_anahtar`). İşlev `kbs_bot_al` → `bot.karar` → `kbs_bot_yap`; kararlar iç işlevlerle uygulanır.
+- Kadro ve plan: botun kayıtlı kadrosu yok; her maçta motorun planlayıcısı kurar. Canlı maçta maça gelen bot (`kulube.bot_geliyor`) her bölümde motorun canlı menajer kuralıyla karar verir; kararlar `kulube-mac` içinde bölümün girdisi olarak yazılır (`bot: true`).
+- Canlı Meydan: çok oynayan bot daveti hemen kabul eder (`kabul: true`). Okumalarda `bot` alanı (`kb_tablo`, `kb_fikstur` → `ev_bot` / `dep_bot`, `kb_kulup`, `kb_meydan_rakipler`).

@@ -1,4 +1,5 @@
 -- Kulübe · sezon ve takvim (yapım planı 4. adım). Canlıya uygulanmadı; uygulama kullanıcının onayıyla.
+-- Her public.kb_* işlevi önce kulube.kapi() çağırır: test bayrağı açıkken izin listesinde olmayana nötr "bulunamadı" (20261209_kulube_test.sql).
 -- Sezonu yönetici açar (başlangıç Pazartesisini seçer); yeni sezon kendiliğinden açılmaz (kullanıcı kararı, 3 Aralık).
 -- Saat: tek zamanlanmış iş dakikada bir kulube.tik() çağırır; her iş dönem anahtarıyla bir kez çalışır, kaçan iş ilk fırsatta yapılır.
 -- Lig: çift takım (gerekirse sistem takımı), daire yöntemi, 16 tur; Salı ve Perşembe 21.30. Kupa: 4'lü gruplar (1.–3. hafta Cumartesi),
@@ -98,7 +99,7 @@ begin
   select id into yeni from kulube.kulup where team_id = p_team and sistem order by id limit 1;
   if yeni is not null then return yeni; end if;
   insert into kulube.kulup (team_id, user_id, sistem, ad, meydan_hak_gun, kond_zaman)
-    values (p_team, null, true, 'Kulübe Karması', kulube.bugun(), kulube.simdi()) returning kulup.id into yeni;
+    values (p_team, null, true, 'Kulübe Karması', kulube.oyun_gunu(), kulube.simdi()) returning kulup.id into yeni;
   insert into kulube.kadro (kulup_id) values (yeni);
   insert into kulube.gelen (kulup_id) values (yeni);
   return yeni;
@@ -334,7 +335,7 @@ begin
 end $f$;
 
 -- Gruplar bitince eleme ağaçları kurulur (bir kez).
--- Ana kupa (8): 4 grupta A1–B2, C1–D2 | B1–A2, D1–C2. 5 grupta birinciler B1..B5 ve en iyi 3 ikinci İ1..İ3 (maç başına, sistem maçları hariç):
+-- Ana kupa (8): 4 grupta A1–B2, C1–D2 | B1–A2, D1–C2. 6 grupta B1–İ2, B4–B5 | B2–İ1, B3–B6 (en iyi 2 ikinci). 5 grupta birinciler B1..B5 ve en iyi 3 ikinci İ1..İ3 (maç başına, sistem maçları hariç):
 --   B1–İ3, B4–B5 | B2–İ2, B3–İ1 (aynı gruptan birinci ile ikinci eşleşmesin diye gerekirse ikinciler yer değiştirir).
 -- İkinci kupa: geri kalan menajerler grup derecesi, sonra maç başına sonuçla sıralanır. 8'den azsa üst sıradakiler çeyrekte bay geçer;
 --   8'den çoksa 4. hafta ön eleme (fazlalık kadar maç: en alt sıradakiler birbiriyle, üstteki alttakiyle), çeyrek 5., yarı 6. hafta.
@@ -363,14 +364,21 @@ begin
     select array_agg(kulup order by o), array_agg(grup::int order by o) into ik, ikg from (
       select kulup, grup, row_number() over (order by xp::numeric / greatest(xo, 1) desc, xav::numeric / greatest(xo, 1) desc,
                                                        xa::numeric / greatest(xo, 1) desc, kura) o
-      from kulube.grup_sira(s.id) where derece = 2 order by o limit 3) z;
-    -- B1–İ3, B2–İ2, B3–İ1; aynı grup olmasın diye ikincilerin sırası değişebilir
-    ok := false;
-    foreach perm slice 1 in array array[[3,2,1],[2,3,1],[3,1,2],[1,3,2],[2,1,3],[1,2,3]] loop
-      if bg[1] <> ikg[perm[1]] and bg[2] <> ikg[perm[2]] and bg[3] <> ikg[perm[3]] then ok := true; exit; end if;
-    end loop;
-    if not ok then perm := array[3,2,1]; end if;
-    q := array[b[1], ik[perm[1]], b[4], b[5], b[2], ik[perm[2]], b[3], ik[perm[3]]];
+      from kulube.grup_sira(s.id) where derece = 2 order by o limit 8 - gs) z;
+    if gs = 5 then
+      -- B1–İ3, B2–İ2, B3–İ1; aynı grup olmasın diye ikincilerin sırası değişebilir
+      ok := false;
+      foreach perm slice 1 in array array[[3,2,1],[2,3,1],[3,1,2],[1,3,2],[2,1,3],[1,2,3]] loop
+        if bg[1] <> ikg[perm[1]] and bg[2] <> ikg[perm[2]] and bg[3] <> ikg[perm[3]] then ok := true; exit; end if;
+      end loop;
+      if not ok then perm := array[3,2,1]; end if;
+      q := array[b[1], ik[perm[1]], b[4], b[5], b[2], ik[perm[2]], b[3], ik[perm[3]]];
+    else
+      -- 6 grup (21 – 24 menajer): B1–İ2, B4–B5 | B2–İ1, B3–B6; B1 ile İ2 aynı gruptansa ikinciler yer değiştirir
+      if bg[1] = ikg[2] or bg[2] = ikg[1] then perm := array[1,2]; else perm := array[2,1]; end if;
+      if bg[1] = ikg[perm[1]] or bg[2] = ikg[perm[2]] then perm := array[2,1]; end if;
+      q := array[b[1], ik[perm[1]], b[4], b[5], b[2], ik[perm[2]], b[3], b[6]];
+    end if;
   end if;
   for i in 0 .. 3 loop
     qf := qf || kulube.eleme_ekle(s.id, 'kupa', 'ceyrek', 4, 'k:' || q[2 * i + 1], 'k:' || q[2 * i + 2], i + 1);
@@ -540,7 +548,7 @@ create or replace function kulube.haftalik_ozet(p_team integer) returns integer 
 declare k kulube.kulup; s kulube.sezon; hb timestamptz := kulube.hafta_bas(); sira integer; ter integer; spon integer; kad text; n integer := 0;
 begin
   s := kulube.aktif_sezon(p_team);
-  for k in select * from kulube.kulup where team_id = p_team and not sistem loop
+  for k in select * from kulube.kulup where id in (select kulube.menajerler(p_team)) order by id loop   -- sezon dolu kulübe özet yok
     sira := case when s.id is not null then (select x.sira from kulube.lig_sira(s.id) x where x.kulup = k.id) end;
     select coalesce(sum(miktar), 0) into ter from kulube.ter_hareket where kulup_id = k.id and miktar > 0 and zaman >= hb;
     select count(*) into spon from kulube.sponsor sp, jsonb_array_elements(sp.hedefler) e
@@ -645,6 +653,7 @@ end $f$;
 create or replace function public.kb_saha_sec(p_match uuid, p_player uuid, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare bs record; x kulube.saha_secim; s kulube.sezon; r jsonb;
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -664,6 +673,7 @@ end $f$;
 create or replace function public.kb_saha() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint;
 begin
+  perform kulube.kapi();
   me := kulube.benim();
   if kulube.giris_hatasi(me) is not null then return kulube.giris_hatasi(me); end if;
   return jsonb_build_object('ok', true, 'secimler', coalesce((
@@ -717,7 +727,7 @@ begin
   end if;
   s := kulube.aktif_sezon(p_team);
   -- sezon sonu: 8. haftadan sonraki Pazartesi 00.00
-  if s.id is not null and su >= ((s.baslangic + 56)::timestamp at time zone 'Europe/Istanbul') then
+  if s.id is not null and su >= kulube.sezon_an(s.baslangic, 9, 0, time '00:00') then   -- hızlı modda 8 gün
     perform kulube.kupa_ilerle(s.id);
     if kulube.sezon_bitir(s.id) then y := y || '{"sezon_bitti":true}'; end if;
     s := null;
@@ -729,7 +739,7 @@ begin
     y := y || '{"pazartesi":true}';
   end if;
   if s.id is not null then
-    h := least(8, greatest(1, (hbd - s.baslangic) / 7 + 1));
+    h := least(8, greatest(1, (hbd - s.baslangic) / (7 / kulube.gun_kat()) + 1));   -- hızlı modda her gün bir oyun haftası
     if s.hafta <> h then update kulube.sezon set hafta = h where id = s.id; s.hafta := h; end if;
     if kulube.bir_kez(p_team, 'sponsor', an) then perform kulube.sponsor_sec(p_team); end if;
     -- Salı 12.00: kart günü
@@ -777,6 +787,7 @@ end $f$;
 create or replace function public.kb_sezon_ac(p_baslangic date) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); yeni bigint; no integer; m integer;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_admin() then return kulube.hata('yetki'); end if;
   if p_baslangic is null or extract(isodow from p_baslangic) <> 1 then return kulube.hata('pazartesi_degil'); end if;
   if p_baslangic < kulube.bugun() then return kulube.hata('gecmis'); end if;
@@ -795,6 +806,7 @@ end $f$;
 create or replace function public.kb_sezon_iptal() returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); n integer;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_admin() then return kulube.hata('yetki'); end if;
   delete from kulube.sezon where team_id = t and durum = 'kurulum';
   get diagnostics n = row_count;
@@ -806,6 +818,7 @@ end $f$;
 create or replace function public.kb_sezon() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); s kulube.sezon;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   select * into s from kulube.sezon where team_id = t order by no desc limit 1;
   return jsonb_build_object('ok', true, 'sezon', case when s.id is not null then
@@ -818,6 +831,7 @@ end $f$;
 create or replace function public.kb_tablo(p_sezon bigint default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   sz := coalesce(p_sezon, kulube.son_sezon(t));
   if not exists (select 1 from kulube.sezon s where s.id = sz and s.team_id = t) then return kulube.hata('yok'); end if;
@@ -835,6 +849,7 @@ end $f$;
 create or replace function public.kb_fikstur(p_sezon bigint default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare t integer := private.cur_team(); sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   sz := coalesce(p_sezon, kulube.son_sezon(t));
   if not exists (select 1 from kulube.sezon s where s.id = sz and s.team_id = t) then return kulube.hata('yok'); end if;
@@ -850,6 +865,7 @@ end $f$;
 create or replace function public.kb_ben() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare me bigint; k kulube.kulup; sz bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   me := kulube.benim();
   if me is null then return jsonb_build_object('ok', true, 'kulup', null); end if;

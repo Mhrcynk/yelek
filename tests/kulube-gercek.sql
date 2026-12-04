@@ -108,6 +108,8 @@ select pg_temp.ok((select count(*) from kulube.gelen_kayit where anahtar like 's
                   'herkese tek Bilgi: "1. sezon 18 Ocak Pazartesi 00.00''da başlıyor" (bekliyor kaydı güncellendi)');
 select pg_temp.ok((public.kb_sezon()->'sezon'->>'baslangic') = '2027-01-18' and (public.kb_sezon()->'sezon'->>'bitis') = '2027-03-14',
                   'sezon kaydı yeni başlangıcı ve bitişi (8 hafta) gösteriyor');
+select pg_temp.ok((select r->'sezon'->>'durum' = 'ertelendi' and r->'sezon'->>'ilk_baslangic' = '2027-01-11' and r->>'yer' = 'aday'
+                     from (select public.kb_sezon() r) z), 'kb_sezon: durum ertelendi, ilk başlangıç 11 Ocak (kampüs: "Sezon 18 Ocak''ta başlıyor")');
 select pg_temp.saat('2027-01-16 12:00:30+03');
 select from kulube.tik();
 select pg_temp.ok((select durum = 'kurulum' from kulube.sezon), 'Pazartesiden önce başlamıyor');

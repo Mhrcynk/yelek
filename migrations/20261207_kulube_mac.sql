@@ -1,4 +1,5 @@
 -- Kulübe · maç (yapım planı 5. adım). Canlıya uygulanmadı; uygulama ana dala birleştirmeyle birlikte, kullanıcının onayıyla.
+-- Her public.kb_* işlevi önce kulube.kapi() çağırır: test bayrağı açıkken izin listesinde olmayana nötr "bulunamadı" (20261209_kulube_test.sql).
 -- Maç sunucuda bölüm bölüm oynar; telefon izler. Bölümü sunucu işlevi kulube-mac oynatır (motor JavaScript): veritabanı vakti gelen
 -- maçları verir (kbs_oynat_al), işlev oynatıp geri yazar (kbs_oynat_yaz). Yazma "bölüm hâlâ eskisiyse ve araya o bölümleri etkileyen
 -- girdi girmediyse" yapılır; aynı bölüm iki kez yazılamaz, birkaç çağrı aynı anda gelse de zararsızdır.
@@ -136,7 +137,7 @@ end $f$;
 -- ---------- maç sonu (bir kez; oynat_yaz son bölümü yazınca aynı işlemde) ----------
 -- savunanın gelen kutusunda meydan okumalar günde tek kayıt (bildirim kararı)
 create or replace function kulube.meydan_gun(p_kulup bigint, p_kazandi boolean) returns void language plpgsql security definer set search_path to '' as $f$
-declare g jsonb; i integer; e jsonb; n integer := 0; gl integer := 0; yn integer := 0; gun text := kulube.bugun()::text;
+declare g jsonb; i integer; e jsonb; n integer := 0; gl integer := 0; yn integer := 0; gun text := kulube.oyun_gunu()::text;
 begin
   select kayitlar into g from kulube.gelen where kulup_id = p_kulup for update;
   if g is null then return; end if;
@@ -212,6 +213,7 @@ end $f$;
 create or replace function public.kb_nabiz() returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   me := kulube.benim();
   if me is null then return jsonb_build_object('ok', true, 'davetler', '[]'::jsonb); end if;
@@ -229,6 +231,7 @@ drop function if exists public.kb_mac(bigint);
 create or replace function public.kb_mac(p_id bigint, p_olay_den integer default 0) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare m kulube.mac; me bigint := kulube.benim(); taraf integer; o jsonb; bek integer; kendi jsonb; rk jsonb;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   select * into m from kulube.mac where id = p_id and team_id = private.cur_team();
   if m.id is null then return kulube.hata('yok'); end if;
@@ -266,6 +269,7 @@ end $f$;
 create or replace function public.kb_mac_hamle(p_mac bigint, p_hamle jsonb, p_istek uuid) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare bs record; m kulube.mac; taraf integer; b integer; kalan integer; tk jsonb; g jsonb; ids bigint[];
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -310,6 +314,7 @@ end $f$;
 create or replace function public.kb_mac_burada(p_mac bigint, p_var boolean) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); m kulube.mac; taraf integer; onceki boolean; b integer;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   select * into m from kulube.mac where id = p_mac and team_id = private.cur_team() for update;
   if m.id is null then return kulube.hata('yok'); end if;
@@ -334,6 +339,7 @@ create or replace function public.kb_meydan_oku(p_rakip bigint, p_istek uuid, p_
 language plpgsql security definer set search_path to '' as $f$
 declare bs record; k kulube.kulup; rk kulube.kulup; hak integer; s kulube.sezon; mid bigint; r jsonb; canli boolean; su timestamptz := kulube.simdi();
 begin
+  perform kulube.kapi();
   bs := kulube.basla(p_istek);
   if kulube.giris_hatasi(bs.me) is not null then return kulube.giris_hatasi(bs.me); end if;
   if bs.onceki is not null then return bs.onceki; end if;
@@ -344,9 +350,9 @@ begin
   hak := kulube.meydan_hak(k);
   if hak <= 0 then return kulube.hata('hak'); end if;
   if kulube.cift_n(k.id, rk.id) >= kulube.ai('{meydan,cift}') then return kulube.hata('cift_sinir'); end if;
-  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.bugun(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
+  insert into kulube.meydan_cift (gun, a, b, n) values (kulube.oyun_gunu(), least(k.id, rk.id), greatest(k.id, rk.id), 1)
     on conflict (gun, a, b) do update set n = kulube.meydan_cift.n + 1;
-  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.bugun(), son_gorulme = su where id = k.id;
+  update kulube.kulup set meydan_hak = hak - 1, meydan_hak_gun = kulube.oyun_gunu(), son_gorulme = su where id = k.id;
   s := kulube.aktif_sezon(k.team_id);
   canli := coalesce(p_canli, false) and rk.son_gorulme > su - make_interval(secs => kulube.ai('{mac,oyunda_sn}'));
   if canli then
@@ -369,6 +375,7 @@ end $f$;
 create or replace function public.kb_meydan_kabul(p_mac bigint, p_kabul boolean) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint := kulube.benim(); m kulube.mac; su timestamptz := kulube.simdi(); bas timestamptz;
 begin
+  perform kulube.kapi();
   if auth.uid() is null or not private.is_member() then return kulube.hata('auth'); end if;
   select * into m from kulube.mac where id = p_mac and team_id = private.cur_team() for update;
   if m.id is null or m.dep is distinct from me or m.durum <> 'davet' then return kulube.hata('yok'); end if;
@@ -395,6 +402,7 @@ alter function public.kb_kadro_ic(bigint[], bigint[], jsonb) set schema kulube;
 create or replace function public.kb_kadro(p_sahada bigint[], p_yedek bigint[], p_plan jsonb) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare me bigint := kulube.benim();
 begin
+  perform kulube.kapi();
   if me is not null and exists (select 1 from kulube.mac m where (m.ev = me or m.dep = me) and m.tur in ('lig', 'kupa')
                                   and m.durum in ('bekliyor', 'oynuyor') and coalesce(m.t0, m.zaman) <= kulube.simdi()) then
     return kulube.hata('mac_suruyor');
