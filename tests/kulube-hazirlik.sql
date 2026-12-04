@@ -237,8 +237,9 @@ reset role;
 select pg_temp.ok((select (r->>'ok')::boolean from rr where ad = 'sil1'), 'açılış silmesi: ' || (select r::text from rr where ad = 'sil1'));
 create temp table bos as select c.relname, (xpath('//n/text()', query_to_xml(format('select count(*) n from kulube.%I', c.relname), false, false, '')))[1]::text::int n
   from pg_class c where c.relnamespace = 'kulube'::regnamespace and c.relkind = 'r';
-select pg_temp.ok((select bool_and(n = 0) from bos where relname <> 'test') and (select n from bos where relname = 'test') = 1,
-  'Kulübe tabloları boş (' || (select count(*) from bos) || ' tablo; test kaydı kaldı)');
+select pg_temp.ok((select bool_and(n = 0) from bos where relname not in ('test', 'duyuru')) and (select n from bos where relname = 'test') = 1
+  and coalesce((select n from bos where relname = 'duyuru'), 1) = 1,
+  'Kulübe tabloları boş (' || (select count(*) from bos) || ' tablo; test kaydı ve açılış duyurusu kaydı kaldı)');
 select pg_temp.ok(not (select acik from kulube.test), 'bayrak kapandı');
 select pg_temp.ok((select oyuncu = (select count(*) from public.players) and uye = (select count(*) from private.members) and mac + 1 = (select count(*) from public.matches) from say),   -- testin eklediği bir iç maç
   'Yelek tablolarına dokunulmadı');
