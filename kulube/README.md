@@ -92,7 +92,7 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Eski maçlar bitiş sırasıyla, döngüyle kullanılır (6 maç varsa 7. hafta 1. maça döner). Kaynak maç verisi okunur; Kulübe kayıtları ayrı bir olay kimliğiyle (`md5('kulube-eski:' || sezon || ':' || hafta)`) yazılır, böylece aynı maç ikinci kez kullanıldığında kayıtlar çakışmaz. İşleyiş gerçek maçla aynı: sahadan kart adayları, Haftanın oyuncusu ve artırma, değer çarpanı.
 - Göç: `migrations/20261214_kulube_mac_ekran.sql`. `kb_mac` üç alan ekler: `oyuncular` (iki takımın oyuncu listesi; taraf, mevki, kademe; güç yok), `kendi_kondisyon` (maç sürerken yalnız çağıranın tarafının oyuncu kondisyonu), `meydan_ozet` (Meydan maçı bitince yalnız meydan okuyana: galip, puan değişimi, yeni puan, kademe, Ter, ödülsüz).
 - Bilinen not: maç bitince `ev_takim` / `dep_takim` tekrar için takım gücünü de taşır; ekranlar bunu göstermez.
-- Yerel prova: `node tools/kulube-prova.js <veritabanı> <veri.json> [bot] [başlangıç]`. Veri dosyası canlıdan yalnız okunarak, adsız hazırlanır ve depoya girmez.
+- Yerel prova: `node tools/kulube-prova.js <veritabanı> <veri.json> [bot] [başlangıç] [sona]`. Veri dosyası canlıdan yalnız okunarak, adsız hazırlanır ve depoya girmez. `sona`: kullanıcı kulübü botlardan sonra kurulur (24 botla kullanıcı 25. kulüp, "sezon dolu"). `KULUBE_DURDUR=gün:dakika`: sezon o anda `kb_test_durdur` ile kesilir; ardından durdurma ve silme provası (2 saat zaman akar, yeni sezon açılır, `kb_test_sil`, yedek ve 31 gün sonra temizlik).
 
 ## Hazırlık haftası, test paneli, Pazar kartları (10 Aralık)
 - Göç: `migrations/20261215_kulube_hazirlik.sql`. Test: `tests/kulube-hazirlik.sql`.
