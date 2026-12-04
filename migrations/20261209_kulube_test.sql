@@ -100,6 +100,7 @@ declare b record; k kulube.kulup; s kulube.sezon; fiyat integer; iade integer :=
 begin
   b := kulube.basla_k(p_kulup, p_istek);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if b.onceki is not null then return b.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   select * into k from kulube.kulup where id = b.me;
@@ -137,6 +138,7 @@ declare b record; c kulube.kart; s kulube.sezon; f integer; r jsonb;
 begin
   b := kulube.basla_k(p_kulup, p_istek);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if b.onceki is not null then return b.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   select * into c from kulube.kart where id = p_kart and kulup_id = b.me;
@@ -167,6 +169,7 @@ declare b record; k kulube.kulup; s kulube.sezon; v kulube.vitrin; x jsonb; r js
 begin
   b := kulube.basla_k(p_kulup, p_istek);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if b.onceki is not null then return b.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   select * into k from kulube.kulup where id = b.me;
@@ -202,6 +205,7 @@ declare b record; k kulube.kulup; sv integer; mal integer; r jsonb;
 begin
   b := kulube.basla_k(p_kulup, p_istek);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if b.onceki is not null then return b.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   if p_tesis not in ('std', 'ant', 'sag') then return kulube.hata('tesis'); end if;
@@ -230,6 +234,7 @@ declare b record; k kulube.kulup; a kulube.artirma; en_az integer; uz interval :
 begin
   b := kulube.basla_k(p_kulup, p_istek);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if b.onceki is not null then return b.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   select * into k from kulube.kulup where id = b.me;
@@ -308,6 +313,7 @@ declare b record; k kulube.kulup; art integer; top integer;
 begin
   b := kulube.basla_k(p_kulup, null);
   if b.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(b.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if p_ozellik is null or p_ozellik not in ('sut', 'pas', 'savunma') then return kulube.hata('ozellik'); end if;
   select * into k from kulube.kulup where id = b.me;
   if k.antrenman_gun = kulube.bugun() then return kulube.hata('bugun_yapildi'); end if;
@@ -413,6 +419,7 @@ declare bs record; x kulube.saha_secim; s kulube.sezon; r jsonb;
 begin
   bs := kulube.basla_k(p_kulup, p_istek);
   if bs.me is null then return kulube.hata('kulup_yok'); end if;
+  if kulube.disarida(bs.me) then return kulube.hata('sezon_dolu'); end if;   -- sezon dolu kulüp: Pazar, tesis, antrenman, sahadan kart kapalı
   if bs.onceki is not null then return bs.onceki; end if;
   if p_istek is null then return kulube.hata('istek'); end if;
   select * into x from kulube.saha_secim where kulup_id = bs.me and match_id = p_match for update;

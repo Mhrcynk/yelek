@@ -533,7 +533,7 @@ declare k kulube.kulup; od integer; e jsonb; n integer := 0; an text := to_char(
 begin
   insert into kulube.is_kaydi (team_id, ad, anahtar, zaman) values (p_team, 'meydan_kademe', an, kulube.simdi()) on conflict do nothing;
   if not found then return 0; end if;
-  for k in select * from kulube.kulup where team_id = p_team and not sistem order by id for update loop
+  for k in select * from kulube.kulup where id in (select kulube.menajerler(p_team)) order by id for update loop   -- sezon dolu kulübe kademe ödülü yok
     od := 0;
     for e in select * from jsonb_array_elements(kulube.ayar() #> '{meydan,kademe}') loop
       if k.meydan_puan >= (e->>0)::int then od := (e->>1)::int; end if;

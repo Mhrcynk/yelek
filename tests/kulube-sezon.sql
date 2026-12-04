@@ -1,5 +1,5 @@
 -- Kulübe sezon ve takvim testleri (4. adım). Canlıya bağlanmaz. Çalıştır: sh tools/kulube-sunucu-test.sh
--- 13'ten 20'ye her menajer sayısıyla hızlandırılmış saatte bir sezon baştan sona döner; maçların sonucunu test yazar (maç 5. adımda).
+-- 13'ten 24'e her menajer sayısıyla hızlandırılmış saatte bir sezon baştan sona döner; maçların sonucunu test yazar (maç 5. adımda).
 \set ON_ERROR_STOP 1
 \set QUIET 1
 \pset tuples_only on
@@ -127,6 +127,19 @@ begin
                        where f.sezon_id = s.id and f.asama <> 'grup' and f.tur <> 'lig' and k.sistem), m || ': sistem takımı elemeye çıkmadı');
   perform pg_temp.ok((select count(distinct x.k) from kulube.fikstur f cross join lateral (values (f.ev), (f.dep)) x(k)
                        where f.sezon_id = s.id and f.tur = 'kupa' and f.asama = 'ceyrek') = 8, m || ': ana kupada 8 farklı takım');
+  perform pg_temp.ok((select count(*) from kulube.fikstur where sezon_id = s.id and asama = 'on_eleme') = greatest(m - 16, 0),
+                     m || ': İkinci kupada ön eleme maçı ' || greatest(m - 16, 0) || ' (24 menajerde 16 takım, herkes oynar)');
+  if m >= 21 then
+    perform pg_temp.ok((select count(*) from kulube.fikstur f join kulube.grup_sira(s.id) g on 'k:' || g.kulup in (f.ev_kaynak, f.dep_kaynak)
+                          where f.sezon_id = s.id and f.tur = 'kupa' and f.asama = 'ceyrek' and g.derece = 1) = 6
+                       and (select count(*) from kulube.fikstur f join kulube.grup_sira(s.id) g on 'k:' || g.kulup in (f.ev_kaynak, f.dep_kaynak)
+                          where f.sezon_id = s.id and f.tur = 'kupa' and f.asama = 'ceyrek' and g.derece = 2) = 2,
+                       m || ': 6 grupta ana kupaya 6 birinci + en iyi 2 ikinci');
+    perform pg_temp.ok(not exists (select 1 from kulube.fikstur f join kulube.grup_sira(s.id) a on 'k:' || a.kulup = f.ev_kaynak
+                          join kulube.grup_sira(s.id) b on 'k:' || b.kulup = f.dep_kaynak
+                          where f.sezon_id = s.id and f.tur = 'kupa' and f.asama = 'ceyrek' and a.grup = b.grup),
+                       m || ': çeyrekte aynı gruptan iki takım karşılaşmıyor');
+  end if;
   perform pg_temp.ok(exists (select 1 from kulube.fikstur where sezon_id = s.id and asama = 'on_eleme') = (m >= 17)
                      and coalesce((select bool_and(hafta = 4) from kulube.fikstur where sezon_id = s.id and asama = 'on_eleme'), true),
                      m || ': İkinci kupada ön eleme yalnız 8''den kalabalıksa (4. hafta)');
@@ -157,7 +170,73 @@ begin
   perform pg_temp.ok(not exists (select 1 from kulube.is_hata), m || ': zamanlanmış işte hata yok');
 end $$;
 
-select pg_temp.sezon_dene(m) from generate_series(13, 20) m \g /dev/null
+select pg_temp.sezon_dene(m) from generate_series(13, 24) m \g /dev/null
+
+-- ---------- 24'ü aşınca: sezon dolu ve sonraki sezonda öncelik ----------
+select from pg_temp.kur(26);
+select pg_temp.saat('2027-01-06 10:00+03');
+select pg_temp.kim(pg_temp.uye(0)::text);
+insert into rr values ('ac26', public.kb_sezon_ac('2027-01-11'));
+select pg_temp.ok((select r->>'uyari' = 'sezon_dolu' and (r->>'menajer')::int = 26 and (r->>'bekleyecek')::int = 2 from rr where ad = 'ac26'),
+                  '26 menajerle açılınca "sezon_dolu" uyarısı ve bekleyecek sayısı (2); açmayı engellemez');
+select pg_temp.kim(pg_temp.uye(25)::text);
+select pg_temp.ok((select r->>'yer' = 'aday' and (r->>'sira')::int = 25 and not (r->>'sigiyor')::boolean and (r->>'dolu')::int = 2
+                     from (select public.kb_sezon() r) z), 'başlamadan önce 25. kulüp sırasını ve sığmadığını görüyor');
+select pg_temp.saat('2027-01-11 00:00:30+03');
+select from kulube.tik();
+select pg_temp.ok((select count(*) from kulube.sezon_kulup) = 24 and (select count(*) from kulube.sezon_dolu) = 2
+                  and (select array_agg(k.ad order by d.sira) from kulube.sezon_dolu d join kulube.kulup k on k.id = d.kulup_id) = '{"Kulüp 25","Kulüp 26"}',
+                  'kuruluş sırasına göre ilk 24 sezonda; 25. ve 26. kulüp sezon dolu');
+select pg_temp.ok((select count(distinct x.k) from kulube.fikstur f cross join lateral (values (f.ev), (f.dep)) x(k) join kulube.kulup k on k.id = x.k
+                     where f.tur = 'lig' and not k.sistem) = 24
+                  and not exists (select 1 from kulube.fikstur f join kulube.kulup k on k.id in (f.ev, f.dep) where k.ad in ('Kulüp 25', 'Kulüp 26'))
+                  and not exists (select 1 from kulube.kupa_grup g join kulube.kulup k on k.id = g.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')),
+                  'bekleyen kulüpler ligde ve kupada yok; 24 takımlık lig, sistem takımı yok');
+select pg_temp.ok((select count(distinct grup) from kulube.kupa_grup) = 6, '24 menajerle 6 kupa grubu');
+select pg_temp.ok(not exists (select 1 from kulube.kart c join kulube.kulup k on k.id = c.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')),
+                  'bekleyene sezonun başlangıç paketi verilmedi');
+select pg_temp.ok((select count(*) from kulube.gelen_kayit e join kulube.kulup k on k.id = e.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')
+                     and e.veri->>'tur' = 'sezon_dolu'
+                     and e.metin = 'Hocam, sezon dolu (24/24); bu sezon dışarıda kaldık. Hazırlık maçlarıyla takımı hazırlarız, sonraki sezonda öncelik bizde.') = 2
+                  and not exists (select 1 from kulube.gelen_kayit e join kulube.kulup k on k.id = e.kulup_id where k.ad in ('Kulüp 25', 'Kulüp 26')
+                     and e.veri->>'tur' = 'sezon_basladi'),
+                  'bekleyene tek "sezon dolu" Bilgisi; "sezon başladı" yok');
+select pg_temp.ok((select r->>'yer' = 'sezon_dolu' and (r->>'menajer')::int = 24 and (r->>'dolu')::int = 2 and r->'sezon'->>'durum' = 'suruyor'
+                     from (select public.kb_sezon() r) z), 'kb_sezon bekleyene yer: sezon_dolu, 24/24');
+select pg_temp.kim(pg_temp.uye(1)::text);
+select pg_temp.ok((select r->>'yer' = 'sezonda' from (select public.kb_sezon() r) z), 'kb_sezon sezondakine yer: sezonda');
+select pg_temp.ok(kulube.disarida((select id from kulube.kulup where ad = 'Kulüp 25')) and not kulube.disarida((select id from kulube.kulup where ad = 'Kulüp 1')),
+                  'disarida yalnız bekleyen için doğru');
+select from kulube.ter((select id from kulube.kulup where ad = 'Kulüp 25'), 5000, 'deneme', null, gen_random_uuid());
+select pg_temp.ok(kulube.paket_ac((select id from kulube.kulup where ad = 'Kulüp 25'), gen_random_uuid())->>'error' = 'sezon_dolu'
+                  and kulube.antrenman_sec((select id from kulube.kulup where ad = 'Kulüp 25'), 'pas')->>'error' = 'sezon_dolu'
+                  and kulube.tesis_yukselt((select id from kulube.kulup where ad = 'Kulüp 25'), 'std', gen_random_uuid())->>'error' = 'sezon_dolu',
+                  'bekleyende Pazar, antrenman ve tesis kapalı');
+-- Pazar: bekleyene özet ve kademe ödülü yok
+update kulube.kulup set meydan_puan = 300 where ad = 'Kulüp 25';
+select pg_temp.saat('2027-01-17 21:00:30+03');
+select from kulube.tik();
+select pg_temp.ok((select count(*) from kulube.gelen_kayit e join kulube.kulup k on k.id = e.kulup_id where e.veri->>'tur' = 'haftalik_ozet' and k.ad = 'Kulüp 25') = 0
+                  and (select count(*) from kulube.gelen_kayit e where e.veri->>'tur' = 'haftalik_ozet') = 24
+                  and not exists (select 1 from kulube.ter_hareket h join kulube.kulup k on k.id = h.kulup_id where k.ad = 'Kulüp 25' and h.neden <> 'deneme'),
+                  'Pazar: 24 kulübe haftalık özet; bekleyene özet ve kademe ödülü yok');
+-- sonraki sezon: önce bekleyenler girer
+update kulube.sezon set durum = 'bitti';
+select pg_temp.saat('2027-03-10 10:00+03');
+select pg_temp.kim(pg_temp.uye(0)::text);
+select from public.kb_sezon_ac('2027-03-15');
+select pg_temp.ok((select array_agg(k.ad order by o) from (select a, row_number() over () o from kulube.adaylar(1) a) z join kulube.kulup k on k.id = z.a where o <= 3)
+                    = '{"Kulüp 25","Kulüp 26","Kulüp 1"}', 'yeni sezonda adayların başında önceki sezonu bekleyenler');
+select pg_temp.kim(pg_temp.uye(25)::text);
+select pg_temp.ok((select r->>'yer' = 'aday' and (r->>'sira')::int = 1 and (r->>'sigiyor')::boolean from (select public.kb_sezon() r) z),
+                  'bekleyen yeni sezonda 1. sırada ve sığıyor');
+select pg_temp.saat('2027-03-15 00:00:30+03');
+select from kulube.tik();
+select pg_temp.ok((select array_agg(k.ad order by k.id) from kulube.sezon_dolu d join kulube.kulup k on k.id = d.kulup_id
+                     join kulube.sezon s on s.id = d.sezon_id where s.no = 2) = '{"Kulüp 23","Kulüp 24"}'
+                  and exists (select 1 from kulube.sezon_kulup sk join kulube.sezon s on s.id = sk.sezon_id join kulube.kulup k on k.id = sk.kulup_id
+                              where s.no = 2 and k.ad = 'Kulüp 25'),
+                  '2. sezonda bekleyenler girdi; bu kez kuruluş sırasındaki son ikisi bekliyor');
 
 -- ---------- tek tek kurallar ----------
 select from pg_temp.kur(12);
@@ -182,6 +261,8 @@ select pg_temp.saat('2027-01-11 00:00:30+03');
 select from kulube.tik();
 select pg_temp.ok((select durum = 'kurulum' and hata = 'menajer_sayisi:12' from kulube.sezon), '12 menajerle sezon başlamaz, neden yazılır');
 select pg_temp.ok((public.kb_sezon()->'sezon'->>'hata') = 'menajer_sayisi:12' and not (public.kb_sezon()->'sezon' ? 'tohum'), 'yönetici nedeni görür; kura tohumu görünmez');
+select pg_temp.ok((select r->'sezon'->>'durum' = 'bekliyor' and (r->>'menajer')::int = 12 and (r->>'en_az')::int = 13 and (r->>'en_cok')::int = 24
+                     and r->>'yer' = 'kulup_yok' from (select public.kb_sezon() r) z), 'kb_sezon: durum bekliyor, 12/13; kulübü olmayana yer kulup_yok');
 -- 13. menajer gelince bir sonraki dakikada başlar
 insert into private.members (user_id, role, status, team_id) values (pg_temp.uye(13), 'uye', 'onayli', 1);
 select pg_temp.kim(pg_temp.uye(13)::text);
