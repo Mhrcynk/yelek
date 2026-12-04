@@ -290,7 +290,7 @@ insert into public.matches (date, state, kind, stats, notes, motm, finished_at, 
                       (select id from public.players where name = 'Misafir2'), '{"n":9}'::jsonb),
    null, '2027-01-18 22:10+03', 1),
   ('2027-01-18', 'bitti', 'ic', '{}', '{}', null, '2027-01-18 22:10+03', 1),
-  ('2027-01-04', 'bitti', 'ic', '{}', jsonb_build_object((select id from pid where name = 'S9'), '{"n":9}'::jsonb), null, '2027-01-04 22:10+03', 1),
+  ('2027-01-04', 'bitti', 'ic', '{}', jsonb_build_object((select id from pid where name = 'S9'), '{"n":7.5}'::jsonb), null, '2027-01-04 22:10+03', 1),   -- 6. gün: defansın geçmişi 7,5
   ('2027-01-18', 'bitti', 'dis', '{}', jsonb_build_object((select id from pid where name = 'S9'), '{"n":9}'::jsonb), null, '2027-01-18 22:10+03', 1),
   ('2027-01-18', 'takim', 'ic', '{}', jsonb_build_object((select id from pid where name = 'S9'), '{"n":9}'::jsonb), null, null, 1);
 select pg_temp.saat('2027-01-19 12:00:30+03');
@@ -299,7 +299,7 @@ select from kulube.tik();
 select pg_temp.ok((select count(*) from kulube.saha_mac) = 1, 'gerçek maç notları yazılınca bir kez işleniyor (boş, eski, dış ve bitmemiş maç işlenmiyor)');
 select pg_temp.ok((select bool_and(adaylar = array[(select id from pid where name = 'S1'), (select id from pid where name = 'S3'), (select id from pid where name = 'S2')])
                      and count(*) = 13 and bool_and(durum = 'bekliyor') from kulube.saha_secim),
-                  'her menajere aynı 3 aday: maç notu, eşitlikte gol + asist; misafir aday değil');
+                  'her menajere aynı 3 aday mevki içi nota göre (K ort. 7,75 bu maçtan, D ort. 7,5 geçmişten): S1 +0,25, S3 0, S2 −0,25; misafir aday değil');
 select pg_temp.ok((select count(*) from kulube.gelen_kayit e where e.tur = 'is' and e.veri->>'tur' = 'sahadan_kart') = 13,
                   'gelen kutusunda İş: Sahadan kart seç');
 select pg_temp.ok((select count(*) = 1 and bool_and(player_id = (select id from pid where name = 'S1'))

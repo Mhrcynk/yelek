@@ -71,15 +71,40 @@ create function pg_temp.t2(gun date, k numeric, d numeric, o numeric, f numeric)
     (gun + time '22:10') at time zone 'Europe/Istanbul', 2) returning id $$;
 insert into rr select 'ilk', to_jsonb(pg_temp.t2('2026-01-05', 6, 7, 8, 9));
 insert into rr select 'iki', to_jsonb(pg_temp.t2('2026-01-12', 6, 7, 8, 9));
-select pg_temp.ok((select kulube.mevki_ort((r#>>'{}')::uuid) from rr where ad = 'ilk') @> '{"K":7.0,"D":7.0,"O":7.0,"F":7.0}',
-                  'önceki maç yoksa mevki ortalaması 7,0');
-select pg_temp.ok((select kulube.mevki_ort((r#>>'{}')::uuid) from rr where ad = 'iki') @> '{"K":7.5,"D":7.5,"O":7.5,"F":7.5}',
-                  'mevkide 10''dan az kayıt varsa takımın ortalaması (işlenen maç hariç)');
+-- 6. gün: Mantık'ın yeni kuralı (kulube-sayilar-taslak.md, "Yapım 2'ye not"): 6 kayda kadar mevkinin geçmiş ortalamasıyla tamamlanır;
+-- geçmiş yoksa bu maçta aynı mevkide oynayanların ortalaması; takım ortalamasına ve 7,0'a geri düşme yok.
+select pg_temp.ok((select kulube.mevki_ort((r#>>'{}')::uuid) from rr where ad = 'ilk') @> '{"K":6.0,"D":7.0,"O":8.0,"F":9.0}',
+                  'önceki maç yoksa mevki ortalaması bu maçta o mevkide oynayanların ortalaması (7,0 değil)');
+select pg_temp.ok((select bool_and(x.fark = 0) from rr, kulube.saha_notlar((r#>>'{}')::uuid) x where rr.ad = 'ilk'),
+                  'geçmiş yokken tek kişilik mevkide mevki içi not 0');
+select pg_temp.ok((select kulube.mevki_ort((r#>>'{}')::uuid) from rr where ad = 'iki') @> '{"K":6.0,"D":7.0,"O":8.0,"F":9.0}',
+                  'pencerede 1 kayıt: eksik 5 yer mevkinin geçmiş ortalamasıyla dolar (takım ortalaması 7,5 kullanılmıyor)');
+-- Mantık testi 1: geçmişi olmayan maçta aynı mevkideki iki oyuncunun değişimleri birbirinin tersi
+insert into public.players (name, pos, attrs, team_id) values ('T3K', 'Kaleci', '{"ref":70}', 3), ('T3K2', 'Kaleci', '{"ref":65}', 3), ('T3D', 'Defans', '{"def":70}', 3);
+create function pg_temp.t3(gun date, k1 numeric, k2 numeric, d numeric) returns uuid language sql as $$
+  insert into public.matches (date, state, kind, stats, notes, finished_at, team_id) values (gun, 'bitti', 'ic', '{}',
+    jsonb_strip_nulls(jsonb_build_object((select id from public.players where name = 'T3K'), case when k1 is not null then jsonb_build_object('n', k1) end,
+                       (select id from public.players where name = 'T3K2'), case when k2 is not null then jsonb_build_object('n', k2) end,
+                       (select id from public.players where name = 'T3D'), jsonb_build_object('n', d))),
+    (gun + time '22:10') at time zone 'Europe/Istanbul', 3) returning id $$;
+insert into rr select 't3ilk', to_jsonb(pg_temp.t3('2026-01-05', 6, 8, 7));
+select pg_temp.ok((select sum(x.fark) = 0 and min(x.fark) = -1 and max(x.fark) = 1 from rr, kulube.saha_notlar((r#>>'{}')::uuid) x where rr.ad = 't3ilk' and x.mevki = 'K'),
+                  'geçmiş yokken aynı mevkideki iki kalecinin mevki içi notları birbirinin tersi (−1 / +1, toplam 0)');
+-- Mantık testi 2: kalecinin pencerede 2 kaydı var; ortalama kalecinin geçmiş ortalamasıyla tamamlanır
+-- 9 eski maç: kaleci 6 (pencere dışında kalacak); son 8 maçta kaleci yalnız 2 maçta (8)
+select pg_temp.t3(('2026-01-12'::date + 7 * i), 6, null, 7) from generate_series(0, 8) i \g /dev/null
+select pg_temp.t3(('2026-03-30'::date + 7 * i), case when i < 2 then 8 end, null, 7) from generate_series(0, 7) i \g /dev/null
+insert into rr select 't3son', to_jsonb(pg_temp.t3('2026-06-01', 7, null, 7));
+select pg_temp.ok((select (kulube.mevki_ort((r#>>'{}')::uuid)->>'K')::numeric from rr where ad = 't3son') = round((16 + 4 * (9 * 6 + 2 * 8 + 6 + 8) / 13.0) / 6, 3)
+                  and (select (kulube.mevki_ort((r#>>'{}')::uuid)->'say'->>'K')::int from rr where ad = 't3son') = 2,
+                  'kalecinin pencerede 2 kaydı: (8 + 8 + 4 × geçmiş ortalaması 6,46) / 6 = 6,974; takım ortalaması (7,2) kullanılmıyor');
+select pg_temp.ok((select (kulube.mevki_ort((r#>>'{}')::uuid)->>'D')::numeric from rr where ad = 't3son') = 7.0, 'pencerede 8 defans kaydı: kendi ortalaması');
+delete from public.matches where team_id = 3;
 -- 12 maç daha (mevki başı 2 oyuncu): F hep 9, D hep 5, O ve K 7 → son 8 maçta her mevkide 16 kayıt
 select pg_temp.t2b(('2026-01-19'::date + 7 * i), 7, 5, 7, 9) from generate_series(0, 11) i \g /dev/null
 insert into rr select 'sira', to_jsonb(pg_temp.t2('2026-06-01', 7.4, 6.5, 8, 9.5));
 select pg_temp.ok((select kulube.mevki_ort((r#>>'{}')::uuid) from rr where ad = 'sira') @> '{"K":7.0,"D":5.0,"O":7.0,"F":9.0}',
-                  'mevki ortalaması: önceki 8 maçta o mevkinin ortalaması (10 kayıt ve üstü)');
+                  'mevki ortalaması: önceki 8 maçta o mevkinin ortalaması (6 kayıt ve üstünde kendi kayıtları; Mantık testi 3)');
 select pg_temp.ok((select kulube.saha_adaylar((r#>>'{}')::uuid) from rr where ad = 'sira')
                     = array[(select id from public.players where name = 'T2D'), (select id from public.players where name = 'T2O'), (select id from public.players where name = 'T2F')],
                   'adaylar mevki içi nota göre: D 6,5 (+1,5), O 8 (+1), F 9,5 (+0,5); ham nota göre olsaydı F, O, K');
