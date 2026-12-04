@@ -105,7 +105,7 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Reyting bütün okumalarda ×100 (`kb_saha` dahil). `meydan_gun` kaydında `son_mac`; `kademe_kapanis` (`kb_pazar.meydan`, `kb_meydan_rakipler`); `kb_tablo.gruplar` sunucu sıralamasıyla (`kulube.grup_tablo`: oynanan, G / B / M, `ikinci_sira`, `ana_kupa`).
 
 ## Bildirimler ve manşetler (7. adım)
-- Göçler: `migrations/20261217_kulube_bildirim.sql`, `migrations/20261218_kulube_manset.sql`. Testler: `tests/kulube-bildirim.sql`, `tests/kulube-manset.sql`; hızlı sezonun yükü `tests/kulube-bot.js`'te.
+- Göçler: `migrations/20261217_kulube_bildirim.sql`, `migrations/20261218_kulube_manset.sql`, `migrations/20261219_kulube_fikstur_kaynak.sql` (`kb_fikstur.ev_kaynak` / `dep_kaynak` okunur metni). Testler: `tests/kulube-bildirim.sql`, `tests/kulube-manset.sql`; hızlı sezonun yükü `tests/kulube-bot.js`'te.
 - Her bildirim `kulube.bildirim` kaydına yazılır; dakikalık iş `kulube.bildirim_tik()` (pg_cron `kulube-bildirim`) tek kapıdan gönderir: bot, test bayrağı açıkken izin listesi dışı (`neden = kapi`), ayar, sessiz saat (23.00 – 08.00), günde 3 planlı (oyun günü) ve haftada 10 (oyun haftası). Aynı dakikada birden çok bildirim kişi başına birleşir. Gönderim Yelek'in `private.push_send`'iyle (etiket `kulube-…`, adres `./kulube/?b=<id>#…`); `ikimiz-push`'a dokunulmaz.
 - Olaylar: maça 15 dk, başladı (15 dk bildirimine dokunup şu an uygulamada olmayana), bitti (izlemeyene), teklifin geçildi (30 dk'da 1), kazandın, haftalık özet, sezon töreni (8. hafta, özetle birleşik), sezon açıldı (sessizde ertesi 12.00), kupa / İkinci kupa şampiyonu ("Hepsi").
 - Açılış duyurusu: `kulube.duyuru` (28 Aralık 12.00), yalnız bayrak kapalıyken, bütün onaylı üyelere bir kez; açılış silmesinde silinmez.

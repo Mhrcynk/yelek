@@ -136,6 +136,13 @@ select kulube.manset_tara(1);
 select pg_temp.ok(exists (select 1 from kulube.manset where tur = 'kupa_gruplar_bitti'), 'kupa grupları bitince manşet');
 select pg_temp.ok((select metin from kulube.manset where tur = 'kupa_finalistler') in ('KUPADA FİNAL BELLİ: FIRTINA – DEMİRSPOR, CUMARTESİ 21.30', 'FİNALİN ADI KONDU: FIRTINA İLE DEMİRSPOR', 'KUPA FİNALİ: FIRTINA – DEMİRSPOR'),
   'kupa finalistleri (gün ve saat fikstürden): ' || coalesce((select metin from kulube.manset where tur = 'kupa_finalistler'), '-'));
+-- eleme kaynağının okunur metni (Ekranlar isteği 10)
+insert into kulube.fikstur (sezon_id, tur, asama, hafta, zaman, ev_kaynak, dep_kaynak, sira)
+  values ((select s from k), 'kupa', 'ucunculuk', 7, '2027-01-02 19:30+03', 'm:' || (select id from kulube.fikstur where asama = 'final' and sezon_id = (select s from k)),
+          'k:' || (select b from k), 1);
+select pg_temp.ok(kulube.kaynak_metin('m:' || (select id from kulube.fikstur where asama = 'final' and sezon_id = (select s from k))) = 'Final kaybedeni'
+  and kulube.kaynak_metin('k:' || (select b from k)) = 'Kartallar',
+  'eleme kaynağı okunur: "Final kaybedeni", takım adı: ' || coalesce(kulube.kaynak_metin('m:' || (select id from kulube.fikstur where asama = 'final' and sezon_id = (select s from k))), '-'));
 -- lig şampiyonu kesinleşince (kalan maçlarla yakalanamaz)
 select pg_temp.saat('2026-12-22 22:00+03');
 select kulube.manset_tara(1);
