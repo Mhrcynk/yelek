@@ -150,6 +150,22 @@ select pg_temp.ok(not exists (select 1 from kulube.manset where tur = 'lig_sampi
 delete from kulube.fikstur where mac_id is null and tur = 'lig';
 select kulube.manset_tara(1);
 select pg_temp.ok((select veri->>'kulup' from kulube.manset where tur = 'lig_sampiyon') = 'Demirspor', 'şampiyon kesinleşince manşet');
+-- geri dönüş yalnız skorla kazanana (Kontrol merkezi, 7. gün): 0-2'den 2-2 biten, penaltıyla geçilen kupa maçında çıkmaz;
+-- aynı akşam 1-3'ten 4-3 kazanan çıkar
+select pg_temp.saat('2026-12-23 22:00+03');
+insert into kulube.mac (team_id, sezon_id, tur, ev, dep, zaman, tohum, mv, durum, sonuc, olaylar, bitis)
+  values (1, (select s from k), 'kupa', (select d from k), (select a from k), '2026-12-23 21:30+03', 'x', 1, 'bitti', '{"galip":0,"skor":[2,2],"penalti":[4,3]}',
+          '[{"tur":"gol","taraf":1},{"tur":"gol","taraf":1},{"tur":"gol","taraf":0},{"tur":"gol","taraf":0}]', kulube.simdi());
+insert into kulube.mac (team_id, sezon_id, tur, ev, dep, zaman, tohum, mv, durum, sonuc, olaylar, bitis)
+  values (1, (select s from k), 'kupa', (select b from k), (select c from k), '2026-12-23 21:30+03', 'x', 1, 'bitti', '{"galip":0,"skor":[4,3]}',
+          '[{"tur":"gol","taraf":1},{"tur":"gol","taraf":0},{"tur":"gol","taraf":1},{"tur":"gol","taraf":1},{"tur":"gol","taraf":0},{"tur":"gol","taraf":0},{"tur":"gol","taraf":0}]', kulube.simdi());
+select kulube.manset_tara(1);
+select pg_temp.ok((select count(*) from kulube.manset where tur = 'geri_donus') = 2
+  and (select veri->>'kulup' from kulube.manset where tur = 'geri_donus' order by id desc limit 1) = 'Kartallar'
+  and (select veri->>'skor' from kulube.manset where tur = 'geri_donus' order by id desc limit 1) = '4-3',
+  'berabere biten (penaltıyla geçilen) maçta geri dönüş yok; skorla geriden gelip kazanan yazılır: ' ||
+  coalesce((select metin from kulube.manset where tur = 'geri_donus' order by id desc limit 1), '-'));
+select pg_temp.ok(not exists (select 1 from kulube.manset where tur = 'geri_donus' and veri->>'skor' in ('2-2')), 'hiçbir manşette berabere skor yok');
 -- okuma
 update kulube.test set acik = false;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-8000-0000000000a1')::text, true), set_config('request.headers', '{"x-team":"1"}', true);

@@ -203,6 +203,30 @@ select pg_temp.ok((select body from private.push_kayit where users[1] = pg_temp.
 select pg_temp.ok((select durum = 'dustu' and neden = 'ayar' from kulube.bildirim where tur = 'kupa_sampiyon' and kulup_id = (select a from k)),
   'kupa şampiyonu varsayılan ayarda ("Yalnız sezon açılışı ve töreni") gitmedi');
 
+-- ---------- 6b. haftada 10: yalnız planlı bildirimleri keser (Kontrol merkezi, 7. gün) ----------
+-- a1 bu oyun haftasında 10 planlı bildirim almış sayılır (başka oyun günlerinde; günde 3 sınırı karışmasın)
+delete from private.push_kayit;
+select pg_temp.saat('2026-12-14 22:40+03');
+insert into kulube.bildirim (team_id, kulup_id, tur, anahtar, veri, sinira, dogus, gonder_an, durum, user_id, oyun_gunu, oyun_hafta, gonderim)
+select 1, (select a from k), 'haftalik_ozet', 'deneme:hafta' || i, '{}', true, kulube.simdi(), kulube.simdi(), 'gonderildi', pg_temp.u('a1'),
+       date '2000-01-01', (kulube.hafta_bas() at time zone 'Europe/Istanbul')::date, kulube.simdi()
+from generate_series(1, 10) i;
+select kulube.bildir((select a from k), 'haftalik_ozet', 'deneme:h11', '{"ter":11}');
+select kulube.bildir((select a from k), 'mac15', 'deneme:h-m15', jsonb_build_object('mac', (select id from kulube.mac where tur = 'lig' and (select a from k) in (ev, dep) and durum <> 'bitti' order by zaman limit 1)));
+select pg_temp.git('2026-12-14 22:40:30+03');
+select kulube.bildir((select a from k), 'mac_bitti', 'deneme:h-bitti', jsonb_build_object('mac', (select max(id) from kulube.mac where tur = 'kupa')));
+select pg_temp.git('2026-12-14 22:56:30+03');
+select pg_temp.ok((select durum = 'dustu' and neden = 'hafta_sinir' from kulube.bildirim where anahtar = 'deneme:h11'),
+  'haftada 10 planlı bildirimden sonra 11. planlı (haftalık özet) düştü');
+select pg_temp.ok((select durum = 'gonderildi' from kulube.bildirim where anahtar = 'deneme:h-m15'),
+  'haftalık sınır dolu iken maça 15 dk gitti (maç bildirimleri haftalık sınırla kesilmez)');
+select pg_temp.ok((select durum = 'gonderildi' from kulube.bildirim where anahtar = 'deneme:h-bitti'),
+  'haftalık sınır dolu iken maç bitti gitti: ' || coalesce((select durum || ' ' || coalesce(neden, '') from kulube.bildirim where anahtar = 'deneme:h-bitti'), '-'));
+select pg_temp.ok(not kulube.bildirim_haftalik('mac15') and not kulube.bildirim_haftalik('mac_basladi') and not kulube.bildirim_haftalik('mac_bitti')
+  and not kulube.bildirim_haftalik('teklif_gecildi') and kulube.bildirim_haftalik('artirma_kazandin') and kulube.bildirim_haftalik('haftalik_ozet')
+  and kulube.bildirim_haftalik('kupa_sampiyon'), 'haftalık sınıra sayılan türler: kazandın, özet, tören, sezon açıldı, büyük manşetler');
+delete from kulube.bildirim where anahtar like 'deneme:h%';
+
 -- ---------- 7. gelen kutusu türleri ----------
 select kulube.gelen_ekle((select a from k), 'bilgi', 'Ligi 2. bitirdin · ödül: bir tesis yükseltmesi yarı fiyat', '{"sezon":1}');
 select pg_temp.ok((select veri->>'tur' from kulube.gelen_kayit where kulup_id = (select a from k) order by id desc limit 1) = 'lig_odul', 'türü yazılmamış gelen kaydına tür (lig_odul)');

@@ -2,6 +2,7 @@
 // "o haftanın gerçek maçı" eski maç verisiyle. Canlıya bağlanmaz. Sunucu işlevlerinin yaptığını (kulube-mac, kulube-bot) aynı dosyalarla yapar.
 // Kullanım: node tools/kulube-prova.js <veritabanı> <veri.json> [bot=16] [başlangıç=2026-12-14] [sona]
 //   KULUBE_DURDUR=gün:dakika ortam değişkeni: sezonu o anda kb_test_durdur ile keser, sonra durdurma ve silme provasını yapar (bkz. sonda).
+//   KULUBE_DOKUN=1: kullanıcı her "maça 15 dk" bildirimine dokunur ama maçı izlemez (haftalık yükün en kötü satırı).
 //   sona: kullanıcı kulübünü botlardan sonra kurar (bot 24 ise kullanıcı 25. kulüp: "sezon dolu" provası).
 //   veritabanı: göçleri uygulanmış, boş (tools/kulube-sunucu-test.sh'deki ortam + göçler).
 //   veri.json: adsız eski maç verisi {oyuncular: [[kod, pos, epos, attrs, misafir?]], maclar: [[tarih, bitiş, maçın adamı, {kod: [not, gol, asist]}]]}.
@@ -87,6 +88,7 @@ sezon: for (let gun = 0; gun < 8; gun++) for (let dk = 0; dk < 1440; dk += 10) {
   if (DUR && gun * 1440 + dk >= DUR[0] * 1440 + DUR[1]) break sezon;
   SAAT = an(gun, dk);
   as(null, () => { q("select kulube.tik()"); q("select kulube.mac_dk()"); q("select kulube.bildirim_tik()"); });
+  if (process.env.KULUBE_DOKUN) q(`update kulube.bildirim set acildi = kulube.simdi() where user_id = '${uye(0)}' and tur = 'mac15' and durum = 'gonderildi' and acildi is null`);
   const es = +q("select count(*) from kulube.mac where durum = 'oynuyor' and tur in ('lig','kupa')");
   const t1 = Date.now(), n = ilerlet(), sure = Date.now() - t1;
   if (es > EN.es || (es === EN.es && sure > EN.sure)) Object.assign(EN, { es, sure, n, an: SAAT });
@@ -147,6 +149,8 @@ const yapi = j(`select jsonb_build_object(
   'kupa2_takim', (select count(distinct k) from kulube.fikstur f, lateral (values (f.ev), (f.dep)) v(k) where f.sezon_id = ${SZ} and f.tur = 'kupa2' and k is not null),
   'bitmemis_fikstur', (select count(*) from kulube.fikstur f left join kulube.mac m on m.id = f.mac_id where f.sezon_id = ${SZ} and (m.id is null or m.durum <> 'bitti')))`);
 console.log("Sezon yapısı:", JSON.stringify(yapi));
+console.log("Kullanıcıya gerçek gün (oyun haftası) başına, türe göre:", JSON.stringify(j(`select jsonb_object_agg(g, t order by g) from (select to_char(oyun_hafta, 'DD.MM') g,
+  jsonb_object_agg(tur, n) t from (select oyun_hafta, tur, count(*) n from kulube.bildirim where user_id = '${uye(0)}' and durum in ('gonderildi', 'birlesti') group by 1, 2) a group by 1) z`)));
 console.log("Kullanıcıya giden bildirim türleri:", JSON.stringify(j(`select jsonb_object_agg(tur, n) from (select tur, count(*) n from kulube.bildirim where user_id = '${uye(0)}' and durum = 'gonderildi' group by 1) z`)),
   "· sezon açıldı metni:", JSON.stringify(q(`select metin from kulube.bildirim where user_id = '${uye(0)}' and tur = 'sezon_acildi' and durum = 'gonderildi' limit 1`)),
   "· kullanıcı dışına giden:", q(`select count(*) from kulube.bildirim where durum = 'gonderildi' and user_id <> '${uye(0)}'`));
