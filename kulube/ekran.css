@@ -233,3 +233,45 @@ button:disabled{cursor:default}
 .kb-oy-satir .kd{width:70px;height:6px;border-radius:999px;background:var(--kutu);overflow:hidden}
 .kb-oy-satir .kd span{display:block;height:6px;border-radius:999px}
 .kb-oy-satir .p{width:30px;text-align:right}
+
+/* canlı Meydan daveti (her ekranın üstünde) */
+.kb-davet{position:absolute;left:10px;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:45;display:flex;align-items:center;gap:8px;background:#06142B;border:3px solid var(--sari);border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:rise .4s cubic-bezier(.2,.9,.3,1.2) both}
+.kb-davet .m{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.25}
+.kb-davet .kb-btn{min-height:44px;padding:0 12px}
+/* Meydan */
+.kb-hak5{display:flex;gap:6px;align-items:center}
+.kb-hak5 .n{width:18px;height:18px;border-radius:50%;background:var(--kutu)}
+.kb-hak5 .n.dolu{background:var(--sari)}
+.kb-kademe-bar{height:8px;border-radius:999px;background:var(--lac);overflow:hidden}
+.kb-kademe-bar span{display:block;height:8px;border-radius:999px;background:var(--sari)}
+.kb-rakip{display:flex;align-items:center;gap:10px;min-height:56px}
+.kb-rakip .av{position:relative;width:40px;height:40px;flex:none;border-radius:50%;background:var(--kutu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.kb-rakip .av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--yesil);border:2px solid var(--lac)}
+.kb-rakip .ad{flex:1;min-width:0}
+.kb-rakip .ad b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-rakip .ad span{display:block;font-size:12px;color:var(--acik);font-weight:500}
+.kb-rakip.soluk .ad{opacity:.6}
+.kb-rakip .gm{text-align:right;font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap}
+.kb-rakip .gm .g{display:block;color:#6FE3A4}.kb-rakip .gm .y{display:block;color:var(--kirmizi-a)}
+.kb-kapali-dug{flex:none;border:2px solid var(--cizgi);border-radius:14px;padding:9px 10px;font-size:13px;font-weight:600;color:#8FA9D1;white-space:nowrap}
+.kb-etiket-hazirlik{display:inline-flex;align-items:center;background:rgba(255,194,26,.15);border:2px solid var(--sari);color:var(--sari);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.kb-rakip .ad span.kb-etiket-bot{display:inline-block;font-size:11px;color:#B9C9E6}
+
+/* yönetici: sezon ve test paneli */
+.kb-rozet-yon{background:#FF8A6B;color:var(--lac2);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.2px}
+.kb-uyari{display:block;margin-top:8px;background:rgba(255,194,26,.14);border-left:4px solid var(--sari);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;color:#FFE19A;line-height:1.3}
+.kb-takvim{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.kb-gun-ad{text-align:center;font-size:12px;font-weight:600;color:var(--acik)}
+.kb-gun-ad.pzt{color:#fff}
+.kb-gun{height:40px;border:0;border-radius:10px;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:#5C77A3;display:flex;align-items:center;justify-content:center}
+.kb-gun.bos{visibility:hidden}
+.kb-gun.bugun{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.kb-gun.secilir{background:rgba(35,193,107,.22);color:#6FE3A4;font-weight:700}
+.kb-gun.gecmis{text-decoration:line-through}
+.kb-gun.secili{background:var(--sari);color:var(--sari-y)}
+.kb-ay-ok{width:44px;height:40px;border:0;border-radius:8px;background:var(--lac);color:#fff;font-size:18px}
+.kb-ay-ok:disabled{color:#4D6A99}
+.kb-ozet-satir{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;font-size:14px}
+.kb-ozet-satir span{color:var(--acik)}
+.kb-ozet-satir b{font-weight:600;text-align:right}
+.kb-test{margin-top:6px;border:2px dashed #5A77A8;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}

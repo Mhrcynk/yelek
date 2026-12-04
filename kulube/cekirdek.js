@@ -152,15 +152,17 @@ KB.TEMPO = { dusuk: "Düşük", normal: "Normal", yuksek: "Yüksek" };
 KB.botMu = x => !!(x && (x.bot === true || x.tur === "bot" || x.kulup_tur === "bot"));
 KB.etiket = x => KB.botMu(x) ? KB.ham('<span class="kb-etiket-bot">bot</span>')
   : (x && x.sistem ? KB.ham('<span class="kb-etiket-bot">sistem</span>') : "");
-// hazırlık haftası: sezon açıldı ama başlamadı (Pazar, tesis, antrenman, sponsor kapalı; Meydan ödülsüz)
-KB.hazirlik = () => {
-  const s = D.sezon && D.sezon.sezon;
-  return !!(s && (s.hazirlik === true || s.durum === "hazirlik" || s.durum === "acik" || s.durum === "bekliyor"));
-};
-// "sezon dolu": kulübü var ama 24 dolduğu için bu sezona giremedi (alan adı Yapım'dan gelince burada bağlanır)
-KB.sezonDolu = () => !!(D.sezon && (D.sezon.dolu === true || D.sezon.ben_dahil === false || (D.sezon.sezon && D.sezon.sezon.dolu === true)));
+// kb_sezon alanları (Yapım, 08942fb): sezon.durum = kurulum · bekliyor · ertelendi · suruyor · bitti; yer = sezonda · sezon_dolu · aday · kulup_yok
+// hazırlık haftası = sezon açıldı, başlamadı ("kurulum"): Pazar, tesis, antrenman, sponsor kapalı; Meydan ödülsüz
+KB.sezonDurum = () => (D.sezon && D.sezon.sezon && D.sezon.sezon.durum) || null;
+KB.hazirlik = () => ["kurulum", "bekliyor", "ertelendi"].includes(KB.sezonDurum());
+// "sezon dolu": kulübü var ama 24 dolduğu için bu sezona giremedi
+KB.sezonDolu = () => !!(D.sezon && D.sezon.yer === "sezon_dolu");
+// Meydan'ın ödülsüz olduğu durumlar: hazırlık haftası ya da sezon dolu
+KB.meydanOdulsuz = () => KB.hazirlik() || KB.sezonDolu();
 KB.sezonBaslangic = () => { const s = D.sezon && D.sezon.sezon; return s && s.baslangic ? s.baslangic + "T00:00:00+03:00" : null; };
-KB.test = () => !!(D.sezon && (D.sezon.test || (D.sezon.sezon && D.sezon.sezon.test)));
+KB.yonetici = () => !!(D.sezon && D.sezon.yonetici);
+KB.test = () => !!(D.sezon && D.sezon.test);
 
 /* ---------------- hata metinleri ---------------- */
 const HATA = {
@@ -191,7 +193,14 @@ const HATA = {
   var: "Zaten bir kulübün var.",
   talimat: "Yedek talimatı geçersiz.",
   plan: "Maç planı geçersiz.",
-  kart: "Kart bulunamadı ya da satılamıyor."
+  kart: "Kart bulunamadı ya da satılamıyor.",
+  cakisma: "Önceki sezonla çakışıyor; 8 hafta dolmadan yeni sezon başlamaz.",
+  test_kapali: "Test kapalı.",
+  sezon_suruyor: "Sezon sürerken değişmez.",
+  sezon_dolu: "Sezon dolu; bu sezon yalnız hazırlık maçı.",
+  rakip: "Bu rakibe meydan okunamaz.",
+  sayi: "Sayı geçerli değil.",
+  yok: "Bulunamadı."
 };
 KB.hataMetni = c => (c && c.error && HATA[c.error]) || HATA[c] || "İşlem yapılamadı.";
 
@@ -314,9 +323,41 @@ async function ciz() {
 }
 KB.yenidenCiz = ciz;
 
-/* ---------------- canlı Meydan davetleri ve "oyunda" (kb_nabiz, 30 sn) ---------------- */
+/* ---------------- sayılar (kulube/ayar.json; sunucuyla aynı dosya) ---------------- */
+KB.ayar = async function () {
+  if (!KB.ayar._c) KB.ayar._c = window.KB_DENEME ? window.KB_DENEME.ayar : await fetch("ayar.json?v=1").then(r => r.json()).catch(() => ({}));
+  return KB.ayar._c;
+};
+
+/* ---------------- canlı Meydan davetleri ve "oyunda" (kb_nabiz, 30 sn) ----------------
+   Bana gelen davet her ekranın üstünde şerit olur (60 sn; telefona bildirim gitmez). Kabul edince maç ekranı açılır
+   (maç 5 sn sonra başlar); süre dolarsa ya da reddedersem maç hemen oynanır, sonucu gelen kutusunda. */
+function davetSeridi() {
+  const k = document.querySelector(".kb-cerceve");
+  if (!k) return;
+  let s = k.querySelector(".kb-davet");
+  const d = (KB.nabiz.davetler || []).find(x => Date.parse(x.bitis) > KB.zaman.simdi() && !KB.nabiz.cevaplanan.has(x.mac));
+  if (!d || /^#\/mac\//.test(location.hash)) { if (s) s.remove(); return; }
+  if (!s) { s = document.createElement("div"); s.className = "kb-davet"; s.setAttribute("role", "alert"); k.appendChild(s); }
+  const kalan = Math.max(0, Math.ceil((Date.parse(d.bitis) - KB.zaman.simdi()) / 1000));
+  if (s.dataset.mac !== String(d.mac)) {
+    s.dataset.mac = d.mac;
+    s.innerHTML = KB.h`<span class="m"><b>${d.ad}</b> seni canlı Meydan'a çağırıyor<span class="kb-kucuk" data-kalan></span></span>
+      <button type="button" class="kb-btn" data-kabul>Kabul</button><button type="button" class="kb-btn koyu" data-ret aria-label="Reddet">Hayır</button>`;
+    const cevap = async (kabul, btn) => KB.kilitle(btn, async () => {
+      KB.nabiz.cevaplanan.add(d.mac);
+      const r = await KB.cagir("kb_meydan_kabul", { p_mac: d.mac, p_kabul: kabul });
+      s.remove();
+      if (!r || r.ok === false) { KB.not(KB.hataMetni(r), "hata"); return; }
+      if (kabul) KB.git("mac/" + d.mac); else KB.not("Maç senin yedek talimatınla oynanacak.");
+    });
+    s.querySelector("[data-kabul]").onclick = e => cevap(true, e.currentTarget);
+    s.querySelector("[data-ret]").onclick = e => cevap(false, e.currentTarget);
+  }
+  s.querySelector("[data-kalan]").textContent = " · " + kalan + " sn";
+}
 let NABIZ_T = null;
-KB.nabiz = { davetler: [], son: null, dinleyici: new Set() };
+KB.nabiz = { davetler: [], son: null, dinleyici: new Set(), cevaplanan: new Set() };
 async function nabiz() {
   const r = await KB.cagir("kb_nabiz");
   if (r && r.ok !== false) {
@@ -330,6 +371,7 @@ function nabizBaslat() {
   clearInterval(NABIZ_T);
   nabiz();
   NABIZ_T = setInterval(() => { if (!document.hidden) nabiz(); }, 30000);
+  setInterval(davetSeridi, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) nabiz(); });
 }
 KB.nabizSimdi = nabiz;

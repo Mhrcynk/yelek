@@ -87,17 +87,12 @@ KB.ekran("kampus", {
     // durum satırı (sezon bekliyor / hazırlık)
     let durum = "";
     const sz = D.sezon && D.sezon.sezon;
-    const EN_AZ = 13, EN_COK = 24, n = (D.sezon && D.sezon.menajer) || 0;
+    const zs = D.sezon || {}, EN_AZ = zs.en_az || 13, EN_COK = zs.en_cok || 24, n = zs.menajer || 0;
     const dolu = KB.sezonDolu();
-    if (dolu) {
-      // bu kulüp sezona giremedi (24 dolu): yalnız hazırlık maçı (Meydan, ödülsüz); sayılar kayıttan
-      durum = `Sezon dolu (${Math.min(n, EN_COK)}/${EN_COK}) · Sonraki sezonda yerin hazır`;
-    } else if (sz && sz.durum !== "suruyor" && sz.durum !== "bitti") {
-      // bekliyor: başlangıç günü geldi, sayı eksik. Sayı tamamlanınca sunucu başlangıcı ileri alır ("Sezon 18 Ocak'ta başlıyor").
-      if (n < EN_AZ && sz.baslangic && Date.parse(sz.baslangic + "T00:00:00+03:00") <= Z.simdi())
-        durum = `Sezon ${EN_AZ}. menajeri bekliyor (${n}/${EN_AZ})`;
-      else if (sz.baslangic) durum = `Sezon ${Z.ayGunDa(sz.baslangic + "T12:00:00+03:00")} başlıyor`;
-    }
+    const gun = sz && sz.baslangic ? Z.ayGunDa(sz.baslangic + "T12:00:00+03:00") : "";
+    if (dolu) durum = `Sezon dolu (${EN_COK}/${EN_COK}) · Sonraki sezonda yerin hazır`;
+    else if (sz && sz.durum === "bekliyor") durum = `Sezon ${EN_AZ}. menajeri bekliyor (${n}/${EN_AZ})`;
+    else if (sz && (sz.durum === "ertelendi" || sz.durum === "kurulum") && gun) durum = `Sezon ${gun} başlıyor`;
 
     // köşe düğmeleri
     let maqUst, macAlt = "Maç", macGit = "kadro", macCanli = false;

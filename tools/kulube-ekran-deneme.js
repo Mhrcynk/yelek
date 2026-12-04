@@ -24,7 +24,7 @@ const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <style>${css}
 .kb-deneme-serit{position:fixed;left:0;right:0;top:0;z-index:99;background:#FFC21A;color:#3A2500;font:700 12px system-ui;text-align:center;padding:2px 0;pointer-events:none;opacity:.9}</style></head>
 <body><div id="kok"></div><div class="kb-deneme-serit">Deneme · gerçek kayıtlara dokunmaz</div>
-<script>window.KB_DENEME_VERI=${kac(veri)};window.KB_DENEME_SAHNE=${kac(JSON.stringify(sahne))};${ILK ? `location.hash="#/${ILK}";` : ""}</script>
+<script>window.KB_DENEME_VERI=${kac(veri)};window.KB_DENEME_SAHNE=${kac(JSON.stringify(sahne))};window.KB_DENEME_AYAR=${kac(fs.readFileSync(k("ayar.json"), "utf8"))};${ILK ? `location.hash="#/${ILK}";` : ""}</script>
 <script>${kac(fs.readFileSync(k("deneme/sunucu.js"), "utf8"))}</script>
 <script>${kac(js)}\nKB.basla(null);</script>
 </body></html>`;

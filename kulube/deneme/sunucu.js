@@ -60,7 +60,10 @@ function emMac(e, olayDen) {
 const TAKLIT = {
   kb_ben: () => yeni(B.kb_ben),
   kb_pazar: () => yeni(B.kb_pazar),
-  kb_sezon: () => kopya(B.kb_sezon),
+  // yönetici görünümü deneme sayfasında açık (sezon ekranı ve test paneli denensin diye)
+  kb_sezon: () => Object.assign(kopya(B.kb_sezon), { yonetici: true }),
+  kb_test_durum: () => V.yonetici.kb_test_durum || { ok: true, acik: true, izin: [{ ad: "Mihraç Yanık" }], bot: 12, hizli: false, dusen: 0, hata: 0, deneme: true },
+  kb_test_bot: a => (a.p_n < 12 || a.p_n > 24) ? { ok: false, error: "sayi" } : B.kb_sezon.sezon && B.kb_sezon.sezon.durum === "suruyor" ? { ok: false, error: "sezon_suruyor" } : { ok: true, bot: a.p_n, profil: { cok: Math.round(a.p_n / 3), orta: Math.round(a.p_n / 3), az: a.p_n - 2 * Math.round(a.p_n / 3) } },
   kb_tablo: () => kopya(B.kb_tablo),
   kb_fikstur: () => {
     const f = kopya(B.kb_fikstur), e = em();
@@ -96,6 +99,16 @@ const TAKLIT = {
     return { ok: true, b, hak: d.hak[t] - bek - 1 };
   },
   durt: () => ({ ok: true }),
+  // Meydan: canlı değilse yerelde oynanmış Meydan maçının sonucu açılır (taklit); rakip oyundaysa davet 8 sn sonra kabul edilir gibi
+  kb_meydan_oku: a => {
+    const r = B.kb_meydan_rakipler, x = (r.rakipler || []).find(k => k.kulup === a.p_rakip);
+    if ((r.hak || 0) <= 0) return { ok: false, error: "hak" };
+    if (x && (x.bugun || 0) >= 3) return { ok: false, error: "cift_sinir" };
+    r.hak--; if (x) x.bugun = (x.bugun || 0) + 1;
+    const mey = Object.keys(V.maclar).find(k => V.maclar[k].tur === "meydan");
+    if (a.p_canli) return { ok: true, mac: +mey, canli: true, davet_bitis: iso(new Date(simdi().getTime() + 60000)) };
+    return { ok: true, mac: +mey, canli: false };
+  },
   kb_kulup_ac: a => { B.kb_ben.kulup.ad = a.p_ad; return { ok: true }; },
   kb_kadro: a => {
     B.kb_ben.kadro.sahada = a.p_sahada; B.kb_ben.kadro.yedek = a.p_yedek; B.kb_ben.kadro.plan = a.p_plan;
@@ -105,6 +118,7 @@ const TAKLIT = {
 };
 window.KB_DENEME = {
   oyuncular: V.oyuncular,
+  ayar: window.KB_DENEME_AYAR || {},
   sahne: window.KB_DENEME_SAHNE || null,
   veri: V,
   async cagir(fn, args) {

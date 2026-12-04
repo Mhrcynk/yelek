@@ -13,6 +13,7 @@ KB.ekran("yakinda", {
           <div class="kb-baslik">${baslik}</div>
           <p class="kb-acik">Bu bölüm yakında açılıyor.</p>
           ${ad === "stadyum" ? KB.ham('<a class="kb-btn genis" href="#/kadro">Kadro ve maç planı</a>') : ""}
+          ${ad === "ayarlar" && KB.yonetici() ? KB.ham('<a class="kb-btn sari genis" href="#/sezon">Sezon · yalnız yönetici</a>') : ""}
           <a class="kb-btn koyu genis" href="#/">Kampüse dön</a>
         </div>
       </div>`;

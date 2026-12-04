@@ -59,9 +59,13 @@ const ADLAR = ["Poyraz FK", "Kartal SK", "Demir Çelik", "Yıldız Gücü", "Rü
 try {
   kur();
   q(fs.readFileSync(path.join(kok, "tests/kulube-mac-kur.sql"), "utf8"));
-  q("select kt_sezon_kur(16)");
+  // test dönemine göre: test bayrağı açık, izin listesinde deneme kullanıcıları; 4 gerçek menajer + 12 bot
+  q("select kt_sezon_kur(4)");
+  q("update kulube.test set acik = true, izin = array(select kt_uye(i) from generate_series(0, 4) i)");
   q(OYUNCU.map((a, i) => `update public.players set name = '${a}' where name = 'M${i + 1}';`).join("\n"));
-  q(ADLAR.map((a, i) => `update kulube.kulup set ad = '${a}' where user_id = kt_uye(${i + 1});`).join("\n"));
+  q(ADLAR.slice(0, 4).map((a, i) => `update kulube.kulup set ad = '${a}' where user_id = kt_uye(${i + 1});`).join("\n"));
+  const bt = kb(uye(0), "public.kb_test_bot(12)");
+  if (!bt.ok) throw new Error("bot kurulamadı: " + JSON.stringify(bt));
   const ac = kb(uye(0), "public.kb_sezon_ac('2027-02-01')");
   if (!ac.ok) throw new Error("sezon açılamadı: " + JSON.stringify(ac));
   // 3. haftanın Salısı 18.00'e kadar oynat (lig 5 tur, kupa 2 grup maçı)
@@ -80,7 +84,7 @@ try {
   // menajerin bu hafta yaptıkları: bir paket, antrenman, iki Meydan
   kb(ben, "public.kb_paket_ac(gen_random_uuid())");
   kb(ben, "public.kb_antrenman('sut')");
-  const rakipler = j(`select jsonb_agg(id order by id) from kulube.kulup where team_id = 1 and not sistem and user_id <> '${ben}'`);
+  const rakipler = j(`select jsonb_agg(id order by id) from kulube.kulup where team_id = 1 and not sistem and user_id is distinct from '${ben}'`);
   kb(ben, `public.kb_meydan_oku(${rakipler[0]}, gen_random_uuid())`);
   kb(ben, `public.kb_meydan_oku(${rakipler[2]}, gen_random_uuid())`);
   ilerlet();
@@ -123,6 +127,7 @@ try {
   }
   v.oyuncular = j("select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'pos', pos)) from public.players");
   v.yonetici = { kb_sezon: kb(uye(0), "public.kb_sezon()") };
+  try { v.yonetici.kb_test_durum = kb(uye(0), "public.kb_test_durum()"); } catch (_) { v.yonetici.kb_test_durum = null; }
   fs.mkdirSync(path.dirname(CIKIS), { recursive: true });
   fs.writeFileSync(CIKIS, JSON.stringify(v, null, 1) + "\n");
   console.log("yazıldı: " + path.relative(kok, CIKIS) + " (" + Math.round(fs.statSync(CIKIS).size / 1024) + " KB)");
