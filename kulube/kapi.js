@@ -12,7 +12,7 @@
 "use strict";
 const SB_URL = "https://tnjpxwxfqbhfxsphbqhq.supabase.co";
 const SB_KEY = "sb_publishable_ATJ8lPaPBzZEj-4k7Z5Ztw_YGevQCS3";
-const SURUM = "1";
+const SURUM = "2";   // yükleme başına artar (önbellek)
 // oyunun dosyaları (sırayla yüklenir)
 const DOSYALAR = ["ekran.css", "motor.js", "oynat.js", "mac-izle.js", "anlatim.js", "cekirdek.js",
   "ekran/kampus.js", "ekran/kur.js", "ekran/kadro.js", "ekran/mac.js", "ekran/macsonu.js", "ekran/meydan.js",
