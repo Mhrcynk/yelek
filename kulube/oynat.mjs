@@ -41,19 +41,36 @@ const ort = o => { const v = Object.values(o || {}); return v.length ? Math.roun
 
 /* kayit: {id, tur ('lig'|'kupa'|'meydan'), tohum, bolum (yazılmış bölüm sayısı), hedef (yazılması gereken bölüm sayısı, en çok 12),
            girdiler, girdi_n, olay_n, ev_takim, dep_takim (kilitliyse), ham: {ev, dep} (kilitli değilse)}
-   dönüş: {id, eski_bolum, girdi_n, yeni_bolum, ev_takim, dep_takim, olaylar (yeni), ozet, sonuc (bittiyse)} */
+           botlar: [ev, dep] maça gelen bot (yoksa boş)
+   dönüş: {id, eski_bolum, girdi_n, yeni_bolum, ev_takim, dep_takim, olaylar (yeni), bot_girdiler (yeni), ozet, sonuc (bittiyse)} */
 function isle(K, kayit) {
   const ev = kayit.ev_takim || takimKur(K, kayit.ham.ev);
   const dep = kayit.dep_takim || takimKur(K, kayit.ham.dep);
   const hedef = Math.max(0, Math.min(K.S.BOLUM, kayit.hedef | 0));
   const girdiler = (kayit.girdiler || []).map(g => Object.assign({}, g, { b: g.b | 0, taraf: g.taraf | 0 }));
   const bb = K.bolumBolum(ev, dep, kayit.tur, kayit.tohum, { girdiler });
+  // maça gelen bot (kayit.botlar[taraf]): yazılacak her bölümün başında motorun canlı menajer kuralıyla karar verir;
+  // kararlar o bölümün girdisi olur (bot: true) ve kayda eklenir, böylece tekrar aynı maçı verir. Yazılmış bölümlere dokunulmaz.
+  const botlar = kayit.botlar || [false, false], eski = kayit.bolum | 0, botGirdi = [];
   let son = null;
-  for (let i = 0; i < hedef && !son; i++) son = bb.adim();
+  for (let i = 0; i < hedef && !son; i++) {
+    let ek;
+    if ((botlar[0] || botlar[1]) && bb.durum.bolum >= eski) {
+      ek = [];
+      for (const t of [0, 1]) {
+        if (!botlar[t]) continue;
+        const b = bb.durum.bolum;
+        if (b === 0) ek.push({ b, taraf: t, tur: "gel", bot: true });
+        for (const m of K.canliMenajer(bb.durum, t)) ek.push(Object.assign({ b, taraf: t, bot: true }, m));
+      }
+      botGirdi.push(...ek);
+    }
+    son = bb.adim(ek && ek.length ? ek : undefined);
+  }
   const d = bb.durum;
   const out = { id: kayit.id, eski_bolum: kayit.bolum | 0, girdi_n: kayit.girdi_n | 0, yeni_bolum: d.bolum,
     ev_takim: kayit.ev_takim ? null : ev, dep_takim: kayit.dep_takim ? null : dep,
-    olaylar: d.olaylar.slice(kayit.olay_n | 0),
+    olaylar: d.olaylar.slice(kayit.olay_n | 0), bot_girdiler: botGirdi,
     ozet: { skor: d.skor.slice(), hak: d.hak.slice(), burada: d.burada.slice(),
       plan: d.takimlar.map(t => ({ dizilis: t.plan.dizilis, tarz: t.plan.tarz, tempo: t.plan.tempo })),
       sahada: d.takimlar.map(t => t.sahada.map(k => k.id)), yedek: d.takimlar.map(t => t.yedek.map(k => k.id)),
