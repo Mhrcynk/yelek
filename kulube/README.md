@@ -28,6 +28,7 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 ## Araçlar
 - `node tools/kulube-olcum.js [2500]`: 15 tasarım hedefi (≈ 40 sn).
 - `node tools/kulube-ekonomi.js 24 10`: sayılar denemesi (Meydan 180 / 260, aynı çift günde 3, Vitrin) (≈ 2 dk).
+- `node tools/kulube-prova.js <db> <veri.json>`: yerel prova (hızlı sezon, eski maç verisi; veri depoda değil).
 - `node tools/kulube-tablo.js` (ve `puan`): sabitler değişince planlayıcı tablosu ve oyuncu puanı tabanı yeniden kurulur.
 
 ## Sunucu (2. adım)
@@ -85,3 +86,10 @@ Girdi: `{b: bölüm 0..11, taraf: 0|1, tur}`; `tur`: `gel` / `git` (menajer maç
 - Günlük iş: dakikalık iş (`kulube.mac_dk`) her bota oyun gününde bir iş yazar (`kulube.bot_is`, günün rastgele bir anı) ve vakti gelen varsa `kulube-bot`'u dürter (Vault: `kulube_bot_url`, anahtar `kulube_mac_anahtar`). İşlev `kbs_bot_al` → `bot.karar` → `kbs_bot_yap`; kararlar iç işlevlerle uygulanır.
 - Kadro ve plan: botun kayıtlı kadrosu yok; her maçta motorun planlayıcısı kurar. Canlı maçta maça gelen bot (`kulube.bot_geliyor`) her bölümde motorun canlı menajer kuralıyla karar verir; kararlar `kulube-mac` içinde bölümün girdisi olarak yazılır (`bot: true`).
 - Canlı Meydan: çok oynayan bot daveti hemen kabul eder (`kabul: true`). Okumalarda `bot` alanı (`kb_tablo`, `kb_fikstur` → `ev_bot` / `dep_bot`, `kb_kulup`, `kb_meydan_rakipler`).
+
+## Eski maç verisi ve Ekranlar'ın maç istekleri (9 Aralık)
+- Göç: `migrations/20261213_kulube_eski_mac.sql`. Hızlı test sezonunda gerçek maç işlenmez; her oyun haftasının 08.55'inde (dakikalık iş, kart gününden önce) bitmiş eski iç maçlardan biri o haftanın gerçek maçı sayılır (`kulube.eski_mac`).
+- Eski maçlar bitiş sırasıyla, döngüyle kullanılır (6 maç varsa 7. hafta 1. maça döner). Kaynak maç verisi okunur; Kulübe kayıtları ayrı bir olay kimliğiyle (`md5('kulube-eski:' || sezon || ':' || hafta)`) yazılır, böylece aynı maç ikinci kez kullanıldığında kayıtlar çakışmaz. İşleyiş gerçek maçla aynı: sahadan kart adayları, Haftanın oyuncusu ve artırma, değer çarpanı.
+- Göç: `migrations/20261214_kulube_mac_ekran.sql`. `kb_mac` üç alan ekler: `oyuncular` (iki takımın oyuncu listesi; taraf, mevki, kademe; güç yok), `kendi_kondisyon` (maç sürerken yalnız çağıranın tarafının oyuncu kondisyonu), `meydan_ozet` (Meydan maçı bitince yalnız meydan okuyana: galip, puan değişimi, yeni puan, kademe, Ter, ödülsüz).
+- Bilinen not: maç bitince `ev_takim` / `dep_takim` tekrar için takım gücünü de taşır; ekranlar bunu göstermez.
+- Yerel prova: `node tools/kulube-prova.js <veritabanı> <veri.json> [bot] [başlangıç]`. Veri dosyası canlıdan yalnız okunarak, adsız hazırlanır ve depoya girmez.

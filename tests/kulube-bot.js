@@ -23,6 +23,8 @@ function q(sql) {
 }
 const j = sql => JSON.parse(q(sql) || "null");
 const lit = o => "$j$" + JSON.stringify(o) + "$j$::jsonb";
+const kanon = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(a => [a, v[a]])) : v);
+const kanonEsit = (a, b) => kanon(a) === kanon(b);
 function as(kim, f) { const k = KIM; KIM = kim; try { return f(); } finally { KIM = k; } }
 const kb = (kim, sql) => as(kim, () => j("select " + sql));
 // nötr kapıya takıldı mı (PGRST 404)
@@ -71,7 +73,16 @@ q(`insert into public.players (name, pos, attrs, team_id)
         lateral (select case when i <= 2 then 'Kaleci' when i <= 13 then 'Defans' when i <= 21 then 'Orta saha' else 'Forvet' end p) x;
    insert into private.members (user_id, role, status, team_id) values ('${uye(0)}', 'yonetici', 'onayli', 1), ('${uye(1)}', 'uye', 'onayli', 1),
      ('${uye(2)}', 'yonetici', 'onayli', 1);
-   update kulube.test set acik = true, izin = array['${uye(0)}']::uuid[];`);
+   update kulube.test set acik = true, izin = array['${uye(0)}']::uuid[];
+   -- Yelek'in eski iç maçları (hızlı sezondan önce bitmiş, notlu): 3 maç; notlar oyuncuya ve maça göre değişir
+   insert into public.matches (date, state, kind, stats, notes, motm, finished_at, team_id)
+   select d, 'bitti', 'ic',
+     (select jsonb_object_agg(p.id, jsonb_build_object('g', (hashtext(p.id::text || d) & 3) % 3, 'a', (hashtext(d || p.id::text) & 3) % 2))
+        from (select * from public.players where team_id = 1 order by name limit 14 offset i * 4) p),
+     (select jsonb_object_agg(p.id, jsonb_build_object('n', round((5 + ((hashtext(p.id::text || d) & 255) / 255.0) * 4.5)::numeric, 1)))
+        from (select * from public.players where team_id = 1 order by name limit 14 offset i * 4) p),
+     null, (d + time '22:10') at time zone 'Europe/Istanbul', 1
+   from (values (0, date '2026-11-02'), (1, date '2026-11-09'), (2, date '2026-11-16')) x(i, d);`);
 SAAT = "2026-12-13T12:00:00Z";   // Pazar 15.00 TSİ
 ok(kb(uye(0), "public.kb_kulup_ac('Benim Kulübüm')").ok, "listedeki kullanıcı kulübünü kurdu");
 
@@ -114,7 +125,7 @@ const SZ = ts.sezon;
 const ekTer = () => q(`select count(kulube.ter(k.id, 1500, 'deneme', null, gen_random_uuid())) from kulube.kulup k where not k.sistem`);
 const gunBas = Date.parse("2026-12-13T21:00:00Z");   // 14 Aralık 00.00 TSİ
 const an = (gun, dk) => new Date(gunBas + (gun * 1440 + dk) * 60000).toISOString();
-let canliMeydan = null, sahaVar = false, artirmaVar = false;
+let canliMeydan = null, sahaVar = false, artirmaVar = false, SUREN = null;
 for (let gun = 0; gun < 8; gun++) {
   for (let dk = 0; dk < 1440; dk += 20) {
     SAAT = an(gun, dk);
@@ -139,6 +150,17 @@ for (let gun = 0; gun < 8; gun++) {
       ok(kb(uye(0), `public.kb_meydan_kabul(${canliMeydan.mac}, false)`).error === "yok", "kullanıcı botun yerine daveti cevaplayamıyor");
       SAAT = new Date(Date.parse(SAAT) + 200000).toISOString();
       ilerlet();
+    }
+    // 1. gün 12.32: kullanıcının lig maçı sürerken okuma
+    if (gun === 1 && dk === 740) {
+      SAAT = an(1, 752);
+      ilerlet();
+      const ml = j(`select to_jsonb(m) from kulube.mac m where m.sezon_id = ${SZ} and m.tur = 'lig' and m.durum = 'oynuyor'
+                    and (select id from kulube.kulup where user_id = '${uye(0)}') in (m.ev, m.dep) limit 1`);
+      q(`update kulube.test set izin = array['${uye(0)}', '${uye(1)}']::uuid[]`);   // izleyici (listede, maçta değil)
+      if (ml) SUREN = { mac: ml, ben: kb(uye(0), `public.kb_mac(${ml.id})`), izle: kb(uye(1), `public.kb_mac(${ml.id})`) };
+      q(`update kulube.test set izin = array['${uye(0)}']::uuid[]`);
+      SAAT = an(gun, dk);
     }
     ilerlet();
     botIs();
@@ -169,11 +191,11 @@ const prof = j(`select jsonb_object_agg(bot_profil, n) from (select k.bot_profil
 ok(prof.cok > prof.orta && prof.orta > prof.az, "çok oynayan bot daha çok meydan okuyor: " + JSON.stringify(prof));
 ok(+q(`select count(*) from kulube.mac where tur = 'meydan' and dep = (select id from kulube.kulup where user_id = '${uye(0)}') and ev in (select id from kulube.kulup where bot)`) > 0,
    "botlar kullanıcıya da meydan okudu (canlı olmayan)");
-const saha = j("select jsonb_build_object('n', count(*), 'secti', count(*) filter (where durum = 'secti')) from kulube.saha_secim where kulup_id in (select id from kulube.kulup where bot)");
+const saha = j("select jsonb_build_object('n', count(*), 'secti', count(*) filter (where durum = 'secti')) from kulube.saha_secim where match_id = '11111111-1111-4111-8111-111111111111' and kulup_id in (select id from kulube.kulup where bot)");
 ok(saha.n === 16 && saha.secti >= 6 && saha.secti < 16, `botlar sahadan kartta bir kez karar verdi; seçmeyen kendiliğinden kapandı (${saha.secti}/16 seçti)`);
 ok(+q("select count(*) from kulube.teklif where kulup_id in (select id from kulube.kulup where bot)") > 0 &&
-   +q("select count(*) from kulube.artirma where durum = 'kapandi' and kazanan in (select id from kulube.kulup where bot)") === 1,
-   "botlar açık artırmaya girdi; artırmayı bir bot kazandı");
+   +q("select count(*) from kulube.artirma where durum = 'kapandi' and kazanan in (select id from kulube.kulup where bot)") >= 1,
+   "botlar açık artırmaya girdi; artırmaları botlar kazandı");
 ok(+q(`select count(*) from kulube.teklif t join kulube.kulup k on k.id = t.kulup_id where k.bot and t.miktar > 0`) > 0, "teklifler kayıtlı");
 
 // canlı maçta bot kararları
@@ -190,6 +212,57 @@ ok(cm.durum === "bitti" && cm.canli && cm.girdiler.some(g => g.bot && g.taraf ==
 ok(O.tekrar(K, cm).hash === cm.sonuc.hash, "canlı Meydan'ın tekrarı da aynı");
 const bg = as("servis", () => j(`select public.kbs_oynat_yaz(${lit({ id: ornek.id, eski_bolum: 12, yeni_bolum: 12, girdi_n: 0, bot_girdiler: [{ b: 0, taraf: 0, tur: "ayar", ayar: "tempo", deger: "yuksek", bot: true }] })})`));
 ok(bg.ok === false, "biten maça bot girdisi yazılamıyor");
+
+// ---------- eski maç verisiyle "o haftanın gerçek maçı" (08.55) ----------
+const eski = j(`select jsonb_agg(jsonb_build_object('hafta', e.hafta, 'kaynak', e.kaynak, 'saat', to_char(e.zaman at time zone 'Europe/Istanbul', 'HH24:MI'),
+                 'gun', (e.zaman at time zone 'Europe/Istanbul')::date) order by e.hafta) from kulube.eski_mac e where e.sezon_id = ${SZ}`);
+const kaynaklar = j(`select jsonb_agg(id order by finished_at, id) from public.matches where team_id = 1 and finished_at < '2026-12-14'`);
+ok(eski.length === 8 && eski.every((e, i) => e.hafta === i + 1 && e.saat >= "08:55" && e.saat <= "09:00"), "her gün 08.55 – 09.00 arasında (kart gününden önce) o haftanın gerçek maçı işlendi (8 oyun haftası; test 20 dk adımla)");
+ok(eski.every((e, i) => e.kaynak === kaynaklar[i % 3]), "eski maçlar tarih sırasıyla, bitince baştan (3 maç, 8 hafta)");
+ok(+q(`select count(distinct match_id) from kulube.saha_secim where sezon_id = ${SZ} and match_id <> '11111111-1111-4111-8111-111111111111'`) === 8 &&
+   +q(`select count(*) from kulube.saha_secim where sezon_id = ${SZ} and match_id in (select olay from kulube.eski_mac)`) === 8 * 17,
+   "her eski maçtan sonra 17 menajere sahadan kart seçimi (aynı eski maç ikinci kez işlenince de)");
+ok(+q(`select count(*) from kulube.hafta_oyuncu where sezon_id = ${SZ}`) === 8 && +q(`select count(*) from kulube.artirma where sezon_id = ${SZ} and acilis::time <> '00:00'`) >= 7,
+   "her hafta Haftanın oyuncusu; artırma kart gününde (09.00) açıldı");
+ok(+q(`select count(*) from kulube.deger_gecmis where sezon_id = ${SZ}`) === 8 * 14 && +q(`select count(distinct match_id) from kulube.deger_gecmis where sezon_id = ${SZ}`) === 8,
+   "çarpan her hafta oynayan 14 oyuncu için işlendi");
+ok(+q(`select count(*) from kulube.saha_mac`) === 0, "hızlı test sezonunda eski maçlar Yelek'in gerçek maçı gibi kaydedilmedi");
+ok(q(`select kulube.saha_adaylar(kaynak) = (select adaylar from kulube.saha_secim x where x.match_id = e.olay limit 1) from kulube.eski_mac e where sezon_id = ${SZ} and hafta = 4`) === "t",
+   "adaylar kaynak maçın mevki içi notlarıyla");
+
+// ---------- Ekranlar'ın maç istekleri ----------
+const benim = j(`select id from kulube.kulup where user_id = '${uye(0)}'`);
+const lm = j(`select to_jsonb(m) from kulube.mac m where m.sezon_id = ${SZ} and m.tur = 'lig' and m.ev = ${benim} order by id limit 1`);
+const ben = kb(uye(0), `public.kb_mac(${lm.id})`);
+ok(ben.oyuncular.length >= 14 && ben.oyuncular.every(x => x.ad && x.player_id && x.mevki && x.kademe != null) &&
+   ben.oyuncular.some(x => x.taraf === 0) && ben.oyuncular.some(x => x.taraf === 1), "maç okumasında iki takımın oyuncuları adlarıyla (bitmiş maç)");
+ok(ben.oyuncular.every(x => !("reyting" in x) && !("guc" in x)), "oyuncu listesinde güç ve reyting yok");
+const olayOyuncu = new Set(ben.olaylar.flatMap(e => (e.oyuncular || []).filter(x => x != null)));
+const adli = new Set(ben.oyuncular.map(x => x.id));
+ok([...olayOyuncu].every(x => adli.has(x)), "olaylardaki her oyuncunun adı listede var");
+ok(!("kondisyon_oyuncu" in ben.ozet) && ben.ozet.kondisyon.length === 2, "özette yalnız iki takımın kondisyon ortalaması (oyuncu kondisyonu çıkarıldı)");
+// sürmekte olan maç (1. gün 12.30 lig maçı, 12.32'de okundu): kendi kondisyonu yalnız kendine
+ok(SUREN && SUREN.ben.durum === "oynuyor" && SUREN.ben.bolum > 0 && SUREN.ben.bolum < 12, "1. gün 12.32'de kullanıcının lig maçı sürüyor (" + (SUREN && SUREN.ben.bolum) + ". bölüm)");
+const tarafim = SUREN.ben.taraf;
+const kendiTakim = tarafim === 0 ? SUREN.mac.ev_takim : SUREN.mac.dep_takim;
+const kIds = kendiTakim.sahada.concat(kendiTakim.yedek).map(k => String(k.id)).sort();
+ok(SUREN.ben.kendi_kondisyon && Object.keys(SUREN.ben.kendi_kondisyon).sort().join() === kIds.join() &&
+   Object.values(SUREN.ben.kendi_kondisyon).every(v => v >= 0 && v <= 10000), "kendi oyuncularının anlık kondisyonu geliyor (yalnız kendi takımı)");
+ok(kanonEsit(SUREN.ben.kendi_kondisyon, SUREN.mac.ozet.kondisyon_oyuncu[tarafim]), "kondisyon son yazılan bölümdeki değer");
+ok(!("kendi_kondisyon" in SUREN.izle) && !JSON.stringify(SUREN.izle).includes("kondisyon_oyuncu") && !JSON.stringify(SUREN.ben.ozet).includes("kondisyon_oyuncu"),
+   "izleyene oyuncu kondisyonu gitmiyor; özette yalnız iki takımın ortalaması");
+ok(!JSON.stringify(SUREN.ben.rakip).match(/kondisyon|reyting|guc/) && SUREN.ben.oyuncular.length >= 14 &&
+   SUREN.ben.oyuncular.every(x => x.ad && !("reyting" in x) && !("guc" in x)), "rakibin kondisyonu, gücü, reytingi gitmiyor; iki takımın adları maç sürerken de var");
+// Meydan maç sonu özeti (2. günün canlı Meydan'ı; kullanıcı meydan okudu)
+const md = kb(uye(0), `public.kb_mac(${canliMeydan.mac})`);
+const mo = md.meydan_ozet;
+ok(md.durum === "bitti" && mo && typeof mo.puan === "number" && typeof mo.yeni_puan === "number" && mo.odulsuz === false &&
+   mo.ter === (md.sonuc.galip === 0 ? 10 : 0) && mo.galip === (md.sonuc.galip === 0) && (mo.kademe === null || typeof mo.kademe === "string"),
+   "meydan okuyana maç sonu özeti: puan değişimi, yeni puan, kademe, Ter " + JSON.stringify(mo));
+q(`update kulube.test set izin = array['${uye(0)}', '${uye(1)}']::uuid[]`);
+ok(!("meydan_ozet" in kb(uye(1), `public.kb_mac(${canliMeydan.mac})`)), "özet yalnız meydan okuyana (izleyene yok)");
+q(`update kulube.test set izin = array['${uye(0)}']::uuid[]`);
+ok(+q(`select count(*) from kulube.mac where tur = 'meydan' and durum = 'bitti' and meydan_ozet is null and sezon_id = ${SZ}`) === 0, "her biten Meydan maçının özeti kayıtlı");
 
 // okumalar
 const tablo = kb(uye(0), `public.kb_tablo(${SZ})`).tablo;

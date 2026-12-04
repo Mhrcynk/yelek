@@ -75,6 +75,7 @@ function isle(K, kayit) {
       plan: d.takimlar.map(t => ({ dizilis: t.plan.dizilis, tarz: t.plan.tarz, tempo: t.plan.tempo })),
       sahada: d.takimlar.map(t => t.sahada.map(k => k.id)), yedek: d.takimlar.map(t => t.yedek.map(k => k.id)),
       kondisyon: d.takimlar.map(t => ort(t.kondisyon)),
+      kondisyon_oyuncu: d.takimlar.map(t => Object.assign({}, t.kondisyon)),   // sunucu yalnız kendi tarafına verir (kb_mac)
       sahiplik: K.istatistik({ olaylar: d.olaylar }).sahiplik } };
   if (son) {
     out.sonuc = { mv: son.mv, skor: son.skor, penalti: son.penalti, galip: son.galip, hash: son.hash,
