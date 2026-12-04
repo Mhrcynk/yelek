@@ -374,7 +374,8 @@ async function nabiz() {
 function nabizBaslat() {
   clearInterval(NABIZ_T);
   nabiz();
-  NABIZ_T = setInterval(() => { if (!document.hidden) nabiz(); }, 30000);
+  // 10 sn: canlı Meydan daveti karşı tarafa en geç ≈ 10 sn içinde düşsün (davet 60 sn açık kalır); "oyunda" kuralı sunucuda 60 sn
+  NABIZ_T = setInterval(() => { if (!document.hidden) nabiz(); }, 10000);
   setInterval(davetSeridi, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) nabiz(); });
 }

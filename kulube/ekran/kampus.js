@@ -26,6 +26,12 @@ KB.kulupler = async function () {
   return KB.kulupler._c;
 };
 KB.kulupAd = (m, id) => (m.get(id) || {}).ad || "Rakip";
+// tabloda olmayan kulüpler (hazırlık haftası, sezon dolu, Meydan rakibi) kb_kulup ile tamamlanır
+KB.kulupTamamla = async function (m, ids) {
+  const eksik = [...new Set(ids.filter(id => id != null && !m.has(id)))];
+  await Promise.all(eksik.map(async id => { const r = await KB.cagir("kb_kulup", { p_id: id }); if (r && r.ok !== false && r.kulup) m.set(id, r.kulup); }));
+  return m;
+};
 
 // sıradaki (ya da süren) resmî maçım
 KB.siradakiMac = async function () {
@@ -59,6 +65,7 @@ KB.ekran("kampus", {
   async ciz(el) {
     await KB.yenile("ben", "pazar", "sezon");
     const [mac, kl] = await Promise.all([KB.siradakiMac(), KB.kulupler()]);
+    if (mac) await KB.kulupTamamla(kl, [mac.ev, mac.dep]);
     const k = D.ben.kulup;
     let canli = null;
     if (mac && mac.durum === "oynuyor") {

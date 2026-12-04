@@ -28,6 +28,7 @@ KB.ekran("kadro", {
   async ciz(el) {
     await KB.yenile("ben");
     const [mac, kl] = await Promise.all([KB.siradakiMac(), KB.kulupler()]);
+    if (mac) await KB.kulupTamamla(kl, [mac.ev, mac.dep]);
     const k = D.ben.kulup;
     const rakipId = mac ? (mac.ev === k.id ? mac.dep : mac.ev) : null;
     const rakip = rakipId ? await KB.cagir("kb_kulup", { p_id: rakipId }) : null;

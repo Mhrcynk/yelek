@@ -31,6 +31,7 @@ const M_ADSIZ = {
   penalti: ["Penaltı! {T} kullanacak"]
 };
 const TARZ_GECTI_BIZ = { baski: "Önde baskıya geçtik", pas: "Pas oyununa geçtik", kontra: "Kontraya geçtik" };
+const kucuk = s => s ? s[0].toLocaleLowerCase("tr-TR") + s.slice(1) : s;   // "Poyraz önde baskıya geçti"
 const TARZ_GECTI_O = { baski: "Önde baskıya geçti", pas: "Pas oyununa geçti", kontra: "Kontraya geçti" };
 const TEMPO_BIZ = { yuksek: "Tempoyu yükselttik", dusuk: "Tempoyu düşürdük", normal: "Tempoyu normale aldık" };
 const TEMPO_O = { yuksek: "tempoyu yükseltti", dusuk: "tempoyu düşürdü", normal: "tempoyu normale aldı" };
@@ -44,7 +45,7 @@ function satir(o, c) {
   let metin, alt = "", tur = biz ? "biz" : "o";
   if (o.tur === "ayar_degisikligi") {
     const kim = c.biz >= 0 && biz;
-    if (o.ayar === "tarz") metin = kim ? TARZ_GECTI_BIZ[o.deger] : T + " " + (TARZ_GECTI_O[o.deger] || "tarzını değiştirdi");
+    if (o.ayar === "tarz") metin = kim ? TARZ_GECTI_BIZ[o.deger] : T + " " + kucuk(TARZ_GECTI_O[o.deger] || "tarzını değiştirdi");
     else if (o.ayar === "tempo") metin = kim ? TEMPO_BIZ[o.deger] : T + " " + TEMPO_O[o.deger];
     else metin = kim ? "Diziliş " + o.deger + " oldu" : T + " dizilişini değiştirdi: " + o.deger;
     if (o.ayar !== "tempo") alt = kim ? "Takım yeni plana alışıyor (10 dk)" : "";

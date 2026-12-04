@@ -31,7 +31,7 @@ KB.ekran("mac", {
     }
     const tekrarMi = p[1] === "tekrar" && ilk.durum === "bitti";
     if (ilk.durum === "bitti" && !tekrarMi) { KB.git("macsonu/" + id, true); return; }
-    const kl = await KB.kulupler();
+    const kl = await KB.kulupTamamla(await KB.kulupler(), [ilk.ev, ilk.dep]);
     let st;
     if (tekrarMi) {
       // tekrar: maç tohum, kilitli takımlar ve girdilerden telefonda yeniden üretilir; 10 sn'lik bölümlerle (≈ 2 dk) oynatılır
@@ -83,7 +83,7 @@ function birlestir(st, m, ilk) {
   st.m = Object.assign({}, eski, m, { olaylar: undefined });
   if (m.rakip && m.rakip.sahada) for (const c of m.rakip.sahada) st.kartAd.set(c.id, KB.kisaAd(c.player_id));
   // iki takımın oyuncuları (sunucu, takımlar kilitlenince): kart kimliği → kısa ad
-  for (const o of m.oyuncular || []) if (!st.kartAd.get(o.id)) st.kartAd.set(o.id, KB.oyuncuKisa(o));
+  for (const o of m.oyuncular || []) { const v = st.kartAd.get(o.id); if (!v || v === "Oyuncu") st.kartAd.set(o.id, KB.oyuncuKisa(o)); }
   if (m.olay_n != null) st.olay_n = m.olay_n;
 }
 function oyuncuAdi(st) { return id => st.kartAd.get(id) || ""; }

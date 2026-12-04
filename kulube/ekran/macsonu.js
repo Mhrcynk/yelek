@@ -25,6 +25,7 @@ KB.ekran("macsonu", {
     const [m, kl, gelen, f] = await Promise.all([KB.cagir("kb_mac", { p_id: id }), KB.kulupler(), KB.cagir("kb_gelen", { p_arsiv: false }), KB.cagir("kb_fikstur")]);
     if (!m || m.ok === false || m.durum !== "bitti") { KB.git("mac/" + id, true); return; }
     await KB.yenile("ben");
+    await KB.kulupTamamla(kl, [m.ev, m.dep]);
     const ben = D.ben.kulup.id, taraf = m.ev === ben ? 0 : m.dep === ben ? 1 : -1, t = taraf < 0 ? 0 : taraf;
     const ad = [m.ev, m.dep].map(k => k === ben ? D.ben.kulup.ad : KB.kulupAd(kl, k));
     const s = m.sonuc, skor = s.skor;
@@ -106,7 +107,7 @@ async function uzunCiz(el, c) {
 async function rapor(el, c) {
   const s = c.s, r = s.rapor || {}, t = c.t;
   const kartAd = new Map((D.ben.kartlar || []).map(k => [k.id, KB.kisaAd(k.player_id)]));
-  for (const o of c.m.oyuncular || []) if (!kartAd.get(o.id)) kartAd.set(o.id, KB.oyuncuKisa(o));   // rakip oyuncular da adıyla
+  for (const o of c.m.oyuncular || []) { const v = kartAd.get(o.id); if (!v || v === "Oyuncu") kartAd.set(o.id, KB.oyuncuKisa(o)); }   // rakip oyuncular da adıyla
   const anlar = (r.belirleyen_anlar || []).filter(a => a.tur !== "ayar_degisikligi" || a.taraf === t).slice(0, 5);
   const anMetin = a => {
     const kim = a.oyuncular && a.oyuncular[0] != null ? kartAd.get(a.oyuncular[0]) || "" : "";
