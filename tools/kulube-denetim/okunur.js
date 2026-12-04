@@ -1,7 +1,7 @@
 // Kulübe ekran denetimi: önce `node tools/kulube-ekran-deneme.js` (çıktı /tmp/kulube-ekran-deneme.html), sonra `node tools/kulube-denetim/<dosya>.js`. CHROME=<yol> isteğe bağlı.
 // Kulübe okunurluk + zıplama denetimi: her ekranda görünen yazı ≥ 11 px, dokunulan öğe ≥ 40 px (en az bir kenar 40, diğeri ≥ 32), yatay taşma yok, açılıştan sonra 3 sn yerleşim kayması yok
 const { chromium } = require(require("path").join(__dirname, "../../node_modules/playwright"));
-const YOL = ["", "kadro", "meydan", "transfer", "transfer/paketler", "transfer/artirma", "transfer/kartlar", "kart/145", "sahadan", "sezon", "fikstur", "fikstur/kupa", "fikstur/kupa2", "fikstur/tum", "gelen", "gelen/arsiv", "ayarlar", "macsonu/154", "macsonu/154/rapor", "macsonu/27", "stadyum"];
+const YOL = ["", "kadro", "meydan", "transfer", "transfer/paketler", "transfer/artirma", "transfer/kartlar", "kart/145", "sahadan", "sezon", "fikstur", "fikstur/kupa", "fikstur/kupa2", "fikstur/tum", "gelen", "gelen/arsiv", "ayarlar", "macsonu/154", "macsonu/154/rapor", "macsonu/27", "stadyum", "antrenman", "tesis/ant", "saglik", "sponsor"];
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   let sorun = 0;

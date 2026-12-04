@@ -434,3 +434,78 @@ button:disabled{cursor:default}
 .kb-yon-satir .m>span{display:block;font-size:12px;color:var(--acik)}.kb-yon-satir>span:last-child{font-size:22px;font-weight:700}
 .kb-bildirim-durum{font-size:14px;font-weight:500}
 .kb-sinir-cubuk{display:flex;gap:4px}.kb-sinir-cubuk i{width:26px;height:8px;border-radius:4px;background:var(--cizgi)}.kb-sinir-cubuk i.dolu{background:var(--sari)}
+
+/* ---------- Tesisler, Antrenman, Sponsor (K-Tesis, K-Antrenman, K-Sponsor; kapalı hâl K-PazarKapali) ---------- */
+.kb-hap-kapali{align-self:flex-start;background:#2B4A7E;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.kb-alti-cizili{text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;min-height:40px}
+.kb-tesis-tablo{display:flex;flex-direction:column}
+.kb-tesis-satir{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;font-size:15px;color:#fff;border-bottom:1px solid rgba(53,86,140,.5)}
+.kb-tesis-satir:last-child{border-bottom:0}
+.kb-tesis-satir>span:first-child{color:var(--acik2)}
+.kb-tesis-satir .o{display:flex;align-items:center;gap:8px;color:var(--acik);font-size:14px;white-space:nowrap}
+.kb-tesis-satir .o b,.kb-tesis-satir>b{color:#6BE29A;font-weight:700;font-size:15px}
+.kb-tesis-satir>b{color:#fff}
+.kb-tesis-al{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kb-tesis-al .kb-btn{min-width:132px;min-height:52px;font-size:18px}
+.kb-tesis-fiyat{font-size:26px;font-weight:700;line-height:1.15}
+.kb-tesis-fiyat s{font-size:16px;color:var(--soluk);font-weight:600}
+.kb-tesis-diger{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kb-tesis-kisa{background:var(--kutu);border-radius:14px;padding:9px 12px;min-height:52px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.kb-tesis-kisa b{font-size:14px}
+.kb-tesis-kisa span{font-size:12px;color:var(--acik)}
+.kb-satir-dug{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--kutu);border-radius:14px;padding:8px 14px;min-height:52px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.kb-satir-dug>span:first-child{display:flex;flex-direction:column}
+.kb-satir-dug b{font-size:15px}
+.kb-satir-dug>span:first-child span{font-size:12px;color:var(--acik)}
+.kb-satir-dug>span:last-child{font-size:22px;color:var(--acik)}
+.kb-cubuk{display:block;height:8px;border-radius:99px;background:#0A1E3E;overflow:hidden}
+.kb-cubuk>span{display:block;height:100%;border-radius:99px;background:var(--sari)}
+.kb-ant-kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kb-ant-kart{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--kutu);border:3px solid transparent;border-radius:16px;padding:10px 6px 9px;color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,.3);min-height:124px;text-align:center}
+.kb-ant-kart .yuz{width:38px;height:38px;border-radius:11px;margin-bottom:2px}
+.kb-ant-kart b{font-size:17px}
+.kb-ant-kart span{font-size:12px;color:var(--acik2);line-height:1.25}
+.kb-ant-kart .art{color:#6BE29A;font-weight:700;font-size:13px}
+.kb-ant-kart[aria-checked=true]{border-color:var(--sari);background:#1D4A8E}
+.kb-ant-kart:disabled{opacity:.6}
+.kb-ant-liste{display:flex;flex-direction:column;gap:2px}
+.kb-ant-satir{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:10px;min-height:28px}
+.kb-ant-satir .ad{font-weight:700;font-size:14px}
+.kb-ant-satir b{color:#6BE29A;text-align:right;font-size:14px}
+.kb-ant-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kb-ant-alt .kb-kucuk{flex:1;min-width:0}
+.kb-sponsor{background:var(--kutu);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.kb-sponsor .ust{display:flex;justify-content:space-between;align-items:center}
+.kb-sponsor .ust b{font-size:15px}
+.kb-sponsor .ust b.yesil{color:#6BE29A}
+.kb-sponsor .metin{font-size:16px;font-weight:700;line-height:1.3}
+.kb-sponsor .kb-cubuk{background:#0A1E3E}
+.kb-sponsor.tuttu .kb-cubuk>span{background:var(--yesil)}
+.kb-sponsor.tuttu .alt{color:#6BE29A;font-weight:600}
+.kb-sponsor.soluk{opacity:.6}
+.kb-zor{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.kb-zor.yesil{background:var(--yesil);color:var(--yesil-y)}
+.kb-zor.sari{background:var(--sari);color:var(--sari-y)}
+.kb-zor.mor{background:#9C8CFF;color:#1C1050}
+
+/* ---------- Tören (K-Toren) ---------- */
+.kb-toren-fisek{position:absolute;left:0;right:0;top:0;width:100%;height:300px;pointer-events:none;z-index:1}
+.kb-toren-kupa{position:absolute;left:50%;top:44px;width:132px;height:143px;margin-left:-66px;z-index:2;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.kb-toren{align-items:center;text-align:center}
+.kb-toren-unvan{background:var(--sari);color:var(--sari-y);border-radius:12px;padding:6px 18px;font-weight:700;font-size:16px;letter-spacing:1px;box-shadow:0 4px 0 var(--sari-g)}
+.kb-toren-unvan.gumus{background:#D6E6FB;color:#0A1E3E;box-shadow:0 4px 0 #7F97BE}
+.kb-toren-ad{font-size:34px;font-weight:700;line-height:1.15}
+.kb-toren-alt{font-size:15px;margin-top:-4px}
+.kb-toren-oduller{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;width:100%}
+.kb-toren-odul{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--kutu);border-radius:16px;padding:12px 8px;min-height:112px;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.kb-toren-odul.soluk{background:#132F5C}
+.kb-toren-odul b{font-size:18px}
+.kb-toren-odul span:last-child{font-size:13px;color:var(--acik)}
+.kb-toren-para{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A,#FFC21A 60%,#C98F00);margin-bottom:4px;display:flex;align-items:center;justify-content:center}
+.kb-toren-para.tesis{border-radius:12px;background:#2B4A7E;color:#fff;font-weight:700;font-size:15px}
+.kb-toren-mini{width:40px;height:44px;margin-bottom:4px}
+.kb-toren-podyum{width:100%;display:flex;flex-direction:column;text-align:left}
+.kb-toren-podyum>div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;min-height:32px;font-size:14px}
+.kb-toren-podyum>div.ben{color:var(--sari);font-weight:700}
+.kb-toren-link{display:inline-flex;align-items:center;min-height:40px;font-weight:700;color:var(--sari)}

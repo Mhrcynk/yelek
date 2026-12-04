@@ -57,6 +57,9 @@ const gunAdi = t => {
   const f = -Z.gunFarki(t);
   return f <= 0 ? "Bugün" : f === 1 ? "Dün" : f < 7 ? Z.gunUzun(t) : Z.ayGun(t);
 };
+// kupa ve lig ödülü kayıtları töreni açar (toren.js)
+const torenLink = x => { const v = x.veri || {};
+  return v.tur === "kupa_odul" && v.fikstur ? "#/toren/kupa/" + v.fikstur : v.tur === "lig_odul" ? "#/toren/sezon/" + (v.sira || "") : null; };
 const alt = x => h`<span class="alt"><button type="button" class="kb-metin-dug" data-neden="${x.id}">Bunu neden aldım?</button>${ayarAnahtar((x.veri || {}).tur) && (D.ben.bildirim || {})[ayarAnahtar(x.veri.tur)] !== false && (D.ben.bildirim || {})[ayarAnahtar(x.veri.tur)] !== "kapali"
   ? ham(h` · <button type="button" class="kb-metin-dug" data-kapat-tur="${ayarAnahtar(x.veri.tur)}">Bu türü kapat</button>`) : ""}</span>`;
 
@@ -93,7 +96,7 @@ KB.ekran("gelen", {
           ${isler.length ? j(isler, isS) : ham('<p class="kb-acik" style="padding:6px 0">Şu an yapılacak iş yok.</p>')}</section>
         ${gruplar.length ? j(gruplar, gr => h`<div class="kb-gun-ayrac"><span>${gr.ad}</span></div>
           ${j(gr.l, (x, i) => h`<div class="kb-gb ${x.okundu ? "soluk" : ""}">${i === 0 ? ham('<span class="yz" aria-label="Yardımcı antrenör">YA</span>') : ham('<span class="yz bos" aria-hidden="true"></span>')}
-            <div class="b"><span class="m">${x.metin}</span>${ham(alt(x))}</div></div>`)}`) : ham('<p class="kb-acik">Son 7 günde bilgi yok.</p>')}
+            <div class="b"><span class="m">${x.metin}</span>${torenLink(x) ? ham(h`<a class="kb-link kb-toren-link" href="${torenLink(x)}">Töreni aç ›</a>`) : ""}${ham(alt(x))}</div></div>`)}`) : ham('<p class="kb-acik">Son 7 günde bilgi yok.</p>')}
         <a class="kb-link" href="#/gelen/arsiv">Eski kayıtlar ›</a>`;
     }
     el.innerHTML = h`${ham(await KB.sahne("gunduz", "0 150 390 180", 200))}${ham(KB.ust())}<div class="kb-panel" style="top:110px">${ham(govde)}</div>`;
