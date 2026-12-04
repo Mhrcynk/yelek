@@ -6,13 +6,20 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A1E3E">
 <title>Yelek</title>
-<link rel="icon" href="../icon.svg">
+<!-- ana ekran: ad ve simge Yelek'inki (nötr); bu sayfanın kendi ana ekran uygulaması burada başlar -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yelek">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="../icon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png?v=3">
 <style>html,body{margin:0;background:#0A1E3E;height:100%}</style>
 </head>
 <body>
 <div id="kok"></div>
 <!-- Giriş kapısı: sayfa adsız ve boş açılır; sunucu izin vermezse Yelek'e döner (Ekranlar planı, düzeltme 4). -->
 <script src="../vendor/supabase-2.117.3.js"></script>
-<script src="kapi.js?v=1"></script>
+<script src="kapi.js?v=3"></script>
 </body>
 </html>

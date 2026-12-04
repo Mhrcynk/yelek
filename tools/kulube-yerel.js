@@ -146,6 +146,39 @@ const sunucu = http.createServer(async (req, res) => {
       if (!n || !n.ok) return yaz(res, 401, { ok: false, error: "auth" });
       return yaz(res, 200, Object.assign({ ok: true }, await ilerlet()));
     }
+    // ---- Supabase Auth taklidi (e-posta koduyla giriş denemesi için): kod her zaman 123456 ----
+    //   a@yerel.test → üye 1 (Poyraz), b@yerel.test → üye 2 (Kartal), y@yerel.test → üye 0 (yönetici), x@yerel.test → üye 9 (izin listesinde yok)
+    if (u.pathname.startsWith("/auth/v1/")) {
+      const g = req.method === "GET" ? {} : await govdeOku(req);
+      const EPOSTA = { "a@yerel.test": 1, "b@yerel.test": 2, "y@yerel.test": 0, "x@yerel.test": 9 };
+      const uye = i => "00000000-0000-4000-8000-" + String(i).padStart(12, "0");
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+      const oturumVer = (sub, email) => {
+        const exp = Math.floor(Date.now() / 1000) + 3600;
+        const user = { id: sub, aud: "authenticated", role: "authenticated", email, app_metadata: { provider: "email" }, user_metadata: {}, created_at: new Date().toISOString() };
+        return { access_token: b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ sub, email, role: "authenticated", aud: "authenticated", exp }) + "." + b64("yerel"),
+          token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "yenile:" + sub + ":" + (email || ""), user };
+      };
+      KAYIT.push({ t: Date.now(), kim: null, ad: "auth" + u.pathname.slice(8), args: g, ok: true });
+      if (u.pathname === "/auth/v1/otp") return yaz(res, 200, {});
+      if (u.pathname === "/auth/v1/verify") {
+        const i = EPOSTA[String(g.email || "").toLowerCase()];
+        if (i === undefined || g.token !== "123456") return yaz(res, 403, { code: 403, error_code: "otp_expired", msg: "Token has expired or is invalid" });
+        return yaz(res, 200, oturumVer(uye(i), g.email));
+      }
+      if (u.pathname === "/auth/v1/token" && u.searchParams.get("grant_type") === "refresh_token") {
+        const m = /^yenile:([0-9a-f-]{36}):(.*)$/.exec(g.refresh_token || "");
+        if (!m) return yaz(res, 400, { code: 400, error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" });
+        return yaz(res, 200, oturumVer(m[1], m[2]));
+      }
+      if (u.pathname === "/auth/v1/user") {
+        const kim = oturum(req);
+        if (!kim) return yaz(res, 401, { code: 401, msg: "invalid JWT" });
+        return yaz(res, 200, { id: kim, aud: "authenticated", role: "authenticated" });
+      }
+      if (u.pathname === "/auth/v1/logout") { res.writeHead(204); return res.end(); }
+      return yaz(res, 404, { msg: "yok" });
+    }
     if (u.pathname === "/_yerel/kayit") return yaz(res, 200, KAYIT.slice(+(u.searchParams.get("den") || 0)));
     if (u.pathname === "/_yerel/sql" && req.method === "POST") {   // yalnız deneme betiği için (yerel)
       const g = await govdeOku(req);
