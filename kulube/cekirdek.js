@@ -301,6 +301,7 @@ async function ciz() {
   const t = EKRAN[ad] || EKRAN.yakinda;
   const kok = document.querySelector(".kb-cerceve");
   if (TEMIZLE) { try { TEMIZLE(); } catch (_) {} TEMIZLE = null; }
+  kok.querySelectorAll(".kb-perde, .kb-tam").forEach(e => e.remove());   // açık levha ve tam ekran katman başka ekrana taşınmaz
   // kulübü olmayan menajer kuruluşa
   if (ad !== "kur" && !(D.ben && D.ben.kulup)) { KB.git("kur", true); return; }
   SIMDIKI = ad;

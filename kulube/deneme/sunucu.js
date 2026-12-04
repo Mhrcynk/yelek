@@ -76,7 +76,18 @@ const TAKLIT = {
   kb_gelen: a => yeni(a.p_arsiv ? B.kb_gelen_arsiv : B.kb_gelen),
   kb_gelen_okundu: a => { for (const x of B.kb_gelen.bilgiler || []) if (!a.p_ids || a.p_ids.includes(x.id)) x.okundu = iso(simdi()); return { ok: true }; },
   kb_bildirim_ayar: a => { Object.assign(B.kb_ben.bildirim, a.p || {}); return { ok: true, bildirim: kopya(B.kb_ben.bildirim) }; },
-  kb_mansetler: () => kopya(B.kb_mansetler),
+  // Manşet üreten kural henüz yok (Yapım 11 – 12 Ara); deneme şeridi boş kalmasın diye tablodan üç örnek
+  kb_mansetler: () => {
+    const m = kopya(B.kb_mansetler);
+    if (!m.mansetler.length && B.kb_tablo.tablo.length) {
+      const t = B.kb_tablo.tablo, z = iso(simdi());
+      m.mansetler = [
+        { id: -1, zaman: z, tur: "lider", metin: `${t[0].ad} ligin zirvesinde: ${t[0].p} puan`, veri: { kulup: t[0].kulup } },
+        { id: -2, zaman: z, tur: "gol", metin: `${t[1].ad} son maçta ${t[1].a > 12 ? "4" : "3"} gol attı`, veri: { kulup: t[1].kulup } },
+        { id: -3, zaman: z, tur: "seri", metin: `${t[3].ad} üst üste ikinci galibiyetini aldı`, veri: { kulup: t[3].kulup } }];
+    }
+    return m;
+  },
   kb_meydan_rakipler: () => kopya(B.kb_meydan_rakipler),
   kb_kart_gecmis: a => kopya((V.kart_gecmis || {})[a.p_kart] || { ok: false, error: "yok" }),
   kb_kulup: a => kopya(V.kulupler[a.p_id] || { ok: false, error: "yok" }),
