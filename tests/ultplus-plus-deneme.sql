@@ -306,8 +306,10 @@ begin
   j:=public.ult_ter_sat('yildiz-'||pg_temp.p(3)||'-m2-2','yildiz',80); assert j->>'error'='kart', 'kadrodaki kart: '||j::text;
   j:=public.ult_ter_sat('temel-'||pg_temp.p(4)||'-m9-9','temel',75); assert j->>'error'='kart', 'kulüpte olmayan kart: '||j::text;
   -- beyan: haftanın takımı yalnız oynanan gerçek maç için, bir kez
-  j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert (j->>'ter')::int=30, 'beyan: '||j::text;
-  j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert j->>'error'='dup', 'beyan iki kez: '||j::text;
+  -- Bakım 1 (05): maçın kayıtlı hesabı yokken haftanın takımı beyanı bekler (ayrıntılı deneme: ultplus-bakim-y21-deneme.sql)
+  j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert (j->>'bekliyor')::boolean, 'beyan: '||j::text;
+  j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert (j->>'bekliyor')::boolean or j->>'error'='dup', 'beyan iki kez: '||j::text;
+  assert (select count(*) from private.ult_ter_bekle where tur='tw')=1, 'bekleyen beyan bir kez';
   perform pg_temp.ben(4); j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert j->>'error'='mac', 'oynamadığı maç: '||j::text;
   j:=public.ult_ter_beyan('xx','1'); assert j->>'error'='bad', 'bilinmeyen beyan: '||j::text;
   j:=public.ult_ter_beyan('mk2','2026-13'); assert j->>'error'='bad', 'Meydan Kralı beyanı kalktı: '||j::text;
@@ -334,11 +336,12 @@ begin
   insert into public.matches(date,state,team_id) values(current_date+3,'kayit',1);
   assert private.ult_sezon(1)=3, 'sezon: '||private.ult_sezon(1);
   perform pg_temp.ben(5); b:=pg_temp.bak(5); j:=public.ult_ter();
-  assert (j->>'bak')::int=least(1000,greatest(400,b)) and j->'sezon'->>'no'='3', 'sezon sonu: '||j::text;
+  assert (j->>'bak')::int=least(1000,greatest(400,b-private.ult_sezon_tasinan(1,pg_temp.p(5),2)))+private.ult_sezon_tasinan(1,pg_temp.p(5),2) and j->'sezon'->>'no'='3', 'sezon sonu: '||j::text;
   assert (j->'seviye'->>'puan')::int=0, 'yeni sezonda Seviye Yolu sıfırlanmadı: '||j::text;
   -- AÇ-a: sıfırlamadan önce 2.500 sınırıyla açılan oyuncu 1, sezon değişiminde ayrıca 400–1.000'e çekilir; bir kez
   perform pg_temp.ben(1); j:=public.ult_ter(); j:=public.ult_ter();
-  assert (j->>'bak')::int between 400 and 1000 and (j->'seviye'->>'puan')::int=0
+  -- Bakım 1 (05) · D-5: sezonun son haftasında yazılan Lig ve Kupa Ter'i kırpmanın dışında kalır (yeni sezona geçer)
+  assert (j->>'bak')::int-private.ult_sezon_tasinan(1,pg_temp.p(1),2) between 400 and 1000 and (j->'seviye'->>'puan')::int=0
      and (select count(*) from private.ult_ter where player_id=pg_temp.p(1) and tur='sezon')=1, 'açılış 2.500 + sıfırlama: '||j::text;
   perform pg_temp.ben(5);
   j:=public.ult_tesis_oku(); assert (j->'sezon_hakki'->>'kalan')::int=2, 'hak yenilenmedi: '||j::text;
@@ -354,9 +357,9 @@ begin
   perform pg_temp.ben(lo); j:=public.ult_ter(); perform pg_temp.ben(hi); j:=public.ult_ter();
   assert (select dst and dst_bit>now()+interval '13 days' from private.ult_ter_hesap where player_id=pg_temp.p(lo)), 'alt yarıdaki oyuncuya destek yok';
   assert not (select dst from private.ult_ter_hesap where player_id=pg_temp.p(hi)), 'üst yarıdaki oyuncuya destek verildi';
-  -- kazanç: sanal maç 15 (tavana sayılır) ve galibiyet 15 → her birine +8, tavan dışı; rakibe destek yok
+  -- kazanç: sanal maç 15 (tavana sayılır) → +8, tavan dışı; Bakım 1 (05) · D-4: galibiyete destek yok; rakibe destek yok
   e:=pg_temp.ev(lo,hi,2,0,'ch|dst|'||lo||'|'||hi,'ch',3);
-  assert pg_temp.n(lo,'dst|sm|'||e)=round(pg_temp.n(lo,'sm|'||e)*0.5) and pg_temp.n(lo,'dst|gal|'||e)=8 and pg_temp.n(hi,'dst|sm|'||e) is null, 'destek miktarı';
+  assert pg_temp.n(lo,'dst|sm|'||e)=round(pg_temp.n(lo,'sm|'||e)*0.5) and pg_temp.n(lo,'dst|gal|'||e) is null and pg_temp.n(hi,'dst|sm|'||e) is null, 'destek miktarı';
   assert not (select bool_or(tavan) from private.ult_ter where player_id=pg_temp.p(lo) and tur='destek'), 'destek tavana sayıldı';
   -- gerçek maçın 150'sine destek yok (bugünkü gibi)
   insert into public.matches(id,date,state,team_a,team_b,team_id,finished_at,season) values(m,(now() at time zone 'Europe/Istanbul')::date,'bitti',jsonb_build_array(pg_temp.p(lo)::text),'[]',1,now(),3);

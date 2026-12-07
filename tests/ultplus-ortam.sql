@@ -74,3 +74,5 @@ alter table public.matches add column if not exists team_a jsonb;
 alter table public.matches add column if not exists team_b jsonb;
 alter table public.settings add column if not exists season_len integer;
 alter table public.settings add column if not exists season_closed integer;
+-- Bakım 1 (05 göçü): haftanın takımı maçın kayıtlı hesabından okunur (canlıda var; jsonb)
+alter table public.matches add column if not exists calc jsonb;
