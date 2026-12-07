@@ -7607,3 +7607,81 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .ulc .ulc-fm.u{background:#1F9D55}.ulc .ulc-fm.d{background:#D0263F}
 .mzc.ulc.sm .ulc-fm{right:4px;bottom:20px;min-width:18px;height:14px;padding:0 3px;border-radius:7px;font-size:.5625rem}
 .yp-ulk .ulc-fm{right:12px;bottom:46px;height:24px;min-width:32px;border-radius:12px;font-size:.875rem}
+/* ---------- Ultimate+ : Kampüs, Tesisler, Sponsor, Müze, Gelişim, maç ekranı stadyumu ---------- */
+.upk{margin:0 0 12px}
+.upk-s{position:relative;width:100%;aspect-ratio:366/585;border-radius:20px;background:#140B2C;overflow:hidden}
+.upk-svg{position:absolute;left:11.75%;top:0;width:83.33%;height:92.14%;display:block}
+.upk-b{position:absolute;min-width:40px;min-height:40px;border:0;padding:0;background:none;border-radius:12px;cursor:pointer}
+.upk-b:focus-visible{outline:2px solid #F5C542;outline-offset:-2px}
+.upk-e{position:absolute;display:flex;align-items:stretch;gap:4px;max-width:58%;z-index:2}
+.upk-e.g{justify-content:flex-end}
+.upk-l{min-height:40px;min-width:40px;max-width:100%;padding:4px 10px;border-radius:12px;background:rgba(14,7,24,.92);border:1px solid #3A2C78;color:#F4EEFF;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.upk-l b{font:800 14px/1.1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.upk-l small{font:600 11px/1.3 Inter,sans-serif;color:#C9BFE6;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.upk-sv{flex:none;min-width:40px;min-height:40px;padding:0 6px;border:0;border-radius:12px;background:#F5C542;color:#2A1F00;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1 "Barlow Condensed",sans-serif;cursor:pointer}
+.upk-sv b{font-size:15px}
+.upk-hata{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 4px 0;font-size:13px;color:#C9BFE6}
+.upk-hata .btn{min-height:40px}
+.uptes{scroll-margin-top:110px}
+.uptes-ust,.uptes-alt{font-size:12px;color:#B7A9E8;margin:4px 0 10px}
+.uptes-alt{margin:10px 0 0}
+.uptes-k{border-top:1px solid #3A2C78;padding:12px 0}
+.uptes-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.uptes-h b{font:800 17px/1.1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
+.uptes-h>span{font-size:12px;color:#C9BFE6}
+.uptes-c{display:flex;gap:3px;margin-left:auto}
+.uptes-c i{width:14px;height:5px;border-radius:3px;background:#3A2C78}.uptes-c i.on{background:#F5C542}
+.uptes-s{font-size:13px;margin:6px 0 0;color:#E6DEFF}.uptes-s span{color:#B7A9E8}
+.uptes-d{font-size:12px;margin:6px 0 0;color:#00E58A}
+.uptes-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}
+.uptes-a .btn{min-height:40px}
+.uptes-a s{opacity:.7;font-weight:600}
+.uptes-n{font-size:12px;color:#C9BFE6;margin:6px 0 0;text-align:right}.uptes-n.ok{color:#00E58A}
+.uptes-f{margin-top:10px;padding:10px 12px;border-radius:12px;background:#2A1D58;border:1px solid #3A2C78;display:flex;flex-direction:column;gap:4px}
+.uptes-f b{font-size:14px}.uptes-f small{font-size:12px;color:#C9BFE6}
+.uptes-f label{font-size:12px;color:#C9BFE6}
+.uptes-f input{min-height:40px;border-radius:10px;border:1px solid #3A2C78;background:#140B2C;color:#F4EEFF;padding:0 10px;font:600 15px Inter,sans-serif}
+.uptes-not{font-size:12px;color:#B7A9E8;margin:2px 0 0}
+.upsp-y{font-size:12px;color:#C9BFE6;margin:2px 0 10px}
+.upsp-i{padding:10px;border-radius:12px;background:#140B2C;margin-bottom:10px}
+.upsp-i>small{font-size:12px;color:#C9BFE6}
+.upsp-ml{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.upsp-m{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:#2A1D58;border:1px solid #3A2C78}
+.upsp-m small{font-size:11px;color:#B7A9E8}.upsp-m b{font-size:13px}
+.upsp-m.bos{background:none;border-style:dashed}.upsp-m.bos b{color:#B7A9E8;font-weight:600}
+.upsp-k{padding:10px 0;border-top:1px solid #3A2C78}
+.upsp-kh{display:flex;justify-content:space-between;align-items:center}
+.upsp-kh em{font:700 13px Inter,sans-serif;font-style:normal;color:#F5C542}
+.upsp-k.ok .upsp-kh em{color:#00E58A}
+.upsp-k>b{display:block;margin-top:4px;font-size:15px}.upsp-k>small{display:block;font-size:12px;color:#C9BFE6;margin-top:4px}
+.upsp-z{display:inline-block;padding:2px 8px;border-radius:8px;font:700 11px Inter,sans-serif}
+.upsp-z.g{background:rgba(0,229,138,.16);color:#00E58A}.upsp-z.a{background:rgba(245,197,66,.16);color:#F5C542}.upsp-z.m{background:rgba(138,124,255,.2);color:#B5ABFF}
+.upsp-k.ok .ulbar i{background:#00E58A}
+.upsp-not{font-size:12px;color:#B7A9E8;margin:8px 0 0}
+.ulgsy-r.up2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uprz-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.uprz-i{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#140B2C;border:1px dashed #3A2C78}
+.uprz-i.ok{border-style:solid;border-color:#F5C542}
+.uprz-i i{font-style:normal;font-size:16px}.uprz-i b{display:block;font-size:13px}.uprz-i small{font-size:11px;color:#C9BFE6}
+.upgl{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px;font-size:13px}.upgl span{color:#B7A9E8}.upgl b{color:#5FE3F5}.upgl small{color:#C9BFE6}
+.upgl-r{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}.upgl-r small{font-size:12px;color:#C9BFE6}.upgl-r .btn{min-height:40px;flex:none}
+.upgl-n{font-size:12px;color:#B7A9E8;margin:4px 4px 12px}
+.ulevo-s.upak2 .ulevo .ulc{box-shadow:0 0 0 2px #F5C542,0 0 12px rgba(245,197,66,.35)}
+.upks .btn{margin-left:auto;min-height:40px}
+/* maç ekranı: tribün şeridi sahanın dışında iki yanda 12 px; saha 9:10 oranını korur, şerit ve ışık oyuncuların altında */
+.ulmac.ul20 .ulm2.upst .ulzm{inset:auto;left:12px;right:12px;top:50%;translate:0 -50%;aspect-ratio:9/10;height:auto;max-height:100%}
+.upstd{position:absolute;top:0;bottom:0;width:12px;z-index:0;pointer-events:none;background-color:#2A1D58;background-image:radial-gradient(circle,#C9BFE6 1px,transparent 1.4px),radial-gradient(circle,#F5C542 1px,transparent 1.4px),radial-gradient(circle,#FF3EA5 1px,transparent 1.4px);background-size:12px 22px,12px 31px,12px 43px;background-position:3px 4px,8px 13px,5px 20px}
+.upstd.l{left:0;border-right:1px solid #3A2C78}.upstd.r{right:0;border-left:1px solid #3A2C78}
+.ulm2.s2 .upstd{background-size:12px 15px,12px 22px,12px 31px}
+.ulm2.s3 .upstd{background-size:12px 10px,12px 15px,12px 21px}
+.ulm2.s4 .upstd{background-size:12px 7px,12px 11px,12px 15px}
+.ulm2.s5 .upstd{background-size:12px 5px,12px 7px,12px 9px}
+.ulmac.ul20 .ulm2.upak .ulzm{background-image:radial-gradient(45% 30% at 0 0,rgba(255,244,190,.16),transparent 70%),radial-gradient(45% 30% at 100% 0,rgba(255,244,190,.16),transparent 70%),radial-gradient(45% 30% at 0 100%,rgba(255,244,190,.16),transparent 70%),radial-gradient(45% 30% at 100% 100%,rgba(255,244,190,.16),transparent 70%)}
+.ulm2.updlg .upstd{animation:updlg .5s linear 4}
+@keyframes updlg{from{background-position:3px 4px,8px 13px,5px 20px}to{background-position:3px -18px,8px -18px,5px -23px}}
+@media (prefers-reduced-motion:reduce){.ulm2.updlg .upstd{animation:none}}
+.upmc-s{display:flex;align-items:center;gap:4px;margin:2px 0 0;font-size:12px;color:#C9BFE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upmc-s svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.upmc-s span:first-of-type{overflow:hidden;text-overflow:ellipsis}
+.ulev-t.up{font-size:11px}
+.upgl small{font-size:12px}
