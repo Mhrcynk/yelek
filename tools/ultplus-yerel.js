@@ -4,7 +4,7 @@
 //      (00'dan sonra, onarımdan önce, 15 dakika hatırlatmasının canlıdaki hatası yerelde de görülür mü bakar)
 //   2) her işlevi (metin, ayar, yetki) ve her tabloyu canlıdan alınan özetle (tests/ultplus-sema-ozet.txt) tek tek karşılaştırır;
 //      farklı çıkanları listeler ve migrations/ultplus/beklenen-farklar.txt ile denetler (yalnız göçlerin bilerek değiştirdikleri farklı olmalı)
-//   3) üye gibi birkaç işlevi çağırır, sonra tests/ultplus-onarim-deneme.sql varsa onu çalıştırır
+//   3) üye gibi birkaç işlevi çağırır, sonra tests/ultplus-onarim-deneme.sql ve tests/ultplus-plus-deneme.sql varsa onları çalıştırır
 // tools/kulube-yerel.js örnek alındı; Kulübe dosyalarına dokunmaz.
 // Kullanım: PGHOST=/tmp/pgu PGPORT=5434 PGUSER=postgres node tools/ultplus-yerel.js [veritabanı=ultplus_yerel]
 const fs = require("fs"), path = require("path");
@@ -54,9 +54,11 @@ const YEREL = {
      from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='private' and c.relname like 'ult\\_%' and c.relkind='r'`).map(son2)) };
 const AD = { metin: "işlev metni", yetki: "işlev yetkisi", tablo: "tablo" };
 const farklar = [];
+// canlıda hiç olmayan (göçle eklenen) işlev ve tablolar ayrı sayılır: her biri tek satır "yeni işlev …" / "yeni tablo …"
+for (const tur of ["metin", "tablo"]) for (const k of YEREL[tur].keys()) if (!CANLI[tur].has(k)) farklar.push(`yeni ${tur === "metin" ? "işlev" : "tablo"} ${k}`);
 for (const tur of ["metin", "yetki", "tablo"]) {
   const c = CANLI[tur], y = YEREL[tur];
-  for (const k of new Set([...c.keys(), ...y.keys()])) if (c.get(k) !== y.get(k)) farklar.push(`${tur} ${k}` + (tur === "metin" ? "" : `: ${c.get(k) || "yok"} → ${y.get(k) || "yok"}`));
+  for (const k of new Set([...c.keys(), ...y.keys()])) if (c.has(k) && c.get(k) !== y.get(k)) farklar.push(`${tur} ${k}` + (tur === "metin" ? "" : `: ${c.get(k) || "yok"} → ${y.get(k) || "yok"}`));
   const n = [...c.keys()].filter(k => c.get(k) === y.get(k)).length;
   console.log(`  ${AD[tur]}: ${n}/${c.size} canlıyla birebir` + (y.size !== c.size ? ` (yerelde ${y.size})` : ""));
 }
@@ -88,12 +90,13 @@ yaz(r.status && /permission denied/.test(r.stderr), "private.ult_* tablolarına 
 r = ps(DB, `select count(*) from cron.job`);
 yaz(true, "zamanlanmış işler: " + (r.status ? "yerelde pg_cron yok, döküm iki işi atladı (canlıda kurulu)" : r.stdout.trim() + " iş"));
 
-// 4) onarım denemesi (tek işlem, sonunda geri alınır)
-const od = path.join(kok, "tests/ultplus-onarim-deneme.sql");
-if (fs.existsSync(od)) {
+// 4) denemeler (her biri tek işlem, sonunda geri alınır): onarım ve Ultimate+ sunucu tarafı
+for (const ad of ["tests/ultplus-onarim-deneme.sql", "tests/ultplus-plus-deneme.sql"]) {
+  const od = path.join(kok, ad);
+  if (!fs.existsSync(od)) continue;
   r = ps(DB, fs.readFileSync(od, "utf8"), ["-v", "VERBOSITY=terse"]);
-  temiz(r.stderr).filter(x => /NOTICE/.test(x)).forEach(x => console.log(x.replace(/^NOTICE:\s*/, "").replace(/^✓/, "✓")));
-  yaz(!r.status, "tests/ultplus-onarim-deneme.sql" + (r.status ? ": " + temiz(r.stderr).filter(x => !/NOTICE/.test(x)).join(" | ") : " geçti"));
+  temiz(r.stderr).filter(x => /NOTICE/.test(x)).forEach(x => console.log(x.replace(/^NOTICE:\s*/, "")));
+  yaz(!r.status, ad + (r.status ? ": " + temiz(r.stderr).filter(x => !/NOTICE/.test(x)).join(" | ") : " geçti"));
 }
 
 console.log(hata ? `\n${hata} sorun` : "\nTamam.");

@@ -14,3 +14,47 @@ tablo private.ult_lig_bak_20261126: f9effa5c1b18683997189bf2e93e0992 rls=false �
 tablo private.ult_sir: 7051793d56d6fc2aea9e0094cee1c4f5 rls=false → 7051793d56d6fc2aea9e0094cee1c4f5 rls=true
 tablo private.ult_state_bak_20261126: 21e8c8ca765addeb637ed9a9ffc6579b rls=false → 21e8c8ca765addeb637ed9a9ffc6579b rls=true
 tablo private.ult_state_bak_20261129: 21e8c8ca765addeb637ed9a9ffc6579b rls=false → 21e8c8ca765addeb637ed9a9ffc6579b rls=true
+# 02_plus_20261207.sql: açık artırma bakiye denetimi (işlev metni) ve Ultimate+ sunucu tarafının yeni işlev ve tabloları
+metin ult_art_teklif(text,integer)
+yeni tablo private.ult_plus
+yeni tablo private.ult_sponsor_durum
+yeni tablo private.ult_sponsor_hafta
+yeni tablo private.ult_ter
+yeni tablo private.ult_ter_hesap
+yeni tablo private.ult_tesis
+yeni işlev private.ult_canli_karar(integer,uuid,timestamp with time zone,timestamp with time zone)
+yeni işlev private.ult_ev_kazanan(private.ult_events)
+yeni işlev private.ult_gercek_hafta(integer,uuid,date)
+yeni işlev private.ult_hafta(timestamp with time zone)
+yeni işlev private.ult_hafta_bas(date)
+yeni işlev private.ult_plus_acik(integer)
+yeni işlev private.ult_plus_draft()
+yeni işlev private.ult_plus_ev()
+yeni işlev private.ult_plus_kapi()
+yeni işlev private.ult_plus_onur()
+yeni işlev private.ult_plus_ozel()
+yeni işlev private.ult_sezon(integer)
+yeni işlev private.ult_sponsor_hazirla(integer,date)
+yeni işlev private.ult_sponsor_hepsi()
+yeni işlev private.ult_sponsor_hesap(integer,uuid,date)
+yeni işlev private.ult_sponsor_maclar(integer,uuid,date)
+yeni işlev private.ult_sponsor_odul(integer,uuid,date)
+yeni işlev private.ult_sponsor_sec(integer,date)
+yeni işlev private.ult_sponsor_tanim()
+yeni işlev private.ult_stadyum_gelir(integer,uuid,timestamp with time zone)
+yeni işlev private.ult_ter_ac(integer,uuid)
+yeni işlev private.ult_ter_ayrilan(integer,uuid)
+yeni işlev private.ult_ter_esitle(integer,uuid)
+yeni işlev private.ult_ter_yaz(integer,uuid,text,text,text,integer,boolean,timestamp with time zone)
+yeni işlev private.ult_tesis_fiyat(integer,uuid,text)
+yeni işlev private.ult_tesis_sev(integer,uuid,text)
+yeni işlev ult_ilk_adim()
+yeni işlev ult_kampus_durum()
+yeni işlev ult_sponsor_say()
+yeni işlev ult_stadyum_ad(text,uuid)
+yeni işlev ult_ter()
+yeni işlev ult_ter_beyan(text,text)
+yeni işlev ult_ter_paket(text)
+yeni işlev ult_ter_sat(text,text,integer)
+yeni işlev ult_tesis_oku(uuid)
+yeni işlev ult_tesis_yukselt(text,integer)

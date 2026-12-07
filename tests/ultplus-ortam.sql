@@ -48,7 +48,7 @@ create table if not exists public.players (
 alter table public.players enable row level security;
 grant usage on schema public to anon, authenticated, service_role;
 
--- Yelek'in maç tablosu (Ultimate yalnız ult_ozel_yaz'da id, team_id, finished_at okur)
+-- Yelek'in maç tablosu (Ultimate ult_ozel_yaz'da id, team_id, finished_at okur; Ultimate+ sütunları dosyanın sonunda)
 create table if not exists public.matches (
   id uuid primary key default gen_random_uuid(), date date, state text, kind text, stats jsonb, notes jsonb, motm uuid, finished_at timestamptz,
   created_at timestamptz default now(), team_id integer default 1);
@@ -66,3 +66,11 @@ create or replace function private.push_send(p_users uuid[], p_title text, p_bod
 language sql security definer set search_path to '' as $f$
   insert into private.push_kayit (users, title, body, url, tag) select p_users, p_title, p_body, p_url, p_tag where cardinality(coalesce(p_users, '{}')) > 0
 $f$;
+
+-- Ultimate+ 2. göç (sunucu tarafı) için: sezon ve gerçek maç Yelek'in bu sütunlarından okunur (canlıda var; adları ve türleri 7 Aralık'ta okundu)
+alter table public.matches add column if not exists season integer;
+alter table public.matches add column if not exists archived boolean default false;
+alter table public.matches add column if not exists team_a jsonb;
+alter table public.matches add column if not exists team_b jsonb;
+alter table public.settings add column if not exists season_len integer;
+alter table public.settings add column if not exists season_closed integer;
