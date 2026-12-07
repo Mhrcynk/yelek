@@ -7741,13 +7741,13 @@ function upSahneSvg(sv,av){const z=upZeminSvg(),i=z.indexOf(upPg("46.0,194.5 101
 // --- Kulüp › Kampüs: sahne + 7 bina (ad ve tek durum satırı), altında Tesisler ---
 // bina dokunma kutuları ve etiket yerleri sahne koordinatında (viewBox 0 -60 390 690); ekranda yüzdeye çevrilir
 const UP_BINA=[
-  {k:"stadyum",ad:"Stadyum",git:"lig",kutu:[69,20,249,230],et:[53.3,30.3,"o"],sv:"stadyum"},
-  {k:"fikstur",ad:"Fikstür panosu",git:"kupa",kutu:[30,118,108,235],et:[2.2,39.5,"s"]},
+  {k:"stadyum",ad:"Stadyum",git:"lig",kutu:[109,8,300,182],et:[53.3,30.3,"o"],sv:"stadyum"},
+  {k:"fikstur",ad:"Fikstür panosu",git:"kupa",kutu:[30,118,106,236],et:[2.2,39.5,"s"]},
   {k:"pazar",ad:"Pazar",git:"paket",kutu:[239,225,364,382],et:[2.2,48,"g"]},
   {k:"antrenman",ad:"Antrenman sahası",git:"gelisim",kutu:[35,312,200,401],et:[2.2,61.9,"s"],sv:"antrenman"},
-  {k:"meydan",ad:"Meydan",git:"meydan",kutu:[129,402,261,505],et:[53.6,75.7,"o"]},
+  {k:"meydan",ad:"Meydan",git:"meydan",kutu:[129,402,261,494],et:[53.6,75.7,"o"]},
   {k:"sponsor",ad:"Sponsor ofisi",git:"sponsor",kutu:[28,495,141,619],et:[29.5,91.1,"o"]},
-  {k:"muze",ad:"Müze",git:"muze",kutu:[247,480,367,620],et:[77.3,91.1,"o"]}];
+  {k:"muze",ad:"Müze",git:"muze",kutu:[249,495,367,620],et:[77.3,91.1,"o"]}];
 const upX=x=>(11.75+x/390*83.33).toFixed(2)+"%",upY=y=>((y+60)/690*92.14).toFixed(2)+"%";
 function upDurum(k){const kd=UP.kd&&UP.kd.ok?UP.kd:null;if(!kd)return"";
   if(k==="stadyum"){const l=kd.stadyum&&kd.stadyum.lig;if(l&&l.t0&&Date.parse(l.t0)>ultNow())return `Lig maçı · ${upGoreli(l.t0)}`;if(l&&l.t0)return"Lig maçı bu akşam";return kd.stadyum&&!kd.stadyum.bu_hafta_lig?"Bu hafta lig yok":""}

@@ -59,7 +59,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       if(UPF.has(fn)){SAY[fn]=(SAY[fn]||0)+1;let body;try{body=cagri(fn,JSON.parse(q.request().postData()||"{}"))}catch(e){return q.fulfill({status:404,contentType:"application/json",body:JSON.stringify({message:String(e.message).slice(0,300)})})}return q.fulfill({status:200,contentType:"application/json",body})}
       return q.fulfill({status:200,contentType:"application/json",body:JSON.stringify(fn in RPC?RPC[fn]:{})})}
     const k=Object.keys(DB1).find(k=>u.includes("/rest/v1/"+k+"?"));return q.fulfill({status:200,contentType:"application/json",body:JSON.stringify(k?DB1[k]:[])})});
-  const pg=await ctx.newPage();const HATA=[];pg.on("pageerror",e=>{HATA.push(e.message);console.log("SAYFA HATASI",e.message)});
+  const pg=await ctx.newPage();const HATA=[];pg.on("console",m=>{if(m.text().startsWith('CAKISMA'))console.log(m.text())});pg.on("pageerror",e=>{HATA.push(e.message);console.log("SAYFA HATASI",e.message)});
   await pg.addInitScript(()=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1");localStorage.setItem("y_teryeni","1");localStorage.setItem("y_theme","koyu")});
   await pg.goto(`http://localhost:${port}/`);await pg.waitForTimeout(1300);
   const E=s=>pg.evaluate(s=>window.__E(s),s),bekle=ms=>pg.waitForTimeout(ms||400);
@@ -100,6 +100,12 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   yaz(et["Fikstür panosu"]===(kd.fikstur.draft.oynanan?`Draft ${kd.fikstur.draft.oynanan}/4 maç`:"Draft hazır · 4 maç"),`Fikstür satırı: "${et["Fikstür panosu"]}"`);
   yaz(et["Stadyum"]===(kd.stadyum.bu_hafta_lig?et["Stadyum"]:"Bu hafta lig yok"),`Stadyum satırı: "${et["Stadyum"]}"`);
   yaz(Object.keys(et).length===7,"7 binanın adı ekranda: "+Object.keys(et).join(", "));
+  // etiketler ve dokunma kutuları birbirinin üstüne binmez (Sv 1, 3, 5 sahneleriyle)
+  for(const sv of [1,3,5]){await E(`UP.tes.stadyum.seviye=${sv};UP.tes.antrenman.seviye=${sv};render(true)`);await bekle(250);
+    const ust=await E(`(()=>{const k=(sel)=>[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect());const ic=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;let n=0;for(const L of [k('.upk-e'),k('.upk-b')])for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(ic(L[i],L[j])){n++;console.log('CAKISMA',JSON.stringify([L[i],L[j]].map(r=>[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)])))}const t=k('.upk-l,.upk-sv,.upk-b').filter(r=>r.height<39.5||r.width<39.5).length;const kis=[...document.querySelectorAll('.upk-l b')].filter(b=>b.scrollWidth>b.clientWidth+1).length;return n+'|'+t+'|'+kis})()`);
+    yaz(ust==="0|0|0",`Sv ${sv}: etiket ve dokunma kutusu çakışması / 40 px altı / kısalan bina adı = ${ust.split("|").join(" / ")}`)}
+  await E(`UP.at=0;upYukle(true)`);await bekle(1200);
+  await foto("kampus-sv");
   // dokunma: bina etiketi doğru sekmeye
   await pg.click('.upk-l:has-text("Sponsor ofisi")');await bekle();yaz(await E("ultSt().tab+'/'+ultSt().kk")==="klp/sponsor","Sponsor ofisi → Kulüp › Sponsor (2 dokunuş)");
   await E(`ultGit('kampus')`);await bekle();await pg.click('.upk-l:has-text("Antrenman sahası")');await bekle();yaz(await E("ultSt().tab+'/'+ultSt().kf")==="kart/gelisim","Antrenman sahası → Takım › Gelişim");
@@ -108,7 +114,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   // C) tesis yükseltme: önce antrenman (destek: tesis toplamı ortancanın altında → yarı fiyat), satır içi onay
   const T0=JSON.parse(cagri("ult_tesis_oku",{}));
-  await pg.click('#upTes-antrenman [data-act=ultUpYuk]');await bekle();await foto("tesis-onay");
+  const y0=await E("scrollY");await pg.click('#upTes-antrenman [data-act=ultUpYuk]');await bekle();await foto("tesis-onay");
+  yaz(Math.abs(await E("scrollY")-y0)<2,"onay açılınca sayfa zıplamadı (kaydırma yerinde)");
   yaz(await pg.isVisible('#upTes-antrenman .uptes-f.on'),"Yükselt → aynı kartta onay (ayrı ekran yok)");
   await pg.click('#upTes-antrenman [data-act=ultUpOnay]');await bekle(1500);
   const T1=JSON.parse(cagri("ult_tesis_oku",{}));
