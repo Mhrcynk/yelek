@@ -26,7 +26,7 @@ const matches=[mk(3,"2026-11-16","takim",null,null),mk(2,"2026-11-09","bitti",3,
 const settings=[{id:1,group_name:"Test FC",field_name:"Test Saha",day:1,time:"21:00",team_a_name:"Kırmızılar",team_b_name:"Mavililer",season_len:8,season_closed:0,gate:false}];
 const DB0={settings,players,matches,season_votes:[],player_photos:[]};
 
-const DB={...DB0};DB.matches=[...matches];DB.matches[1]={...matches[1],notes:{[ids[8]]:{n:8,el:8}}};
+const DB={...DB0};DB.matches=[...matches];DB.matches[1]={...matches[1],notes:{[ids[8]]:{n:8,el:8}},calc:{p:{[ids[8]]:{pts:6.9,esik:7}}}};
 let saved=null;
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
