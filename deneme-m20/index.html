@@ -11483,8 +11483,17 @@ function ligTable(F,avg){F=F||fin();const t={};
     for(const[side,ids]of[["A",plOf(m,"A")],["B",plOf(m,"B")]]){const my=side==="A"?a:b,op=side==="A"?b:a;const r=my>op?"G":my<op?"M":"B";
       for(const id of ids){const p=P(id);if(!p||p.guest||p.archived)continue;const o=t[id]||(t[id]={id,G:0,B:0,M:0,ag:0,yg:0,f:[]});o[r]++;o.ag+=my;o.yg+=op;o.f.push(r)}}}
   // sezonun 6. maçından sonra 3 maçtan az oynayan puan durumunda yer almaz
-  return Object.values(t).map(o=>{const n=o.G+o.B+o.M,p=o.G*3+o.B;return{...o,n,p,av:o.ag-o.yg,ppm:n?p/n:0}}).filter(o=>F.length<LIG_MIN_SONRA||o.n>=LIG_MIN_MAC)
-    .sort((x,y)=>(avg?((y.n>=2)-(x.n>=2))||y.ppm-x.ppm:0)||y.p-x.p||y.G-x.G||y.av-x.av||x.n-y.n||genOf(y.id)-genOf(x.id))}
+  // sıra: puan, ikili averaj, genel averaj, genel reyting
+  const ana=(x,y)=>(avg?((y.n>=2)-(x.n>=2))||y.ppm-x.ppm:0)||y.p-x.p;
+  const L=Object.values(t).map(o=>{const n=o.G+o.B+o.M,p=o.G*3+o.B;return{...o,n,p,av:o.ag-o.yg,ppm:n?p/n:0}}).filter(o=>F.length<LIG_MIN_SONRA||o.n>=LIG_MIN_MAC).sort(ana);
+  // ikili averaj: puanı eşit oyuncuların birbirine rakip oldukları maçlardaki gol farkı (aynı takımdaki maçlar sayılmaz)
+  const out=[];for(let i=0;i<L.length;){let j=i+1;while(j<L.length&&!ana(L[i],L[j]))j++;const g=L.slice(i,j);
+    if(g.length>1){const S=new Set(g.map(o=>o.id)),h={};for(const o of g)h[o.id]=0;
+      for(const m of F){const a=+m.score_a||0,b=+m.score_b||0;const A=plOf(m,"A").filter(id=>S.has(id)),B=plOf(m,"B").filter(id=>S.has(id));
+        for(const x of A)for(const y of B){h[x]+=a-b;h[y]+=b-a}}
+      for(const o of g)o.ik=h[o.id];g.sort((x,y)=>y.ik-x.ik||y.av-x.av||genOf(y.id)-genOf(x.id))}
+    out.push(...g);i=j}
+  return out}
 function rivalOf(me){if(!me)return null;const t={};
   for(const m of fin()){const sd=playSide(m,me);if(!sd)continue;const a=+m.score_a||0,b=+m.score_b||0;const my=sd==="A"?a:b,op=sd==="A"?b:a;const r=my>op?"G":my<op?"M":"B";
     for(const id of plOf(m,sd==="A"?"B":"A")){const p=P(id);if(!p||p.guest||p.archived)continue;const o=t[id]||(t[id]={id,n:0,G:0,B:0,M:0});o.n++;o[r]++}}
