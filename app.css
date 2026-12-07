@@ -7691,3 +7691,9 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .elr-n{display:grid;gap:2px;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .elr-n small{font-weight:400;color:var(--muted)}
 .elr .eln{text-align:center;font-variant-numeric:tabular-nums;min-height:42px}
+/* puan durumu: ilk 3 yeşil, son 3 kırmızı kenar şerit */
+.lt2 .ltb-r.lu,.lt2 .ltb-r.lz{position:relative}
+.lt2 .ltb-r.lu::before,.lt2 .ltb-r.lz::before{content:"";position:absolute;left:-7px;top:0;bottom:0;width:3px;background:#00E58A}
+.lt2 .ltb-r.lz::before{background:#FF4D6D}
+.lt2 .ltb-r.me.lu::before,.lt2 .ltb-r.me.lz::before{left:3px}
+.lt2 .ltb-r.lz .rk b{color:#FF4D6D}
