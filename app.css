@@ -7685,3 +7685,23 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .upmc-s span:first-of-type{overflow:hidden;text-overflow:ellipsis}
 .ulev-t.up{font-size:11px}
 .upgl small{font-size:12px}
+/* Ayarlar › Bildirim türleri: Yelek Ultimate kartı (İletişim 1.3) */
+.upbl{margin:8px 12px 4px;border:1px solid rgba(245,197,66,.55);border-radius:14px;overflow:hidden}
+.upbl-h{padding:12px 14px 6px}
+.upbl-h b{display:block;font:800 1rem/1.1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.upbl-h small{display:block;font-size:.75rem;line-height:1.35;color:var(--c-ink2);margin-top:4px}
+.upbl .setsub.upbl-r{padding-left:14px!important;min-height:56px}
+.upbl .setsub.upbl-g{padding-left:34px!important}
+.upbl .upbl-g.dis .setx b,.upbl .upbl-g.dis .setx small{opacity:.55}
+.upbl .sw{position:relative}
+.upbl .sw::before{content:"";position:absolute;inset:-7px -1px}
+.upbl .sw:disabled{opacity:.45;cursor:not-allowed}
+.upbl-u{display:block;font-style:normal;font-size:.75rem;color:#FFB15C;margin-top:3px}
+.upbl-s{align-items:center;gap:10px}
+.upbl-ay{display:grid;place-items:center;width:28px;height:28px;flex:none;color:var(--c-ink2)}
+.upbl-ay svg{width:20px;height:20px}
+.upbl-alt,.upbl-err{font-size:.75rem;color:var(--c-ink2);margin:6px 14px 10px 62px}
+.upbl-err{color:#FFB15C;margin-top:0}
+.upbl .setx b,.upbl .setx small{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html .upbl .sw.on,html.dk .upbl .sw.on{background:#F5C542!important}
+html .upbl .sw:not(.on),html.dk .upbl .sw:not(.on){background:#3A2C78!important}
