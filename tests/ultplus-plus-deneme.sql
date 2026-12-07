@@ -48,7 +48,7 @@ insert into private.ult_state(team_id,player_id,data,pub,updated_at) values
   (1,pg_temp.p(3),'{"ep":1,"ter":{"bak":200},"sy":{"sz":2}}','{}',now()),
   (1,pg_temp.p(4),'{"ep":1,"pl":{"t":"H"},"yd":["temel-x"]}','{}',now()),
   (1,pg_temp.p(5),'{"ep":1,"ter":{"bak":4000},"sy":{"sz":2}}','{}',now()),
-  (1,pg_temp.p(6),'{"ep":1,"ter":{"bak":900},"sy":{"sz":2}}','{}',now());
+  (1,pg_temp.p(6),'{"ep":1,"ter":{"bak":900,"dis":100},"sy":{"sz":2,"xp":300}}','{}',now());
 -- eski maç olayları, Draft, onur, özel maç, canlı maç kaydı
 select pg_temp.ev(1,2,3,1,'ch|eski|x|y','ch',864000);
 insert into private.ult_draft(team_id,player_id,wk,pick,ms) values(1,pg_temp.p(2),'2026-40','[]','[{"ga":1,"gb":0},{"ga":1,"gb":0},{"ga":1,"gb":0},{"ga":0,"gb":1}]');
@@ -102,11 +102,17 @@ begin
   perform pg_temp.ben(5); j:=public.ult_ter(); assert (j->>'bak')::int=3500 and (j->'acilis'->>'sinir')::int=3500, 'açılış 5 (ayar): '||j::text;
   update private.ult_plus set ter_acilis_sinir=2500 where team_id=1;
   perform pg_temp.ben(6); j:=public.ult_ter(); assert (j->>'bak')::int=900, 'açılış 6: '||j::text;
+  -- E1 · Seviye Yolu puanı açılışta telefondan bir kez: kayıttaki 300 + tavan dışı 100 → 400, 2. seviye
+  assert (j->'seviye'->>'puan')::int=400 and (j->'seviye'->>'seviye')::int=2 and (j->'seviye'->>'bu_seviyede')::int=100 and (j->'seviye'->>'sonraki')::int=450, 'seviye 6: '||j::text;
+  -- kayıttaki puan yok, bu sezon 3 gerçek maç (açılıştan önce bitmiş) → 450, 3. seviye
+  perform pg_temp.ben(1); j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=450 and (j->'seviye'->>'seviye')::int=3, 'seviye 1: '||j::text;
+  -- kayıt eski sezonda → sıfırdan
+  perform pg_temp.ben(2); j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=0 and (j->'seviye'->>'seviye')::int=0, 'seviye 2: '||j::text;
   -- ikinci okuma açılışı tekrarlamaz; sonradan telefondaki sayı değişse de defter değişmez
   update private.ult_state set data=jsonb_set(data,'{ter,bak}','99999') where player_id=pg_temp.p(1);
   perform pg_temp.ben(1); j:=public.ult_ter(); assert (j->>'bak')::int=2500 and (select count(*) from private.ult_ter where k='acilis' and player_id=pg_temp.p(1))=1, 'açılış tekrar: '||j::text;
   update private.ult_state set data=jsonb_set(data,'{ter,bak}','3000') where player_id=pg_temp.p(1);
-  raise notice '✓ açılış: 3.000 → 2.500 (500 kesildi), eski sezondaki 1.680 → önce 400–1.000 → 1.000, 200 → 200, kaydı yok → 0; sınır ayardan (3.500); bir kez';
+  raise notice '✓ açılış: 3.000 → 2.500 (500 kesildi), eski sezondaki 1.680 → önce 400–1.000 → 1.000, 200 → 200, kaydı yok → 0; sınır ayardan (3.500); bir kez; Seviye Yolu puanı telefondan 400 ve 450, eski sezondaki 0';
 end $$;
 
 -- ---------- 2) haftalık 400 tavanı ----------
@@ -120,6 +126,8 @@ begin
   assert s=400 and g=450, format('tavan oyuncu 3: sanal %s galibiyet %s', s, g);
   perform pg_temp.ben(3); j:=public.ult_ter();
   assert (j->'tavan'->>'sayilan')::int=400 and (j->'tavan'->>'kalan')::int=0 and (j->>'bak')::int=200+400+450, 'tavan 3: '||j::text;
+  -- E1 · Seviye Yolu bugünkü telefon kuralıyla: tavana sayılan 400 + tavan dışı galibiyet 450 = 850 → 5. seviye (açılış bakiyesi sayılmaz)
+  assert (j->'seviye'->>'puan')::int=850 and (j->'seviye'->>'seviye')::int=5, 'seviye 3: '||j::text;
   -- oyuncu 1: bu hafta oynanacak gerçek maçın kadrosunda → 150 baştan ayrılır
   for i in 1..30 loop perform pg_temp.ev(1,2,0,1,'ch|g'||i||'|1|2','ch',300-i); end loop;
   select sum(n) into s from private.ult_ter where player_id=pg_temp.p(1) and tur='sanal';
@@ -131,7 +139,7 @@ begin
      and pg_temp.n(1,'motm|00000000-0000-4000-a000-000000000001')=50, 'gerçek maç: '||j::text;
   perform pg_temp.ben(1); j:=public.ult_ter();
   assert (select count(*) from private.ult_ter where player_id=pg_temp.p(1) and tur in ('gm','motm'))=2, 'gerçek maç iki kez yazıldı';
-  raise notice '✓ tavan: 30 maçta sanal 400 + galibiyet 450 (tavan dışı); gerçek maçı olana 250 + 150 = 400; maçın adamı 50 bir kez';
+  raise notice '✓ tavan: 30 maçta sanal 400 + galibiyet 450 (tavan dışı), Seviye Yolu 850 → 5. seviye; gerçek maçı olana 250 + 150 = 400; maçın adamı 50 bir kez';
 end $$;
 
 -- ---------- 3) ilk 3 maç ve sponsor ödülünün bir kez verilmesi ----------
@@ -252,7 +260,7 @@ end $$;
 
 -- ---------- 7) paket, açık artırma (bakiye defterden), kart satışı, beyan ----------
 do $$
-declare j jsonb; w text:=private.ult_hafta()::text;
+declare j jsonb; w text:=private.ult_hafta()::text; lv0 int;
 begin
   -- oyuncu 2 kapalıyken 450 teklif vermişti, defterde 1.000 (+ maç Ter'i) var; 450 ayrılmış durur
   perform pg_temp.ben(2); j:=public.ult_ter(); assert (j->>'ayrilan')::int=450, 'ayrılan: '||j::text;
@@ -273,7 +281,9 @@ begin
   j:=public.ult_ter_paket('paket'); assert (j->>'ok')::boolean and (j->>'bu_hafta')::int=2, 'paket 2: '||j::text;
   j:=public.ult_ter_paket('paket'); assert j->>'error'='hafta', 'haftada 2: '||j::text;
   -- kart satışı: temel 75 → (100 + 10×15) / 2 = 125; yıldız kartı kadroda; kendi kartı satılamaz; ikinci satış "dup"
+  j:=public.ult_ter(); lv0:=(j->'seviye'->>'puan')::int;
   j:=public.ult_ter_sat('temel-'||pg_temp.p(2)||'-m1-0','temel',75); assert (j->>'ter')::int=125, 'satış: '||j::text;
+  j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=lv0, 'kart satışı Seviye Yolu''na sayıldı: '||j::text;
   j:=public.ult_ter_sat('temel-'||pg_temp.p(2)||'-m1-0','temel',75); assert j->>'error'='dup', 'satış iki kez: '||j::text;
   j:=public.ult_ter_sat('temel-'||pg_temp.p(1)||'-m1-1','temel',75); assert j->>'error'='kart', 'kendi kartı: '||j::text;
   j:=public.ult_ter_sat('yildiz-'||pg_temp.p(3)||'-m2-2','yildiz',80); assert j->>'error'='kart', 'kadrodaki kart: '||j::text;
@@ -308,8 +318,9 @@ begin
   assert private.ult_sezon(1)=3, 'sezon: '||private.ult_sezon(1);
   perform pg_temp.ben(5); b:=pg_temp.bak(5); j:=public.ult_ter();
   assert (j->>'bak')::int=least(1000,greatest(400,b)) and j->'sezon'->>'no'='3', 'sezon sonu: '||j::text;
+  assert (j->'seviye'->>'puan')::int=0, 'yeni sezonda Seviye Yolu sıfırlanmadı: '||j::text;
   j:=public.ult_tesis_oku(); assert (j->'sezon_hakki'->>'kalan')::int=2, 'hak yenilenmedi: '||j::text;
-  raise notice '✓ yeni sezon: bakiye % → %, tesis hakkı 2 yenilendi', b, (j->>'bak');
+  raise notice '✓ yeni sezon: bakiye % → %, tesis hakkı 2 yenilendi, Seviye Yolu 0''dan', b, (j->>'bak');
 end $$;
 
 -- ---------- 9b) D2 · Yeni Sezon Desteği (geçen sezon takımın alt yarısı, yeni sezonun ilk 2 haftası, kazancın +%50'si) ----------

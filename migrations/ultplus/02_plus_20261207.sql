@@ -120,10 +120,14 @@ $f$ select exists(select 1 from public.matches m where m.team_id=t and coalesce(
 -- =====================================================================
 -- bir sezonda kazanılan Ter (telefondaki sezon toplamının karşılığı: maç Ter'i + gerçek maç + tavan dışı kazanç ve destek;
 -- açılış, satış, sezon sonu ve harcamalar sayılmaz)
+-- Seviye Yolu puanı da budur (app.js ultSy: sezonun tavana sayılan Ter'i + gerçek maç 150'leri + tavan dışı kazanç ve destek).
+-- Defter sezon ortasında açıldıysa açılıştaki telefon puanı (acilis.seviye_puan) o sezona eklenir.
 create or replace function private.ult_ter_sezon_top(t integer, pl uuid, p_sz integer) returns integer
 language sql stable security definer set search_path to '' as
-$f$ select coalesce(sum(x.n),0)::int from private.ult_ter x where x.team_id=t and x.player_id=pl and x.sezon=p_sz and x.n>0
-      and x.tur not in ('acilis','satis','sezon') $f$;
+$f$ select (coalesce((select sum(x.n) from private.ult_ter x where x.team_id=t and x.player_id=pl and x.sezon=p_sz and x.n>0
+      and x.tur not in ('acilis','satis','sezon')),0)
+    + coalesce((select (h.acilis->>'seviye_puan')::int from private.ult_ter_hesap h where h.team_id=t and h.player_id=pl
+      and h.acilis->>'seviye_sezon'=p_sz::text),0))::int $f$;
 
 -- Yeni Sezon Desteği kararı (app.js ultTerDstHesap ile aynı kural): geçen sezonda defteri olan diğer oyunculardan en az 3'ü varsa
 -- ve en az yarısı (yukarı yuvarlanmış, kendisi dahil sayıyla) daha çok kazandıysa oyuncu alt yarıdadır
@@ -142,7 +146,7 @@ end $f$;
 create or replace function private.ult_ter_ac(t integer, pl uuid) returns private.ult_ter_hesap
 language plpgsql security definer set search_path to '' as
 $f$
-declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; alt boolean; b integer; sinir integer;
+declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; alt boolean; b integer; sinir integer; sp integer:=0;
 begin
   select * into h from private.ult_ter_hesap x where x.team_id=t and x.player_id=pl for update;
   if not found then
@@ -152,8 +156,17 @@ begin
     b:=greatest(0,kay);
     if eski then b:=least(1000,greatest(400,b)); end if;
     sinir:=coalesce((select u.ter_acilis_sinir from private.ult_plus u where u.team_id=t),2500);
+    -- Seviye Yolu puanı (app.js ultSy): kayıttaki sezon puanı + bu sezon çıkılan gerçek maçlar × 150 + bu sezonun tavan dışı Ter'i.
+    -- Kayıt eski sezondaysa sıfırdan başlar.
+    if not eski and coalesce(d->'sy'->>'sz','')<>'' then
+      sp:=greatest(0,coalesce(case when jsonb_typeof(d->'sy'->'xp')='number' then floor((d->'sy'->>'xp')::numeric) end,0)
+              +coalesce(case when jsonb_typeof(d->'ter'->'dis')='number' then floor((d->'ter'->>'dis')::numeric) end,0))::int
+          +150*(select count(*) from public.matches m where m.team_id=t and m.state='bitti' and coalesce(m.kind,'')<>'dis' and not coalesce(m.archived,false)
+                 and m.season=sz and coalesce(m.finished_at,'-infinity'::timestamptz)<now()
+                 and (coalesce(m.team_a,'[]'::jsonb) ? pl::text or coalesce(m.team_b,'[]'::jsonb) ? pl::text))::int;
+    end if;
     insert into private.ult_ter_hesap(team_id,player_id,acilis,sezon,bak)
-      values(t,pl,jsonb_build_object('ter',least(b,sinir),'kayittaki',kay,'sezon_kurali',eski,'sinir',sinir,'kesilen',greatest(0,b-sinir)),sz,least(b,sinir))
+      values(t,pl,jsonb_build_object('ter',least(b,sinir),'kayittaki',kay,'sezon_kurali',eski,'sinir',sinir,'kesilen',greatest(0,b-sinir),'seviye_puan',sp,'seviye_sezon',sz),sz,least(b,sinir))
       on conflict do nothing;
     if found then
       insert into private.ult_ter(team_id,player_id,k,tur,ad,n,istenen,tavan,hafta,sezon)
@@ -561,18 +574,22 @@ end $f$;
 create or replace function public.ult_ter() returns jsonb
 language plpgsql security definer set search_path to '' as
 $f$
-declare g record; h private.ult_ter_hesap; hf date:=private.ult_hafta(); say integer; ayr boolean;
+declare g record; h private.ult_ter_hesap; hf date:=private.ult_hafta(); say integer; ayr boolean; sp integer; lv integer;
 begin
   select * into g from private.ult_plus_kapi();
   if g.hata is not null then return jsonb_build_object('ok',false,'error',g.hata); end if;
   h:=private.ult_ter_esitle(g.t,g.pl);
   select coalesce(sum(x.n),0) into say from private.ult_ter x where x.team_id=g.t and x.player_id=g.pl and x.tavan and x.hafta=hf;
   ayr:=not exists(select 1 from private.ult_ter x where x.team_id=g.t and x.player_id=g.pl and x.tur='gm' and x.hafta=hf) and private.ult_gercek_hafta(g.t,g.pl,hf);
+  -- Seviye Yolu (app.js ultSy): seviye başı 150 puan, en çok 20
+  sp:=private.ult_ter_sezon_top(g.t,g.pl,h.sezon); lv:=least(20,sp/150);
   return jsonb_build_object('ok',true,'bak',h.bak,'ayrilan',private.ult_ter_ayrilan(g.t,g.pl),'harcanabilir',greatest(0,h.bak-private.ult_ter_ayrilan(g.t,g.pl)),
     'hafta',hf,
     'tavan',jsonb_build_object('sinir',400,'sayilan',say,'kalan',greatest(0,400-say-case when ayr then 150 else 0 end),'gercek_mac_ayrildi',ayr),
     'acilis',h.acilis||jsonb_build_object('at',h.acilis_at),
     'sezon',jsonb_build_object('no',h.sezon::text,'bitis_uyarisi',null),
+    'seviye',jsonb_build_object('puan',sp,'seviye',lv,'esik',150,'bu_seviyede',case when lv>=20 then null else sp-lv*150 end,
+      'sonraki',case when lv>=20 then null else (lv+1)*150 end,'tamam',lv>=20),
     'son',coalesce((select jsonb_agg(jsonb_build_object('n',x.n,'tur',x.tur,'ad',x.ad,'at',x.at,'tavan',x.tavan,'istenen',x.istenen) order by x.id desc)
                     from (select * from private.ult_ter y where y.team_id=g.t and y.player_id=g.pl order by y.id desc limit 30) x),'[]'::jsonb));
 end $f$;
