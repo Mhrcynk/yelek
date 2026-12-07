@@ -87,11 +87,18 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   ok("bitince gelen kutusuna Bilgi düştü (B-İ-20) ve albümde duruyor",r.an&&r.alb,JSON.stringify(r));
   r=await E(`const st=ultSt();(st.anQ||[]).filter(a=>String(a.id).startsWith("yzbit-")).map(a=>[a.t,a.n])`);ok("Bilgi metni: \"… 14 günü doldu\", \"albümünde duruyor; kadrodaki yerine … geçti\"",r.length===1&&/İkon kartının 14 günü doldu$/.test(r[0][0])&&/^Kart albümünde duruyor; kadrodaki yerine .+ geçti\.$/.test(r[0][1]),JSON.stringify(r));
   r=await E(`const st=ultSt();const n=(st.anQ||[]).length;ultYzSure();({n,m:(st.anQ||[]).length})`);ok("Bilgi bir kez",r.n===r.m);
-  // Formda: sıradaki gerçek maç bitince biter
-  r=await E(`const st=ultSt(),at=Math.max(ultNow()-20*6e4,...fin().map(m=>matchTs(m)+6e4)),y={id:"yz-formda-t",lv:"formda",pid:"${o2}",base:70,r:72,left:1,bit:at+10*864e5,at,n:"Formda"};st.yz.push(y);const once=ultYzAk(y);
-    const d=new Date(Math.min(ultNow()-6e4,at+6e4)),m=JSON.parse(JSON.stringify(S.matches.find(x=>x.state==="bitti")));m.id="ffffffff-0000-4000-8000-000000000099";m.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");m.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");S.matches.push(m);
-    const sonra=ultYzAk(y);S.matches.pop();({once,sonra})`);
-  ok("Formda, verildikten sonraki gerçek maç bitince biter",r.once&&!r.sonra,JSON.stringify(r));
+  // Formda (D-13): 24 saat, kalan saat; yenisi eskisinin yerine geçer
+  r=await E(`const st=ultSt(),at=ultNow(),a={id:"yz-formda-a",lv:"formda",pid:"${o2}",base:70,r:72,left:1,bit:at+24*36e5,at,n:"Formda"};st.yz.push(a);st.kadro[4]=a.id;const k=ultYzKal(a);
+    a.bit=ultNow()+30*6e4;const k2=ultYzKal(a);a.bit=at+24*36e5;
+    // ikinci Formda: ultFormdaVer'in yer değiştirme kısmı
+    const b={id:"yz-formda-b",lv:"formda",pid:"${o3}",base:70,r:72,left:1,bit:at+24*36e5,at,n:"Formda"};for(const o of st.yz)if(o.lv==="formda"&&!o.bitti&&o.id!==b.id){o.bitti=1;o.left=0;const i=st.kadro.indexOf(o.id);if(i>-1)st.kadro[i]=b.id}st.yz.push(b);
+    ({k:k.t,k2:k2.t,akA:ultYzAk(a),akB:ultYzAk(b),kadro:st.kadro[4],tek:st.yz.filter(y=>y.lv==="formda"&&ultYzAk(y)).length})`);
+  ok("Formda 24 saat, köşede kalan saat (\"24 sa\", son saatte \"Son saat\")",r.k==="24 sa"&&r.k2==="Son saat",JSON.stringify(r));
+  r=await E(`String(ultFormdaVer).includes("o.lv===\\"formda\\"&&!o.bitti")`);
+  ok("yeni Formda eskisinin yerine geçer, aynı anda bir tane (kod)",r,String(r));
+  // eski Formda kaydı 1 güne çevrilir
+  r=await E(`const st=ultSt();st.yz.push({id:"yz-formda-eski",lv:"formda",pid:"${o2}",base:70,r:72,left:3,at:ultNow()-2*864e5,n:"Formda"});ultYzSure();const y=st.yz.find(x=>x.id==="yz-formda-eski");!!y.bitti`);
+  ok("eski 3 maçlık Formda 24 saati geçtiyse bitmiş sayılır",r===true,String(r));
   // Lig İkon'u yeni sezonun ilk gerçek maçıyla başlar
   r=await E(`const st=ultSt(),id=ultYzVer("ikon",Math.random,"Lig şampiyonluğu",{bek:1}),y=st.yz.find(x=>x.id===id);const a={ak:ultYzAk(y),k:ultYzKal(y).u,kart:!!ultCard(id)};
     y.at=ultNow()-3*864e5;const d=new Date(ultNow()-864e5),m=JSON.parse(JSON.stringify(S.matches.find(x=>x.state==="bitti")));m.id="ffffffff-0000-4000-8000-000000000098";m.season=+(y.sz)+1;m.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");S.matches.push(m);
@@ -112,6 +119,15 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   ok("Kupa maçı son hakkı bitirdi, kiralık kart gitti",r===0,String(r));
   r=await E(`const st=ultSt();st.ustaOn={cid:"x-usta",left:5};const at=new Date(st.smT0+5000).toISOString();ULT_SRV.ev.push({kind:"ch",k:"ch|t2|1",a:"${me}",b:"${o2}",p:{ka:{c:[{id:"x-usta",u:1}]}},at});ultSureMac();st.ustaOn&&st.ustaOn.left`);
   ok("kimya ustası oynanmış maçta 1 düştü",r===4,String(r));
+
+  // ---- D-16: Seviye Yolu Yıldızı ilk oynanan maçta başlar ----
+  r=await E(`const st=ultSt(),id=ultYzOdul("yildiz",Math.random,"Seviye 8",{ilk:1}),y=st.yz.find(x=>x.id===id);const a={ak:ultYzAk(y),k:ultYzKal(y).t,bit:!!y.bit};
+    ultYzSure();const a2=!!y.bit;const at=new Date(Math.max(st.smT0,y.at)+1000).toISOString();ULT_SRV.ev.push({kind:"ch",k:"ch|t9|1",a:"${me}",b:"${o2}",p:{ka:{c:[]}},at});ultSureMac();({a,a2,gun:Math.round((y.bit-y.bas)/864e5),k:ultYzKal(y).t})`);
+  ok("Seviye Yolu Yıldızı kadroda, köşede \"İlk maçta başlar\", süre işlemiyor",r.a.ak&&r.a.k==="İlk maçta başlar"&&!r.a.bit&&!r.a2,JSON.stringify(r));
+  ok("ilk oynanan maçta 7 günü başladı",r.gun===7&&r.k==="7 gün",JSON.stringify(r));
+  // ---- D-17: ödül paketlerinde İkon yok · D-14: ödünç 2 maç ----
+  ok("ödül paketlerinde İkon olasılığı 0 (kod)",/pi=0,py=/.test(src)&&!/maç ödülü paketlerinden çok nadir/.test(src));
+  ok("rakipten ödünç her yolda 2 maç (kod)",!/left:1,ch:1/.test(src)&&(src.match(/left:2,ch:1/g)||[]).length===3);
 
   // ---- Ultimate+ açıkken yerel sayaçlar (B-A-10) ----
   r=await E(`UP.acik=true;UP.ter={ok:true,bak:500,tavan:{kalan:10,sinir:400},seviye:{puan:300,seviye:2}};const st=ultSt(),t=ultTerSt();ultSy();const once=JSON.stringify([t.bak,t.dis,st.sy.xp,st.sy.w]);const a=ultTer(15,"Sanal maç"),b=ultTer(30,"Galibiyet",1);

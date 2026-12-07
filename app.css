@@ -7697,3 +7697,4 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .elr-n{display:grid;gap:2px;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .elr-n small{font-weight:400;color:var(--muted)}
 .elr .eln{text-align:center;font-variant-numeric:tabular-nums;min-height:42px}
+.mzc.ulc.sm .ulc-s{max-width:calc(100% - 6px);height:auto;min-height:16px;white-space:normal;line-height:1.1;padding:2px 4px;text-align:left;place-items:start}
