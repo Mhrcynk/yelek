@@ -77,3 +77,103 @@ ult_cm_red(text) ae8950a79196f49cf85edf187fd79656 8d96beb56d18429982ed7d6dee13f1
 private.ult_cm_coz(integer,text,text) c890476cf6d7235e2d96766a36af9a09 eab08825acb41c9eb1eb28891091b112
 private.ult_cm_krs(jsonb,jsonb,integer) 623da1acfd4ab2a35ab497f4a3c557a8 497f14e368626ca03f9bb70f6a6c1efc
 ult_ozel_yaz(text,jsonb) a9556f8e9388a570f94b4c6da32e9ad4 8d96beb56d18429982ed7d6dee13f1e7
+# Y: işlev yetkileri (rol:yetki, sıralı) · T: tablo yapısı özeti ve satır güvenliği — canlı, 7 Aralık 2026, yalnız okunarak
+T private.ult_art ac217d560b341664065b48ccc9c80966 rls=true
+T private.ult_art_tk e405b916922c3e16f3552d7de837d3e7 rls=true
+T private.ult_cfg c09d8f0ee29d1e15671c6b85cb2f62dc rls=true
+T private.ult_cm 1e5d5eabd7d15490702c6914770f5e22 rls=true
+T private.ult_cm_iz 32a508c8f70a202903c58f7b3c03a691 rls=true
+T private.ult_davet 1b973b77717d8b57cfe883be3ef9b2d8 rls=true
+T private.ult_draft fdfff8dc5f66f6e39dede14dec584073 rls=true
+T private.ult_duyuru 954150f73ba8a1011fbcf88f30d871df rls=true
+T private.ult_events 9bbb1325c6ba48130fd8ed8b72250343 rls=true
+T private.ult_events_bak_20261126 ffb8195e7bd97d1f3a9c2bd7303c5578 rls=false
+T private.ult_kupa b75ef2cbdd721a6b9d61960406582eb7 rls=true
+T private.ult_lig 100e5fb11e22abe2b046e32147d65b04 rls=true
+T private.ult_lig_bak_20261126 f9effa5c1b18683997189bf2e93e0992 rls=false
+T private.ult_meta 83738d2517b33bba63443411d706b610 rls=true
+T private.ult_nabiz 2c65cc4d0e80fd564f3489230014131c rls=true
+T private.ult_onur 07d63e61c1054568192e43d3f52db6a7 rls=true
+T private.ult_ozel 760cf9f817b09736edab76b31d187d5a rls=true
+T private.ult_sir 7051793d56d6fc2aea9e0094cee1c4f5 rls=false
+T private.ult_state 1681dec921c5b7648232e0b18cc8870f rls=true
+T private.ult_state_bak_20261126 21e8c8ca765addeb637ed9a9ffc6579b rls=false
+T private.ult_state_bak_20261129 21e8c8ca765addeb637ed9a9ffc6579b rls=false
+Y private.ult20_bas(integer) varsayilan
+Y private.ult20_ileri(timestamp with time zone,timestamp with time zone) varsayilan
+Y private.ult_aktif(integer) varsayilan
+Y private.ult_art_hatirlat() postgres:EXECUTE
+Y private.ult_art_j(private.ult_art) varsayilan
+Y private.ult_ch_bugun(integer,uuid,date) varsayilan
+Y private.ult_ch_gonderilen(integer,uuid,date) varsayilan
+Y private.ult_ch_kabul(integer,uuid,date) varsayilan
+Y private.ult_cm_coz(integer,text,text) postgres:EXECUTE
+Y private.ult_cm_hatirlat() postgres:EXECUTE
+Y private.ult_cm_j(private.ult_cm,uuid,boolean) postgres:EXECUTE
+Y private.ult_cm_krj(private.ult_cm) varsayilan
+Y private.ult_cm_krs(jsonb,jsonb,integer) varsayilan
+Y private.ult_cm_mesgul(integer,uuid,text) postgres:EXECUTE
+Y private.ult_cm_t0(integer,text,text) postgres:EXECUTE
+Y private.ult_dr_wk() varsayilan
+Y private.ult_ep(integer) varsayilan
+Y private.ult_k_hafta(integer,text) varsayilan
+Y private.ult_kp_ay(integer) varsayilan
+Y private.ult_kp_cift(integer,text,uuid[],integer,integer) varsayilan
+Y private.ult_kp_kaz(integer,text,uuid[],integer,integer) varsayilan
+Y private.ult_kp_son(integer) varsayilan
+Y private.ult_lig_sira(integer,integer) varsayilan
+Y private.ult_lig_tur(private.ult_lig,integer) varsayilan
+Y private.ult_reset(integer) postgres:EXECUTE
+Y private.ult_saat(timestamp with time zone) varsayilan
+Y private.ult_tag(text) varsayilan
+Y private.ult_url(integer,text) varsayilan
+Y private.ult_wk() varsayilan
+Y ult_art(text,uuid,integer,integer,timestamp with time zone,timestamp with time zone) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_art_teklif(text,integer) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_ayril() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_ch_doluluk() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_cagir(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_durum(text,text,boolean) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_gir(text,text,jsonb,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_girdi(text,text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_gol(text,text,integer,integer,integer,text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_iptal(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_iz(text,text,text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_kabul(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_karar(text,text,integer,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_mv(text,text,integer) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_oto(text,uuid,jsonb,jsonb,integer) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_cm_red(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_sk(text,uuid,uuid,timestamp with time zone) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_sonuc_yaz(integer,text,text,jsonb) postgres:EXECUTE,service_role:EXECUTE
+Y ult_cm_tek(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_davet_gonder(text,uuid,jsonb) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_davet_kabul(text,jsonb) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_davet_red(text) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_dr() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_dr_basla(uuid,integer) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_dr_cm(integer,uuid,jsonb,jsonb,integer) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_dr_kur(jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_dr_mac(uuid,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_duyur(uuid,text) anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_event(text,uuid,text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_get() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_hz_gonder(uuid,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_hz_iptal(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_hz_kabul(text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_hz_red(text) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_imza() anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE
+Y ult_kesif(uuid) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_kp_gonder(text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_kp_kabul(text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_kp_kur() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_lig_start(integer,integer) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_meydan() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_nabiz(boolean) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_onur() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_onur_srv(integer,text,uuid,jsonb) postgres:EXECUTE,service_role:EXECUTE
+Y ult_onur_yaz(text,uuid,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_ozel() authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_ozel_yaz(text,jsonb) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_saat_ayar(integer,integer,integer,integer) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+Y ult_save(jsonb,jsonb,timestamp with time zone) authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE

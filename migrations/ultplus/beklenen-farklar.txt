@@ -1,0 +1,16 @@
+# Ultimate+ göçlerinin canlıdan bilerek farklılaştırdığı nesneler. tools/ultplus-yerel.js yalnız bunları "farklı" görmeli.
+# 01_onarim_20261207.sql: hata 1 (işlev metni), Y1 (8 işlev yetkisi), hata 3 + Y3 (5 tabloda satır güvenliği)
+metin private.ult_cm_hatirlat()
+yetki ult_cm_oto(text,uuid,jsonb,jsonb,integer): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_davet_gonder(text,uuid,jsonb): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_davet_kabul(text,jsonb): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_davet_red(text): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_dr_basla(uuid,integer): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_dr_cm(integer,uuid,jsonb,jsonb,integer): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_duyur(uuid,text): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+yetki ult_imza(): anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,public:EXECUTE,service_role:EXECUTE → authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE
+tablo private.ult_events_bak_20261126: ffb8195e7bd97d1f3a9c2bd7303c5578 rls=false → ffb8195e7bd97d1f3a9c2bd7303c5578 rls=true
+tablo private.ult_lig_bak_20261126: f9effa5c1b18683997189bf2e93e0992 rls=false → f9effa5c1b18683997189bf2e93e0992 rls=true
+tablo private.ult_sir: 7051793d56d6fc2aea9e0094cee1c4f5 rls=false → 7051793d56d6fc2aea9e0094cee1c4f5 rls=true
+tablo private.ult_state_bak_20261126: 21e8c8ca765addeb637ed9a9ffc6579b rls=false → 21e8c8ca765addeb637ed9a9ffc6579b rls=true
+tablo private.ult_state_bak_20261129: 21e8c8ca765addeb637ed9a9ffc6579b rls=false → 21e8c8ca765addeb637ed9a9ffc6579b rls=true

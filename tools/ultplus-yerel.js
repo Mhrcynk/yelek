@@ -1,7 +1,10 @@
 // Ultimate+ · canlı Ultimate şemasının boş yerel Postgres'e kurulma denemesi. Canlıya bağlanmaz, hiçbir dala yazmaz.
-// Yaptığı: yeni bir veritabanı açar, tests/ultplus-ortam.sql (Supabase taklidi) + migrations/ultplus/*.sql kurar,
-//   sonra tests/ultplus-sema-denetim.sql ile yapıyı sayar ve canlıdan alınan özetlerle karşılaştırır,
-//   en sonda üye gibi birkaç işlevi çağırıp çalıştığını gösterir.
+// Yaptığı:
+//   1) yeni bir veritabanı açar, tests/ultplus-ortam.sql (Supabase taklidi) ve migrations/ultplus/*.sql dosyalarını sırayla kurar
+//      (00'dan sonra, onarımdan önce, 15 dakika hatırlatmasının canlıdaki hatası yerelde de görülür mü bakar)
+//   2) her işlevi (metin, ayar, yetki) ve her tabloyu canlıdan alınan özetle (tests/ultplus-sema-ozet.txt) tek tek karşılaştırır;
+//      farklı çıkanları listeler ve migrations/ultplus/beklenen-farklar.txt ile denetler (yalnız göçlerin bilerek değiştirdikleri farklı olmalı)
+//   3) üye gibi birkaç işlevi çağırır, sonra tests/ultplus-onarim-deneme.sql varsa onu çalıştırır
 // tools/kulube-yerel.js örnek alındı; Kulübe dosyalarına dokunmaz.
 // Kullanım: PGHOST=/tmp/pgu PGPORT=5434 PGUSER=postgres node tools/ultplus-yerel.js [veritabanı=ultplus_yerel]
 const fs = require("fs"), path = require("path");
@@ -9,51 +12,63 @@ const { spawnSync } = require("child_process");
 const kok = path.join(__dirname, "..");
 const DB = process.argv[2] || "ultplus_yerel";
 
-// canlıdan 7 Aralık 2026'da aynı denetim sorgusuyla alınan değerler
-const CANLI = { tablo_n: 21, islev_n: 78,
-  tablo_md5: "efa7bcfbdf49f13efa5a6750f598e449", yetki_md5: "ecbb6dcef5433866839cb19f23c54517", islev_md5: "f03a74c8e8005cb3ce373e45a0bffdaf" };
-
 const ps = (db, input, ek = []) => spawnSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-d", db, ...ek], { input, encoding: "utf8" });
 let hata = 0;
 const yaz = (ok, s) => { console.log((ok ? "✓ " : "✗ ") + s); if (!ok) hata++; };
+const temiz = s => (s || "").split("\n").filter(x => x.trim()).map(x => x.replace(/^psql:[^ ]* /, ""));
 
-// 1) boş veritabanı
+// 1) boş veritabanı ve kurulum
 ps("postgres", `drop database if exists ${DB}`);
 let r = ps("postgres", `create database ${DB}`);
 if (r.status) { console.error(r.stderr); process.exit(1); }
 yaz(true, `boş veritabanı: ${DB} (${ps("postgres", "select version()").stdout.split(",")[0].trim()})`);
-
-// 2) kurulum
-const dosyalar = [path.join(kok, "tests/ultplus-ortam.sql")]
-  .concat(fs.readdirSync(path.join(kok, "migrations/ultplus")).filter(f => /\.sql$/.test(f)).sort().map(f => path.join(kok, "migrations/ultplus", f)));
+const gocler = fs.readdirSync(path.join(kok, "migrations/ultplus")).filter(f => /\.sql$/.test(f)).sort();
+const dosyalar = [path.join(kok, "tests/ultplus-ortam.sql")].concat(gocler.map(f => path.join(kok, "migrations/ultplus", f)));
 for (const f of dosyalar) {
   r = ps(DB, fs.readFileSync(f, "utf8"), ["-v", "VERBOSITY=terse"]);
-  const uyari = (r.stderr || "").split("\n").filter(x => x.trim());
+  const uyari = temiz(r.stderr);
   if (r.status) { yaz(false, path.relative(kok, f) + " kurulamadı:\n  " + uyari.join("\n  ")); process.exit(1); }
-  yaz(true, path.relative(kok, f) + " hatasız kuruldu" + (uyari.length ? " · notlar: " + uyari.map(x => x.replace(/^psql:[^ ]* /, "")).join(" | ") : ""));
+  yaz(true, path.relative(kok, f) + " hatasız kuruldu" + (uyari.length ? " · notlar: " + uyari.join(" | ") : ""));
+  // canlı dökümden hemen sonra (onarımdan önce): 15 dakika hatırlatma işi canlıdaki gibi hata veriyor mu
+  if (/^00_/.test(path.basename(f)) && gocler.some(g => /^01_/.test(g))) {
+    const x = ps(DB, "begin; select private.ult_cm_hatirlat(); rollback;");
+    yaz(x.status && /ambiguous/.test(x.stderr), "onarım öncesi: hatırlatma işi canlıdaki hatayı yerelde de veriyor (" + (temiz(x.stderr)[0] || "hata yok") + ")");
+  }
 }
 
-// 3) canlıyla karşılaştırma
-r = ps(DB, fs.readFileSync(path.join(kok, "tests/ultplus-sema-denetim.sql"), "utf8").replace(/^--.*$/mg, ""), ["-F", "\t"]);
-if (r.status) { yaz(false, "denetim sorgusu: " + r.stderr); process.exit(1); }
-const [tablo_n, islev_n, tablo_md5, yetki_md5, islev_md5] = r.stdout.trim().split("\t");
-yaz(+tablo_n === CANLI.tablo_n, `tablo sayısı ${tablo_n} (canlı ${CANLI.tablo_n})`);
-yaz(+islev_n === CANLI.islev_n, `işlev sayısı ${islev_n} (canlı ${CANLI.islev_n})`);
-yaz(tablo_md5 === CANLI.tablo_md5, "tablolar (sütun, varsayılan, satır güvenliği, anahtar, dizin) canlıyla " + (tablo_md5 === CANLI.tablo_md5 ? "aynı" : "FARKLI"));
-yaz(islev_md5 === CANLI.islev_md5, "işlev metinleri ve ayarları canlıyla " + (islev_md5 === CANLI.islev_md5 ? "aynı" : "FARKLI"));
-yaz(yetki_md5 === CANLI.yetki_md5, "işlev yetkileri canlıyla " + (yetki_md5 === CANLI.yetki_md5 ? "aynı" : "FARKLI"));
+// 2) canlıyla tek tek karşılaştırma
+const satir = fs.readFileSync(path.join(kok, "tests/ultplus-sema-ozet.txt"), "utf8").split("\n").filter(x => x && x[0] !== "#");
+const son2 = x => { const p = x.split(" "); const b = p.pop(), a = p.pop(); return [p.join(" "), a + " " + b]; };
+const son1 = x => { const p = x.split(" "); const a = p.pop(); return [p.join(" "), a]; };
+const CANLI = { metin: new Map(satir.filter(x => !/^[YT] /.test(x)).map(son2)),
+  yetki: new Map(satir.filter(x => x.startsWith("Y ")).map(x => son1(x.slice(2)))),
+  tablo: new Map(satir.filter(x => x.startsWith("T ")).map(x => son2(x.slice(2)))) };
+const sorgu = q => { const x = ps(DB, q); if (x.status) { yaz(false, x.stderr); process.exit(1); } return x.stdout.trim().split("\n").filter(Boolean); };
+const ISLEV = `from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and (p.proname like 'ult\\_%' or p.proname like 'ult20\\_%')`;
+const YEREL = {
+  metin: new Map(sorgu(`select p.oid::regprocedure::text||' '||md5(p.prosrc)||' '||md5(coalesce(array_to_string(p.proconfig,','),'')||p.prosecdef::text||p.provolatile::text||pg_get_function_result(p.oid)) ${ISLEV}`).map(son2)),
+  yetki: new Map(sorgu(`select p.oid::regprocedure::text||' '||case when p.proacl is null then 'varsayilan' else (select string_agg(coalesce(r.rolname,'public')||':'||a.privilege_type, ',' order by coalesce(r.rolname,'public') collate "C", a.privilege_type collate "C") from aclexplode(p.proacl) a left join pg_roles r on r.oid=a.grantee) end ${ISLEV}`).map(son1)),
+  tablo: new Map(sorgu(`select c.oid::regclass::text||' '||md5((select string_agg(a.attname||' '||format_type(a.atttypid,a.atttypmod)||' '||a.attnotnull::text||' '||a.attidentity::text||' '||coalesce(pg_get_expr(d.adbin,d.adrelid),''), ',' order by a.attnum) from pg_attribute a left join pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped)
+     ||'|'||coalesce((select string_agg(pg_get_constraintdef(x.oid),',' order by x.conname collate "C") from pg_constraint x where x.conrelid=c.oid and x.contype<>'n'),'')
+     ||'|'||coalesce((select string_agg(pg_get_indexdef(i.indexrelid),',' order by pg_get_indexdef(i.indexrelid) collate "C") from pg_index i where i.indrelid=c.oid),''))||' rls='||c.relrowsecurity::text
+     from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='private' and c.relname like 'ult\\_%' and c.relkind='r'`).map(son2)) };
+const AD = { metin: "işlev metni", yetki: "işlev yetkisi", tablo: "tablo" };
+const farklar = [];
+for (const tur of ["metin", "yetki", "tablo"]) {
+  const c = CANLI[tur], y = YEREL[tur];
+  for (const k of new Set([...c.keys(), ...y.keys()])) if (c.get(k) !== y.get(k)) farklar.push(`${tur} ${k}` + (tur === "metin" ? "" : `: ${c.get(k) || "yok"} → ${y.get(k) || "yok"}`));
+  const n = [...c.keys()].filter(k => c.get(k) === y.get(k)).length;
+  console.log(`  ${AD[tur]}: ${n}/${c.size} canlıyla birebir` + (y.size !== c.size ? ` (yerelde ${y.size})` : ""));
+}
+const bf = path.join(kok, "migrations/ultplus/beklenen-farklar.txt");
+const beklenen = fs.existsSync(bf) ? fs.readFileSync(bf, "utf8").split("\n").map(x => x.trim()).filter(x => x && x[0] !== "#") : [];
+const fazla = farklar.filter(x => !beklenen.includes(x)), eksik = beklenen.filter(x => !farklar.includes(x));
+farklar.forEach(x => console.log("    farklı · " + x));
+yaz(!fazla.length && !eksik.length, `canlıdan farklı olan ${farklar.length} nesne, göçlerin bilerek değiştirdikleriyle (${beklenen.length}) aynı` +
+  (fazla.length ? "\n  beklenmeyen fark: " + fazla.join("\n  beklenmeyen fark: ") : "") + (eksik.length ? "\n  olmayan beklenen fark: " + eksik.join("\n  olmayan beklenen fark: ") : ""));
 
-// işlev bazında ayrıntı (fark çıkarsa hangisi)
-const beklenen = new Map(fs.readFileSync(path.join(kok, "tests/ultplus-sema-ozet.txt"), "utf8").split("\n").filter(x => x && x[0] !== "#")
-  .map(x => { const p = x.split(" "); const m2 = p.pop(), m1 = p.pop(); return [p.join(" "), m1 + " " + m2]; }));
-r = ps(DB, `select string_agg(p.oid::regprocedure::text||' '||md5(p.prosrc)||' '||md5(coalesce(array_to_string(p.proconfig,','),'')||p.prosecdef::text||p.provolatile::text||pg_get_function_result(p.oid)), E'\\n')
-  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and (p.proname like 'ult\\_%' or p.proname like 'ult20\\_%')`);
-const yerel = new Map(r.stdout.trim().split("\n").map(x => { const p = x.split(" "); const m2 = p.pop(), m1 = p.pop(); return [p.join(" "), m1 + " " + m2]; }));
-const farkli = [...beklenen.keys()].filter(k => yerel.get(k) !== beklenen.get(k));
-yaz(!farkli.length && yerel.size === beklenen.size, `işlev bazında: ${beklenen.size - farkli.length}/${beklenen.size} canlıyla birebir` + (farkli.length ? " · farklı: " + farkli.join(", ") : ""));
-
-// 4) çalışıyor mu: bir üye gibi birkaç çağrı (yerel taklit veriyle; gerçek kişi verisi yok)
-const UYE = "00000000-0000-4000-8000-000000000001", OYUNCU = "00000000-0000-4000-9000-000000000001";
+// 3) çalışıyor mu: bir üye gibi birkaç çağrı (taklit veriyle; gerçek kişi verisi yok)
+const UYE = "00000000-0000-4000-8000-0000000000aa", OYUNCU = "00000000-0000-4000-9000-0000000000aa";
 r = ps(DB, `insert into public.players(id,name,team_id) values('${OYUNCU}','Deneme Oyuncu',1);
   insert into private.members(user_id,player_id,role,status,team_id) values('${UYE}','${OYUNCU}','oyuncu','onayli',1);`);
 yaz(!r.status, "taklit üye ve oyuncu eklendi" + (r.status ? ": " + r.stderr : ""));
@@ -67,11 +82,19 @@ cagri("ult_get (üye)", `select public.ult_get()`, j => j.ok === true && j.ep ==
 cagri("ult_nabiz (üye)", `select public.ult_nabiz(false)`, j => j.ok === true);
 cagri("ult_imza (üye)", `select public.ult_imza()`, j => j.ok === true);
 r = ps(DB, `set role anon; select public.ult_get();`);
-yaz(r.status && /permission denied/.test(r.stderr), "ult_get anon rolüne kapalı (canlıdaki gibi)");
+yaz(r.status && /permission denied/.test(r.stderr), "ult_get misafir rolüne kapalı");
 r = ps(DB, `set role authenticated; select * from private.ult_state;`);
 yaz(r.status && /permission denied/.test(r.stderr), "private.ult_* tablolarına doğrudan erişim kapalı");
 r = ps(DB, `select count(*) from cron.job`);
 yaz(true, "zamanlanmış işler: " + (r.status ? "yerelde pg_cron yok, döküm iki işi atladı (canlıda kurulu)" : r.stdout.trim() + " iş"));
 
-console.log(hata ? `\n${hata} sorun` : "\nTamam: döküm boş Postgres'e hatasız kuruldu ve canlıyla aynı.");
+// 4) onarım denemesi (tek işlem, sonunda geri alınır)
+const od = path.join(kok, "tests/ultplus-onarim-deneme.sql");
+if (fs.existsSync(od)) {
+  r = ps(DB, fs.readFileSync(od, "utf8"), ["-v", "VERBOSITY=terse"]);
+  temiz(r.stderr).filter(x => /NOTICE/.test(x)).forEach(x => console.log(x.replace(/^NOTICE:\s*/, "").replace(/^✓/, "✓")));
+  yaz(!r.status, "tests/ultplus-onarim-deneme.sql" + (r.status ? ": " + temiz(r.stderr).filter(x => !/NOTICE/.test(x)).join(" | ") : " geçti"));
+}
+
+console.log(hata ? `\n${hata} sorun` : "\nTamam.");
 process.exit(hata ? 1 : 0);
