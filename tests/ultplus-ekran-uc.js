@@ -88,6 +88,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   yaz(await E("UP.acik")===true,"Ultimate+ açıldı");
   const bak0=+sql(`select bak from private.ult_ter_hesap where player_id='${ids[ME-1]}'`);
   yaz(bak0>0&&await E("ultTerSt().bak")===bak0,`bakiye sunucudan okundu ve ekrana yansıdı (${bak0} Ter; açılış sınırı 2.500 + bu haftanın maç Ter'i)`);
+  // Seviye Yolu (E1): sunucu alanı yoksa bugünkü sayım; varsa yalnız sunucudan, telefonun kazancı saymaz
+  yaz(await E("upSeviyeXp()")===null,"Seviye Yolu: ult_ter()'de 'seviye' alanı yok (Yapım 4c'den önce) → bugünkü telefon sayımı sürüyor");
+  const sv=await E(`(()=>{const x=UP.ter.seviye;UP.ter.seviye=760;const a=ultSy().xp;ultTer(15,"Sanal maç");ultTer(30,"Galibiyet",1);const b=ultSy();UP.ter.seviye=x;return[a,b.xp,b.lv]})()`);
+  yaz(sv[0]===760&&sv[1]===760&&sv[2]===5,`Seviye Yolu: alan gelince puan sunucudan (760 → 5. seviye), telefondaki kazanç eklenmedi (${sv.join(" / ")})`);
+  yaz(!/mk2|mk3/.test(require("fs").readFileSync(require("path").join(root,"app.js"),"utf8").match(/ultTer\(i===1\?100:50[^;]*/)[0]),"Meydan Kralı 2. ve 3.: telefon artık beyan göndermiyor (sunucu yazıyor)");
   await E(`ultSt().tab='klp';ultSt().kk='gorev';render(true)`);await bekle();
   const sek2=await E(`[...document.querySelectorAll('[aria-label=Kulüp] [role=tab]')].map(x=>x.textContent.replace(/\\d+$/,'')).join('·')`);
   yaz(sek2==="Kampüs·Sponsor·Ödüller·Müze","açıkken Kulüp menüsü: "+sek2+" (Görevler → Sponsor'a gitti: "+(await E(`document.querySelector('[aria-label=Kulüp] .on').textContent`))+")");

@@ -5990,9 +5990,9 @@ function ultSyVer(n,sz){const st=ultSt(),o=ultSyOdul(n);if(o[0]==="yz")ultYzOdul
 function ultSy(){const st=ultSt(),B=ultBuild(),me=myPid();
   if(st.sy&&String(st.sy.sz)!==String(B.cur)){const o=st.sy,gm=B.F.filter(m=>String(m.season)===String(o.sz)&&(S.mInfo[m.id].pts||{})[me]).length,lv=Math.min(20,Math.floor((o.xp+gm*ULT_SY_GM+(st.ter?st.ter.dis:0))/ULT_SY_XP));st.sy={sz:B.cur,xp:0,al:[]};for(let n=1;n<=lv;n++)if(!o.al.includes(n))ultSyVer(n,o.sz);if(st.ter)ultTerSezon(st.ter,o.sz,o.xp+gm*ULT_SY_GM+(st.ter.dis||0));try{ultSezonGecis(o,lv)}catch(_){}setTimeout(ultSave,0)}
   if(!st.sy)st.sy={sz:B.cur,xp:0,al:[]};
-  const gm=B.F.filter(m=>String(m.season)===String(B.cur)&&(S.mInfo[m.id].pts||{})[me]).length;const xp=st.sy.xp+gm*ULT_SY_GM+(st.ter?st.ter.dis:0);const lv=Math.min(20,Math.floor(xp/ULT_SY_XP));return{xp,lv,al:st.sy.al,gm,sz:st.sy.sz}}
+  const gm=B.F.filter(m=>String(m.season)===String(B.cur)&&(S.mInfo[m.id].pts||{})[me]).length;const sx=upSeviyeXp(),xp=sx!=null?sx:st.sy.xp+gm*ULT_SY_GM+(st.ter?st.ter.dis:0);const lv=Math.min(20,Math.floor(xp/ULT_SY_XP));return{xp,lv,al:st.sy.al,gm,sz:st.sy.sz}}
 // haftalık eşit tavan: gerçek maça çıkan 150'yi sahadan alır, kalanı sanaldan; çıkmayan tavanın tamamına sanal oyunla ulaşabilir
-function ultSyHak(){const st=ultSt(),B=ultBuild(),me=myPid(),wk=isoWeek(new Date(ultNow()));ultSy();ultSyWDuzelt(st,wk);const w=st.sy.w&&st.sy.w.k===wk?st.sy.w.x:0;const gm=B.F.some(m=>isoWeek(parseYmd(m.date))===wk&&(S.mInfo[m.id].pts||{})[me]);
+function ultSyHak(){const st=ultSt(),B=ultBuild(),me=myPid(),wk=isoWeek(new Date(ultNow()));if(upSeviyeXp()!=null&&UP.ter.tavan){const T=UP.ter.tavan,kal=Math.max(0,+T.kalan||0);return{wk,gm:!!T.gercek_mac_ayrildi,kd:false,kul:ULT_SY_HT-kal,hak:kal}}ultSy();ultSyWDuzelt(st,wk);const w=st.sy.w&&st.sy.w.k===wk?st.sy.w.x:0;const gm=B.F.some(m=>isoWeek(parseYmd(m.date))===wk&&(S.mInfo[m.id].pts||{})[me]);
   // bu haftaki gerçek maçın kadrosundaysan 150'si baştan ayrılır: sanal oyun ile gerçek maçın sırası ne olursa olsun tavan 400
   const kd=!gm&&S.matches.some(m=>!mDone(m)&&!isExt(m)&&!m.archived&&m.date&&isoWeek(parseYmd(m.date))===wk&&(plAll(m).includes(me)||rsvpLists(m).kadro.some(p=>p.id===me)));const ay=gm||kd?ULT_SY_GM:0;
   return{wk,gm,kd,kul:Math.min(ULT_SY_HT,w+ay),hak:Math.max(0,ULT_SY_HT-ay-w)}}
@@ -7647,6 +7647,9 @@ function upTerAl(r){UP.ter=r;const t=ultTerSt(),st=ultSt(),ilk=!st.upGor,bant=!!
   st.upGor=gor.slice(-120);
   const ac=r.acilis||{};if(+ac.kesilen>0)ultAn({id:"upac",k:"sv",b:0,ic:"ter",ey:"Ultimate+",t:`Ter'in yeni sisteme taşındı · ${fTer(+ac.ter||t.bak)} Ter`,n:`${fTer(+ac.kesilen)} Ter açılış sınırının üstünde kaldı`,od:[["ter",`${fTer(+ac.ter||t.bak)} Ter`,"Açılış bakiyesi"]]});
   setTimeout(ultSave,0)}
+// Seviye Yolu (Kontrol 14 · E1): Ultimate+ açıkken puan sunucudaki defterden (ult_ter().seviye); telefon kendisi saymaz.
+// Alan henüz gelmediyse (Yapım 4c'den önce) bugünkü sayım sürer.
+function upSeviyeXp(){if(!upAcik()||!UP.ter)return null;const v=UP.ter.seviye;if(v==null)return null;if(typeof v==="number")return Math.max(0,v);if(typeof v==="object"){const x=v.puan??v.xp??v.top??v.toplam;return x==null?null:Math.max(0,+x||0)}return null}
 const upHarcanir=()=>UP.ter?Math.max(0,+UP.ter.harcanabilir||0):0;
 // küçük ödüller: sonucu yalnız telefon bilir; sunucu miktarı sabit tutar ve anahtar başına bir kez yazar
 async function upBeyan(tur,k){if(!k)return;const r=await upRpc("ult_ter_beyan",{p_tur:tur,p_k:String(k).slice(0,80)});if(r&&r.ok){UP.at=0;upYukle(true)}}
@@ -8439,7 +8442,7 @@ function ultMkKontrol(){const st=ultSt(),me=myPid();if(!ULT_MK.ev)return;const n
   if(!st.mkOd.includes(gwk)){const t=ultMkTablo(o),i=t.ok.findIndex(x=>x.id===me);st.mkOd=st.mkOd.concat([gwk]).slice(-20);deg=1;if(t.ok[0]){const gI=ultIstParca(ultNow()),b0=Date.UTC(+gI.year,+gI.month-1,+gI.day,12),dd=new Date(b0+((o+1)*7-(new Date(b0).getUTCDay()||7))*864e5);ultMkSunucu(gwk,ultSzT(ymd(dd)));ultAnDuyur("mk|"+gwk,t.ok.slice(0,3).map(x=>x.id))}
     if(i>=0&&i<3){st.mkPk=st.mkPk||[];const W=gwk.split("-")[1];
       if(i===0){st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta birincisi`},{k:"mk"+gwk+"b",why:`Meydan Kralı · ${W}. hafta birincisi`});st.kralW=ultMkWk(0);ultTer(150,"Meydan Kralı",1);ultSonOd("Kral kartı, 2 paket, taç, +150 Ter","Geldi","Bugün");ultAn({id:"mk"+gwk,k:"mk",b:1,ic:"kupa",ey:`${W}. hafta · Meydan`,t:"Meydan Kralı oldun",n:`Haftanın en çok Meydan puanını sen topladın: ${t.ok[0].p} puan`,od:[["yildiz","Kral kartı","Bu hafta kulübünde, kadroya koyabilirsin"],["kart","2 paket","Bugün › Paketler"],["kupa","Kral Tacı","Çerçevelerinde"],["ter","+150 Ter","Bakiyene eklendi"]],git:"kulup~bugun",gitT:"Paketlerimi aç"})}
-      else{st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta ${i+1}.si`});if(i===1)st.usta=(st.usta||0)+1;ultTer(i===1?100:50,`Meydan ${i+1}.si`,1,[i===1?"mk2":"mk3",gwk]);ultSonOd(i===1?"1 paket, kimya ustası, +100 Ter":"1 paket, +50 Ter","Geldi","Bugün");ultAn({id:"mk"+gwk,k:"mk",b:1,ic:"kupa",ey:`${W}. hafta · Meydan`,t:`Meydan'da ${i+1}. oldun`,n:`Haftayı ${t.ok[i].p} Meydan puanıyla ${i+1}. sırada bitirdin`,od:[["kart","1 paket","Bugün › Paketler"],...(i===1?[["yildiz","Kimya ustası","Çanta › Hakların"]]:[]),["ter",`+${i===1?100:50} Ter`,"Bakiyene eklendi"]],git:"kulup~bugun",gitT:"Paketimi aç"})}
+      else{st.mkPk.push({k:"mk"+gwk+"a",why:`Meydan Kralı · ${W}. hafta ${i+1}.si`});if(i===1)st.usta=(st.usta||0)+1;ultTer(i===1?100:50,`Meydan ${i+1}.si`,1);ultSonOd(i===1?"1 paket, kimya ustası, +100 Ter":"1 paket, +50 Ter","Geldi","Bugün");ultAn({id:"mk"+gwk,k:"mk",b:1,ic:"kupa",ey:`${W}. hafta · Meydan`,t:`Meydan'da ${i+1}. oldun`,n:`Haftayı ${t.ok[i].p} Meydan puanıyla ${i+1}. sırada bitirdin`,od:[["kart","1 paket","Bugün › Paketler"],...(i===1?[["yildiz","Kimya ustası","Çanta › Hakların"]]:[]),["ter",`+${i===1?100:50} Ter`,"Bakiyene eklendi"]],git:"kulup~bugun",gitT:"Paketimi aç"})}
       }}}
   const t=ultMkTablo(0),me0=t.tum.find(x=>x.id===me),m=st.mkSon||{};
   if(t.kral&&m.kral!==t.kral&&t.kral!==me)setTimeout(()=>toast(`Yeni Meydan Kralı: ${shortName(nameOf(t.kral))} 👑`),1800);

@@ -160,6 +160,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
   L.push(["upsponsor",UPB+"ultSt().tab='klp';ultSt().kk='sponsor'"]);
   L.push(["upsponsorbos",UPB+"UP.sp={ok:true,hazir:false,hedefler:[],ilk3:[]};ultSt().tab='klp';ultSt().kk='sponsor'"]);
   L.push(["upmuze",UPB+"ultSt().tab='klp';ultSt().kk='muze'"]);
+  L.push(["upodulsv",UPB+"UP.ter.seviye=760;UP.ter.tavan={sinir:400,sayilan:255,kalan:145,gercek_mac_ayrildi:false};ultSt().tab='klp';ultSt().kk='odul'"]);
   L.push(["upodul",UPB+"ultSt().tab='klp';ultSt().kk='odul'"]);
   L.push(["upbugun",UPB+"ultOpen(ultPacks().L.find(x=>x.hos));ultSt().kadro=ultAuto(myPid());ultSt().ilkMac=1;ultSt().ilk5=0;ULT.bgA=1;ultSt().tab='kulup';ultSt().ks='bugun'"]);
   L.push(["upilk",UPB+"ultSt().tab='kulup';ultSt().ks='bugun';ultSt().kulup=[];ultSt().ilk5=1"]);
