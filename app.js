@@ -6004,7 +6004,7 @@ const ultSyXp=n=>{const st=ultSt(),h=ultSyHak(),v=Math.min(n,h.hak);if(v>0){st.s
 const ULT_TER_SV={2:"kira",4:"kira",7:"kira",11:"kira",14:"kira",18:"kira",8:"yz",16:"yz",10:"p3",20:"son"};
 const ultSyOdul=n=>{const o=ULT_TER_SV[n]||"pk";return o==="kira"?["kira","Maç desteği"]:o==="yz"?["yz","Yıldız kart"]:o==="p3"?["p3","Paket · 3 kart"]:o==="son"?["son","Seviye Yolu Tacı + büyük paket"]:["pk","Paket · 2 kart"]};
 // sezon sonu: seviye sıfırlanır; bakiyenin 400 – 1.000'i yeni sezona geçer, fazlası silinir
-function ultTerSezon(t,sz,top){t.onc={sz:String(sz),top:top||0};t.dst={eski:String(sz),bit:Date.now()+14*864e5,ok:null};const n=0;/* fazlası silinir: pakete dönerse tavan dışı Ter yine güce dönüşürdü */for(let i=0;i<n;i++)t.pk.push({k:"tz"+sz+"-"+i,s:2,at:Date.now()});const eski=t.bak;if(!upAcik())t.bak=Math.min(1000,Math.max(400,t.bak));t.dis=0;t.son={sz,eski,yeni:t.bak,pk:n}}
+function ultTerSezon(t,sz,top){if(upAcikKayit()){t.onc={sz:String(sz),top:top||0};t.dis=0;t.son={sz,eski:t.bak,yeni:t.bak,pk:0,up:1};UP.at=0;return}t.onc={sz:String(sz),top:top||0};t.dst={eski:String(sz),bit:Date.now()+14*864e5,ok:null};const n=0;/* fazlası silinir: pakete dönerse tavan dışı Ter yine güce dönüşürdü */for(let i=0;i<n;i++)t.pk.push({k:"tz"+sz+"-"+i,s:2,at:Date.now()});const eski=t.bak;if(!upAcik())t.bak=Math.min(1000,Math.max(400,t.bak));t.dis=0;t.son={sz,eski,yeni:t.bak,pk:n}}
 function ultOk(L){const me=myPid();if(!(ultSt().kulup||[]).length)return"İlk adım: hoş geldin paketini aç";const x=ultLine(L.f?L:ultMy());if(x.n<7)return"Kadroda 7 oyuncu olmalı";if(ultBest(me)&&!x.cs.some(c=>c&&c.pid===me))return"Kendi kartın kadroda olmalı";if(x.sp>3)return"En fazla 3 özel kart koyabilirsin";const yts=x.cs.filter(c=>c&&c.y).map(c=>c.y);if(yts.length>2)return"En fazla 2 yetenek kartı koyabilirsin";if(new Set(yts).size<yts.length)return"Aynı yetenekten 1 kart koyabilirsin";return ultKuralHata(L.f?L:ultMy())}
 // paketler: maçın adamı büyük paket, haftanın takımının ilk 3'ü normal paket, kalan 4'ü 2 parça, maça çıkan diğerleri 1 parça
 // güçlü kadro hedefi takıma göre: takımın en iyi 7 temel kartının ortalaması
@@ -7603,6 +7603,8 @@ function ultTransfer(){const pkN=ultPacks().yeni.filter(p=>!(p.hos&&!(ultSt().ku
 // Açıkken Ter'i telefon yazmaz: bakiye ve hareketler ult_ter()'den okunur; paket, satış ve küçük ödüller sunucu işlevleriyle.
 const UP={acik:null,ter:null,tes:null,sp:null,kd:null,ia:null,dig:{},digAt:{},at:0,yk:0,sonAt:0,ui:{},msg:{}};
 const upAcik=()=>UP.acik===true&&!!ULT_SRV.ok;
+// sezon geçişi uygulama açılırken, sunucu okunmadan önce de olabilir: son bilinen durum kayıtta tutulur (açıkken telefon Ter'i kırpmaz)
+const upAcikKayit=()=>upAcik()||(UP.acik!==false&&ultSt().upOn===1);
 // hata kodu → tek satır neden (İletişim 5.2'deki dil)
 function upHata(r){const e=(r&&r.error)||"ag";
   return e==="auth"?"Bunun için takımda onaylı üye olmalısın"
@@ -7625,8 +7627,8 @@ const upCiz=()=>{if(typeof UDRAG!=="undefined"&&UDRAG)return;if(S.tab==="oyun"&&
 // açık mı: ult_ter() okunur; işlev yoksa (göç uygulanmadı) ya da "kapali"/"auth" dönerse kapalı sayılır, bugünkü oyun aynen sürer
 async function upYukle(force){if(!ULT_SRV.ok||!S.session||UP.yk)return;if(!force&&Date.now()-UP.at<60000)return;UP.yk=1;UP.at=Date.now();
   let r=null,yok=false;try{r=await rpc("ult_ter",{})}catch(e){yok=/404|PGRST202|Could not find|function/i.test(String(e&&e.message||""))}
-  if(!r||r.ok!==true){UP.yk=0;if(yok||r&&(r.error==="kapali"||r.error==="auth")){const d=UP.acik;UP.acik=false;if(d)upCiz()}else UP.at=Date.now()-45000;return}
-  UP.acik=true;upTerAl(r);
+  if(!r||r.ok!==true){UP.yk=0;if(yok||r&&r.error==="kapali"){const d=UP.acik;UP.acik=false;if(ultSt().upOn){ultSt().upOn=0;setTimeout(ultSave,0)}if(d)upCiz()}else if(r&&r.error==="auth"){const d=UP.acik;UP.acik=false;if(d)upCiz()}else UP.at=Date.now()-45000;return}
+  UP.acik=true;if(ultSt().upOn!==1){ultSt().upOn=1;setTimeout(ultSave,0)}upTerAl(r);
   await Promise.all([upTesOku(),upKdOku(),upSpOku(),upIaOku()]);
   // sponsor ve ilk adım okumaları ödülü o anda yazabilir: bakiye bir kez daha okunur
   try{const r2=await rpc("ult_ter",{});if(r2&&r2.ok===true)upTerAl(r2)}catch(_){}UP.yk=0;upCiz()}
@@ -7974,6 +7976,8 @@ function ultKulup(md){const st=ultSt(),B=ultBuild(),me=myPid(),pk=ultPacks();con
     if(k2==="odul")return bar2+hSy;
     if(k2==="muze")return bar2+hSk+ultDuvarH()+upRozetH()+ultAlbum()+hOnur.slice(ultDuvarH().length);
     const gv2=hGv.replace(/<button class="ulgsy[^"]*" data-act="ultGvA"[\s\S]*?<\/button>/,"").replace("ulgsy-r","ulgsy-r up2").replace(/<h3>Görevler<\/h3><small class="ulplan-s">Pazartesi yenilenir<\/small>/,"<h3>Kadro görevleri ve uzun hedef</h3>").replace(/<div class="ulgv ulgv-k">[\s\S]*?(?=\s*(@@HEDEF@@|<\/section>$))/,"");
+    // AÇ-a: açılış haftasında sponsor hedefi yok; o hafta bugünkü haftalık görevler sürer (Ter'i sunucu yazar, ult_ter_beyan)
+    if(UP.sp&&UP.sp.ok&&!UP.sp.hazir)return bar2+upSponsorH()+hGv.replace("@@HEDEF@@",hHedef.replace('<section class="card ulsec"><h3>Hedeflerin</h3>',"").replace(/<\/section>$/,""));
     return bar2+upSponsorH()+gv2.replace("@@HEDEF@@",hHedef.replace('<section class="card ulsec"><h3>Hedeflerin</h3>',"").replace(/<\/section>$/,""))}
   const bar=`<div class="ulso ulso-4 ulmt" role="tablist" aria-label="Kulüp">${[["gorev","Görevler",nGv],["odul","Ödüller",nOdul],["album","Albüm",0],["onur","Onur",nOnur]].map(([v,l,n])=>`<button role="tab" class="${kk===v?"on":""}" aria-selected="${kk===v}" data-act="ultGit" data-v="${v}">${l}${n?`<i class="ulmt-n" aria-label="${n} yeni">${n}</i>`:""}</button>`).join("")}</div>`;
   if(kk==="odul")return bar+hSy;
@@ -8740,7 +8744,7 @@ async function ultAct(a,el){if(/^ultUp/.test(a)){await upAct(a,el);return}const 
     case"ultBitti":toast("Süresi bitti · koleksiyonunda kalır");break;
     case"ultPP":S.sheet.pp=el.dataset.v||null;render(true);break;
     case"ultKm":st.km=el.dataset.v||"";ultSave();render(true);break;
-    case"ultGorevAl":{const g=ultGorev().find(x=>x.id===el.dataset.v);if(g&&g.ok&&!g.al){st.gorev=st.gorev||{};st.gorev[g.k]=1;const sx=ultTer(15,"Görev",1);const GG=ultGorev(),hk="w"+isoWeek(new Date());if(GG.length&&GG.filter(x=>x.al||x.id===g.id||st.gorev[x.k]).length>=5&&st.gorevTam!==hk){st.gorevTam=hk;ultTer(40,"Bütün görevler",1)}ultSonOd(sx?"+"+sx+" Ter":"Bu haftanın Ter'i dolu","Hemen","Ter");ultSave()}render(true);break}
+    case"ultGorevAl":{const g=ultGorev().find(x=>x.id===el.dataset.v);if(g&&g.ok&&!g.al){st.gorev=st.gorev||{};st.gorev[g.k]=1;const sx=ultTer(15,"Görev",1,["gorev",g.k]);const GG=ultGorev(),hk="w"+isoWeek(new Date());if(GG.length&&GG.filter(x=>x.al||x.id===g.id||st.gorev[x.k]).length>=5&&st.gorevTam!==hk){st.gorevTam=hk;ultTer(40,"Bütün görevler",1,["gorevh","1"])}ultSonOd(sx?"+"+sx+" Ter":"Bu haftanın Ter'i dolu","Hemen","Ter");ultSave()}render(true);break}
     case"ultArtTk":{const v=+el.dataset.v,d=ULT_ART.d,a=d&&d.art;if(!a||!(v>0))break;if(ultTerSt().bak<v){toast("Ter'in yetmiyor");break}el.disabled=true;(async()=>{try{await ultPushK();const r=await rpc("ult_art_teklif",{p_wk:a.wk,p_n:v});if(r&&r.ok){ULT_ART.d=Object.assign({},d,{art:r.art});ultTerAn(`${fTer(v)} Ter teklif verdin`,"Geçilirse Ter'in sende kalır")}else{const E={dusuk:"Başkası daha yüksek verdi, yeniledim",ter:"Ter'in yetmiyor",kapali:"Açık artırma kapandı",kendi:"Kendi kartına teklif veremezsin",ust:"Geçen hafta kazandın, bu hafta teklif veremezsin"};toast(E[r&&r.error]||"Teklif verilemedi")}}catch(_){toast("Teklif verilemedi")}ULT_ART.at=0;await ultArtYukle(true);render(true)})();break}
     case"ultAnAc":ultAnGor(el.dataset.v);S.sheet={type:"ult",v:"an",id:el.dataset.v};render(true);break;
     case"ultHdA":ULT.hdA=!ULT.hdA;render(true);break;

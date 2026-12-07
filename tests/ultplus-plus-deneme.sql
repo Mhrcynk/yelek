@@ -155,8 +155,15 @@ begin
   assert not exists(select 1 from private.ult_sponsor_hafta where team_id=1 and hafta=h), 'Pazartesi işi açılış haftasını seçti';
   perform private.ult_sponsor_hazirla(1,h+7);
   assert jsonb_array_length((select hedefler from private.ult_sponsor_hafta where team_id=1 and hafta=h+7))=3, 'sonraki Pazartesi hedef seçilmedi';
+  -- o hafta bugünkü görevler sürer: görev 15 (haftada en çok 6), hepsi 40, bir kez; Ter'i sunucu yazar
+  for i in 1..6 loop j2:=public.ult_ter_beyan('gorev','g'||i); assert (j2->>'ter')::int=15, 'görev: '||j2::text; end loop;
+  j2:=public.ult_ter_beyan('gorev','g7'); assert j2->>'error'='hafta', '7. görev: '||j2::text;
+  j2:=public.ult_ter_beyan('gorev','g1'); assert j2->>'error' in ('dup','hafta'), 'görev iki kez: '||j2::text;
+  j2:=public.ult_ter_beyan('gorevh','x'); assert (j2->>'ter')::int=40, 'bütün görevler: '||j2::text;
+  j2:=public.ult_ter_beyan('gorevh','y'); assert j2->>'error'='dup', 'bütün görevler iki kez: '||j2::text;
   -- denemenin geri kalanı için bu haftaya elle hedef konur
   insert into private.ult_sponsor_hafta(team_id,hafta,hedefler) values(1,h,'["kazan1","kazan2","gun3"]');
+  perform pg_temp.ben(3); j2:=public.ult_ter_beyan('gorev','g1'); assert j2->>'error'='hafta', 'sponsor haftasında görev: '||j2::text; perform pg_temp.ben(4);
   -- oyuncu 4: kendi başlattığı 1. maç yenilgi, 2. yenilgi, araya gelen meydan okuma (oyuncu 6 başlattı, 4 kazandı) ve hazırlık galibiyeti sayılmaz,
   -- 3. kendi maçı 3-0 galibiyet, 4. kendi maçı galibiyet (ilk 3'ün dışında)
   perform pg_temp.ev(4,6,0,1,'ch|s1|4|6','ch',90);
@@ -175,7 +182,7 @@ begin
   -- tavanı dolu oyuncu 3 için sponsor ödülü yazılmaz (tavana sayılır), ama kayıt bir kez düşer
   perform pg_temp.ben(3); j:=public.ult_sponsor_say();
   assert (j->'hedefler'->0->>'tuttu')::boolean and (j->'hedefler'->0->>'ter_yazilan')::int=0, 'tavan doluyken sponsor: '||j::text;
-  raise notice '✓ sponsor: açılış haftasında hedef yok, Pazartesi işi o haftayı atladı, sonraki Pazartesi 3 hedef; ilk 3 = kendi başlattığı ilk 3 maç (gelen meydan okuma ve hazırlık sayılmadı; 4. galibiyet "iki maç kazan"ı tutturmadı); 40 Ter üç çağrıda bir kez; tavan doluysa 0';
+  raise notice '✓ sponsor: açılış haftasında hedef yok, Pazartesi işi o haftayı atladı, sonraki Pazartesi 3 hedef; o hafta görevler sürdü (6 × 15 + 40, bir kez; sponsor haftasında reddedildi); ilk 3 = kendi başlattığı ilk 3 maç (gelen meydan okuma ve hazırlık sayılmadı; 4. galibiyet "iki maç kazan"ı tutturmadı); 40 Ter üç çağrıda bir kez; tavan doluysa 0';
 end $$;
 
 -- ---------- 4) tesis: sezon hakkı, Kampüs desteği, fiyatlar, stadyum geliri, ad ----------

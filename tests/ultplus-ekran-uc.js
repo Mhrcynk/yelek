@@ -89,7 +89,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   const bak0=+sql(`select bak from private.ult_ter_hesap where player_id='${ids[ME-1]}'`);
   yaz(bak0>0&&await E("ultTerSt().bak")===bak0,`bakiye sunucudan okundu ve ekrana yansıdı (${bak0} Ter; açılış sınırı 2.500 + bu haftanın maç Ter'i)`);
   // Seviye Yolu (E1): sunucu alanı yoksa bugünkü sayım; varsa yalnız sunucudan, telefonun kazancı saymaz
-  yaz(await E("upSeviyeXp()")===null,"Seviye Yolu: ult_ter()'de 'seviye' alanı yok (Yapım 4c'den önce) → bugünkü telefon sayımı sürüyor");
+  const svS=await E("[upSeviyeXp(),UP.ter.seviye&&UP.ter.seviye.puan,ultSy().xp]");
+  yaz(svS[1]!=null&&svS[0]===svS[1]&&svS[2]===svS[1],`Seviye Yolu: puan sunucudaki defterden (ult_ter().seviye), telefon kendisi saymıyor (${svS.join(" / ")})`);
   const sv=await E(`(()=>{const x=UP.ter.seviye;UP.ter.seviye=760;const a=ultSy().xp;ultTer(15,"Sanal maç");ultTer(30,"Galibiyet",1);const b=ultSy();UP.ter.seviye=x;return[a,b.xp,b.lv]})()`);
   yaz(sv[0]===760&&sv[1]===760&&sv[2]===5,`Seviye Yolu: alan gelince puan sunucudan (760 → 5. seviye), telefondaki kazanç eklenmedi (${sv.join(" / ")})`);
   yaz(!/mk2|mk3/.test(require("fs").readFileSync(require("path").join(root,"app.js"),"utf8").match(/ultTer\(i===1\?100:50[^;]*/)[0]),"Meydan Kralı 2. ve 3.: telefon artık beyan göndermiyor (sunucu yazıyor)");
@@ -177,6 +178,31 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   const silB=await pg.$('[data-act=ultUpAdSil]');if(silB){await silB.click();await bekle(900)}
   yaz(sql(`select coalesce(ad,'')||'|'||ad_silindi from private.ult_tesis where player_id='${ids[0]}' and tesis='stadyum'`)==="|true","yönetici rakip keşfinden uygunsuz adı sildi");
   await E(`S.sheet=null;render(true)`);
+
+  // AÇ-a: açılış haftasında sponsor hedefi yoksa Kulüp › Sponsor'da bugünkü haftalık görevler sürer
+  await E(`UP.sp=Object.assign({},UP.sp,{hazir:false,hedefler:[]});ultGit('sponsor')`);await bekle(500);
+  const gvA=await E(`[!!document.querySelector('.ulgsy[data-act=ultGvA]'),(document.querySelector('.upsp .ult-n')||{}).textContent||'']`);
+  yaz(gvA[0]&&/Pazartesi|hazırlanıyor/.test(gvA[1]),`açılış haftası: sponsor yerine haftalık görevler sürüyor ("${gvA[1]}")`);await foto("acilis-haftasi");
+  await E(`UP.at=0;upYukle(true)`);await bekle(1200);
+
+  // 2c · Ultimate+ açıkken sezon değişimi: Ter ve Seviye Yolu'nu yalnız sunucu, bir kez kırpar; telefon dokunmaz
+  const t0=await E(`(()=>{const t=ultTerSt(),b=t.bak;ultTerSezon(t,'eski',0);return[b,t.bak]})()`);
+  yaz(t0[0]===t0[1],`açıkken telefondaki sezon sonu Ter'e dokunmadı (${t0[0]} → ${t0[1]})`);
+  const t1=await E(`(()=>{const a=UP.acik;UP.acik=null;const t=ultTerSt(),b=t.bak;ultTerSezon(t,'eski',0);const r=[b,t.bak,ultSt().upOn];UP.acik=a;return r})()`);
+  yaz(t1[0]===t1[1]&&t1[2]===1,`sunucu henüz okunmadan (uygulama yeni açılırken) da telefon kırpmadı; son bilinen durum kayıtta (${t1[0]} → ${t1[1]})`);
+  const sz0=+sql(`select private.ult_sezon(1)`),bk0=+sql(`select bak from private.ult_ter_hesap where player_id='${ids[ME-1]}'`);
+  sql(`insert into public.matches(date,state,season,finished_at,team_id) values(current_date-1,'bitti',${sz0},now()-interval '1 day',1);
+       update public.settings set season_closed=${sz0} where id=1; insert into public.matches(date,state,team_id) values(current_date+2,'kayit',1)`);
+  yaz(+sql(`select private.ult_sezon(1)`)===sz0+1,`sunucuda sezon ${sz0} → ${sz0+1}`);
+  await E(`UP.at=0;upYukle(true)`);await bekle(1500);await E(`UP.at=0;upYukle(true)`);await bekle(1500);
+  const bk1=+sql(`select bak from private.ult_ter_hesap where player_id='${ids[ME-1]}'`),nSz=+sql(`select count(*) from private.ult_ter where player_id='${ids[ME-1]}' and tur='sezon'`);
+  const ek=await E(`[ultTerSt().bak,UP.ter.seviye.puan,ultSy().lv]`);
+  yaz(bk1===Math.min(1000,Math.max(400,bk0))&&nSz===1,`sezon değişimi: sunucu bakiyeyi bir kez 400–1.000'e çekti (${bk0} → ${bk1}; sezon satırı ${nSz})`);
+  yaz(ek[0]===bk1&&ek[1]===0&&ek[2]===0,`ekranda bakiye sunucuyla aynı ve Seviye Yolu 0 (${ek.join(" / ")})`);
+  yaz(+sql(`select sum(n) from private.ult_ter where player_id='${ids[ME-1]}'`)===bk1,"sezon değişiminden sonra da bakiye = hareketlerin toplamı");
+  // kapalıyken bugünkü kural sürer: telefon kendisi 400–1.000'e çeker
+  const t2=await E(`(()=>{const a=UP.acik,o=ultSt().upOn;UP.acik=false;ultSt().upOn=0;const t=ultTerSt(),b=t.bak;t.bak=5000;ultTerSezon(t,'eski',0);const r=t.bak;t.bak=b;UP.acik=a;ultSt().upOn=o;return r})()`);
+  yaz(t2===1000,`kapalıyken telefondaki sezon sonu bugünkü gibi (5.000 → ${t2})`);
   yaz(!HATA.length,"sayfa hatası yok"+(HATA.length?": "+HATA.join(" | "):""));
   console.log(hata?`\n${hata} denetim düştü.`:"\nTamam.");process.exitCode=hata?1:0;
   await b.close();srv.close();ps("postgres",`drop database if exists ${DB}`)})().catch(e=>{console.error(e);process.exit(1)});
