@@ -7691,3 +7691,4 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .mzc.ulc.sm .ulc-s{top:auto;right:auto;left:3px;bottom:19px;height:16px;padding:0 4px;border-radius:8px}
 .yp-ulk .ulc-s{right:14px;top:40px;height:24px;padding:0 9px;border-radius:12px;font-size:.875rem}
 .ulyz-l small.son{color:#F5C542;font-weight:800}
+.mzc.ulc.sm .ulc-s{max-width:calc(100% - 6px);height:auto;min-height:16px;white-space:normal;line-height:1.1;padding:2px 4px;text-align:left;place-items:start}
