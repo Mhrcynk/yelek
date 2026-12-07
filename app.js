@@ -3506,11 +3506,11 @@ function ligTable(F,avg){F=F||fin();const t={};
   // sıra: puan, ikili averaj, genel averaj, genel reyting
   const ana=(x,y)=>(avg?((y.n>=2)-(x.n>=2))||y.ppm-x.ppm:0)||y.p-x.p;
   const L=Object.values(t).map(o=>{const n=o.G+o.B+o.M,p=o.G*3+o.B;return{...o,n,p,av:o.ag-o.yg,ppm:n?p/n:0}}).filter(o=>F.length<LIG_MIN_SONRA||o.n>=LIG_MIN_MAC).sort(ana);
-  // ikili averaj: puanı eşit oyuncuların birbirine rakip oldukları maçlardaki gol farkı (aynı takımdaki maçlar sayılmaz)
+  // ikili averaj: puanı eşit oyuncular birbirine rakip olduğu maçlarda kim daha çok kazandıysa öne geçer (aynı takımdaki maçlar sayılmaz)
   const out=[];for(let i=0;i<L.length;){let j=i+1;while(j<L.length&&!ana(L[i],L[j]))j++;const g=L.slice(i,j);
     if(g.length>1){const S=new Set(g.map(o=>o.id)),h={};for(const o of g)h[o.id]=0;
       for(const m of F){const a=+m.score_a||0,b=+m.score_b||0;const A=plOf(m,"A").filter(id=>S.has(id)),B=plOf(m,"B").filter(id=>S.has(id));
-        for(const x of A)for(const y of B){h[x]+=a-b;h[y]+=b-a}}
+        for(const x of A)for(const y of B){if(a>b)h[x]++;else if(b>a)h[y]++}}
       for(const o of g)o.ik=h[o.id];g.sort((x,y)=>y.ik-x.ik||y.av-x.av||genOf(y.id)-genOf(x.id))}
     out.push(...g);i=j}
   return out}
