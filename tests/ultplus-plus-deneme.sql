@@ -219,13 +219,19 @@ begin
   insert into private.ult_onur(team_id,k,p,bilgi) values(1,'mk|2026-12',pg_temp.p(6),'{}');
   insert into private.ult_ozel(team_id,k,payload,created_by) values(1,'sk|9',jsonb_build_object('w',pg_temp.p(5),'ga',2,'gb',1),pg_temp.p(5));
   assert pg_temp.n(6,'onur|mk|2026-12')=150 and pg_temp.n(5,'onur|sk|9')=300, 'Meydan Kralı / Süper Kupa';
+  -- D1: sunucudaki haftalık sıralama ilk 3'ü onur kaydına yazar (ult-skor: bilgi.uc); 2. 100, 3. 50, bir kez, tavan dışı
+  insert into private.ult_onur(team_id,k,p,bilgi) values(1,'mk|2026-13',pg_temp.p(6),jsonb_build_object('uc',jsonb_build_array(pg_temp.p(6),pg_temp.p(4),pg_temp.p(3))));
+  insert into private.ult_onur(team_id,k,p,bilgi) values(1,'mk|2026-13',pg_temp.p(6),jsonb_build_object('uc',jsonb_build_array(pg_temp.p(6),pg_temp.p(4),pg_temp.p(3)))) on conflict do nothing;
+  assert pg_temp.n(6,'onur|mk|2026-13')=150 and pg_temp.n(4,'onur|mk|2026-13')=100 and pg_temp.n(3,'onur|mk|2026-13')=50
+     and (select count(*) from private.ult_ter where k='onur|mk|2026-13')=3 and not (select bool_or(tavan) from private.ult_ter where k='onur|mk|2026-13'), 'Meydan Kralı 2. ve 3.';
+  assert (select count(*) from private.ult_ter where k='onur|mk|2026-12')=1, 'sıralaması olmayan haftada 2. ve 3. yazıldı';
   -- Meydan serisi: 6 başlatır, 1. maç 6, 2. maç 2, 3. maç 6 → seri 6'nın (30, bir kez)
   perform pg_temp.ev(6,2,2,0,'ch|sr|6|2','ch',30); perform pg_temp.ev(2,6,2,0,'ch|sr|6|2|2','ch',29); perform pg_temp.ev(6,2,3,1,'ch|sr|6|2|3','ch',28);
   assert pg_temp.n(6,'seri|ch|sr|6|2')=30 and pg_temp.n(2,'seri|ch|sr|6|2') is null, 'seri';
   -- lig maçı galibiyeti +20
   perform pg_temp.ev(3,4,2,0,'5|1|3|4','lig',27);
   assert pg_temp.n(3,'lg|'||(select id from private.ult_events where k='5|1|3|4'))=20, 'lig galibiyeti';
-  raise notice '✓ maç kayıtları: Draft 4. maçta bir kez (2 galibiyet → 90), kupa 300/150/100/100 + maç başına 30, lig 300/150/100, Meydan Kralı 150, Süper Kupa 300, seri 30, lig galibiyeti 20';
+  raise notice '✓ maç kayıtları: Draft 4. maçta bir kez (2 galibiyet → 90), kupa 300/150/100/100 + maç başına 30, lig 300/150/100, Meydan Kralı 150 / 100 / 50 (sunucu sıralamasından, bir kez), Süper Kupa 300, seri 30, lig galibiyeti 20';
 end $$;
 
 -- ---------- 6) ilk adımlar ve "bir maçı canlı yönet" ----------
@@ -277,6 +283,7 @@ begin
   j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert j->>'error'='dup', 'beyan iki kez: '||j::text;
   perform pg_temp.ben(4); j:=public.ult_ter_beyan('tw','00000000-0000-4000-a000-000000000001'); assert j->>'error'='mac', 'oynamadığı maç: '||j::text;
   j:=public.ult_ter_beyan('xx','1'); assert j->>'error'='bad', 'bilinmeyen beyan: '||j::text;
+  j:=public.ult_ter_beyan('mk2','2026-13'); assert j->>'error'='bad', 'Meydan Kralı beyanı kalktı: '||j::text;
   raise notice '✓ harcama: açık artırmada ayrılan harcanamaz; teklif defterden (telefondaki 5.000 değil); kazanılan teklif bir kez düşer; paket haftada 2; satış 125, kendi kartı ve kadrodaki kart satılamaz; beyan bir kez';
 end $$;
 
@@ -303,6 +310,31 @@ begin
   assert (j->>'bak')::int=least(1000,greatest(400,b)) and j->'sezon'->>'no'='3', 'sezon sonu: '||j::text;
   j:=public.ult_tesis_oku(); assert (j->'sezon_hakki'->>'kalan')::int=2, 'hak yenilenmedi: '||j::text;
   raise notice '✓ yeni sezon: bakiye % → %, tesis hakkı 2 yenilendi', b, (j->>'bak');
+end $$;
+
+-- ---------- 9b) D2 · Yeni Sezon Desteği (geçen sezon takımın alt yarısı, yeni sezonun ilk 2 haftası, kazancın +%50'si) ----------
+do $$
+declare lo int; hi int; e bigint; j jsonb; m uuid:=gen_random_uuid(); s0 int;
+begin
+  select i into lo from generate_series(1,6) i order by private.ult_ter_sezon_top(1,pg_temp.p(i),2), i limit 1;
+  select i into hi from generate_series(1,6) i where i<>5 order by private.ult_ter_sezon_top(1,pg_temp.p(i),2) desc, i limit 1;
+  perform pg_temp.ben(lo); j:=public.ult_ter(); perform pg_temp.ben(hi); j:=public.ult_ter();
+  assert (select dst and dst_bit>now()+interval '13 days' from private.ult_ter_hesap where player_id=pg_temp.p(lo)), 'alt yarıdaki oyuncuya destek yok';
+  assert not (select dst from private.ult_ter_hesap where player_id=pg_temp.p(hi)), 'üst yarıdaki oyuncuya destek verildi';
+  -- kazanç: sanal maç 15 (tavana sayılır) ve galibiyet 15 → her birine +8, tavan dışı; rakibe destek yok
+  e:=pg_temp.ev(lo,hi,2,0,'ch|dst|'||lo||'|'||hi,'ch',3);
+  assert pg_temp.n(lo,'dst|sm|'||e)=round(pg_temp.n(lo,'sm|'||e)*0.5) and pg_temp.n(lo,'dst|gal|'||e)=8 and pg_temp.n(hi,'dst|sm|'||e) is null, 'destek miktarı';
+  assert not (select bool_or(tavan) from private.ult_ter where player_id=pg_temp.p(lo) and tur='destek'), 'destek tavana sayıldı';
+  -- gerçek maçın 150'sine destek yok (bugünkü gibi)
+  insert into public.matches(id,date,state,team_a,team_b,team_id,finished_at,season) values(m,(now() at time zone 'Europe/Istanbul')::date,'bitti',jsonb_build_array(pg_temp.p(lo)::text),'[]',1,now(),3);
+  perform pg_temp.ben(lo); j:=public.ult_ter();
+  assert pg_temp.n(lo,'gm|'||m)=150 and pg_temp.n(lo,'dst|gm|'||m) is null, 'gerçek maça destek';
+  -- 2 hafta bitince destek durur
+  update private.ult_ter_hesap set dst_bit=now()-interval '1 second' where player_id=pg_temp.p(lo);
+  e:=pg_temp.ev(lo,hi,1,0,'ch|dst2|'||lo||'|'||hi,'ch',2);
+  assert pg_temp.n(lo,'dst|gal|'||e) is null, 'süre bitince destek';
+  select count(*) into s0 from private.ult_ter where tur='destek';
+  raise notice '✓ Yeni Sezon Desteği: geçen sezonun en azı (oyuncu %) aldı, en çoğu (oyuncu %) almadı; sanal maç ve galibiyete +%%50 tavan dışı; gerçek maça yok; 2 hafta sonra durdu (% destek satırı)', lo, hi, s0;
 end $$;
 
 -- ---------- 10) yetkisiz çağrı ----------

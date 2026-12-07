@@ -23,6 +23,8 @@ create table private.ult_ter_hesap (
   acilis jsonb not null,
   sezon integer not null,
   bak integer not null,
+  dst boolean not null default false,     -- Yeni Sezon Desteği (geçen sezon takımın alt yarısı)
+  dst_bit timestamptz,                    -- desteğin bitişi (yeni sezonun ilk 2 haftası)
   updated_at timestamptz not null default now(),
   primary key (team_id, player_id)
 );
@@ -116,11 +118,31 @@ $f$ select exists(select 1 from public.matches m where m.team_id=t and coalesce(
 -- =====================================================================
 -- 3) Ter defteri
 -- =====================================================================
+-- bir sezonda kazanılan Ter (telefondaki sezon toplamının karşılığı: maç Ter'i + gerçek maç + tavan dışı kazanç ve destek;
+-- açılış, satış, sezon sonu ve harcamalar sayılmaz)
+create or replace function private.ult_ter_sezon_top(t integer, pl uuid, p_sz integer) returns integer
+language sql stable security definer set search_path to '' as
+$f$ select coalesce(sum(x.n),0)::int from private.ult_ter x where x.team_id=t and x.player_id=pl and x.sezon=p_sz and x.n>0
+      and x.tur not in ('acilis','satis','sezon') $f$;
+
+-- Yeni Sezon Desteği kararı (app.js ultTerDstHesap ile aynı kural): geçen sezonda defteri olan diğer oyunculardan en az 3'ü varsa
+-- ve en az yarısı (yukarı yuvarlanmış, kendisi dahil sayıyla) daha çok kazandıysa oyuncu alt yarıdadır
+create or replace function private.ult_dst_karar(t integer, pl uuid, p_sz integer) returns boolean
+language plpgsql stable security definer set search_path to '' as
+$f$
+declare my integer:=private.ult_ter_sezon_top(t,pl,p_sz); v integer; ust integer;
+begin
+  select count(*), count(*) filter (where q.top>my) into v, ust
+    from (select private.ult_ter_sezon_top(t,h.player_id,p_sz) top from private.ult_ter_hesap h
+          where h.team_id=t and h.player_id<>pl and exists(select 1 from private.ult_ter x where x.team_id=t and x.player_id=h.player_id and x.sezon=p_sz)) q;
+  return v>=3 and ust>=ceil((v+1)/2.0);
+end $f$;
+
 -- defteri açar (bir kez) ve sezon değiştiyse sezon sonu kuralını uygular. Satırı kilitli döner.
 create or replace function private.ult_ter_ac(t integer, pl uuid) returns private.ult_ter_hesap
 language plpgsql security definer set search_path to '' as
 $f$
-declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; b integer; sinir integer;
+declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; alt boolean; b integer; sinir integer;
 begin
   select * into h from private.ult_ter_hesap x where x.team_id=t and x.player_id=pl for update;
   if not found then
@@ -140,10 +162,12 @@ begin
     select * into h from private.ult_ter_hesap x where x.team_id=t and x.player_id=pl for update;
   end if;
   if sz>h.sezon then
+    alt:=private.ult_dst_karar(t,pl,h.sezon);
     b:=least(1000,greatest(400,h.bak));
     insert into private.ult_ter(team_id,player_id,k,tur,ad,n,istenen,tavan,hafta,sezon)
       values(t,pl,'sz|'||sz,'sezon','Sezon sonu · bakiye 400–1.000 aralığına',b-h.bak,b-h.bak,false,private.ult_hafta(),sz) on conflict do nothing;
-    update private.ult_ter_hesap x set bak=b, sezon=sz, updated_at=now() where x.team_id=t and x.player_id=pl returning * into h;
+    update private.ult_ter_hesap x set bak=b, sezon=sz, dst=alt, dst_bit=case when alt then now()+interval '14 days' end, updated_at=now()
+      where x.team_id=t and x.player_id=pl returning * into h;
   end if;
   return h;
 end $f$;
@@ -153,7 +177,7 @@ end $f$;
 create or replace function private.ult_ter_yaz(t integer, pl uuid, p_k text, p_tur text, p_ad text, p_n integer, p_tavan boolean, p_at timestamptz default now())
 returns integer language plpgsql security definer set search_path to '' as
 $f$
-declare h private.ult_ter_hesap; ex private.ult_ter; hf date:=private.ult_hafta(coalesce(p_at,now())); say integer; ayr integer:=0; n integer:=p_n;
+declare h private.ult_ter_hesap; ex private.ult_ter; hf date:=private.ult_hafta(coalesce(p_at,now())); say integer; ayr integer:=0; n integer:=p_n; ek integer;
 begin
   h:=private.ult_ter_ac(t,pl);
   select * into ex from private.ult_ter x where x.team_id=t and x.player_id=pl and x.k=p_k;
@@ -168,6 +192,13 @@ begin
     values(t,pl,p_k,p_tur,p_ad,n,p_n,p_tavan,hf,h.sezon) on conflict do nothing;
   if not found then return (select x.n from private.ult_ter x where x.team_id=t and x.player_id=pl and x.k=p_k); end if;
   update private.ult_ter_hesap x set bak=x.bak+n, updated_at=now() where x.team_id=t and x.player_id=pl;
+  -- Yeni Sezon Desteği: yazılan kazancın +%50'si, tavan dışı (bugünkü gibi gerçek maçın 150'sine ve kart satışına uygulanmaz)
+  if n>0 and h.dst and now()<h.dst_bit and p_tur not in ('gm','satis','acilis','sezon','destek') then
+    ek:=round(n*0.5);
+    insert into private.ult_ter(team_id,player_id,k,tur,ad,n,istenen,tavan,hafta,sezon)
+      values(t,pl,'dst|'||p_k,'destek','Yeni Sezon Desteği · '||p_ad,ek,ek,false,hf,h.sezon) on conflict do nothing;
+    if found then update private.ult_ter_hesap x set bak=x.bak+ek, updated_at=now() where x.team_id=t and x.player_id=pl; end if;
+  end if;
   return n;
 end $f$;
 
@@ -323,6 +354,13 @@ begin
       if p is not null then perform private.ult_ter_yaz(new.team_id,p,'onur|'||new.k,'lig','Lig üçüncüsü',100,false); end if;
     elsif new.k ~ '^mk\|' then
       perform private.ult_ter_yaz(new.team_id,new.p,'onur|'||new.k,'meydan','Meydan Kralı',150,false);
+      -- 2. ve 3.: sunucudaki haftalık sıralama (ult-skor, meydan.mjs) onur kaydına ilk 3'ü yazar (bilgi.uc)
+      if jsonb_typeof(new.bilgi->'uc')='array' and new.bilgi->'uc'->>0=new.p::text then
+        if coalesce(new.bilgi->'uc'->>1,'')~'^[0-9a-f-]{36}$' and new.bilgi->'uc'->>1<>new.p::text then
+          perform private.ult_ter_yaz(new.team_id,(new.bilgi->'uc'->>1)::uuid,'onur|'||new.k,'meydan','Meydan Kralı 2.',100,false); end if;
+        if coalesce(new.bilgi->'uc'->>2,'')~'^[0-9a-f-]{36}$' and new.bilgi->'uc'->>2 not in (new.p::text,new.bilgi->'uc'->>1) then
+          perform private.ult_ter_yaz(new.team_id,(new.bilgi->'uc'->>2)::uuid,'onur|'||new.k,'meydan','Meydan Kralı 3.',50,false); end if;
+      end if;
     end if;
   exception when others then raise warning 'ult_plus_onur: %', sqlerrm; end;
   return null;
@@ -671,7 +709,7 @@ declare g record; h private.ult_ter_hesap; n integer; kk text; ad text;
 begin
   select * into g from private.ult_plus_kapi();
   if g.hata is not null then return jsonb_build_object('ok',false,'error',g.hata); end if;
-  n:=case p_tur when 'tw' then 30 when 'rv' then 20 when 'tekrar' then 30 when 'mk2' then 100 when 'mk3' then 50 end;
+  n:=case p_tur when 'tw' then 30 when 'rv' then 20 when 'tekrar' then 30 end;
   if n is null or p_k is null or length(p_k)>80 or p_k ~ '[[:cntrl:]]' then return jsonb_build_object('ok',false,'error','bad'); end if;
   h:=private.ult_ter_esitle(g.t,g.pl);
   if p_tur in ('tw','rv') then
@@ -680,9 +718,9 @@ begin
       return jsonb_build_object('ok',false,'error','mac'); end if;
     if p_tur='rv' and not exists(select 1 from private.ult_ozel o where o.team_id=g.t and o.k='rv|'||p_k) then return jsonb_build_object('ok',false,'error','mac'); end if;
   end if;
-  kk:=case when p_tur in ('mk2','mk3') then 'mk|' else p_tur||'|' end||p_k;
+  kk:=p_tur||'|'||p_k;
   if exists(select 1 from private.ult_ter x where x.team_id=g.t and x.player_id=g.pl and x.k=kk) then return jsonb_build_object('ok',false,'error','dup'); end if;
-  ad:=case p_tur when 'tw' then 'Haftanın takımı' when 'rv' then 'Rövanş' when 'tekrar' then 'Tekrar kart' when 'mk2' then 'Meydan Kralı 2.' else 'Meydan Kralı 3.' end;
+  ad:=case p_tur when 'tw' then 'Haftanın takımı' when 'rv' then 'Rövanş' else 'Tekrar kart' end;
   perform private.ult_ter_yaz(g.t,g.pl,kk,'beyan',ad,n,false);
   select * into h from private.ult_ter_hesap x where x.team_id=g.t and x.player_id=g.pl;
   return jsonb_build_object('ok',true,'ter',n,'bak',h.bak);
@@ -834,7 +872,7 @@ begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace
            where n.nspname='private' and p.proname in ('ult_hafta','ult_hafta_bas','ult_plus_acik','ult_sezon','ult_gercek_hafta','ult_ter_ac','ult_ter_yaz','ult_ter_ayrilan',
              'ult_ter_esitle','ult_tesis_sev','ult_tesis_fiyat','ult_stadyum_gelir','ult_ev_kazanan','ult_plus_ev','ult_plus_draft','ult_plus_onur','ult_plus_ozel',
-             'ult_canli_karar','ult_sponsor_tanim','ult_sponsor_sec','ult_sponsor_maclar','ult_sponsor_hesap','ult_sponsor_odul','ult_sponsor_hepsi','ult_sponsor_hazirla','ult_plus_kapi') loop
+             'ult_canli_karar','ult_sponsor_tanim','ult_ter_sezon_top','ult_dst_karar','ult_sponsor_sec','ult_sponsor_maclar','ult_sponsor_hesap','ult_sponsor_odul','ult_sponsor_hepsi','ult_sponsor_hazirla','ult_plus_kapi') loop
     execute format('revoke all on function %s from public', f);
   end loop;
 end $g$;

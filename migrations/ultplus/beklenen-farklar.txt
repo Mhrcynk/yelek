@@ -23,6 +23,7 @@ yeni tablo private.ult_ter
 yeni tablo private.ult_ter_hesap
 yeni tablo private.ult_tesis
 yeni işlev private.ult_canli_karar(integer,uuid,timestamp with time zone,timestamp with time zone)
+yeni işlev private.ult_dst_karar(integer,uuid,integer)
 yeni işlev private.ult_ev_kazanan(private.ult_events)
 yeni işlev private.ult_gercek_hafta(integer,uuid,date)
 yeni işlev private.ult_hafta(timestamp with time zone)
@@ -45,6 +46,7 @@ yeni işlev private.ult_stadyum_gelir(integer,uuid,timestamp with time zone)
 yeni işlev private.ult_ter_ac(integer,uuid)
 yeni işlev private.ult_ter_ayrilan(integer,uuid)
 yeni işlev private.ult_ter_esitle(integer,uuid)
+yeni işlev private.ult_ter_sezon_top(integer,uuid,integer)
 yeni işlev private.ult_ter_yaz(integer,uuid,text,text,text,integer,boolean,timestamp with time zone)
 yeni işlev private.ult_tesis_fiyat(integer,uuid,text)
 yeni işlev private.ult_tesis_sev(integer,uuid,text)
