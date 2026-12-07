@@ -142,11 +142,12 @@ begin
   return v>=3 and ust>=ceil((v+1)/2.0);
 end $f$;
 
+
 -- defteri açar (bir kez) ve sezon değiştiyse sezon sonu kuralını uygular. Satırı kilitli döner.
 create or replace function private.ult_ter_ac(t integer, pl uuid) returns private.ult_ter_hesap
 language plpgsql security definer set search_path to '' as
 $f$
-declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; alt boolean; b integer; sinir integer; sp integer:=0;
+declare h private.ult_ter_hesap; d jsonb; kay integer; sz integer:=private.ult_sezon(t); eski boolean; alt boolean; b integer; sinir integer; sp integer:=0; sp0 integer:=0; ust integer;
 begin
   select * into h from private.ult_ter_hesap x where x.team_id=t and x.player_id=pl for update;
   if not found then
@@ -164,9 +165,11 @@ begin
           +150*(select count(*) from public.matches m where m.team_id=t and m.state='bitti' and coalesce(m.kind,'')<>'dis' and not coalesce(m.archived,false)
                  and m.season=sz and coalesce(m.finished_at,'-infinity'::timestamptz)<now()
                  and (coalesce(m.team_a,'[]'::jsonb) ? pl::text or coalesce(m.team_b,'[]'::jsonb) ? pl::text))::int;
+      -- sunucunun kendi kayıtlarından hesaplayabildiği en yüksek puan: üstü kesilir
+      sp0:=sp; ust:=private.ult_sezon_ust(t,pl,sz,now()); sp:=least(sp,ust);
     end if;
     insert into private.ult_ter_hesap(team_id,player_id,acilis,sezon,bak)
-      values(t,pl,jsonb_build_object('ter',least(b,sinir),'kayittaki',kay,'sezon_kurali',eski,'sinir',sinir,'kesilen',greatest(0,b-sinir),'seviye_puan',sp,'seviye_sezon',sz),sz,least(b,sinir))
+      values(t,pl,jsonb_build_object('ter',least(b,sinir),'kayittaki',kay,'sezon_kurali',eski,'sinir',sinir,'kesilen',greatest(0,b-sinir),'seviye_puan',sp,'seviye_sezon',sz,'seviye_kayittaki',sp0,'seviye_ust',ust,'seviye_kesilen',sp0-sp),sz,least(b,sinir))
       on conflict do nothing;
     if found then
       insert into private.ult_ter(team_id,player_id,k,tur,ad,n,istenen,tavan,hafta,sezon)
@@ -287,6 +290,58 @@ $f$
               when (e.payload->>'ga')::int>(e.payload->>'gb')::int then x.hp
               when (e.payload->>'gb')::int>(e.payload->>'ga')::int then case when x.hp=e.a then e.b else e.a end end
   from (select case when e.payload->>'h' in (e.a::text,e.b::text) then (e.payload->>'h')::uuid else e.a end hp) x
+$f$;
+
+-- Açılış puanı sınırı (Kontrol 15): telefondan alınan sezon puanı, sunucunun bu sezon için kendi kayıtlarından
+-- hesaplayabildiği en yüksek puanı aşamaz. Hesap cömerttir (her belirsizlikte yukarı): maç olayları, gerçek maçlar,
+-- onur ve özel kayıtlar, Draft; haftalık görevler için her hafta en çok 130 (6 × 15 + 40); sezonun ilk 2 haftasındaki
+-- kazanca Yeni Sezon Desteği (+%50). Sunucuda hiç izi olmayan tekrar kart / tekrar ödül Ter'i sayılamaz.
+create or replace function private.ult_sezon_ust(t integer, pl uuid, p_sz integer, p_son timestamptz default now()) returns integer
+language sql stable security definer set search_path to '' as
+$f$
+with bas as (
+  select coalesce((select max(m.finished_at) from public.matches m where m.team_id=t and m.state='bitti' and coalesce(m.kind,'')<>'dis'
+                   and not coalesce(m.archived,false) and m.season<p_sz),'-infinity'::timestamptz) b),
+gm as (  -- bu sezon çıkılan gerçek maçlar: 150, maçın adamı 50, haftanın takımı 30, Rövanş 20
+  select coalesce(m.finished_at,m.date::timestamp at time zone 'Europe/Istanbul') at, m.id, m.motm, m.date
+  from public.matches m where m.team_id=t and m.state='bitti' and coalesce(m.kind,'')<>'dis' and not coalesce(m.archived,false)
+    and m.season=p_sz and coalesce(m.finished_at,'-infinity'::timestamptz)<p_son
+    and (coalesce(m.team_a,'[]'::jsonb) ? pl::text or coalesce(m.team_b,'[]'::jsonb) ? pl::text)),
+ev as (
+  select e.* , private.ult_ev_kazanan(e) w from private.ult_events e, bas
+  where e.team_id=t and (e.a=pl or e.b=pl) and e.kind in ('ch','lig','kp') and e.created_at>=bas.b and e.created_at<p_son),
+satir(at,n,tavan) as (
+  select e.created_at,15,true from ev e where e.kind in ('ch','lig')
+  union all select e.created_at,15,false from ev e where e.kind in ('ch','lig') and e.w=pl
+  union all select e.created_at,20,false from ev e where e.kind='lig' and e.w=pl
+  union all select e.created_at,30,false from ev e where e.kind='ch' and e.w=pl and split_part(e.k,'|',5) in ('2','3')
+  union all select e.created_at,30,false from ev e where e.kind='kp'
+  union all select e.created_at,300,false from ev e where e.kind='kp' and split_part(e.k,'|',3)='4'
+  union all select e.created_at,100,false from ev e where e.kind='kp' and split_part(e.k,'|',3)='3' and e.w is distinct from pl
+  union all select g.at,150+30+case when g.motm=pl then 50 else 0 end,false from gm g
+  union all select o.created_at,20,false from private.ult_ozel o, gm g where o.team_id=t and o.k='rv|'||g.id
+  union all select o.created_at,300,false from private.ult_ozel o, bas where o.team_id=t and o.k like 'sk|%' and o.payload->>'w'=pl::text
+       and o.created_at>=bas.b and o.created_at<p_son
+  union all select o.created_at,
+         case when o.p=pl then case when o.k like 'lig|%' then 300 else 150 end
+              when o.k like 'lig|%' then case when o.bilgi->>'iki'=pl::text then 150 else 100 end
+              when jsonb_typeof(o.bilgi->'uc')='array' then case when o.bilgi->'uc'->>1=pl::text then 100 when o.bilgi->'uc'->>2=pl::text then 50 else 0 end
+              else 100 end, false
+       from private.ult_onur o, bas where o.team_id=t and (o.k like 'lig|%' or o.k like 'mk|%') and o.created_at>=bas.b and o.created_at<p_son
+  union all select d.updated_at,(array[30,60,90,0,0])[1+(select count(*) from jsonb_array_elements(d.ms) m where (m->>'ga')::int>(m->>'gb')::int)::int],false
+       from private.ult_draft d, bas where d.team_id=t and d.player_id=pl and jsonb_array_length(d.ms)>=4 and d.updated_at>=bas.b and d.updated_at<p_son
+  union all select w.h::timestamp at time zone 'Europe/Istanbul',130,false
+       from bas, generate_series(private.ult_hafta(greatest(bas.b,(select min(at) from (select at from gm union all select created_at from ev) q))),
+                                 private.ult_hafta(p_son),interval '7 days') w(h)
+       where exists(select 1 from ev) or exists(select 1 from gm)),
+hafta as (  -- tavana sayılan sanal maç Ter'i haftada 400 (o hafta gerçek maç varsa 250)
+  select private.ult_hafta(s.at) h, sum(s.n) filter (where s.tavan) tv from satir s group by 1),
+kes as (
+  select coalesce(sum(least(hf.tv, case when exists(select 1 from gm g where private.ult_hafta(g.at)=hf.h) then 250 else 400 end)),0) tv from hafta hf),
+dis as (select coalesce(sum(s.n),0) d from satir s where not s.tavan),
+erken as (  -- sezonun ilk 2 haftasındaki kazanç (destek için cömert: tavan kesmeden)
+  select coalesce(sum(s.n),0) e from satir s, bas where bas.b>'-infinity'::timestamptz and s.at<bas.b+interval '14 days')
+select (kes.tv+dis.d+ceil(erken.e*0.5))::int from kes, dis, erken
 $f$;
 
 create or replace function private.ult_plus_ev() returns trigger
@@ -540,7 +595,8 @@ declare u record; p uuid; h date:=private.ult_hafta(now()+interval '1 minute');
 begin
   for u in select * from private.ult_plus x where x.acik_at is not null and x.acik_at<=now() loop
     begin
-      perform private.ult_sponsor_sec(u.team_id,h);
+      -- açılış haftası atlanır: hedefler açılıştan sonraki ilk Pazartesi başlar (o hafta bugünkü görevler sürer)
+      perform private.ult_sponsor_hazirla(u.team_id,h);
       if exists(select 1 from private.ult_sponsor_hafta x where x.team_id=u.team_id and x.hafta=h-7) then
         for p in select s.player_id from private.ult_state s where s.team_id=u.team_id loop
           perform private.ult_sponsor_odul(u.team_id,p,h-7);
@@ -889,7 +945,7 @@ begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace
            where n.nspname='private' and p.proname in ('ult_hafta','ult_hafta_bas','ult_plus_acik','ult_sezon','ult_gercek_hafta','ult_ter_ac','ult_ter_yaz','ult_ter_ayrilan',
              'ult_ter_esitle','ult_tesis_sev','ult_tesis_fiyat','ult_stadyum_gelir','ult_ev_kazanan','ult_plus_ev','ult_plus_draft','ult_plus_onur','ult_plus_ozel',
-             'ult_canli_karar','ult_sponsor_tanim','ult_ter_sezon_top','ult_dst_karar','ult_sponsor_sec','ult_sponsor_maclar','ult_sponsor_hesap','ult_sponsor_odul','ult_sponsor_hepsi','ult_sponsor_hazirla','ult_plus_kapi') loop
+             'ult_canli_karar','ult_sponsor_tanim','ult_ter_sezon_top','ult_dst_karar','ult_sezon_ust','ult_sponsor_sec','ult_sponsor_maclar','ult_sponsor_hesap','ult_sponsor_odul','ult_sponsor_hepsi','ult_sponsor_hazirla','ult_plus_kapi') loop
     execute format('revoke all on function %s from public', f);
   end loop;
 end $g$;

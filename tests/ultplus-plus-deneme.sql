@@ -102,17 +102,20 @@ begin
   perform pg_temp.ben(5); j:=public.ult_ter(); assert (j->>'bak')::int=3500 and (j->'acilis'->>'sinir')::int=3500, 'açılış 5 (ayar): '||j::text;
   update private.ult_plus set ter_acilis_sinir=2500 where team_id=1;
   perform pg_temp.ben(6); j:=public.ult_ter(); assert (j->>'bak')::int=900, 'açılış 6: '||j::text;
-  -- E1 · Seviye Yolu puanı açılışta telefondan bir kez: kayıttaki 300 + tavan dışı 100 → 400, 2. seviye
-  assert (j->'seviye'->>'puan')::int=400 and (j->'seviye'->>'seviye')::int=2 and (j->'seviye'->>'bu_seviyede')::int=100 and (j->'seviye'->>'sonraki')::int=450, 'seviye 6: '||j::text;
-  -- kayıttaki puan yok, bu sezon 3 gerçek maç (açılıştan önce bitmiş) → 450, 3. seviye
-  perform pg_temp.ben(1); j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=450 and (j->'seviye'->>'seviye')::int=3, 'seviye 1: '||j::text;
+  -- E1 · Seviye Yolu puanı açılışta telefondan bir kez. Kontrol 15 sınırı: sunucunun bu sezon için kendi kayıtlarından
+  -- hesaplayabildiği en yüksek puanı aşamaz. Oyuncu 6'nın telefonda 400 puanı var ama sunucuda bu sezon hiç maçı yok → 0, 400 kesildi
+  assert (j->'seviye'->>'puan')::int=0 and (j->'acilis'->>'seviye_kayittaki')::int=400 and (j->'acilis'->>'seviye_kesilen')::int=400
+     and (j->'acilis'->>'seviye_ust')::int=0, 'seviye 6 (sınır): '||j::text;
+  -- kayıttaki puan yok, bu sezon 3 gerçek maç (açılıştan önce bitmiş) → 450, 3. seviye; sınırın (3 × (150 + 30) + haftalık görevler) altında, kesilmedi
+  perform pg_temp.ben(1); j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=450 and (j->'seviye'->>'seviye')::int=3
+     and (j->'acilis'->>'seviye_kesilen')::int=0 and (j->'acilis'->>'seviye_ust')::int>=540, 'seviye 1: '||j::text;
   -- kayıt eski sezonda → sıfırdan
   perform pg_temp.ben(2); j:=public.ult_ter(); assert (j->'seviye'->>'puan')::int=0 and (j->'seviye'->>'seviye')::int=0, 'seviye 2: '||j::text;
   -- ikinci okuma açılışı tekrarlamaz; sonradan telefondaki sayı değişse de defter değişmez
   update private.ult_state set data=jsonb_set(data,'{ter,bak}','99999') where player_id=pg_temp.p(1);
   perform pg_temp.ben(1); j:=public.ult_ter(); assert (j->>'bak')::int=2500 and (select count(*) from private.ult_ter where k='acilis' and player_id=pg_temp.p(1))=1, 'açılış tekrar: '||j::text;
   update private.ult_state set data=jsonb_set(data,'{ter,bak}','3000') where player_id=pg_temp.p(1);
-  raise notice '✓ açılış: 3.000 → 2.500 (500 kesildi), eski sezondaki 1.680 → önce 400–1.000 → 1.000, 200 → 200, kaydı yok → 0; sınır ayardan (3.500); bir kez; Seviye Yolu puanı telefondan 400 ve 450, eski sezondaki 0';
+  raise notice '✓ açılış: 3.000 → 2.500 (500 kesildi), eski sezondaki 1.680 → önce 400–1.000 → 1.000, 200 → 200, kaydı yok → 0; sınır ayardan (3.500); bir kez; Seviye Yolu puanı telefondan: 450 (sınırın altında, kesilmedi), kayıtsız 400 → 0 (sınır), eski sezondaki 0';
 end $$;
 
 -- ---------- 2) haftalık 400 tavanı ----------
@@ -146,6 +149,13 @@ end $$;
 do $$
 declare j jsonb; j2 jsonb; b0 int; b1 int; h date:=private.ult_hafta();
 begin
+  -- AÇ-a: Ultimate+ hafta ortasında açıldı → bu hafta sponsor yok (bugünkü görevler sürer); Pazartesi işi de bu haftayı atlar, sonraki Pazartesi seçer
+  perform pg_temp.ben(4); j:=public.ult_sponsor_say(); assert not (j->>'hazir')::boolean and jsonb_array_length(j->'hedefler')=0, 'açılış haftasında sponsor: '||j::text;
+  perform private.ult_sponsor_hepsi();
+  assert not exists(select 1 from private.ult_sponsor_hafta where team_id=1 and hafta=h), 'Pazartesi işi açılış haftasını seçti';
+  perform private.ult_sponsor_hazirla(1,h+7);
+  assert jsonb_array_length((select hedefler from private.ult_sponsor_hafta where team_id=1 and hafta=h+7))=3, 'sonraki Pazartesi hedef seçilmedi';
+  -- denemenin geri kalanı için bu haftaya elle hedef konur
   insert into private.ult_sponsor_hafta(team_id,hafta,hedefler) values(1,h,'["kazan1","kazan2","gun3"]');
   -- oyuncu 4: kendi başlattığı 1. maç yenilgi, 2. yenilgi, araya gelen meydan okuma (oyuncu 6 başlattı, 4 kazandı) ve hazırlık galibiyeti sayılmaz,
   -- 3. kendi maçı 3-0 galibiyet, 4. kendi maçı galibiyet (ilk 3'ün dışında)
@@ -165,7 +175,7 @@ begin
   -- tavanı dolu oyuncu 3 için sponsor ödülü yazılmaz (tavana sayılır), ama kayıt bir kez düşer
   perform pg_temp.ben(3); j:=public.ult_sponsor_say();
   assert (j->'hedefler'->0->>'tuttu')::boolean and (j->'hedefler'->0->>'ter_yazilan')::int=0, 'tavan doluyken sponsor: '||j::text;
-  raise notice '✓ sponsor: ilk 3 = kendi başlattığı ilk 3 maç (gelen meydan okuma ve hazırlık sayılmadı; 4. galibiyet "iki maç kazan"ı tutturmadı); 40 Ter üç çağrıda bir kez; tavan doluysa 0';
+  raise notice '✓ sponsor: açılış haftasında hedef yok, Pazartesi işi o haftayı atladı, sonraki Pazartesi 3 hedef; ilk 3 = kendi başlattığı ilk 3 maç (gelen meydan okuma ve hazırlık sayılmadı; 4. galibiyet "iki maç kazan"ı tutturmadı); 40 Ter üç çağrıda bir kez; tavan doluysa 0';
 end $$;
 
 -- ---------- 4) tesis: sezon hakkı, Kampüs desteği, fiyatlar, stadyum geliri, ad ----------
@@ -319,8 +329,13 @@ begin
   perform pg_temp.ben(5); b:=pg_temp.bak(5); j:=public.ult_ter();
   assert (j->>'bak')::int=least(1000,greatest(400,b)) and j->'sezon'->>'no'='3', 'sezon sonu: '||j::text;
   assert (j->'seviye'->>'puan')::int=0, 'yeni sezonda Seviye Yolu sıfırlanmadı: '||j::text;
+  -- AÇ-a: sıfırlamadan önce 2.500 sınırıyla açılan oyuncu 1, sezon değişiminde ayrıca 400–1.000'e çekilir; bir kez
+  perform pg_temp.ben(1); j:=public.ult_ter(); j:=public.ult_ter();
+  assert (j->>'bak')::int between 400 and 1000 and (j->'seviye'->>'puan')::int=0
+     and (select count(*) from private.ult_ter where player_id=pg_temp.p(1) and tur='sezon')=1, 'açılış 2.500 + sıfırlama: '||j::text;
+  perform pg_temp.ben(5);
   j:=public.ult_tesis_oku(); assert (j->'sezon_hakki'->>'kalan')::int=2, 'hak yenilenmedi: '||j::text;
-  raise notice '✓ yeni sezon: bakiye % → %, tesis hakkı 2 yenilendi, Seviye Yolu 0''dan', b, (j->>'bak');
+  raise notice '✓ yeni sezon: bakiye % → %, tesis hakkı 2 yenilendi, Seviye Yolu 0''dan; 2.500 ile açılan oyuncu da 400–1.000''e bir kez çekildi', b, (j->>'bak');
 end $$;
 
 -- ---------- 9b) D2 · Yeni Sezon Desteği (geçen sezon takımın alt yarısı, yeni sezonun ilk 2 haftası, kazancın +%50'si) ----------

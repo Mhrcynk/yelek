@@ -59,6 +59,7 @@ drop function if exists public.ult_tesis_yukselt(text,integer);
 drop function if exists private.ult_canli_karar(integer,uuid,timestamp with time zone,timestamp with time zone);
 drop function if exists private.ult_ev_kazanan(private.ult_events);
 drop function if exists private.ult_dst_karar(integer,uuid,integer);
+drop function if exists private.ult_sezon_ust(integer,uuid,integer,timestamptz);
 drop function if exists private.ult_ter_sezon_top(integer,uuid,integer);
 drop function if exists private.ult_gercek_hafta(integer,uuid,date);
 drop function if exists private.ult_hafta(timestamp with time zone);
