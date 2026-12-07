@@ -91,7 +91,7 @@ r = ps(DB, `select count(*) from cron.job`);
 yaz(true, "zamanlanmış işler: " + (r.status ? "yerelde pg_cron yok, döküm iki işi atladı (canlıda kurulu)" : r.stdout.trim() + " iş"));
 
 // 4) denemeler (her biri tek işlem, sonunda geri alınır): onarım ve Ultimate+ sunucu tarafı
-for (const ad of ["tests/ultplus-onarim-deneme.sql", "tests/ultplus-plus-deneme.sql"]) {
+for (const ad of ["tests/ultplus-onarim-deneme.sql", "tests/ultplus-plus-deneme.sql", "tests/ultplus-bakim-deneme.sql"]) {
   const od = path.join(kok, ad);
   if (!fs.existsSync(od)) continue;
   r = ps(DB, fs.readFileSync(od, "utf8"), ["-v", "VERBOSITY=terse"]);

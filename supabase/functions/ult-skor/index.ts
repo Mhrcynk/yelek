@@ -46,10 +46,13 @@ Deno.serve(async (req) => {
       if (team) h["x-team"] = String(tid);
       const [mr, pr, onr] = await Promise.all([
         fetch(SB + "/rest/v1/rpc/ult_meydan", { method: "POST", headers: h, body: "{}" }).then((r) => r.json()).catch(() => null),
-        fetch(SB + "/rest/v1/players?select=id,guest&team_id=eq." + tid, { headers: h }).then((r) => r.json()).catch(() => null),
+        fetch(SB + "/rest/v1/players?select=id,guest", { headers: h }).then((r) => r.json()).catch(() => null),
         fetch(SB + "/rest/v1/rpc/ult_onur", { method: "POST", headers: h, body: "{}" }).then((r) => r.json()).catch(() => null),
       ]);
-      if (!mr || !mr.ok || !Array.isArray(pr)) return yanit({ ok: false, error: "yok" });
+      // Bakım 1 · B-A-2: oyuncu listesi team_id süzgeci olmadan okunur. Üyeler team_id sütununu okuyamıyor (sütun yetkisi yok),
+      // süzgeç 403 veriyordu ve Meydan Kralı hiç yazılmıyordu. Takım zaten satır kuralıyla (x-team başlığı) süzülüyor.
+      if (!mr || !mr.ok) return yanit({ ok: false, error: "yok" });
+      if (!Array.isArray(pr)) return yanit({ ok: false, error: "oyuncu" });
       const now = Date.now();
       const ist = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now)).map((p) => [p.type, p.value]));
       if (ist.weekday === "Mon" && +ist.hour < 12) return yanit({ ok: false, error: "erken" });
