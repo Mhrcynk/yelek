@@ -131,7 +131,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   // stadyum 2. seviye (sezonun 2. hakkı)
   await pg.click('#upTes-stadyum [data-act=ultUpYuk]');await bekle();await pg.click('#upTes-stadyum [data-act=ultUpOnay]');await bekle(1500);
   const T2=JSON.parse(cagri("ult_tesis_oku",{}));yaz(T2.stadyum.seviye===2&&T2.sezon_hakki.kalan===0,"stadyum 2. seviye; sezon hakkı doldu (2/2)");
-  yaz(await pg.isVisible('#upTes-antrenman .btn.dis')&&/2 seviye hakkı kullanıldı/.test(await pg.textContent('#upTes')),"hak dolunca Yükselt soluk, nedeni tek satır");await foto("hak-doldu");
+  yaz(await pg.isVisible('#upTes-antrenman .btn.dis')&&/2 yükseltmesi kullanıldı · yenisi sezon başında/.test(await pg.textContent('#upTes')),"hak dolunca Yükselt soluk, nedeni tek satır");await foto("hak-doldu");
   // sunucu reddi: eski fiyatla doğrudan çağrı
   const red=JSON.parse(cagri("ult_tesis_yukselt",{p_tesis:"stadyum",p_fiyat:1}));yaz(red.error==="hak"&&await E(`upHata(${JSON.stringify(red)})`)==="Bu sezonun 2 yükseltmesi kullanıldı · yenisi sezon başında",`ret kodu tek satıra çevrildi: ${red.error} → "${await E(`upHata(${JSON.stringify(red)})`)}"`);
   // D) stadyuma ad
