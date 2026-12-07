@@ -79,12 +79,13 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   ok("İkon 14 gün, etiket \"14 gün\"",r.gun===14&&r.ak&&r.k==="14 gün",JSON.stringify(r));
   r=await E(`const id=ultYzVer("yildiz",Math.random,"Deneme");const y=ultSt().yz.find(x=>x.id===id);({gun:Math.round((y.bit-y.at)/864e5),k:ultYzKal(y).t})`);
   ok("Yıldız 7 gün",r.gun===7&&r.k==="7 gün",JSON.stringify(r));
-  r=await E(`const y=ultSt().yz[1];y.bit=ultNow()+5*36e5;const k=ultYzKal(y);({t:k.t,son:k.son})`);ok("son 24 saatte \"Son gün\"",r.t==="Son gün"&&r.son,JSON.stringify(r));
+  r=await E(`const y=ultSt().yz[1];y.bit=ultNow()+5*36e5;const k=ultYzKal(y);({t:k.t,u:k.u,son:k.son})`);ok("son 24 saatte köşede \"Son gün\", listede \"Bugün bitiyor\"",r.t==="Son gün"&&r.u==="Bugün bitiyor"&&r.son,JSON.stringify(r));
   r=await E(`const st=ultSt();st.yz.push({id:"yz-yildiz-eski",lv:"yildiz",pid:"${o2}",base:70,r:79,left:3,at:ultNow()-2*864e5,n:"eski"});ultYzSure();const y=st.yz.find(x=>x.id==="yz-yildiz-eski");({bit:Math.round((y.bit-y.at)/864e5),k:ultYzKal(y).t})`);
   ok("eski maç sayılı kart güne çevrildi (verildiği günden 7 gün)",r.bit===7&&r.k==="5 gün",JSON.stringify(r));
   r=await E(`const st=ultSt();const y=st.yz[0];st.kadro=st.kadro||[];st.kadro[0]=y.id;y.bit=ultNow()-1000;ultYzSure();({bitti:!!y.bitti,kadro:st.kadro[0]!==y.id,an:(st.anQ||[]).some(a=>a.id==="yzbit-"+y.id),kart:!!ultCard(y.id),alb:ultAlbCards().some(c=>c.id===y.id&&c.bitti)})`);
   ok("süresi biten kart kadrodan çıktı",r.bitti&&r.kadro&&!r.kart,JSON.stringify(r));
   ok("bitince gelen kutusuna Bilgi düştü (B-İ-20) ve albümde duruyor",r.an&&r.alb,JSON.stringify(r));
+  r=await E(`const st=ultSt();(st.anQ||[]).filter(a=>String(a.id).startsWith("yzbit-")).map(a=>[a.t,a.n])`);ok("Bilgi metni: \"… 14 günü doldu\", \"albümünde duruyor; kadrodaki yerine … geçti\"",r.length===1&&/İkon kartının 14 günü doldu$/.test(r[0][0])&&/^Kart albümünde duruyor; kadrodaki yerine .+ geçti\.$/.test(r[0][1]),JSON.stringify(r));
   r=await E(`const st=ultSt();const n=(st.anQ||[]).length;ultYzSure();({n,m:(st.anQ||[]).length})`);ok("Bilgi bir kez",r.n===r.m);
   // Formda: sıradaki gerçek maç bitince biter
   r=await E(`const st=ultSt(),at=Math.max(ultNow()-20*6e4,...fin().map(m=>matchTs(m)+6e4)),y={id:"yz-formda-t",lv:"formda",pid:"${o2}",base:70,r:72,left:1,bit:at+10*864e5,at,n:"Formda"};st.yz.push(y);const once=ultYzAk(y);
@@ -92,10 +93,10 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
     const sonra=ultYzAk(y);S.matches.pop();({once,sonra})`);
   ok("Formda, verildikten sonraki gerçek maç bitince biter",r.once&&!r.sonra,JSON.stringify(r));
   // Lig İkon'u yeni sezonun ilk gerçek maçıyla başlar
-  r=await E(`const st=ultSt(),id=ultYzVer("ikon",Math.random,"Lig şampiyonluğu",{bek:1}),y=st.yz.find(x=>x.id===id);const a={ak:ultYzAk(y),k:ultYzKal(y).t,kart:!!ultCard(id)};
+  r=await E(`const st=ultSt(),id=ultYzVer("ikon",Math.random,"Lig şampiyonluğu",{bek:1}),y=st.yz.find(x=>x.id===id);const a={ak:ultYzAk(y),k:ultYzKal(y).u,kart:!!ultCard(id)};
     y.at=ultNow()-3*864e5;const d=new Date(ultNow()-864e5),m=JSON.parse(JSON.stringify(S.matches.find(x=>x.state==="bitti")));m.id="ffffffff-0000-4000-8000-000000000098";m.season=+(y.sz)+1;m.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");S.matches.push(m);
     ultYzSure();const b={ak:ultYzAk(y),gun:Math.round((y.bit-y.bas)/864e5),k:(ultYzKal(y)||{}).t};S.matches.pop();({a,b})`);
-  ok("lig İkon'u bekliyor: kadroda yok, \"Yeni sezonda\"",!r.a.ak&&!r.a.kart&&r.a.k==="Yeni sezonda",JSON.stringify(r));
+  ok("lig İkon'u bekliyor: kadroda yok, \"Yeni sezonda başlar\"",!r.a.ak&&!r.a.kart&&r.a.k==="Yeni sezonda başlar",JSON.stringify(r));
   ok("yeni sezonun ilk gerçek maçıyla 14 gün başladı",r.b.ak&&r.b.gun===14,JSON.stringify(r));
 
   // ---- maç sayılılar yalnız oynanmış maçta (D-3, B-A-9) ----
