@@ -7691,3 +7691,9 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .mzc.ulc.sm .ulc-s{top:auto;right:auto;left:3px;bottom:19px;height:16px;padding:0 4px;border-radius:8px}
 .yp-ulk .ulc-s{right:14px;top:40px;height:24px;padding:0 9px;border-radius:12px;font-size:.875rem}
 .ulyz-l small.son{color:#F5C542;font-weight:800}
+/* yönetici: maç notunu elle değiştir */
+.elist{display:grid;gap:8px;margin:4px 0 14px}
+.elr{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;border:1px solid var(--line2);background:var(--card);border-radius:16px;padding:8px 10px 8px 14px}
+.elr-n{display:grid;gap:2px;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elr-n small{font-weight:400;color:var(--muted)}
+.elr .eln{text-align:center;font-variant-numeric:tabular-nums;min-height:42px}

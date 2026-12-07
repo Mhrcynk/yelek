@@ -359,6 +359,9 @@ function matchNotes(m,motm,gol,fiy,lvF){const pl=plAll(m);const R={};for(const i
   for(const id of ids){const r=R[id];r.pts=fin1(id);r.sh=Math.round(sh*100)/100;r.esik=Math.round((mA+(r.lv-lvA)*NOTE.esikAdim)*1000)/1000;
     const b=clamp(r.raw+sh>NOTE.tavan?NOTE.tavan+(r.raw+sh-NOTE.tavan)*NOTE.tavanK:r.raw+sh,NOTE.min,NOTE.max);if(Math.abs(b-r.pts)>.05)r.parts.push([(r.pts<b?"Tavan":"Taban")+": "+(NOTE.perf[r.pk]?NOTE.perf[r.pk][1]:"Orta"),Math.round((r.pts-b)*100)/100]);
     if(Math.abs(r.sh)>=.05)r.parts.push(["Maç dengesi",r.sh])}
+  // yöneticinin elle verdiği not hesaplananın yerine geçer
+  {const EL=m.notes||{};for(const id of ids){const e=EL[id]&&EL[id].el;if(e==null||e===""||!isFinite(+e))continue;const r=R[id];const v=Math.round(clamp(+e,NOTE.min,NOTE.max)*10)/10;
+    r.auto=r.pts;r.el=v;if(Math.abs(v-r.pts)>=.05)r.parts.push(["Yönetici notu",Math.round((v-r.pts)*100)/100]);r.pts=v}}
   return R}
 const fD=d=>{const v=Math.round(d*10)/10;return (v>0?"+":"")+String(v).replace(".",",")};
 const fA=d=>String(Math.round(Math.abs(d)*10)/10).replace(".",",");
@@ -463,7 +466,7 @@ function computeCore(LV){
   const F=fin();const lastF=F.length?F[F.length-1]:null;const mInfo={};const out={};const lvOf=(mid,id)=>LV?.[mid]?.[id]??(P(id)?baseOf(P(id)):NOTE.ref);
   for(const m of F){const motm=m.motm||null,fiy=m.fiy_id||topVote(m,"fiyasko"),gol=m.gol_id||topVote(m,"gol");
     const pl=plAll(m);const pts=matchNotes(m,motm,gol,fiy,id=>lvOf(m.id,id));
-    if(m.calc&&m.calc.p)for(const id in pts){const e=m.calc.p[id];if(e&&isFinite(e.pts)){pts[id].pts=e.pts;if(isFinite(e.esik))pts[id].esik=e.esik;pts[id].fz=true}}
+    if(m.calc&&m.calc.p)for(const id in pts){const e=m.calc.p[id];if(e&&isFinite(e.pts)){if(pts[id].el==null)pts[id].pts=e.pts;if(isFinite(e.esik))pts[id].esik=e.esik;pts[id].fz=true}}
     const totw=totwOf(pl,pts);const avS=sd=>{const L=plOf(m,sd);return L.length?L.reduce((q,id)=>q+lvOf(m.id,id),0)/L.length:0};
     let hz=0;if(m.track&&typeof m.track==="object")for(const id in m.track){const t=m.track[id];if(t&&typeof t==="object")hz=Math.max(hz,+t.hiz||0)}
     mInfo[m.id]={motm,fiy,gol,pts,totw,str:{A:avS("A"),B:avS("B")},hz}}
@@ -646,7 +649,7 @@ async function photoFixRun(){if(!S.admin||S._pf)return;S._pf=true;
     if(n){toast(n+" fotoğraf hizalandı");render(true)}}catch(e){console.warn(e)}finally{S._pf=false}}
 async function notesSync(force){setTimeout(photoFixRun,2500);setTimeout(calcSync,1500);setTimeout(betRateSync,2500);setTimeout(betPrefetch,600);if(!S.admin||S._ns)return;S._ns=true;
   try{for(const m of S.matches){if(!mDone(m)||(m.notes&&m.id!==force)||isExt(m))continue;const inf=S.mInfo[m.id];if(!inf||!inf.pts)continue;
-    const n={};for(const[id,r]of Object.entries(inf.pts)){if(r&&isFinite(r.pts))n[id]={n:Math.round(r.pts*10)/10}}
+    const n={};for(const[id,r]of Object.entries(inf.pts)){if(r&&isFinite(r.pts)){n[id]={n:Math.round(r.pts*10)/10};if(r.el!=null)n[id].el=r.el}}
     if(!Object.keys(n).length)continue;try{const r=await rpc("admin_set_notes",{p_pin:S.pin||"",p_id:m.id,p_notes:n});if(r&&r.ok)m.notes=n}catch(_){}}}
   finally{S._ns=false}}
 async function act(fn,args,okMsg){
@@ -1497,11 +1500,17 @@ function _sheetHtml(){const t=S.sheet.type;if(t==="ult")return sheetUlt();if(t==
     return `<div class="ch"><div><div class="eyebrow">Maç değerlendirmesi · ${fmtShort(m.date)}</div><h2>${TEAM.A} ${m.score_a} – ${m.score_b} ${TEAM.B}</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
       <p class="muted small">Gol, asist ve skor değişmez; sadece değerlendirme, penaltı ve çizgiden çıkarma kaydedilir.</p>${perfBlock(m,ev,"ev_"+m.id)}
       <button class="btn primary block" data-act="saveEval" data-id="${esc(m.id)}">${ICON.check} Kaydet, kartları güncelle</button>`}
+  if(t==="elnot"){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!m||!S.admin)return"";const inf=S.mInfo[m.id]||{pts:{}};const f=S.f["el_"+m.id]||(S.f["el_"+m.id]={});
+    const rows=plAll(m).map(id=>{const r=inf.pts[id];if(!r)return"";const au=r.auto!=null?r.auto:r.pts;const v=f[id]!=null?f[id]:r.el!=null?fN(r.el):"";
+      return `<label class="elr"><span class="elr-n">${esc(nameOf(id))}<small>Otomatik ${fN(au)}</small></span><input class="eln" type="text" inputmode="decimal" maxlength="4" data-el="${esc(id)}" data-m="${esc(m.id)}" value="${esc(v)}" placeholder="${fN(au)}" aria-label="${esc(nameOf(id))} maç notu"></label>`}).join("");
+    return `<div class="ch"><div><div class="eyebrow">Yönetici · ${fmtShort(m.date)}</div><h2>Maç notunu elle değiştir</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
+      <div class="elist">${rows}</div><button class="btn primary block" data-act="saveEl" data-id="${esc(m.id)}">${ICON.check} Kaydet, kartları güncelle</button>`}
   if(t==="mng"){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!m||!S.admin)return"";const M=esc(m.id);
     return `<div class="ch"><div><div class="eyebrow">Yönetici · ${fmtShort(m.date)}</div><h2>${esc(nmOf(m,"A"))} ${m.score_a} – ${m.score_b} ${esc(nmOf(m,"B"))}</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
       ${namesForm(m)}
       <div class="eyebrow mngh">Maç işlemleri</div><div class="shl">
       <button class="shi" data-act="evalOpen" data-id="${M}"><span class="shic">★</span><span class="sht"><b>Değerlendirmeyi düzenle</b><small>Çok iyi / iyi / orta / kötü, penaltı, çizgi</small></span><span class="shx">›</span></button>
+      <button class="shi" data-act="elOpen" data-id="${M}"><span class="shic">✎</span><span class="sht"><b>Maç notunu elle değiştir</b><small>Boş bırakılan not otomatik hesaplanır</small></span><span class="shx">›</span></button>
       <button class="shi" data-act="reopen" data-id="${M}"><span class="shic">⚽</span><span class="sht"><b>Skoru, golleri ve ödülleri düzelt</b><small>Kaydedince kartlar yeniden hesaplanır</small></span><span class="shx">›</span></button>
       <button class="shi dng" data-act="delMatch" data-id="${M}"><span class="shic">${ICON.x}</span><span class="sht"><b>${S.f.delMatch===m.id?"Silmek için tekrar bas":"Maçı sil"}</b><small>Geri alınamaz</small></span></button></div>`}
   if(t==="stats"){const m=S.matches.find(x=>x.id===S.sheet.mid);return m&&S.admin&&(m.state==="takim"||m.state==="bitti")?inM(m,()=>statEntry(m)):""}
@@ -4460,6 +4469,13 @@ document.addEventListener("click",async e=>{
       for(const[pid,v]of Object.entries(f)){const o={};for(const[k,l]of TRK){const raw=String(v[k]??"").trim().replace(",",".").replace("%","");if(raw==="")continue;const x=+raw;const lim={rt:10,km:15,hiz:45,spr:200,pas:400,isa:100,pp:150,tk:60,pa:60,dri:60,pt:150}[k];if(!isFinite(x)||x<0||x>lim){bad=nameOf(pid)+": "+l;break}o[k]=Math.round(x*10)/10}if(bad)break;if(Object.keys(o).length)out[pid]=o}
       if(bad){toast("Değeri kontrol et · "+bad);break}
       const n=Object.keys(out).length;const r=await A("admin_track_save",{p_id:id,p_data:out},n?(n<TRK_MIN?n+" oyuncu kaydedildi · yansıması için en az "+TRK_MIN+" gerekir":n+" oyuncunun verisi kaydedildi, notlar güncellendi"):"Saha verileri silindi");if(r){S.sheet=null;S.f.mtab="saha"}render(true);break}
+    case"elOpen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f["el_"+id]={};S.sheet={type:"elnot",mid:id};render(true);break}
+    case"saveEl":{const m=S.matches.find(x=>x.id===id);const f=S.f["el_"+id]||{};const inf=S.mInfo[id];if(!m||!inf||!inf.pts)break;let bad="";const n={};
+      for(const[pid,r]of Object.entries(inf.pts)){if(!r||!isFinite(r.pts))continue;const au=r.auto!=null?r.auto:r.pts;let el=r.el;
+        if(f[pid]!=null){const t=String(f[pid]).trim().replace(",",".");if(t==="")el=null;else{const v=+t;if(!isFinite(v)||v<NOTE.min||v>NOTE.max){bad=nameOf(pid);break}el=Math.round(v*10)/10}}
+        n[pid]={n:Math.round((el!=null?el:au)*10)/10};if(el!=null)n[pid].el=el}
+      if(bad){toast(bad+" için 1 ile 10 arası bir not yaz");break}
+      const r=await A("admin_set_notes",{p_id:id,p_notes:n},"Maç notları kaydedildi, kartlar güncellendi");if(r){delete S.f["el_"+id];S.sheet=null;render(true)}break}
     case"evalOpen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f["ev_"+id]=exFrom(m.stats);S.sheet={type:"eval",mid:id};render(true);break}
     case"saveEval":{const m=S.matches.find(x=>x.id===id);const ev=S.f["ev_"+id];if(!m||!ev)break;const pl=plAll(m);const q=perfQuota(pl.length),c=[0,0,0,0];for(const pid of pl){const v=+ev.perf[pid];if(v)c[v-1]++}
       const ex={};for(const pid of pl){const o={};if(ev.perf[pid])o.k=ev.perf[pid];EXK.forEach(k=>{if((ev[k]||{})[pid])o[k]=ev[k][pid]});if(Object.keys(o).length)ex[pid]=o}
@@ -4696,6 +4712,7 @@ document.addEventListener("submit",async e=>{
 });
 function setPath(path,v){const ks=path.split(".");let o=S.f;for(let i=0;i<ks.length-1;i++)o=o[ks[i]]||(o[ks[i]]={});o[ks[ks.length-1]]=v}
 document.addEventListener("input",e=>{const t=e.target;
+  if(t.classList&&t.classList.contains("eln")){const k="el_"+t.dataset.m;(S.f[k]||(S.f[k]={}))[t.dataset.el]=t.value;return}
   if(t.id==="meQ"){meFilter(t.value);return}
   if(t.id==="clQ"){S.f.clq=t.value;const r=document.getElementById("clR");if(r)r.innerHTML=pickRows();return}
   if(t.id==="hubQ"){S.f.hq=t.value;const r=document.getElementById("hubR");if(r)r.innerHTML=hubResults();return}
