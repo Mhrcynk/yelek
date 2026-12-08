@@ -7719,3 +7719,7 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .uprz-i i svg{display:block}
 .ulsy2-c{min-height:52px;justify-content:center}.ulsy2-c small,.ulsy2-c b{display:block;white-space:nowrap}.ulsy2-c small{line-height:1.2}
 .upsp-i small b,.upsp-m b,.ulplan-s.num{white-space:nowrap}
+/* Bakım 1b · S4 (D-15): Takım desteği satırı */
+.ulkt2-r.ds{width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;min-height:40px;cursor:pointer}
+.ulkt2-r.ds b{color:#5FE3F5}.ulkt2-r.ds.hata b{color:#FFB347}
+.ulds-a{margin:6px 0 2px;padding:10px 12px;border-radius:10px;background:rgba(95,227,245,.08);border:1px solid rgba(95,227,245,.35);font-size:.75rem;line-height:1.4;color:#fff}
