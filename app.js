@@ -7683,7 +7683,7 @@ const upHarcanir=()=>UP.ter?Math.max(0,+UP.ter.harcanabilir||0):0;
 async function upBeyan(tur,k){if(!k)return;const r=await upRpc("ult_ter_beyan",{p_tur:tur,p_k:String(k).slice(0,80)});if(r&&r.ok){UP.at=0;upYukle(true)}}
 // göreli zaman: sunucunun verdiği mutlak zamandan
 function upGoreli(iso){const t=typeof iso==="number"?iso:Date.parse(iso);if(!t)return"";const d=t-ultNow();if(d<=0)return"şimdi";const m=Math.round(d/6e4);if(m<60)return m+" dk sonra";const h=Math.round(d/36e5);if(h<24)return h+" sa sonra";return Math.round(d/864e5)+" gün sonra"}
-// Kampüs sahnesi: Kulübe'nin 2D izometrik sahnesinden (kulube/sahne/gunduz.svg) kopya, Ultimate renkleriyle; Arayüz tuvalindeki çizimle aynı yerleşim.
+// Kampüs sahnesi: 2D izometrik sahne, Ultimate renkleriyle; Arayüz tuvalindeki çizimle aynı yerleşim.
 // Stadyum ve Antrenman sahası seviyeye (1–5) göre üretilir; sahnede yazı yok (adlar HTML etiketi).
 const upPg=(p,f,x)=>`<polygon points="${p}" fill="${f}"${x||""}/>`;
 const upKay=(p,dx,dy)=>p.split(" ").map(q=>{const[a,b]=q.split(",");return(+a+dx).toFixed(1)+","+(+b+dy).toFixed(1)}).join(" ");
