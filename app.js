@@ -1163,7 +1163,7 @@ function betBadges(pid){const F=BET.feed;if(!F)return[];const C=F.rows.filter(c=
   let st=0,mx=0;for(const c of C){if(c.z==="kazandi"){st++;mx=Math.max(mx,st)}else if(c.z==="kaybetti")st=0}if(mx>=3)out.push(["🔥",mx+" tahmin üst üste"]);
   if(C.some(c=>c.z==="kazandi"&&(c.legs||[]).length>=3))out.push(["🧩","Kombine ustası"]);
   const lm=fin().slice(-1)[0];if(lm){const net={};F.rows.filter(c=>c.m===lm.id&&c.z!=="acik").forEach(c=>net[c.p]=(net[c.p]||0)+c.py-c.st);const best=Object.entries(net).sort((a,b)=>b[1]-a[1])[0];if(best&&best[0]===pid&&best[1]>0&&!(BET.kral&&BET.kral.hist))out.push(["👑","Haftanın kralı"])}
-  {const H=(BET.kral&&BET.kral.hist||[]).filter(x=>x.p===pid).length;if(H)out.push(["👑",H>1?H+" kez haftanın tahmin kralı":"Haftanın tahmin kralı"]);(BET.kings||[]).filter(k=>k.p===pid).forEach(k=>out.push(["🏆",k.s+". Sezonun tahmin kralı"]));const om=typeof openMatch==="function"?openMatch():null;if(om&&yelekMuaf(om)===pid)out.push(["🦺","Bu maçta yelek giymiyor"])}
+  {const H=(BET.kral&&BET.kral.hist||[]).filter(x=>krHas(x,pid)).length;if(H)out.push(["👑",H>1?H+" kez haftanın tahmin kralı":"Haftanın tahmin kralı"]);(BET.kings||[]).filter(k=>krHas(k,pid)).forEach(k=>out.push(["🏆",k.s+". Sezonun tahmin kralı"]));const om=typeof openMatch==="function"?openMatch():null;if(om&&(yelekMuaf(om)||[]).includes(pid))out.push(["🦺","Bu maçta yelek giymiyor"])}
   return out}
 const betCopyOk=b=>{const m=betNext();return m&&b.m===m.id&&BET.board[m.id]&&BET.board[m.id].open};
 // düello: iki oyuncunun net kazancı
@@ -2027,12 +2027,12 @@ function fzRozet(pid){const W=fin().filter(m=>!isExt(m)&&fzReady(m)).sort((a,b)=
 function rztList(pid){const L=((S.stats[pid]||{}).rzt||[]).slice();
   const kn=(DU.kings||[]).filter(k=>duKs(k).includes(pid)).length;L.push({e:"⚔️",t:"Düello Kralı",d:kn?kn+" kez haftanın düello kralı":"Haftanın düello kralı ol",on:!!kn});
   if(!tahminYok()&&BET.feed){const C=BET.feed.rows.filter(c=>c.p===pid&&c.z!=="acik").sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));let st=0,mx=0;for(const c of C){if(c.z==="kazandi"){st++;mx=Math.max(mx,st)}else if(c.z==="kaybetti")st=0}
-    const H=(BET.kral&&BET.kral.hist||[]).filter(x=>x.p===pid).length;const T=(on,e,t,d,off)=>L.push({e,t,d:on?d:off,on:!!on,bet:true});
+    const H=(BET.kral&&BET.kral.hist||[]).filter(x=>krHas(x,pid)).length;const T=(on,e,t,d,off)=>L.push({e,t,d:on?d:off,on:!!on,bet:true});
     T(C.some(c=>c.z==="kazandi"&&c.odd>=5),"🎯","Sürpriz Avcısı","5,00 üstü oranı tutturdu","5,00 üstü bir oranı tuttur");
     T(mx>=3,"🔥","Seri Tahminci",mx+" tahmin üst üste tuttu",mx+" / 3 üst üste tahmin");
     T(C.some(c=>c.z==="kazandi"&&(c.legs||[]).length>=3),"🧩","Kombine Ustası","3'lü kombineyi tutturdu","3'lü bir kombine tuttur");
     T(H,"👑","Tahmin Kralı",H+" kez haftanın tahmin kralı","Haftanın tahmin kralı ol");
-    const SK=(BET.kings||[]).filter(k=>k.p===pid).map(k=>k.s);T(SK.length,"🏆","Sezonun Tahmin Kralı",SK.map(x=>x+".").join(", ")+" Sezonun tahmin kralı","Bir sezonu tahmin yarışında zirvede bitir")}
+    const SK=(BET.kings||[]).filter(k=>krHas(k,pid)).map(k=>k.s);T(SK.length,"🏆","Sezonun Tahmin Kralı",SK.map(x=>x+".").join(", ")+" Sezonun tahmin kralı","Bir sezonu tahmin yarışında zirvede bitir")}
   if(isMember()&&!S.fol&&myPid()){fzLoad();if(FZ.at>0)fzRozet(pid).forEach(b=>L.push(Object.assign(b,{bet:true})))}
   const sh=L.filter(b=>b.shame);return L.filter(b=>b.on&&!b.shame).concat(L.filter(b=>!b.on),sh)}
 function rztCnt(){const c={};for(const p of S.players)for(const b of rztList(p.id))if(b.on)c[b.t]=(c[b.t]||0)+1;return c}
@@ -2298,7 +2298,7 @@ function _sheetBulten(m){const inf=m&&S.mInfo[m.id];const hd=sub=>`<div class="m
   const brk=null;
   const kr=typeof BET!=="undefined"&&BET.kral&&isMember()?(BET.kral.wk===betMon(m.date)?BET.kral:(BET.kral.hist||[]).find(x=>x.wk===betMon(m.date))):null;
   if(typeof BET!=="undefined"&&isMember()&&BET.kral===undefined&&!sheetBulten.k){sheetBulten.k=1;kralLoad(false).then(()=>{if(S.sheet&&S.sheet.type==="bulten")render(true)}).catch(()=>{})}
-  if((kr&&P(kr.p))||brk){h+=`<div class="rk-g">${kr&&P(kr.p)?`<button class="rk-b tk" data-act="open" data-id="${esc(kr.p)}"><span class="rk-ey">Tahmin kralı</span><b class="num">${kr.net>0?"+":""}${Number(kr.net||0).toLocaleString("tr-TR")}</b><strong>${esc(nameOf(kr.p))}</strong><small>sikke kazandı · gelecek maç yelek giymiyor</small></button>`:""}${brk?`<button class="rk-b" data-act="rekTab"><span class="rk-ey">Rekor kırıldı</span><b class="num" style="color:#FF7AC3">${LAB[brk.k][1](brk.a.v)}</b><strong>${esc(brk.a.id?nameOf(brk.a.id):nmOf(m,brk.a.k))}</strong><small>${LAB[brk.k][0]}</small></button>`:""}</div>`;
+  if((kr&&P(kr.p))||brk){h+=`<div class="rk-g">${kr&&P(kr.p)?`<button class="rk-b tk" data-act="open" data-id="${esc(kr.p)}"><span class="rk-ey">${krKs(kr).length>1?"Ortak tahmin kralları":"Tahmin kralı"}</span><b class="num">${kr.net>0?"+":""}${Number(kr.net||0).toLocaleString("tr-TR")}</b><strong>${esc(krAd(kr)||nameOf(kr.p))}</strong><small>${krKs(kr).length>1?"sikke kazandılar · gelecek maç takımları yelek giymiyor":"sikke kazandı · gelecek maç takımı yelek giymiyor"}</small></button>`:""}${brk?`<button class="rk-b" data-act="rekTab"><span class="rk-ey">Rekor kırıldı</span><b class="num" style="color:#FF7AC3">${LAB[brk.k][1](brk.a.v)}</b><strong>${esc(brk.a.id?nameOf(brk.a.id):nmOf(m,brk.a.k))}</strong><small>${LAB[brk.k][0]}</small></button>`:""}</div>`;
     if(kr&&P(kr.p))h+=`<small class="blt-n">Para yok, bahis değil; sadece keyfine. Sikke temsilidir.</small>`}
   const om=openMatch();if(om&&Fall[Fall.length-1].id===m.id){const dn=parseYmd(om.date);const left=Math.max(0,sLen()-seasonCount(curYr()));
     h+=`<section class="card blt-nx"><span><span class="eyebrow">Sıradaki maç</span><b>${GUNLER[dn.getDay()]} ${esc(String(om.time||"").slice(0,5))}${S.settings.field_name?" · "+esc(S.settings.field_name):""}</b>${left?`<small>Sezonun bitmesine ${left} maç kaldı</small>`:""}</span><button class="btn sm primary" data-act="tab" data-tab="mac">Maça git</button></section>`}
@@ -2465,7 +2465,7 @@ const finalMi=om=>!!om&&!isExt(om)&&!SZ_ON&&!yeniSez()&&!seasonDoneR(sonYr())&&s
 // T2 (Tahmin): sezonun tahmin kralı satırı buraya gelir; yer: "final" (son maç öncesi) | "sampiyon" (sezon bitince). Boşsa hiçbir şey çizilmez.
 function tkSezon(yer,n){if(!isMember()||S.fol||tahminYok()||typeof BET==="undefined")return"";
   if(yer==="sampiyon"){const k=betSezonKrali(n);if(!k||!P(k.p))return"";
-    return `<button class="ymf" data-act="skralOpen" data-v="${+n}">${KRL_TAC}<span><b>${+n}. Sezonun tahmin kralı</b><small>${esc(nameOf(k.p))} · +${fJ(k.net)} sikke · unvan</small></span><i aria-hidden="true">›</i></button>`}
+    return `<button class="ymf" data-act="skralOpen" data-v="${+n}">${KRL_TAC}<span><b>${+n}. Sezonun ${k.co&&k.co.length?"ortak tahmin kralları":"tahmin kralı"}</b><small>${esc([k.p,...(k.co||[])].map(id=>nameOf(id)).join(" ve "))} · +${fJ(k.net)} sikke · unvan</small></span><i aria-hidden="true">›</i></button>`}
   if(yer==="final"){const T=BET.tbl;if(!T||+T.season!==+n){betLoad("tbl");return""}const L=betRank(T);const r=L[0];if(!r||!P(r.p)||!(r.net>0))return"";
     return `<button class="mzfin" data-act="tkYaris"><em aria-hidden="true">👑</em><span><b>Tahmin Kralı Yarışı</b>${esc(shortName(nameOf(r.p)))} önde · +${fJ(r.net)} sikke${L[1]&&P(L[1].p)?` · 2. ${esc(shortName(nameOf(L[1].p)))}`:""}</span><i aria-hidden="true">›</i></button>`}
   return""}
@@ -3327,6 +3327,8 @@ function sheetAdd(){
   if(!S.admin)return"";const f=S.f.ap||(S.f.ap={name:"",pos:"Orta saha",epos:"MO",alt:"",yedek:"",attrs:{}});
   return `<div class="ch"><h2>Oyuncu ekle</h2><button class="btn sm" data-act="close">Kapat</button></div><form data-form="addPlayer" style="display:grid;gap:14px">
     <label class="f" for="apName">Ad soyad<input id="apName" type="text" data-bind="ap.name" value="${esc(f.name)}" required maxlength="40" autocomplete="off"></label>
+    <label class="f" for="apAge">Yaş<input id="apAge" type="number" inputmode="numeric" min="13" max="80" data-bind="ap.age" value="${esc(f.age||"")}" placeholder="–"></label>
+    <p class="muted small" style="margin:-6px 0 0">Yaşı boş kalan oyuncu Tahmin oynayamaz. 18 yaşından küçükse kart ve fotoğraf için velisinin onayını almış olmalısın.</p>
     <div class="grid2"><label class="f" for="apPos">Mevki${posSelect("apPos","ap.epos",f.epos)}</label><label class="f" for="apAlt">Alternatif mevki${posSelect("apAlt","ap.alt",f.alt,true,f.epos)}</label></div>
     ${sqSelect("apSq","ap.yedek",f.yedek)}
     ${attrInputs("ap",f.pos,f.attrs)}
@@ -3587,7 +3589,7 @@ function sheetPEdit(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=ph
   <div class="pe-pv"><span class="pe-c ${tierOf(o1)}"><b class="num" id="ed_ovr">${o1}</b><small>${esc(a.epos)}</small></span><span class="pe-x"><b>${esc(a.name||p.name)}</b><small>Değiştirdikçe başlangıç reytingi canlı güncellenir</small><small>Şu anki reyting: <b class="num">${o0}</b></small></span></div>
   <div class="pe-l">
     <label class="pe-r" for="edName"><span>Ad</span><input id="edName" type="text" data-bind="ed.name" value="${esc(a.name)}" maxlength="40"></label>
-    <label class="pe-r" for="edAge"><span>Yaş</span><input id="edAge" type="number" inputmode="numeric" min="13" max="80" data-bind="ed.age" value="${esc(a.age??"")}" placeholder="–"></label>${+a.age>0&&+a.age<18?`<p class="pe-u">18 yaşından küçük: kart, fotoğraf ve yaş için velisinin onayını almış olmalısın. Durum notuna sağlık ayrıntısı yazma.</p>`:""}
+    <label class="pe-r" for="edAge"><span>Yaş</span><input id="edAge" type="number" inputmode="numeric" min="13" max="80" data-bind="ed.age" value="${esc(a.age??"")}" placeholder="–"></label>${String(a.age??"").trim()===""?`<p class="pe-u">Yaş boş: bu oyuncu Tahmin oynayamaz.</p>`:""}${+a.age>0&&+a.age<18?`<p class="pe-u">18 yaşından küçük: kart, fotoğraf ve yaş için velisinin onayını almış olmalısın. Durum notuna sağlık ayrıntısı yazma.</p>`:""}
     <label class="pe-r" for="edPos"><span>Mevki</span>${posSelect("edPos","ed.epos",a.epos)}</label>
     <label class="pe-r" for="edAlt"><span>Alternatif</span>${posSelect("edAlt","ed.alt",a.alt,true,a.epos)}</label>
   </div>
@@ -4464,7 +4466,7 @@ document.addEventListener("click",async e=>{
       if(!L.length){toast("Bu tahminin seçimleri artık oynanamıyor");break}if(L.length<(c.legs||[]).length)toast("Bazı seçimler eklenemedi (kendi adına tahmin ya da kapanan seçenek)");
       BET.slip=L;if(!BET.amt)BET.amt=betDefAmt();S.f.bt="oyna";S.sheet={type:"betSlip"};render(true);break}
     case"betReact":try{const r=await rpc("bet_react",{p_coupon:id,p_emoji:el.dataset.v});if(r&&r.ok&&r.c){const up=L=>{if(!L)return;const c=L.rows.find(x=>x.id===id);if(c){c.re=r.c.re;c.my=r.c.my}};up(BET.feed);Object.values(BET.lists).forEach(up);render(true)}}catch(_){toast("Bağlantı yok")}break;
-    case"betCom":if(tahminYok()){toast("Tahmin 18 yaş ve üzeri için");break}S.sheet={type:"betCom",id};BET.com=null;render(true);try{const r=await rpc("bet_comments_read",{p_coupon:id});if(r&&r.ok){betComPut(id,r);if(S.sheet&&S.sheet.type==="betCom"){betComPatch();odaBottom()}}}catch(_){}break;
+    case"betCom":if(tahminYok()){toast(tahminYokMsg());break}S.sheet={type:"betCom",id};BET.com=null;render(true);try{const r=await rpc("bet_comments_read",{p_coupon:id});if(r&&r.ok){betComPut(id,r);if(S.sheet&&S.sheet.type==="betCom"){betComPatch();odaBottom()}}}catch(_){}break;
     case"betComSel":if(S.sheet){if(Date.now()-(ODA.tch||0)<900){ODA.lp=false;break}S.sheet.info=null;S.sheet.rep=null;S.sheet.sel=String(S.sheet.sel)===String(el.dataset.v)?null:el.dataset.v;betComPatch()}break;
     case"betComReply":if(S.sheet){S.sheet.reply=el.dataset.v||null;S.sheet.sel=null;S.sheet.info=null;betComPatch();const t=$("#betComTxt");if(t&&el.dataset.v)try{t.focus()}catch(_){}}break;
     case"betComInfo":if(S.sheet){S.sheet.info=el.dataset.v;S.sheet.sel=null;betComPatch()}break;
@@ -4531,7 +4533,7 @@ document.addEventListener("click",async e=>{
     case"betPlace":{const amt=Math.floor(+BET.amt||+($("#betAmt")?.value)||0);if(!BET.slip.length||BET.busy)break;if(amt<10){toast(BET_ERR.min);break}BET.busy=1;render(true);
       try{const r=await rpc("bet_place",{p_match:id,p_legs:BET.slip.map(l=>({k:l.k,s:l.s})),p_stake:amt});
         if(r&&r.ok){toast(`Tahmin yapıldı · olası kazanç ${fJ(Math.round(amt*r.odd))} sikke`);BET.slip=[];if(S.sheet&&S.sheet.type==="betSlip")S.sheet=null;BET.amt="";const me=myPid();BET.at={};betLoad("board",id,1);betLoad("tbl",0,1);if(me)betLoad("list",me,1)}
-        else toast(r&&r.error==="max"?`En fazla ${fJ(r.max)} sikke (bakiyenin yarısı)`:BET_ERR[r&&r.error]||"Tahmin yapılamadı")}catch(_){toast("Bağlantı yok, tahmin yapılamadı")}
+        else toast(BET_ERR[r&&r.error]||"Tahmin yapılamadı")}catch(_){toast("Bağlantı yok, tahmin yapılamadı")}
       BET.busy=0;render(true);break}
     case"betCancel":try{const r=await rpc("bet_cancel",{p_bet:id});if(r&&r.ok){toast("Tahmin geri alındı, sikke iade edildi");BET.at={};const m=betNext();if(m)betLoad("board",m.id,1);betLoad("tbl",0,1);const me=myPid();if(me)betLoad("list",me,1)}else toast(r&&r.error==="closed"?"Geri alma süresi doldu":BET_ERR[r&&r.error]||"Geri alınamadı")}catch(_){toast("Bağlantı yok")}break;
     case"pmX7":S.f.pm.x7k=el.dataset.v;S.f.pm.x7p=null;render(true);break;
@@ -4810,9 +4812,12 @@ document.addEventListener("submit",async e=>{
   if(kind==="tcode"){const code=String(S.f.tcode||"").trim().toLowerCase();if(!code){toast("Takım kodunu yaz");return}
     try{const t=await rpc("team_by_code",{p_code:code});if(t&&t.id){LS.set("y_int","katil");S.f.tcode="";teamGo(t.id)}else toast("Bu kodla takım bulunamadı")}catch(_){toast("Takım bulunamadı")}return}
   if(kind==="addPlayer"){const ap=S.f.ap;const name=String(ap.name||"").trim();if(!name){toast("Ad gir");return}
+    const ag=String(ap.age??"").trim()===""?null:+ap.age;if(ag!=null&&(!Number.isInteger(ag)||ag<13||ag>80)){toast("Yaş 13 ile 80 arasında olmalı");return}
+    if(ag==null&&S.f.apNoAge!==name){S.f.apNoAge=name;toast("Yaş boş: bu oyuncu Tahmin oynayamaz. Yine de eklemek için tekrar dokun");return}S.f.apNoAge="";
     const r=await A("admin_save_player_v2",{p_id:null,p_name:name,p_pos:ap.pos,p_epos:ap.epos,p_alt:ap.alt||"",p_attrs:cleanAttrs(ap.pos,ap.attrs)},name+" kadroya eklendi");
     if(r&&r.id&&ap.yedek)await A("admin_set_yedek",{p_id:r.id,p_yedek:true});
-    if(r){S.f.ap={name:"",pos:ap.pos,epos:ap.epos,alt:"",yedek:ap.yedek||"",attrs:{}};render(true);setTimeout(()=>$("#apName")?.focus(),0)}}
+    if(r&&r.id&&ag!=null)await A("admin_set_age",{p_id:r.id,p_age:ag});
+    if(r){S.f.ap={name:"",age:"",pos:ap.pos,epos:ap.epos,alt:"",yedek:ap.yedek||"",attrs:{}};render(true);setTimeout(()=>$("#apName")?.focus(),0)}}
   if(kind==="extGuest"){const f=S.f.ext;const name=String(S.f.extGuest||"").trim().replace(/\s+/g," ");if(!f||!name){toast("Misafirin adını yaz");return}
     const r=await A("admin_add_guest",{p_name:name},name+" misafir olarak kadroya eklendi");
     if(r&&r.id){f.team.push(r.id);(f.newG||(f.newG=[])).push(r.id);S.f.extGuest="";render(true)}}
@@ -9084,7 +9089,7 @@ async function betLoad(k,arg,force,tries){const key=k+(arg||"");if(!force&&BET.a
   if(!ok&&(tries||0)<4){setTimeout(()=>betLoad(k,arg,true,(tries||0)+1),800*((tries||0)+1));return}
   betSave();
   if(S.tab==="iddia"||S.tab==="ben"||(S.sheet&&S.sheet.type==="pm"))render(true)}
-const BET_ERR={age:"Tahmin 18 yaş ve üzeri için",closed:"Tahminler kapandı",own:"Kendi adına tahmin yapamazsın",min:"En az 10 sikke oynayabilirsin",bal:"Bakiyen yetmiyor",auth:"Önce giriş yapmalısın",market:"Bu seçenek artık yok",grp:"Bu iki seçim aynı tahmine konamaz",legs:"Bir tahmine en fazla 4 seçim"};
+const BET_ERR={age:"Tahmin 18 yaş ve üzeri için",noage:"Tahmin için yaşın girilmeli; yöneticine söyle",closed:"Tahminler kapandı",own:"Kendi adına tahmin yapamazsın",min:"En az 10 sikke oynayabilirsin",bal:"Bakiyen yetmiyor",auth:"Önce giriş yapmalısın",market:"Bu seçenek artık yok",grp:"Bu iki seçim aynı tahmine konamaz",legs:"Bir tahmine en fazla 4 seçim"};
 const BET_UNDO=5*60000,BET_CLOSE=3600000;
 const betCanUndo=b=>b.at&&Date.now()<Date.parse(b.at)+BET_UNDO&&(!b.d||Date.now()<betKick(b.m)-BET_CLOSE);
 const betKick=mid=>{const m=S.matches.find(x=>x.id===mid);return m?matchTs(m):Infinity};
@@ -9385,8 +9390,12 @@ function betSlip(m,sum){if(!BET.slip.length)return"";const mx=sum?Math.max(0,sum
     <div class="bs-f"><span>Olası kazanç <b class="num" id="betWin">${fJ(Math.round((+a||0)*od))}</b></span><button class="btn primary" data-act="betPlace" data-id="${esc(m.id)}"${BET.busy?" disabled":""}>Oyna</button></div>
     ${BET.slip.length<4?`<p class="bs-n">Kombine için başka bir tahmin daha seçebilirsin (en fazla 4). Hepsi tutarsa oranlar çarpılır.</p>`:""}</div>`}
 // Tahmin 18 yaş altına kapalı: bilgi sunucudan gelir (doğum yılı diğer üyelere açılmaz)
-const tahminYok=()=>!!(S.mem&&S.mem.minor);
+const tahminYok=()=>!!(S.mem&&(S.mem.minor||S.mem.noage));
+// yaşı girilmemiş yetişkin mi (18 yaş altı değil): ekranda "yaşın girilmeli" yazar
+const tahminYasYok=()=>!!(S.mem&&S.mem.noage&&!S.mem.minor);
+const tahminYokMsg=()=>tahminYasYok()?"Tahmin için yaşın girilmeli; yöneticine söyle":"Tahmin 18 yaş ve üzeri için";
 function viewIddia(){
+  if(isMember()&&tahminYasYok())return `<div class="iddia"><div class="card emp2">${empIc("kupa","gold")}<h3>Tahmin için yaşın girilmeli</h3><p>Tahmin oyunu 18 yaş ve üzeri oyunculara açık. Kartında yaşın girili değil; yöneticine yaşını girmesini söyle, sonra Tahmin açılır.</p></div></div>`;
   if(isMember()&&tahminYok())return `<div class="iddia"><div class="card emp2">${empIc("kupa","gold")}<h3>Tahmin 18 yaş ve üzeri için</h3><p>Tahmin oyunu 18 yaşından küçük oyunculara kapalıdır. Maçlar, oylama, kartlar ve soyunma odası sana açık.</p></div></div>`;
   if(!isMember())return `<div class="iddia"><div class="card emp2">${empIc("kupa","gold")}<p>Tahmin oyununa katılmak için takıma üye olarak giriş yapmalısın.</p></div></div>`;
   const me=myPid();const m=betNext();if(m)betLoad("board",m.id);betLoad("tbl");if(me)betLoad("list",me);
@@ -9418,14 +9427,14 @@ function viewIddia(){
       h+=R.length?`<ul class="card bkl">${R.map(b=>betRow(b,false,true)).join("")}</ul>`:`<div class="card emp2">${empIc("kombine","gold")}<p>Henüz görünen arkadaş tahmini yok.</p></div>`}}
   else{const T=BET.tbl;betLoad("feed");const rs=S.f.brs==="sezon"?"sezon":"hafta";
     h+=`<div class="mzseg brs" role="group" aria-label="Sıralama">${[["hafta","Bu hafta"],["sezon","Sezon"]].map(([k,l])=>`<button data-act="tog1" data-k="brs" data-v="${k}" class="${rs===k?"on":""}" aria-pressed="${rs===k}">${l}</button>`).join("")}</div>`;
-    if(rs==="hafta"&&BET.kral&&P(BET.kral.p))h+=`<button class="krb" data-act="kralOpen">${KRL_TAC}<span><small>Geçen haftanın kralı · ödülü: takımı yelek giymiyor</small><b>${esc(nameOf(BET.kral.p))}</b></span><em class="num">+${fJ(BET.kral.net)}</em><i aria-hidden="true">›</i></button>`;
+    if(rs==="hafta"){const nm0=betNext();h+=krGecen(T&&T.wk?String(T.wk).slice(0,10):nm0?betMon(nm0.date):"")}
     if(!T)h+=`<div class="card"><p class="muted">Yükleniyor…</p></div>`;
     else if(rs==="hafta"){const R=betRankW(T);const W=(T.wrows||[]);const nz=W.filter(r=>P(r.p)&&!(r.n>0||r.open>0)).length;
-      h+=`<p class="kro">${KRL_TAC}<span><b>Bu haftanın ödülü</b>Haftayı lider bitirenin takımı gelecek maçta yelek giymez.</span></p>`;
+      h+=`<p class="kro">${KRL_TAC}<span><b>Bu haftanın ödülü</b>Haftayı lider bitirenin takımı gelecek maçta yelek giymez. Eşitlikte ikisi de kral olur.</span></p>`;
       h+=R.length?betRankHtml(R,me,r=>`${fJ(r.bal)} sikke · ${r.won}/${r.n} tuttu${r.open?` · ${fJ(r.open)} açıkta`:""}`,T.wk):`<div class="card emp2">${empIc("podyum","gold")}<p>Bu haftanın yarışı ilk tahminle başlar. İlk tahmini sen yap.</p></div>`;
       if(nz&&R.length)h+=`<p class="muted small bxn">${nz} kişi bu hafta henüz tahmin yapmadı.</p>`;}
     else{const cur=+T.cur||+T.season||1;const sz=Math.max(1,Math.min(+S.f.bsz||cur,cur));const TT=sz===cur?T:(BET.tbls&&BET.tbls[sz]);if(sz!==cur)betLoad("tbls",sz);
-      const K=skralSon();if(K&&!tahminYok())h+=`<button class="krb" data-act="skralOpen" data-v="${K.s}">${KRL_TAC}<span><small>${K.s}. Sezonun tahmin kralı</small><b>${esc(nameOf(K.p))}</b></span><em class="num">+${fJ(K.net)}</em><i aria-hidden="true">›</i></button>`;
+      const K=skralSon();if(K&&!tahminYok())h+=`<button class="krb" data-act="skralOpen" data-v="${K.s}">${KRL_TAC}<span><small>${K.s}. Sezonun ${krKs(K).length>1?"ortak tahmin kralları":"tahmin kralı"}</small><b>${esc(krAd(K))}</b></span><em class="num">+${fJ(K.net)}</em><i aria-hidden="true">›</i></button>`;
       if(cur>1)h+=`<div class="mzseg brs" role="group" aria-label="Sezon">${Array.from({length:Math.min(cur,4)},(_,i)=>cur-i).map(x=>`<button data-act="tog1" data-k="bsz" data-v="${x}" class="${sz===x?"on":""}" aria-pressed="${sz===x}">${x}. Sezon</button>`).join("")}</div>`;
       if(!TT)h+=`<div class="card"><p class="muted">Yükleniyor…</p></div>`;
       else{const R=betRank(TT);const nz=TT.rows.filter(r=>P(r.p)&&!(r.n>0||r.open>0)).length;
@@ -9435,7 +9444,7 @@ function viewIddia(){
   return h+`</div>`}
 function sheetBetInfo(){const me=myPid();const m=betNext();const bd=m&&BET.board[m.id];const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;const sum=(bd&&bd.sum)||row;
   const R=sum?[["Başlangıç",sum.start||5000,"Her hafta herkese"],["Maç primi",sum.oyn||0,"Geçen maçtan: oynadıysan 200 · notun çok iyi +300, iyi +200, orta +100 · maçın adamı +300"],["Oy verme",sum.oy||0,"Geçen maçta oy verdiysen +200"],...(sum.kurt?[["Kurtarma",sum.kurt,"Bakiye 100'ün altına düşünce"]]:[]),["Tahminler",sum.net,"Net kazanç ya da kayıp"],["Açık tahminde",-sum.open,"Maç bitince sonuçlanır"]]:[];
-  const K=[["kombine","gold","Bir tahmine 1–4 seçim koyarsın. Birden fazlaysa kombine olur, oranlar çarpılır, hepsi tutarsa kazanırsın."],["simsek","gold","Handikap: bir takıma kâğıt üstünde gol avansı verilir. \"-1,5\" yazan takım en az 2 farkla kazanırsa tutar. \"+1,5\" yazan takım kazanır, berabere kalır ya da 1 farkla kaybederse tutar. 2,5'te bu sınır 3 fark olur."],["yildiz","gold","Skor tahmini: iki takımın golünü seçersin, skor tam tutarsa kazanırsın. Oranı yüksektir."],["kombine","cyan","Aynı şeyi iki kez oynatmamak için bazı seçimler birlikte konamaz: maç sonucu, handikap ve fark birbirleriyle; skor tahmini ise oyuncu seçimleri dışındaki hiçbir seçimle aynı tahmine girmez."],["takvim","cyan","Tahminler kadrolar açıklanınca açılır, maçtan 1 saat önce kapanır. Yaptığın tahmini ilk 5 dakika içinde geri alabilirsin."],["yildiz","cyan","Maçın adamı ve Fiyasko tahminleri oylamayla sonuçlanır. Oylama kapanır da seçim çıkmazsa bu tahminler kaybetmiş sayılır, sikke geri gelmez. Seçtiğin oyuncu maçta oynamazsa o seçim geçersiz olur: tek seçimse sikken geri gelir, kombinede o seçim çıkarılır."],["kalkan","green","Bir tahmine en az 10 sikke oynanır, üst sınır yok: istersen bütün haftalık bakiyeni tek tahmine koyabilirsin. Kendi adına oyuncu tahmini yapılamaz."],["podyum","gold","Her hafta ayrı bir yarış: pazartesi herkes 5.000 sikkeyle başlar, kalan sikke ertesi haftaya geçmez. Haftalık sıralama o haftanın tahmin kazancına göre. Bütün haftaların tahmin kazançları sezon yarışında toplanır; sezonun bütün tahminleri sonuçlanınca en çok kazanan sezonun tahmin kralı olur (unvan ve rozet). Sıralamaya sadece tahmin yapanlar girer."],["kupa","gold","Haftanın bütün tahminleri sonuçlanınca en çok kazanan haftanın tahmin kralı ilan edilir. Ödülü: bir sonraki maçta yelek giymez."],["yildiz","pink","Maç primi ve oy bonusu maçtan sonra gelir, bir sonraki haftanın 5.000 sikkesine eklenir; ikisi birlikte haftada en fazla 1.000 sikke eder. Sıralamayı etkilemez, sadece oynayacak sikken artar."]];
+  const K=[["kombine","gold","Bir tahmine 1–4 seçim koyarsın. Birden fazlaysa kombine olur, oranlar çarpılır, hepsi tutarsa kazanırsın."],["simsek","gold","Handikap: bir takıma kâğıt üstünde gol avansı verilir. \"-1,5\" yazan takım en az 2 farkla kazanırsa tutar. \"+1,5\" yazan takım kazanır, berabere kalır ya da 1 farkla kaybederse tutar. 2,5'te bu sınır 3 fark olur."],["yildiz","gold","Skor tahmini: iki takımın golünü seçersin, skor tam tutarsa kazanırsın. Oranı yüksektir."],["kombine","cyan","Aynı şeyi iki kez oynatmamak için bazı seçimler birlikte konamaz: maç sonucu, handikap ve fark birbirleriyle; skor tahmini ise oyuncu seçimleri dışındaki hiçbir seçimle aynı tahmine girmez."],["takvim","cyan","Tahminler kadrolar açıklanınca açılır, maçtan 1 saat önce kapanır. Yaptığın tahmini ilk 5 dakika içinde geri alabilirsin."],["yildiz","cyan","Maçın adamı ve Fiyasko tahminleri oylamayla sonuçlanır. Oylama kapanır da seçim çıkmazsa bu tahminler kaybetmiş sayılır, sikke geri gelmez. Seçtiğin oyuncu maçta oynamazsa o seçim geçersiz olur: tek seçimse sikken geri gelir, kombinede o seçim çıkarılır."],["kalkan","green","Bir tahmine en az 10 sikke oynanır, üst sınır yok: istersen bütün haftalık bakiyeni tek tahmine koyabilirsin. Kendi adına oyuncu tahmini yapılamaz."],["podyum","gold","Her hafta ayrı bir yarış: pazartesi herkes 5.000 sikkeyle başlar, kalan sikke ertesi haftaya geçmez. Haftalık sıralama o haftanın tahmin kazancına göre. Bütün haftaların tahmin kazançları sezon yarışında toplanır; sezonun bütün tahminleri sonuçlanınca en çok kazanan sezonun tahmin kralı olur (unvan ve rozet). Sıralamaya sadece tahmin yapanlar girer."],["kupa","gold","Haftanın bütün tahminleri sonuçlanınca en çok kazanan haftanın tahmin kralı ilan edilir. Ödülü: bir sonraki maçta takımı yelek giymez. Eşitlikte çok tutan öne geçer, o da eşitse az tahmin yapan; yine eşitse ikisi birlikte kral olur ve ikisinin takımı da yelek giymez."],["kalkan","pink","Bakiyen 100 sikkenin altına düşer ve açık tahminin kalmazsa hemen 100'e tamamlanır."],["yildiz","pink","Maç primi ve oy bonusu maçtan sonra gelir, bir sonraki haftanın 5.000 sikkesine eklenir; ikisi birlikte haftada en fazla 1.000 sikke eder. Sıralamayı etkilemez, sadece oynayacak sikken artar."]];
   return `<div class="ch"><div><div class="eyebrow">Tahmin</div><h2>Sikke ve kurallar</h2></div><button class="btn sm" data-act="close">Kapat</button></div>
   ${sum?`<div class="bif">${R.map(([l,v,d])=>`<div class="bif-r"><span><b>${l}</b><small>${d}</small></span><em class="num ${v<0?"neg":""}">${v>0&&l!=="Başlangıç"?"+":""}${fJ(v)}</em></div>`).join("")}<div class="bif-r t"><span><b>Bu haftaki bakiyen</b></span><em class="num">${fJ(sum.bal)}</em></div></div>`:""}
   <div class="bdef"><label><span>Varsayılan tahmin tutarı</span><input id="betDef" type="number" inputmode="numeric" min="10" step="10" value="${esc(betDefAmt())}" placeholder="Boş"></label><button class="btn sm" data-act="betDefAmt">Kaydet</button></div>
@@ -9451,15 +9460,33 @@ function sheetBetInfo(){const me=myPid();const m=betNext();const bd=m&&BET.board
 function betSave(){try{const m=betNext();const me=myPid();localStorage.setItem("y_bet_"+(TID),JSON.stringify({b:m&&BET.board[m.id]?{[m.id]:BET.board[m.id]}:{},t:BET.tbl,l:me&&BET.lists[me]?{[me]:BET.lists[me]}:{},k:BET.kings}))}catch(_){}}
 function betRestore(){try{const d=JSON.parse(localStorage.getItem("y_bet_"+(TID))||"null");if(!d)return;Object.assign(BET.board,d.b||{});if(!BET.tbl)BET.tbl=d.t||null;Object.assign(BET.lists,d.l||{});if(!BET.kings)BET.kings=d.k||null}catch(_){}}
 // uygulama açılınca arka planda yükle
+// Ö6: ortak krallar (birinciyle tam eşit olanlar); k: {p, co}
+const krKs=k=>k?[k.p,...(k.co||[])].filter(id=>P(id)):[];
+const krAd=k=>krKs(k).map(id=>nameOf(id)).join(" ve ");
+const krHas=(k,pid)=>!!k&&(k.p===pid||(k.co||[]).includes(pid));
+// Ö5: Sıralama › Bu hafta üstündeki şerit gerçekten geçen haftayı anlatır (kral yoksa neden çıkmadığını)
+function krGecen(wk){if(!wk)return"";const W=(BET.kwks||[]).filter(x=>x.wk<wk);const g=W[W.length-1];if(!g)return"";const K=BET.kral;
+  if(g.st==="kral"){const r=K&&(K.wk===g.wk?K:(K.hist||[]).find(x=>x.wk===g.wk));const ks=krKs(r);if(!ks.length)return"";const co=ks.length>1;
+    return `<button class="krb" data-act="kralOpen">${KRL_TAC}<span><small>Geçen haftanın ${co?"ortak kralları":"kralı"} · ödülü: ${co?"takımları":"takımı"} yelek giymiyor</small><b>${esc(krAd(r))}</b></span><em class="num">+${fJ(r.net)}</em><i aria-hidden="true">›</i></button>`}
+  const t=g.st==="bekliyor"?["Geçen haftanın kralı henüz belli değil","Bazı tahminlerin sonucu bekleniyor"]:g.st==="bos"?["Geçen hafta kral çıkmadı","Geçen hafta tahmin yapılmadı"]:["Geçen hafta kral çıkmadı","Kimse haftayı artıda bitirmedi"];
+  return `<div class="krb krb-0">${KRL_TAC}<span><small>${t[0]}</small><b>${t[1]}</b></span></div>`}
 const kralSeen=()=>{try{if(BET.kral)LS.set("y_kral_"+TID,BET.kral.wk)}catch(_){}};
 // ödül: haftanın tahmin kralı, bir sonraki haftanın maçında yelek giymez
-function yelekMuaf(m){const k=BET.kral;if(!k||!k.wk||!m||!P(k.p))return null;const d=parseYmd(String(k.wk).slice(0,10));d.setDate(d.getDate()+7);const w=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return betMon(m.date)===w?k.p:null}
-function muafKart(m){if(!isMember()||S.fol)return"";const id=yelekMuaf(m);if(!id)return"";const me=id===myPid();const pl=plAll(m);const fn=esc(firstName(nameOf(id)));
+function yelekMuaf(m){const k=BET.kral;if(!k||!k.wk||!m||!krKs(k).length)return null;const d=parseYmd(String(k.wk).slice(0,10));d.setDate(d.getDate()+7);const w=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return betMon(m.date)===w?krKs(k):null}
+function muafKart(m){if(!isMember()||S.fol)return"";const ks=yelekMuaf(m);if(!ks)return"";if(ks.length>1)return muafKartCo(m,ks);const id=ks[0];const me=id===myPid();const pl=plAll(m);const fn=esc(firstName(nameOf(id)));
   const [t,s]=!pl.length?[me?"Tahmin kralı sensin":fn+" tahmin kralı",me?"Ödülün: bu maçta takımın yelek giymeyecek":"Ödülü: bu maçta takımı yelek giymeyecek"]:pl.includes(id)?[me?"Takımın bu maçta yelek giymiyor":fn+"'in takımı bu maçta yelek giymiyor","Geçen haftanın tahmin kralının ödülü"]:[null,null];if(!t)return"";// kral kadroda değilse haber değil (A4 öneri 7)
   return `<button class="ymf" data-act="kralOpen">${KRL_TAC}<span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">›</i></button>`}
-function kralLoad(open){if(tahminYok()){BET.kral=null;return Promise.resolve()}return rpc("bet_kral",{}).then(r=>{if(!r||!r.ok)return;BET.kral=r.wk&&P(r.p)?r:null;if(!BET.kral)return;
+function kralLoad(open){if(tahminYok()){BET.kral=null;return Promise.resolve()}return rpc("bet_kral",{}).then(r=>{if(!r||!r.ok)return;BET.kwks=r.wks||[];BET.kral=r.wk&&P(r.p)?r:null;if(!BET.kral){if(S.tab==="iddia")render(true);return}
   if(!open&&torenAc())return;// tören önce; tahmin kralı penceresi sonraki açılışa kalır
   if(open||(LS.get("y_kral_"+TID)!==BET.kral.wk&&!S.sheet&&!S._route&&!S.story&&popIzin("tahmin"))){S.sheet={type:"kral"};render(true)}else if(S.tab==="iddia"||S.tab==="mac")render(true)}).catch(()=>{})}
+// ortak krallar: iki takımdaysalar iki takım da yelek giymez
+function muafKartCo(m,ks){const me=ks.includes(myPid());const pl=plAll(m);const nm=esc(ks.map(id=>firstName(nameOf(id))).join(" ve "));
+  const sd=[...new Set(ks.filter(id=>pl.includes(id)).map(id=>sideOf(m,id)).filter(Boolean))];
+  const [t,s]=!pl.length?[me?"Ortak tahmin kralısın":nm+" ortak tahmin kralı",me?"Ödülün: bu maçta takımın yelek giymeyecek":"Ödül: bu maçta takımları yelek giymeyecek"]
+    :sd.length>1?["Bu maçta iki takım da yelek giymiyor","Ortak tahmin krallarının ödülü: "+nm]
+    :sd.length===1?[esc(nmOf(m,sd[0]))+" bu maçta yelek giymiyor","Ortak tahmin krallarının ödülü: "+nm]
+    :[null,null];if(!t)return"";// krallar kadroda değilse haber değil (A4 öneri 7)
+  return `<button class="ymf" data-act="kralOpen">${KRL_TAC}<span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">›</i></button>`}
 const KRL_TAC='<svg class="krl-tac" viewBox="0 0 64 40" aria-hidden="true"><path d="M6 34 2 10l16 12L32 3l14 19 16-12-4 24z" fill="#FFD400" stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="3.5" r="3.5" fill="#FF3EA5"/><circle cx="2.5" cy="10" r="2.5" fill="#12C46B"/><circle cx="61.5" cy="10" r="2.5" fill="#12C46B"/></svg>';
 /* Haber ayrıntısı: kral penceresi düzeninde */
 function sheetHaber(){const sh=S.sheet,id=sh.id,m=S.matches.find(x=>x.id===sh.mid);const inf=m&&S.mInfo[m.id];if(!m||!inf||!P(id))return"";const k=sh.k;
@@ -9500,33 +9527,33 @@ function sheetHaber(){const sh=S.sheet,id=sh.id,m=S.matches.find(x=>x.id===sh.mi
 function skralSon(){const K=(BET.kings||[]).filter(k=>P(k.p));return K[K.length-1]||null}
 function skralOf(s){return (BET.kings||[]).find(k=>k.s===s&&P(k.p))||null}
 // sezon finali ekranı (A3) için: o sezonun tahmin kralı ya da null (tahminler sonuçlanmadıysa henüz yok)
-function betSezonKrali(s){const k=skralOf(+s);return k?{p:k.p,net:k.net}:null}
+function betSezonKrali(s){const k=skralOf(+s);return k?{p:k.p,net:k.net,co:(k.co||[]).filter(id=>P(id))}:null}
 function skralSeen(){const s=S.sheet&&S.sheet.s;if(s)LS.set("y_skral_"+TID,String(s))}
 function skralAuto(){if(!isMember()||S.fol||tahminYok())return;const k=skralSon();if(!k||+LS.get("y_skral_"+TID)>=k.s)return;
   const cur=(BET.tbl&&+BET.tbl.cur)||0;if(cur&&k.s<cur-1){LS.set("y_skral_"+TID,String(k.s));return}
   if(S.sheet||S._route||S.story)return;if(typeof torenAc==="function"&&torenAc())return;// tören önce
   S.sheet={type:"skral",s:k.s};render(true)}
-function sheetSKral(){const k=skralOf(S.sheet.s);if(!k)return"";const T=(k.top||[]).filter(r=>P(r.p));const ph=photoOf(k.p);const me=myPid()===k.p;
+function sheetSKral(){const k=skralOf(S.sheet.s);if(!k)return"";const T=(k.top||[]).filter(r=>P(r.p));const ph=photoOf(k.p);const ks=krKs(k);const co=ks.length>1;const me=ks.includes(myPid());
   const C=["#FFD400","#12C46B","#FF3EA5","#3EC6FF","#B9A8FF"];const cf=Array.from({length:22},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${C[i%5]};animation-delay:${((i*53)%24)/10}s;animation-duration:${2.6+((i*29)%14)/10}s"></i>`).join("");
-  const rest=T.filter(r=>r.p!==k.p).slice(0,2);
+  const rest=T.filter(r=>!ks.includes(r.p)).slice(0,2);
   return `<div class="krl"><div class="krl-cf" aria-hidden="true">${cf}</div><div class="eyebrow">${k.s}. Sezon · Tahmin yarışı</div>
   <div class="krl-av">${KRL_TAC}${ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(initials(nameOf(k.p)))}</span>`}</div>
-  <h2>${esc(nameOf(k.p))}</h2><p class="krl-t">${me?"Sezonun tahmin kralı sensin!":"Sezonun tahmin kralı"}</p>
-  <div class="krl-n num">+${fJ(k.net)}<small>sikke sezon kazancı</small></div><p class="krl-o"><b>Ödül</b>Unvan ve rozet</p>${k.n?`<p class="muted small">${k.n} tahmininden ${k.won} tanesi tuttu</p>`:""}
-  ${rest.length?`<ol class="krl-l">${rest.map((r,i)=>`<li><b>${i+2}</b><span>${esc(shortName(nameOf(r.p)))}</span><em class="num ${r.net<0?"neg":""}">${r.net>0?"+":""}${fJ(r.net)}</em></li>`).join("")}</ol>`:""}
+  <h2>${esc(krAd(k))}</h2><p class="krl-t">${co?(me?"Sezonun ortak tahmin kralısın!":"Sezonun ortak tahmin kralları"):me?"Sezonun tahmin kralı sensin!":"Sezonun tahmin kralı"}</p>
+  <div class="krl-n num">+${fJ(k.net)}<small>sikke sezon kazancı</small></div><p class="krl-o"><b>Ödül</b>Unvan ve rozet</p>${k.n?`<p class="muted small">${co?"Her biri ":""}${k.n} tahmininden ${k.won} tanesi tuttu</p>`:""}
+  ${rest.length?`<ol class="krl-l">${rest.map((r,i)=>`<li><b>${i+1+ks.length}</b><span>${esc(shortName(nameOf(r.p)))}</span><em class="num ${r.net<0?"neg":""}">${r.net>0?"+":""}${fJ(r.net)}</em></li>`).join("")}</ol>`:""}
   <div class="krl-b"><button class="btn" data-act="skralShare">${ICON.share||""} Paylaş</button><button class="btn primary" data-act="skralOk">Tamam</button></div></div>`}
-function sheetKral(){const k=BET.kral;if(!k)return"";const T=(k.top||[]).filter(r=>P(r.p));const w=T.find(r=>r.p===k.p)||{p:k.p,net:k.net,n:0,won:0};const ph=photoOf(w.p);const me=myPid()===w.p;
+function sheetKral(){const k=BET.kral;if(!k)return"";const T=(k.top||[]).filter(r=>P(r.p));const w=T.find(r=>r.p===k.p)||{p:k.p,net:k.net,n:0,won:0};const ph=photoOf(w.p);const ks=krKs(k);const co=ks.length>1;const me=ks.includes(myPid());
   const C=["#FFD400","#12C46B","#FF3EA5","#3EC6FF","#B9A8FF"];const cf=Array.from({length:22},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${C[i%5]};animation-delay:${((i*53)%24)/10}s;animation-duration:${2.6+((i*29)%14)/10}s"></i>`).join("");
-  const rest=T.filter(r=>r.p!==k.p).slice(0,2);
+  const rest=T.filter(r=>!ks.includes(r.p)).slice(0,2);
   return `<div class="krl"><div class="krl-cf" aria-hidden="true">${cf}</div><div class="eyebrow">Haftalık tahmin yarışı</div>
   <div class="krl-av">${KRL_TAC}${ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(initials(nameOf(w.p)))}</span>`}</div>
-  <h2>${esc(nameOf(w.p))}</h2><p class="krl-t">${me?"Bu haftanın tahmin kralı sensin!":"Haftanın tahmin kralı"}</p>
-  <div class="krl-n num">+${fJ(k.net)}<small>sikke kazanç</small></div><p class="krl-o"><b>Ödül</b>${me?"Gelecek maçta takımın yelek giymiyor":"Gelecek maçta takımı yelek giymiyor"}</p>${w.n?`<p class="muted small">${w.n} tahmininden ${w.won} tanesi tuttu</p>`:""}
-  ${rest.length?`<ol class="krl-l">${rest.map((r,i)=>`<li><b>${i+2}</b><span>${esc(shortName(nameOf(r.p)))}</span><em class="num ${r.net<0?"neg":""}">${r.net>0?"+":""}${fJ(r.net)}</em></li>`).join("")}</ol>`:""}
+  <h2>${esc(co?krAd(k):nameOf(w.p))}</h2><p class="krl-t">${co?(me?"Bu haftanın ortak tahmin kralısın!":"Haftanın ortak tahmin kralları"):me?"Bu haftanın tahmin kralı sensin!":"Haftanın tahmin kralı"}</p>
+  <div class="krl-n num">+${fJ(k.net)}<small>sikke kazanç${co?" · eşit bitirdiler":""}</small></div><p class="krl-o"><b>Ödül</b>${me?"Gelecek maçta takımın yelek giymiyor":co?"Gelecek maçta takımları yelek giymiyor":"Gelecek maçta takımı yelek giymiyor"}</p>${w.n?`<p class="muted small">${co?"Her biri ":""}${w.n} tahmininden ${w.won} tanesi tuttu</p>`:""}
+  ${rest.length?`<ol class="krl-l">${rest.map((r,i)=>`<li><b>${i+1+ks.length}</b><span>${esc(shortName(nameOf(r.p)))}</span><em class="num ${r.net<0?"neg":""}">${r.net>0?"+":""}${fJ(r.net)}</em></li>`).join("")}</ol>`:""}
   <div class="krl-b"><button class="btn" data-act="kralShare">${ICON.share||""} Paylaş</button><button class="btn primary" data-act="kralOk">Tamam</button></div></div>`}
 function ypThafta(){if(!isMember())return null;const k=BET.kral;if(!k){kralLoad();return null}const L=(k.top||[]).filter(r=>P(r.p)).slice(0,3);if(!L.length)return null;
-  const html=ypPost({c:"t",ey:"Haftalık yarış · Tahmin",ti:"Haftanın tahmin kralı",hero:ypPod(L.map(r=>({id:r.p,v:(r.net>0?"+":"")+fJ(r.net),l:"Sikke"}))),pn:`<div class="yp-odl"><b>Ödül</b><span>${esc(firstName(nameOf(k.p)))} ve takımı gelecek maçta yelek giymiyor</span></div>`,ft:"Her hafta 5.000 sikkeyle yeni yarış"});
-  return{html,cap:`Haftanın tahmin kralı: ${nameOf(k.p)} 👑 +${fJ(k.net)} sikke\nÖdülü: gelecek maçta takımı yelek giymiyor\n${L.map((r,i)=>(i+1)+". "+nameOf(r.p)+" "+(r.net>0?"+":"")+fJ(r.net)).join("\n")}\n${HT()} #tahmin`,name:"haftanin-tahmin-krali"}}
+  const html=ypPost({c:"t",ey:"Haftalık yarış · Tahmin",ti:"Haftanın tahmin kralı",hero:ypPod(L.map(r=>({id:r.p,v:(r.net>0?"+":"")+fJ(r.net),l:"Sikke"}))),pn:`<div class="yp-odl"><b>Ödül</b><span>${krKs(k).length>1?"Takımları gelecek maçta yelek giymiyor":"Takımı gelecek maçta yelek giymiyor"}</span></div>`,ft:"Her hafta 5.000 sikkeyle yeni yarış"});
+  return{html,cap:`${krKs(k).length>1?"Haftanın tahmin kralları: "+krAd(k):"Haftanın tahmin kralı: "+nameOf(k.p)} 👑 +${fJ(k.net)} sikke\n${krKs(k).length>1?"Ödül: gelecek maçta takımları yelek giymiyor":"Ödülü: gelecek maçta takımı yelek giymiyor"}\n${L.map((r,i)=>(i+1)+". "+nameOf(r.p)+" "+(r.net>0?"+":"")+fJ(r.net)).join("\n")}\n${HT()} #tahmin`,name:"haftanin-tahmin-krali"}}
 function betPrefetch(){if(!isMember()||S.fol)return;if(tahminYok()){BET.kral=null;BET.notes=[];duLoad();return}betRestore();kralLoad();betLoad("kings");duLoad();const m=betNext();if(m)betLoad("board",m.id);betLoad("tbl");betLoad("feed");betLoad("notes");const me=myPid();if(me)betLoad("list",me)}
 function betFind(id){if(!id)return null;const L=[BET.feed,...Object.values(BET.lists||{})];for(const x of L){const c=x&&x.rows&&x.rows.find(r=>r.id===id);if(c)return c}return null}
 function betMini(id){const c=betFind(id);if(!c){betLoad("feed");return""}const L=c.legs||[];const [z,cl]=BET_ST[c.z]||["",""];

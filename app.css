@@ -5046,6 +5046,7 @@ html.dk .th2 .th2-r .th2-g b,.th2-r .th2-g b{font:700 1rem/1.15 Inter,sans-serif
 .krl-du .krl-n small{color:#BFEAF2}.krl-du .muted.small{max-width:300px;line-height:1.4;margin-top:6px}
 html.dk .krl-du .krl-b .btn.primary{background:#5FE3F5!important;color:#06222A!important;border-color:#5FE3F5!important}
 .krb.krb-du{background:linear-gradient(100deg,#FFF3B8,#C6F3FA);color:#06222A}.krb-du small,.krb-du i{color:#1F5564}.krb-du em{color:#0B5566}
+.krb.krb-0{cursor:default;background:linear-gradient(100deg,#F3F1E6,#E6EEE9);color:#2A3A31}.krb-0 .krl-tac{opacity:.45;filter:grayscale(.6)}.krb-0 b{font-size:.9375rem}
 .kro.kro-du{background:#0F2A33;color:#BFEAF2;margin-bottom:10px}
 .dsr{list-style:none;margin:0;padding:2px 14px;border-radius:20px;background:var(--c-card)}
 .dsr li+li{border-top:1px solid #2E2260}.dsr li.me{background:rgba(95,227,245,.08);margin:0 -14px;padding:0 14px}
