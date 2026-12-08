@@ -27,7 +27,7 @@ module.exports=async({E,shot})=>{
     // 6) kart ilk 7'de değilse sanal görev sayılmaz; ekranda uyarı, Kadroya Koy, sayılan maçlar ve adla görev metni
     const c3=kart("FV"),e3=yeni(c3,"bit");const yer=B.C.find(z=>z.type==="temel"&&z.pid!==c3.pid&&!st.kadro.includes(z.id));st.kadro=st.kadro.map(id=>id===c3.id?yer.id:id);
     ULT_SRV.ev=[ev("ch","ch|yok",1000)];await ultEvoTara();ok("kart kadroda değilken sayılmadı",e3.p.every(v=>!v));
-    const h=ultGelisim();ok("uyarı ve Kadroya Koy",h.includes("Kart ilk 7'de değil")&&h.includes("Kadroya Koy"));ok("satırlarda Meydan · Lig · Kupa · Hazırlık",h.includes("Meydan · Lig · Kupa · Hazırlık"));
+    const h=ultGelisim();ok("uyarı ve Kadroya Koy",h.includes("Kart ilk 7'de değil")&&h.includes(">Kadroya koy<"));ok("satırlarda Meydan · Lig · Kupa · Hazırlık",h.includes("Meydan · Lig · Kupa · Hazırlık"));
     ok("görev metni adla",h.includes(esc(firstName(nameOf(c3.pid))+" gerçek maçta gol atsın")));
     // 7) 4 görev bitince kalıcı kart: +4 güç, +8 özellik, kadroda
     st.kadro=st.kadro.map(id=>id===yer.id?c3.id:id);const e4=yeni(c3,"bit");[0,1,2,3].forEach(i=>ultEvoTam(e4,i));const D=st.evoDone[st.evoDone.length-1],dc=ultCard("evo-"+D.pid+"-"+D.at);
