@@ -7605,7 +7605,7 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 /* form rozeti: son gerçek maçtaki reyting değişimi; kartın alt sağ köşesinde, ismin üstünde; yerleşimi kaydırmaz */
 .ulc .ulc-fm{position:absolute;z-index:4;right:7px;bottom:30px;min-width:24px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font:800 .6875rem/1 Inter,sans-serif;font-style:normal;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
 .ulc .ulc-fm.u{background:#1F9D55}.ulc .ulc-fm.d{background:#D0263F}
-.mzc.ulc.sm .ulc-fm{right:4px;bottom:20px;min-width:18px;height:14px;padding:0 3px;border-radius:7px;font-size:.5625rem}
+.mzc.ulc.sm .ulc-fm{right:3px;bottom:19px;min-width:20px;height:16px;padding:0 3px;border-radius:8px;font-size:.6875rem}
 .yp-ulk .ulc-fm{right:12px;bottom:46px;height:24px;min-width:32px;border-radius:12px;font-size:.875rem}
 /* ---------- Ultimate+ : Kampüs, Tesisler, Sponsor, Müze, Gelişim, maç ekranı stadyumu ---------- */
 .upk{margin:0 0 12px}
@@ -7688,7 +7688,7 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 /* Bakım 1 · süreli kartın köşesinde kalan süre (B-R-4) */
 .ulc .ulc-s{position:absolute;z-index:4;right:10px;top:30px;height:18px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:800 .6875rem/1 Inter,sans-serif;font-style:normal;color:#fff;background:rgba(14,7,24,.8);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
 .ulc .ulc-s.son{background:#F5C542;color:#2A1A00}
-.mzc.ulc.sm .ulc-s{top:auto;right:auto;left:3px;bottom:19px;height:16px;padding:0 4px;border-radius:8px}
+.mzc.ulc.sm .ulc-s{top:auto;right:auto;left:3px;bottom:19px;height:16px;padding:0 3px;border-radius:8px;max-width:calc(100% - 6px)}
 .yp-ulk .ulc-s{right:14px;top:40px;height:24px;padding:0 9px;border-radius:12px;font-size:.875rem}
 .ulyz-l small.son{color:#F5C542;font-weight:800}
 /* yönetici: maç notunu elle değiştir */
@@ -7697,4 +7697,5 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .elr-n{display:grid;gap:2px;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .elr-n small{font-weight:400;color:var(--muted)}
 .elr .eln{text-align:center;font-variant-numeric:tabular-nums;min-height:42px}
-.mzc.ulc.sm .ulc-s{max-width:calc(100% - 6px);height:auto;min-height:16px;white-space:normal;line-height:1.1;padding:2px 4px;text-align:left;place-items:start}
+/* S5: başlamamış süre (İlk maçta, Yeni sezonda) camgöbeği çerçeve, dolgusuz */
+.ulc .ulc-s.bas{background:rgba(14,7,24,.55);color:#5FE3F5;box-shadow:inset 0 0 0 1.5px #5FE3F5}

@@ -93,7 +93,7 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
     // ikinci Formda: ultFormdaVer'in yer değiştirme kısmı
     const b={id:"yz-formda-b",lv:"formda",pid:"${o3}",base:70,r:72,left:1,bit:at+24*36e5,at,n:"Formda"};for(const o of st.yz)if(o.lv==="formda"&&!o.bitti&&o.id!==b.id){o.bitti=1;o.left=0;const i=st.kadro.indexOf(o.id);if(i>-1)st.kadro[i]=b.id}st.yz.push(b);
     ({k:k.t,k2:k2.t,akA:ultYzAk(a),akB:ultYzAk(b),kadro:st.kadro[4],tek:st.yz.filter(y=>y.lv==="formda"&&ultYzAk(y)).length})`);
-  ok("Formda 24 saat, köşede kalan saat (\"24 sa\", son saatte \"Son saat\")",r.k==="24 sa"&&r.k2==="Son saat",JSON.stringify(r));
+  ok("Formda 24 saat, köşede kalan saat (\"24 saat\", son saatte \"Son saat\")",r.k==="24 saat"&&r.k2==="Son saat",JSON.stringify(r));
   r=await E(`String(ultFormdaVer).includes("o.lv===\\"formda\\"&&!o.bitti")`);
   ok("yeni Formda eskisinin yerine geçer, aynı anda bir tane (kod)",r,String(r));
   // eski Formda kaydı 1 güne çevrilir
@@ -127,7 +127,7 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   // ---- D-16: Seviye Yolu Yıldızı ilk oynanan maçta başlar ----
   r=await E(`const st=ultSt(),id=ultYzOdul("yildiz",Math.random,"Seviye 8",{ilk:1}),y=st.yz.find(x=>x.id===id);const a={ak:ultYzAk(y),k:ultYzKal(y).t,bit:!!y.bit};
     ultYzSure();const a2=!!y.bit;const at=new Date(Math.max(st.smT0,y.at)+1000).toISOString();ULT_SRV.ev.push({kind:"ch",k:"ch|t9|1",a:"${me}",b:"${o2}",p:{ka:{c:[]}},at});ultSureMac();({a,a2,gun:Math.round((y.bit-y.bas)/864e5),k:ultYzKal(y).t})`);
-  ok("Seviye Yolu Yıldızı kadroda, köşede \"İlk maçta başlar\", süre işlemiyor",r.a.ak&&r.a.k==="İlk maçta başlar"&&!r.a.bit&&!r.a2,JSON.stringify(r));
+  ok("Seviye Yolu Yıldızı kadroda, köşede \"İlk maçta\", süre işlemiyor",r.a.ak&&r.a.k==="İlk maçta"&&!r.a.bit&&!r.a2,JSON.stringify(r));
   ok("ilk oynanan maçta 7 günü başladı",r.gun===7&&r.k==="7 gün",JSON.stringify(r));
   // ---- D-17: ödül paketlerinde İkon yok · D-14: ödünç 2 maç ----
   ok("ödül paketlerinde İkon olasılığı 0 (kod)",/pi=0,py=/.test(src)&&!/maç ödülü paketlerinden çok nadir/.test(src));
