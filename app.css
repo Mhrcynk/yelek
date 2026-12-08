@@ -7739,3 +7739,5 @@ html.dk .field.fzp.fzpt .ptk .nt,.field.fzp.fzpt .ptk .nt{top:-4px!important}
 .mzfx.ipt .mzfx-l{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
 .xchip.ipt-c{justify-self:auto;margin-left:auto;flex:none;font-size:.75rem;padding:3px 10px;background:rgba(255,90,90,.16);color:#FF8A8A}
 .note.kmuaf{display:flex;align-items:center;gap:10px;margin:0 0 12px;background:#3A2E00;color:#FFE08A;font-weight:700}
+/* A5: fotoğrafsız Maçın Adamı / ödül kutusu: baş harfler ortada, büyük */
+.mph.noph{place-items:center}.mph.noph .av{width:56px;height:56px;font-size:1.25rem}
