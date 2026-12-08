@@ -96,7 +96,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   yaz(!/mk2|mk3/.test(require("fs").readFileSync(require("path").join(root,"app.js"),"utf8").match(/ultTer\(i===1\?100:50[^;]*/)[0]),"Meydan Kralı 2. ve 3.: telefon artık beyan göndermiyor (sunucu yazıyor)");
   await E(`ultSt().tab='klp';ultSt().kk='gorev';render(true)`);await bekle();
   const sek2=await E(`[...document.querySelectorAll('[aria-label=Kulüp] [role=tab]')].map(x=>x.textContent.replace(/\\d+$/,'')).join('·')`);
-  yaz(sek2==="Kampüs·Sponsor·Ödüller·Müze","açıkken Kulüp menüsü: "+sek2+" (Görevler → Sponsor'a gitti: "+(await E(`document.querySelector('[aria-label=Kulüp] .on').textContent`))+")");
+  yaz(sek2==="Kampüs·Hedefler·Müze","açıkken Kulüp menüsü: "+sek2+" (Görevler → Sponsor'a gitti: "+(await E(`document.querySelector('[aria-label=Kulüp] .on').textContent`))+")");
   await E(`ultGit('kampus')`);await bekle(500);await foto("kampus");
   // kampüs durum satırları: sunucunun tek okumasından
   const kd=JSON.parse(cagri("ult_kampus_durum",{}));
@@ -151,11 +151,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   yaz(await E(`document.querySelectorAll('.upsp-k').length`)===3,"3 hedef kartı: "+sp.hedefler.map(h=>h.zorluk+" · "+h.ad+(h.tuttu?" ✓":"")).join(" | "));await foto("sponsor");
   // F) Bugün: sponsor satırı, son hafta satırı (sezonun son haftası: 8 maçlık sezonda 7 maç bitti)
   await E(`S.settings.season_len=3;ultSt().tab='kulup';ultSt().ks='bugun';ULT.bgA=1;render(true)`);await bekle();
-  const bg=await E(`[...document.querySelectorAll('.ulbg-r b')].map(x=>x.textContent)`);
+  const bg=await E(`[...document.querySelectorAll('.ulbh-ss b,.ulbh-r b')].map(x=>x.textContent)`);
   const bk=await E("UP.ter.bak");
   yaz(bk<=1000||bg.some(x=>x===`Sezon bitiyor · ${(bk-1000).toLocaleString("tr-TR")} Ter silinecek`),`son hafta satırı: ${bg.find(x=>/Sezon bitiyor/.test(x))||"(bakiye 1.000 altında, satır yok)"}`);
-  yaz(bg.some(x=>/^Sponsor · \d \/ 3 hedef$/.test(x)),"Bugün'de sponsor satırı: "+bg.find(x=>/^Sponsor/.test(x)));await foto("bugun");
-  await pg.click('.ulbg-r:has-text("Sezon bitiyor") >> nth=0').catch(()=>{});await bekle(700);
+  const spAd=await E("(UP.sp.hedefler||[]).map(h=>h.ad)");yaz(spAd.length===3&&spAd.every(a=>bg.includes(a)),"Bugün › Bu hafta'da 3 sponsor satırı: "+spAd.filter(a=>bg.includes(a)).join(" · "));await foto("bugun");
+  await pg.click('.ulbh-ss:has-text("Sezon bitiyor") >> nth=0').catch(()=>{});await bekle(700);
   if(bk>1000)yaz(await E("ultSt().tab+'/'+ultSt().kk")==="klp/kampus","son hafta satırı → Kulüp › Kampüs, Tesisler'e");
   await E(`S.settings.season_len=8`);
   // G) paket: önce ult_ter_paket
