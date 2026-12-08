@@ -4045,6 +4045,9 @@ html.dk .krl .eyebrow,html.dk .krl-t,html.dk .krl-n,html.dk .krl-l em{color:#3BE
 .krb b{font:800 1rem/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.krb em{font-style:normal;font-weight:800;color:#0B6B3A}.krb i{font-style:normal;color:#3F5F4D;font-size:1.3125rem}
 .sbox .setr.setsub{min-height:52px;padding-left:62px}.setr.setsub b{font-weight:600}
 .vtog.pmt button{white-space:nowrap;padding-inline:4px;font-size:.875rem;min-width:0}
+/* Paylaş sekmeleri: 390 pikselde 7 sekme sığmıyordu; dörder eşit kutu, gerekirse iki satır (A4 öneri 8) */
+.vtog.pmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.vtog.pmt button{flex:none;width:100%}
 /* tahmin paylaşımları: sikke temsilidir notu ve birim */
 .yp-tem{position:relative;z-index:3;flex:none;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
 .yp-tem>div{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
