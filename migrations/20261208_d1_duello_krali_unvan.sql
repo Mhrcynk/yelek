@@ -1,4 +1,5 @@
 -- D1 · Düello kralı yalnız unvan (8 Aralık 2026)
+-- CANLIYA UYGULANDI: 8 Aralık 2026 ~03.15 (apply_migration "d1_duello_krali_unvan"). Düzeltme bildirimi aynı anda gönderildi.
 -- 1) Kral kaptan yapılmaz: tetikleyici ve kralın rakip kaptan seçme işlevi kalkar.
 -- 2) Kral hesabı: saha verisi girildiği halde sonuçlanmayan düello sayılmaz;
 --    bekleyen düello varken lider kesinleşmişse kral ilan edilir;
