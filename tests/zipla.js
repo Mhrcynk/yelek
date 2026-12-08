@@ -46,7 +46,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
   const b=await chromium.launch();
-  const ctx=await b.newContext({viewport:{width:+(process.env.W||390),height:844},deviceScaleFactor:1});
+  const ctx=await b.newContext({viewport:{width:+(process.env.W||390),height:844},deviceScaleFactor:1,reducedMotion:"reduce"});// hareket kapalı: açılış animasyonu beklenmez, bekleme kısa (ZT1, ZT2 ile değişir)
   await ctx.route(/fonts\.(googleapis|gstatic)\.com|cdn|jsdelivr|unpkg/,r=>r.abort());
   await ctx.route(/\/rest\/v1\//,r=>{const u=r.request().url();
     if(u.includes("/rpc/")){const fn=u.split("/rpc/")[1].split("?")[0];return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(fn in RPC?RPC[fn]:{})})}
@@ -91,8 +91,8 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
   const MAXC=+(process.env.MAXC||16);let bad=0,tot=0;const seenIssue={};
   for(const [n,c] of L){if(ONLY&&!ONLY.includes(n))continue;const setup="S.sheet=null;S.view=null;S.teams=null;S.f.setp='';"+c+";render(true)";
     await E(setup);await pg.waitForTimeout(450);let cs=await pg.evaluate(CAND);cs=cs.slice(0,MAXC);
-    for(const k of cs){await E(setup);await pg.waitForTimeout(560);const s0=await E(ST);const a=await pg.evaluate(POSF,k);if(!a)continue;
-      await pg.evaluate(CLICK,k);await pg.waitForTimeout(420);const s1=await E(ST);if(s0!==s1)continue;const b=await pg.evaluate(POSF,k);tot++;if(!b)continue;
+    for(const k of cs){await E(setup);await pg.waitForTimeout(+(process.env.ZT1||260));const s0=await E(ST);const a=await pg.evaluate(POSF,k);if(!a)continue;
+      await pg.evaluate(CLICK,k);await pg.waitForTimeout(+(process.env.ZT2||240));const s1=await E(ST);if(s0!==s1)continue;const b=await pg.evaluate(POSF,k);tot++;if(!b)continue;
       const dy=b.t-a.t,dx=b.l-a.l,ds=(b.sy-a.sy)||(b.ss-a.ss);
       if(Math.abs(dy)>3||Math.abs(dx)>3||Math.abs(ds)>3){const id=n+"|"+k.split("|")[0]+"|"+a.cls;if(seenIssue[id]){seenIssue[id].n++;continue}seenIssue[id]={n:1};bad++;
         console.log("ZIPLAMA "+n+": ["+a.tx+"] ("+k+") dy="+dy+" dx="+dx+" kaydırma="+ds+" · "+a.cls)}}}
