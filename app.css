@@ -7720,3 +7720,17 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 /* Ö8: oyuncu kartı Özet'inde şampiyonluk satırı */
 .pv-chmp{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:rgba(255,212,0,.12);color:#FFD400;font:800 .875rem/1.2 Inter,sans-serif}
 .pv-chmp em{font-style:normal;font-size:1.125rem}
+/* F3 (8 Aralık): Haberler menajer şeridi simgesi, sabit yükseklikte seçim satırı, kaptan seçme anı, puanlı sahada reyting yok, kadroyu gör */
+.ymf span.fzh{flex:none;display:inline-grid;margin-right:0}
+.fz-yb{height:60px;box-sizing:border-box}
+.fz-sls .fz-sl{min-height:102px}
+.fz-yb.bos>span{font-size:.8125rem;color:var(--fzm,#B7A9E8);font-weight:600}.fz-yb.bos b{color:#fff}
+.fz-sl em.cs{background:transparent;color:#FFD400;box-shadow:0 0 0 2px #FFD400 inset;animation:fzcs 1.2s ease-in-out infinite}
+@keyframes fzcs{50%{transform:scale(1.18);background:rgba(255,212,0,.25)}}
+@media (prefers-reduced-motion:reduce){.fz-sl em.cs{animation:none}}
+.field.fzp.fzpt .tcard .tov,.field.fzp.fzpt .ptk-o{display:none!important}
+.fz-rb{width:100%;background:none;border:0;border-bottom:1px solid #2A1D58;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fz-bkp{margin:12px 0 0;font-size:.875rem;color:var(--fzm,#B7A9E8)}.fz-bkp b{color:#fff;font-size:1rem}
+.fz-bk{margin-top:6px}
+.fz-rb.me{width:calc(100% + 20px)}
+html.dk .field.fzp.fzpt .ptk .nt,.field.fzp.fzpt .ptk .nt{top:-4px!important}
