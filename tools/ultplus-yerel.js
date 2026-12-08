@@ -5,7 +5,6 @@
 //   2) her işlevi (metin, ayar, yetki) ve her tabloyu canlıdan alınan özetle (tests/ultplus-sema-ozet.txt) tek tek karşılaştırır;
 //      farklı çıkanları listeler ve migrations/ultplus/beklenen-farklar.txt ile denetler (yalnız göçlerin bilerek değiştirdikleri farklı olmalı)
 //   3) üye gibi birkaç işlevi çağırır, sonra tests/ultplus-onarim-deneme.sql ve tests/ultplus-plus-deneme.sql varsa onları çalıştırır
-// tools/kulube-yerel.js örnek alındı; Kulübe dosyalarına dokunmaz.
 // Kullanım: PGHOST=/tmp/pgu PGPORT=5434 PGUSER=postgres node tools/ultplus-yerel.js [veritabanı=ultplus_yerel]
 const fs = require("fs"), path = require("path");
 const { spawnSync } = require("child_process");
