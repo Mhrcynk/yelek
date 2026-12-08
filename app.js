@@ -8018,11 +8018,11 @@ function ultSyOto(){if(!upAcik())return;const st=ultSt(),sy=ultSy(),yeni=[];for(
 const ultSyOdulAd=n=>{const o=ultSyOdul(n)[0];return o==="yz"?"Yıldız kart":o==="kira"?"Maç desteği":o==="son"?"Seviye Yolu Tacı ve büyük paket":o==="p3"?"3 kartlık paket":"Paket"};
 function ultSyH2(){const st=ultSt(),sy=ultSy(),nx=Math.min(20,sy.lv+1),pc=sy.lv>=20?100:Math.round((sy.xp%ULT_SY_XP)/ULT_SY_XP*100);
   const L=[];for(let n=Math.max(1,sy.lv-1);n<=Math.min(20,sy.lv+3);n++)L.push(n);
-  const cip=L.map(n=>{const al=st.sy.al.includes(n),yz=ultSyOdul(n)[0]==="yz";return `<div class="ulsy2-c${al?" ok":""}${al&&yz?" yz":""}"><small>Seviye ${n}</small><b>${ultSyOdulAd(n)}</b>${al?`<i aria-label="alındı">✓</i>`:""}</div>`}).join("");
+  const cip=L.map(n=>{const al=st.sy.al.includes(n),yz=ultSyOdul(n)[0]==="yz";return `<div class="ulsv-c${al?" ok":""}${al&&yz?" yz":""}"><small>Seviye ${n}</small><b>${ultSyOdulAd(n)}</b>${al?`<i aria-label="alındı">✓</i>`:""}</div>`}).join("");
   const so=st.sy.son&&ultSyOdul(st.sy.son.n)[0]==="yz"&&Date.now()-st.sy.son.at<7*864e5?st.sy.son.n:0;
   return `<section class="card ulsec ulsy"><div class="ulsec-h"><h3>Seviye Yolu</h3><span class="ulplan-s num">${sy.lv} / 20 seviye</span></div>
     <div class="ulsy-b"><i style="width:${pc}%"></i></div><p class="ultb-t"><span>${sy.lv>=20?"Seviye Yolunu bitirdin":`Sıradaki: ${nx}. seviye · ${ultSyOdulAd(nx)}`}</span><span class="num">${sy.lv>=20?fTer(sy.xp)+" Ter":`${ULT_SY_XP-sy.xp%ULT_SY_XP} Ter kaldı`}</span></p>
-    <div class="ulsy2">${cip}</div>${so?`<div class="ulsy2-yz"><span>Seviye ${so} · Yıldız kart geldi · Kartlarında · 7 günü ilk oynadığın maçta başlar</span><button class="btn sm" data-act="ultGit" data-v="kartlar">Kart</button></div>`:""}
+    <div class="ulsv">${cip}</div>${so?`<div class="ulsvy"><span>Seviye ${so} · Yıldız kart geldi · Kartlarında · 7 günü ilk oynadığın maçta başlar</span><button class="btn sm" data-act="ultGit" data-v="kartlar">Kart</button></div>`:""}
     <p class="ulsy-h">${(h=>`Bu hafta <b class="num">${h.kul} / ${ULT_SY_HT}</b> Ter · maç, sponsor ve stadyum Ter'i sınırın içinde; galibiyet, seri ve ödül Ter'i dışında`)(ultSyHak())}</p><p class="ulsy-h">Seviye ödülü kendiliğinden gelir.</p></section>`}
 // Bakım 1b · S2: Müze = Efsane yarışı (ilk 2 + sen) → Onur duvarı → Albüm özeti → rozetler
 function ultMuzeH(hSk){const me=myPid(),R=ultEfsRows(),tum=ULT.efA;

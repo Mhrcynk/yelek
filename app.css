@@ -7707,17 +7707,17 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .ulpz3.ok{border-color:rgba(0,229,138,.45)}.ulpz3-ok{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#00E58A;color:#0E0718;font-weight:900}
 .ulpz3.hk em{font-style:normal;font-size:1.25rem;color:rgba(255,255,255,.6)}
 /* Bakım 1b · S2: Hedefler › Seviye Yolu çipleri, Müze albüm özeti */
-.ulsy2{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:8px 0 4px;scrollbar-width:none}.ulsy2::-webkit-scrollbar{display:none}
-.ulsy2-c{position:relative;flex:none;min-width:96px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #3A2C78}
-.ulsy2-c small{font-size:.6875rem;color:rgba(255,255,255,.65)}.ulsy2-c b{font:700 .75rem/1.25 Inter,sans-serif;color:#fff}
-.ulsy2-c.ok{border-color:rgba(0,229,138,.45)}.ulsy2-c.ok i{position:absolute;top:6px;right:8px;font-style:normal;font-weight:900;font-size:.75rem;color:#00E58A}
-.ulsy2-c.yz{border-color:#5FE3F5;box-shadow:inset 0 0 0 1px #5FE3F5}
-.ulsy2-yz{display:flex;align-items:center;gap:10px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid #5FE3F5;background:rgba(95,227,245,.08)}
-.ulsy2-yz span{flex:1;font-size:.75rem;line-height:1.35;color:#fff}.ulsy2-yz .btn{flex:none;min-height:40px}
+.ulsv{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:8px 0 4px;scrollbar-width:none}.ulsv::-webkit-scrollbar{display:none}
+.ulsv-c{position:relative;flex:none;min-width:96px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #3A2C78}
+.ulsv-c small{font-size:.6875rem;color:rgba(255,255,255,.65)}.ulsv-c b{font:700 .75rem/1.25 Inter,sans-serif;color:#fff}
+.ulsv-c.ok{border-color:rgba(0,229,138,.45)}.ulsv-c.ok i{position:absolute;top:6px;right:8px;font-style:normal;font-weight:900;font-size:.75rem;color:#00E58A}
+.ulsv-c.yz{border-color:#5FE3F5;box-shadow:inset 0 0 0 1px #5FE3F5}
+.ulsvy{display:flex;align-items:center;gap:10px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid #5FE3F5;background:rgba(95,227,245,.08)}
+.ulsvy span{flex:1;font-size:.75rem;line-height:1.35;color:#fff}.ulsvy .btn{flex:none;min-height:40px}
 .ulgsy-r.up1{grid-template-columns:1fr}
 .ulmz-a{margin-top:10px;min-height:40px}
 .uprz-i i svg{display:block}
-.ulsy2-c{min-height:52px;justify-content:center}.ulsy2-c small,.ulsy2-c b{display:block;white-space:nowrap}.ulsy2-c small{line-height:1.2}
+.ulsv-c{min-height:52px;justify-content:center}.ulsv-c small,.ulsv-c b{display:block;white-space:nowrap}.ulsv-c small{line-height:1.2}
 .upsp-i small b,.upsp-m b,.ulplan-s.num{white-space:nowrap}
 /* Bakım 1b · S4 (D-15): Takım desteği satırı */
 .ulkt2-r.ds{width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;min-height:40px;cursor:pointer}
