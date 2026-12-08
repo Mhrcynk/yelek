@@ -142,5 +142,21 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   ok("seviye atlaması sunucudan okununca duyuruldu",r.length===1&&r[0]==="Seviye 3",JSON.stringify(r));
   await E(`UP.acik=false;1`);
 
+  // ---- D-18 · Takım desteği kadro kaydında (Y1) ----
+  r=await E(`UP.acik=true;const st=ultSt();st.kulup=ultCards().filter(c=>c.type==='temel').map(c=>c.id);st.kadro=ultAuto(myPid());st.drGuc=null;
+    const L=ultMy(),pu=ultPuan(L),gun=864e5,bit=new Date(Date.now()+3*gun).toISOString();
+    UP.ds={ok:true,tavan:pu+60,destek:{puan:pu,taban:pu+21,bit}};const a=ultSnap(ultMy());
+    UP.ds={ok:true,tavan:pu+60,destek:null};const yok=ultSnap(ultMy());
+    UP.ds={ok:true,tavan:pu+60,destek:{puan:pu,taban:pu+21,bit:new Date(Date.now()-1000).toISOString()}};const bitti=ultSnap(ultMy());
+    UP.ds={ok:true,tavan:pu+7,destek:{puan:pu,taban:pu+21,bit}};const tv=ultSnap(ultMy());
+    UP.ds={ok:true,tavan:pu+60,destek:{puan:pu,taban:pu-5,bit}};const ust=ultSnap(ultMy());
+    const kart=JSON.stringify(a.c.map(c=>c&&c.r))===JSON.stringify(yok.c.map(c=>c&&c.r));
+    ({pu,a:a.x,yok:yok.x,bitti:bitti.x,tv:tv.x,ust:ust.x,kart,tavan:ultTavan()})`);
+  ok("destekli kadroda takım gücüne destek ayrı alanla ekleniyor, kartlar aynı",r.a.ds===3&&Math.abs(r.a.s-r.yok.s-3)<0.011&&r.kart,JSON.stringify(r));
+  ok("destekli kadronun takım gücü tabanı aşmıyor",r.a.ds*7+r.pu<=r.pu+21+0.01&&!r.ust.ds,JSON.stringify(r));
+  ok("destek süresi bitince kalkıyor",!r.bitti.ds&&r.bitti.s===r.yok.s,JSON.stringify(r));
+  ok("destek tavanla çakışmıyor (kadro + destek tavanı geçmiyor)",r.tv.ds===1&&r.pu+r.tv.ds*7<=r.tavan+0.01,JSON.stringify(r));
+  await E(`UP.acik=false;UP.ds=null;1`);
+
   ok("sayfa hatası yok",!hata.length,hata.join(" | "));
   await b.close();srv.close();const k=T.filter(x=>!x[1]).length;console.log(k?k+" denetim düştü.":"Tamam: süre ve Meydan Kralı denetimleri geçti ("+T.length+").");process.exit(k?1:0)})();

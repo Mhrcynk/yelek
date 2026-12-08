@@ -5010,7 +5010,10 @@ function ultSnapH(L){const st=ultSt(),us=L.usta&&st.ustaOn&&st.ustaOn.left>0?st.
 function ultPlOk(pl){if(!pl||typeof pl!=="object")return null;const o={};for(const k of["o","b","g"])if(ULT_TK[pl[k]])o[k]=pl[k];return Object.keys(o).length?o:null}
 // yeni kayıtlarda özellikler ve güç/kimya da saklanır (maç motoru 2)
 // maç kaydı alınırken kendi kadronda boş yer varsa en uygun kartla doldurulur: hiçbir maç 7'den az kişiyle oynanmaz
-function ultSnap(L){if(L&&L.usta&&Array.from(L).some(id=>!id||!ultCard(id))){const st=ultSt();let deg=0;for(let i=0;i<7;i++)if(!st.kadro[i]||!ultCard(st.kadro[i])){const id=ultDoldur(i);if(id){st.kadro[i]=id;deg=1}}if(deg){ultSave();const M=ultMy();M.pen=L.pen;M.kur=L.kur;if(L.x)M.x=L.x;L=M}}const sn=ultSnapA(ultSnapH(L));if(L&&L.usta&&sn&&sn.x&&ultDrGuc()>0)return{...sn,x:{...sn.x,s:Math.round((+sn.x.s+2)*100)/100,dg:2}};return sn}
+function ultSnap(L){if(L&&L.usta&&Array.from(L).some(id=>!id||!ultCard(id))){const st=ultSt();let deg=0;for(let i=0;i<7;i++)if(!st.kadro[i]||!ultCard(st.kadro[i])){const id=ultDoldur(i);if(id){st.kadro[i]=id;deg=1}}if(deg){ultSave();const M=ultMy();M.pen=L.pen;M.kur=L.kur;if(L.x)M.x=L.x;L=M}}let sn=ultSnapA(ultSnapH(L));if(L&&L.usta&&sn&&sn.x&&ultDrGuc()>0)sn={...sn,x:{...sn.x,s:Math.round((+sn.x.s+2)*100)/100,dg:2}};
+  // Takım desteği (D-18): x.ds = takım gücüne eklenen (destek puanı / 7, iki basamak); yalnız kendi kadron, süresi içinde
+  if(L&&L.usta&&sn&&sn.x){const pu=(sn.c||[]).reduce((t,c)=>t+(c&&+c.r||0),0),dp=upDestekPuan(pu);if(dp>0){const ds=Math.round(dp/7*100)/100;sn={...sn,x:{...sn.x,s:Math.round((+sn.x.s+ds)*100)/100,ds}}}}
+  return sn}
 function ultFromSnap(sn){const L=(sn&&sn.c||[]).map(c=>c||null);while(L.length<7)L.push(null);L.f=sn&&sn.f||"2-2-2";L.t=sn&&sn.t||"dengeli";if(sn&&sn.pen)L.pen=sn.pen;if(sn&&sn.kur)L.kur=sn.kur;if(sn&&sn.x)L.x=sn.x;if(sn&&sn.pl)L.pl=sn.pl;if(sn&&Array.isArray(sn.yd))L.yd=sn.yd;if(sn&&sn.m)L.m=sn.m;return L}
 function ultCakisma(L,ex){let o=L;for(const pid of ex)o=ultRakipSiz(o,pid);return o}
 const ultSnapPids=sn=>new Set((sn&&sn.c||[]).filter(Boolean).map(c=>c.pid));
@@ -7722,9 +7725,13 @@ async function upSpOku(){const r=await upRpc("ult_sponsor_say",{});UP.sp=r&&r.ok
 // D-15: haftanın tavanı ve Takım desteği (ult_destek_oku: tavan, destek {puan, taban, bit} | null)
 async function upDsOku(){const r=await upRpc("ult_destek_oku",{});UP.ds=r&&r.ok?r:{hata:(r&&r.error)||"ag"};return r}
 // Kontrol 28: D-18 karara bağlanana kadar "Takım desteği" satırı gizli; tavan sunucudan okunmaya devam eder
-const UP_DESTEK_GOSTER=false;
+// D-18 (Y1, Kontrol 29): destek kadro kaydına ayrı alan olarak yazılır ve takım gücüne eklenir; kartlar değişmez
+const UP_DESTEK_GOSTER=true;
+// destek puanı: kadro en çok tabana (takımın ortası) çıkar, tavanı da geçmez; süresi bitince 0
+function upDestekPuan(pu){if(!upAcik())return 0;const d=UP.ds;if(!d||!d.ok||!d.destek)return 0;const x=d.destek,bit=Date.parse(x.bit);if(!(bit>ultNow()))return 0;
+  return Math.max(0,Math.min(+x.taban||0,ultTavan())-(+pu||0))}
 function upDestek(pu){const d=UP.ds;if(!UP_DESTEK_GOSTER||!upAcik()||!d)return null;if(!d.ok)return{hata:1};const x=d.destek;if(!x)return{yok:1};const bit=Date.parse(x.bit),kal=bit-ultNow();if(!(kal>0))return{yok:1};
-  return{d:Math.max(0,(+x.taban||0)-(+pu||0)),g:Math.max(1,Math.ceil(kal/864e5))}}
+  return{d:upDestekPuan(pu),g:Math.max(1,Math.ceil(kal/864e5))}}
 async function upIaOku(){const r=await upRpc("ult_ilk_adim",{});if(r&&r.ok)UP.ia=r;return r}
 // sunucudaki defter telefona yansır: bakiye ve son hareketler (telefonun kendi hesabı kullanılmaz)
 function upTerAl(r){UP.ter=r;const t=ultTerSt(),st=ultSt(),ilk=!st.upGor,bant=!!UP.sonAt;
