@@ -5,7 +5,6 @@
 //   2) her işlevi (metin, ayar, yetki) ve her tabloyu canlıdan alınan özetle (tests/ultplus-sema-ozet.txt) tek tek karşılaştırır;
 //      farklı çıkanları listeler ve migrations/ultplus/beklenen-farklar.txt ile denetler (yalnız göçlerin bilerek değiştirdikleri farklı olmalı)
 //   3) üye gibi birkaç işlevi çağırır, sonra tests/ultplus-onarim-deneme.sql ve tests/ultplus-plus-deneme.sql varsa onları çalıştırır
-// tools/kulube-yerel.js örnek alındı; Kulübe dosyalarına dokunmaz.
 // Kullanım: PGHOST=/tmp/pgu PGPORT=5434 PGUSER=postgres node tools/ultplus-yerel.js [veritabanı=ultplus_yerel]
 const fs = require("fs"), path = require("path");
 const { spawnSync } = require("child_process");
@@ -91,7 +90,7 @@ r = ps(DB, `select count(*) from cron.job`);
 yaz(true, "zamanlanmış işler: " + (r.status ? "yerelde pg_cron yok, döküm iki işi atladı (canlıda kurulu)" : r.stdout.trim() + " iş"));
 
 // 4) denemeler (her biri tek işlem, sonunda geri alınır): onarım ve Ultimate+ sunucu tarafı
-for (const ad of ["tests/ultplus-onarim-deneme.sql", "tests/ultplus-plus-deneme.sql", "tests/ultplus-bakim-deneme.sql", "tests/ultplus-bakim-y21-deneme.sql", "tests/ultplus-bildirim-deneme.sql"]) {
+for (const ad of ["tests/ultplus-onarim-deneme.sql", "tests/ultplus-plus-deneme.sql", "tests/ultplus-bakim-deneme.sql", "tests/ultplus-bakim-y21-deneme.sql", "tests/ultplus-bildirim-deneme.sql", "tests/ultplus-destek-deneme.sql"]) {
   const od = path.join(kok, ad);
   if (!fs.existsSync(od)) continue;
   r = ps(DB, fs.readFileSync(od, "utf8"), ["-v", "VERBOSITY=terse"]);

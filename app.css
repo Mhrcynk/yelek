@@ -4045,6 +4045,9 @@ html.dk .krl .eyebrow,html.dk .krl-t,html.dk .krl-n,html.dk .krl-l em{color:#3BE
 .krb b{font:800 1rem/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.krb em{font-style:normal;font-weight:800;color:#0B6B3A}.krb i{font-style:normal;color:#3F5F4D;font-size:1.3125rem}
 .sbox .setr.setsub{min-height:52px;padding-left:62px}.setr.setsub b{font-weight:600}
 .vtog.pmt button{white-space:nowrap;padding-inline:4px;font-size:.875rem;min-width:0}
+/* Paylaş sekmeleri: 390 pikselde 7 sekme sığmıyordu; dörder eşit kutu, gerekirse iki satır (A4 öneri 8) */
+.vtog.pmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.vtog.pmt button{flex:none;width:100%}
 /* tahmin paylaşımları: sikke temsilidir notu ve birim */
 .yp-tem{position:relative;z-index:3;flex:none;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
 .yp-tem>div{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
@@ -5043,6 +5046,7 @@ html.dk .th2 .th2-r .th2-g b,.th2-r .th2-g b{font:700 1rem/1.15 Inter,sans-serif
 .krl-du .krl-n small{color:#BFEAF2}.krl-du .muted.small{max-width:300px;line-height:1.4;margin-top:6px}
 html.dk .krl-du .krl-b .btn.primary{background:#5FE3F5!important;color:#06222A!important;border-color:#5FE3F5!important}
 .krb.krb-du{background:linear-gradient(100deg,#FFF3B8,#C6F3FA);color:#06222A}.krb-du small,.krb-du i{color:#1F5564}.krb-du em{color:#0B5566}
+.krb.krb-0{cursor:default;background:linear-gradient(100deg,#F3F1E6,#E6EEE9);color:#2A3A31}.krb-0 .krl-tac{opacity:.45;filter:grayscale(.6)}.krb-0 b{font-size:.9375rem}
 .kro.kro-du{background:#0F2A33;color:#BFEAF2;margin-bottom:10px}
 .dsr{list-style:none;margin:0;padding:2px 14px;border-radius:20px;background:var(--c-card)}
 .dsr li+li{border-top:1px solid #2E2260}.dsr li.me{background:rgba(95,227,245,.08);margin:0 -14px;padding:0 14px}
@@ -5302,6 +5306,7 @@ html.dk .hbk .hbk-o{background:var(--c-card2)!important;color:#fff!important}
 .fz-pp .av{box-shadow:0 0 0 3px #fff}.fz-pp b{font-size:.75rem;background:rgba(22,14,51,.8);border-radius:6px;padding:2px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fz-pp>span{font:800 .9375rem/1 var(--display);background:#FFD400;color:#160E33;border-radius:6px;padding:3px 6px}
 .fz-sum{display:flex;margin-top:14px}.fz-sum div{flex:1;text-align:center}.fz-sum b{display:block;font:800 1.875rem/1 var(--display)}.fz-sum small{color:var(--fzm,#B7A9E8);font-size:.6875rem;font-weight:700;letter-spacing:.08em}
+.fz-uy{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#3A2A06;border:1.5px solid #FFD400;color:#FFE98A;font-size:.8125rem;font-weight:600;line-height:1.45}.fz-uy p{margin:0}.fz-uy p+p{margin-top:4px}.fz-uy b{color:#fff}
 .fz-ip2{margin-top:12px;padding:10px 12px;border-radius:12px;background:#211547;font-size:.8125rem;color:#D9CFFF;line-height:1.5}
 .fz-dk{display:grid;margin-top:12px}.fz-dk>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid #2A1D58}.fz-dk b{font-size:.875rem}.fz-dk span{grid-column:1;color:var(--fzm,#B7A9E8);font-size:.75rem;font-weight:600}.fz-dk em{grid-row:1/3;grid-column:2;align-self:center;font:800 1.25rem var(--display);font-style:normal}
 .fz-tbn{display:block;padding:8px 0 4px;color:var(--fzm,#B7A9E8);font-size:.75rem;line-height:1.5;font-weight:600}
@@ -5457,6 +5462,7 @@ body.gpf .fz-tb>div>p,body.gpf .fz-tb div p{border-color:#2C2C32!important}
 .cbx .w{color:#fff;font-weight:700}.cbx .w i{color:var(--fz)}.cbx .l{color:#8A8A93}.cbx .l i{color:#8A8A93}
 .cbx.my{box-shadow:inset 0 0 0 1.5px var(--fz)}
 .cbx.bye{background:transparent;border:1.5px dashed #3A3A42}.cbx.bye i{color:var(--fz);font-size:.8125rem}
+.cbx.d4{grid-column:1/-1}
 .cch{width:120px}.cup-ch{display:grid;justify-items:center;gap:8px;padding:14px 8px;border-radius:14px;background:#1E1E22;text-align:center}.cup-ch b{font:800 1.125rem/1.1 var(--display);text-transform:uppercase}
 .ccol h4 small{font-size:.75rem}
 .cup-br{scroll-padding-left:16px}
@@ -7749,3 +7755,41 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 /* Bakım 1b · B-R-2, B-R-10: Ultimate başlığı 360'ta sığar; dişli (ve nedensiz noktası) başlıktan Menü › Ayarlar'a */
 .bjh.gph-ult h1{font-size:1.1875rem;letter-spacing:0}
 .bjh.gph-ult .ulter small{white-space:nowrap}
+.mzc.ulc.sm .ulc-s{max-width:calc(100% - 6px);height:auto;min-height:16px;white-space:normal;line-height:1.1;padding:2px 4px;text-align:left;place-items:start}
+/* puan durumu: ilk 3 yeşil, son 3 kırmızı kenar şerit */
+.lt2 .ltb-r.lu,.lt2 .ltb-r.lz{position:relative}
+.lt2 .ltb-r.lu::before,.lt2 .ltb-r.lz::before{content:"";position:absolute;left:-7px;top:0;bottom:0;width:3px;background:#00E58A}
+.lt2 .ltb-r.lz::before{background:#FF4D6D}
+.lt2 .ltb-r.me.lu::before,.lt2 .ltb-r.me.lz::before{left:3px}
+.lt2 .ltb-r.lu .rk b{color:#00E58A}
+.lt2 .ltb-r.lz .rk b{color:#FF4D6D}
+/* Lig: eşit puanda İA satırı, yedekler silik ve sırasız (8 Aralık) */
+.lt2 .ltb-r .nm{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;gap:1px}
+.lt2 .ltb-r .nmr{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.lt2 .ltb-r .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt2 .ltb-r .chmp{margin-left:0;flex:none}
+.lsub{font:600 .6875rem/1 Inter,sans-serif;color:var(--c-ink3);white-space:nowrap}
+.lia{color:#FFD400;padding:15px 12px 15px 0;margin:-15px 0;cursor:pointer;position:relative;z-index:1}
+.ltb-r.yd>*{opacity:.55}
+.yl-r.yd>*,.pr-r.yd>*,.kgl li.yd button>*{opacity:.55}
+/* Sezon finali (Ö4) */
+.mzfin{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:8px 12px;border:0;border-radius:14px;background:rgba(255,212,0,.12);color:#fff;font:600 .8125rem/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
+.mzfin em{font-style:normal;flex:none;font-size:1.125rem}.mzfin span{flex:1;min-width:0;display:grid;gap:2px}.mzfin b{font:800 .6875rem/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FFD400}
+.mzfin i{font-style:normal;color:#FFD400;font-weight:800;flex:none}
+/* Ö8: oyuncu kartı Özet'inde şampiyonluk satırı */
+.pv-chmp{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:rgba(255,212,0,.12);color:#FFD400;font:800 .875rem/1.2 Inter,sans-serif}
+.pv-chmp em{font-style:normal;font-size:1.125rem}
+/* F3 (8 Aralık): Haberler menajer şeridi simgesi, sabit yükseklikte seçim satırı, kaptan seçme anı, puanlı sahada reyting yok, kadroyu gör */
+.ymf span.fzh{flex:none;display:inline-grid;margin-right:0}
+.fz-yb{height:60px;box-sizing:border-box}
+.fz-sls .fz-sl{min-height:102px}
+.fz-yb.bos>span{font-size:.8125rem;color:var(--fzm,#B7A9E8);font-weight:600}.fz-yb.bos b{color:#fff}
+.fz-sl em.cs{background:transparent;color:#FFD400;box-shadow:0 0 0 2px #FFD400 inset;animation:fzcs 1.2s ease-in-out infinite}
+@keyframes fzcs{50%{transform:scale(1.18);background:rgba(255,212,0,.25)}}
+@media (prefers-reduced-motion:reduce){.fz-sl em.cs{animation:none}}
+.field.fzp.fzpt .tcard .tov,.field.fzp.fzpt .ptk-o{display:none!important}
+.fz-rb{width:100%;background:none;border:0;border-bottom:1px solid #2A1D58;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fz-bkp{margin:12px 0 0;font-size:.875rem;color:var(--fzm,#B7A9E8)}.fz-bkp b{color:#fff;font-size:1rem}
+.fz-bk{margin-top:6px}
+.fz-rb.me{width:calc(100% + 20px)}
+html.dk .field.fzp.fzpt .ptk .nt,.field.fzp.fzpt .ptk .nt{top:-4px!important}

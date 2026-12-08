@@ -3,7 +3,6 @@
 -- roller, auth.uid(), auth.role(), private şeması, private.members, üyelik yardımcıları, private.push_send, private.push_prefs,
 -- private.team_url, public.players, public.matches, public.settings (team_url'in okuduğu kısa ad).
 -- Yardımcıların imzası ve gövdesi canlıdakiyle aynı (7 Aralık 2026'da okundu); push_send yerelde yalnız kaydeder.
--- tests/kulube-sunucu-ortam.sql örnek alındı, o dosyaya dokunulmadı.
 do $$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
