@@ -5980,10 +5980,11 @@ const ultMacEt=n=>n===1?{t:"Son maçı",u:"Son maçı",son:1}:{t:n+" maç",u:n+"
 // süresi biten kart kadrodan çıkar, gelen kutusuna Bilgi düşer (B-İ-20); bekleyen İkon ilk gerçek maçla başlar; eski maç sayılı kayıtlar güne çevrilir
 function ultYzSure(){const st=ultSt();if(!st.yz||!st.yz.length)return 0;let deg=0;const now=ultNow();
   // G-1 · eski maç sayılı kartların geçişi: yeni süre verildiği andan değil geçiş anından başlar (Formda 24 saat, Yıldız 7 gün, İkon 14 gün).
-  // Biçim Yapım'ın tek seferlik sunucu yazımıyla aynı: bas = geçiş anı (ms), bit = bas + süre, gc = 1. Sunucu daha önce yazdıysa (bit var) dokunulmaz.
+  // Biçim Yapım'ın tek seferlik sunucu yazımıyla (migrations/ultplus/veri/g1_sure_20261208.sql) aynı: bas = geçiş anı (ms), bit = bas + süre, g1 = 1;
+  // geride kalan eski Formda: bas = bit = geçiş anı, bitti = 1, left = 0, g1 = 1. Sunucu daha önce yazdıysa (bit var) dokunulmaz.
   // Formda'da aynı anda bir tane (D-13): en son verilen eski Formda geçer, daha eskiler ve yeni bir Formda'dan önceki eskiler biter (sunucudaki ult_yz_duzelt ile aynı).
-  {const eski=st.yz.filter(y=>!y.bitti&&!y.bit&&!y.bek&&!y.ilk&&ULT_YZ_GUN[y.lv]);if(eski.length){const T0=Math.floor(now/6e4)*6e4,fm=Math.max(0,...st.yz.filter(y=>y.lv==="formda"&&y.at).map(y=>+y.at));
-    for(const y of eski){deg=1;if(!(y.left>0)||y.lv==="formda"&&(+y.at||0)<fm){y.bitti=1;y.left=0;y.bit=Math.min(+y.at||T0,T0);const i=(st.kadro||[]).indexOf(y.id);if(i>-1){st.kadro[i]=null;try{st.kadro[i]=ultDoldur(i)}catch(_){}}continue}y.bas=T0;y.bit=T0+(y.lv==="formda"?24*36e5:ULT_YZ_GUN[y.lv]*864e5);y.gc=1;y.left=1}}}
+  {const eski=st.yz.filter(y=>!y.bitti&&!y.bit&&!y.bek&&!y.ilk&&ULT_YZ_GUN[y.lv]);if(eski.length){const T0=Math.floor(now),fm=Math.max(0,...st.yz.filter(y=>y.lv==="formda"&&y.at).map(y=>+y.at));
+    for(const y of eski){deg=1;if(!(y.left>0)||y.lv==="formda"&&(+y.at||0)<fm){if(y.left>0){y.bas=T0;y.g1=1}y.bitti=1;y.left=0;y.bit=T0;const i=(st.kadro||[]).indexOf(y.id);if(i>-1){st.kadro[i]=null;try{st.kadro[i]=ultDoldur(i)}catch(_){}}continue}y.bas=T0;y.bit=T0+(y.lv==="formda"?24*36e5:ULT_YZ_GUN[y.lv]*864e5);y.g1=1;y.left=1}}}
   for(const y of st.yz){if(y.bitti)continue;
     if(y.bek&&!y.bit){const m=fin().find(m=>matchTs(m)>(y.at||0)&&(y.sz==null||m.season==null||String(m.season)!==String(y.sz)));if(m){y.bas=matchTs(m);y.bit=y.bas+ULT_YZ_GUN.ikon*864e5;delete y.bek;y.left=1;deg=1}continue}
     if(y.bit&&now>=ultYzBitis(y)){y.bitti=1;y.left=0;deg=1;const i=(st.kadro||[]).indexOf(y.id);let yeni=null;if(i>-1){st.kadro[i]=null;try{st.kadro[i]=ultDoldur(i)}catch(_){}const c=st.kadro[i]&&ultCard(st.kadro[i]);yeni=c?shortName(nameOf(c.pid)):null}

@@ -80,8 +80,8 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   r=await E(`const id=ultYzVer("yildiz",Math.random,"Deneme");const y=ultSt().yz.find(x=>x.id===id);({gun:Math.round((y.bit-y.at)/864e5),k:ultYzKal(y).t})`);
   ok("Yıldız 7 gün",r.gun===7&&r.k==="7 gün",JSON.stringify(r));
   r=await E(`const y=ultSt().yz[1];y.bit=ultNow()+5*36e5;const k=ultYzKal(y);({t:k.t,u:k.u,son:k.son})`);ok("son 24 saatte köşede \"Son gün\", listede \"Bugün bitiyor\"",r.t==="Son gün"&&r.u==="Bugün bitiyor"&&r.son,JSON.stringify(r));
-  r=await E(`const st=ultSt();st.yz.push({id:"yz-yildiz-eski",lv:"yildiz",pid:"${o2}",base:70,r:79,left:3,at:ultNow()-2*864e5,n:"eski"});ultYzSure();const y=st.yz.find(x=>x.id==="yz-yildiz-eski");({gun:Math.round((y.bit-y.bas)/864e5),bas:Math.abs(y.bas-ultNow())<12e4,gc:y.gc,k:ultYzKal(y).t})`);
-  ok("G-1: eski Yıldız yeni süreyi geçiş anından alır (7 gün, bas + gc)",r.gun===7&&r.bas&&r.gc===1&&r.k==="7 gün",JSON.stringify(r));
+  r=await E(`const st=ultSt();st.yz.push({id:"yz-yildiz-eski",lv:"yildiz",pid:"${o2}",base:70,r:79,left:3,at:ultNow()-2*864e5,n:"eski"});ultYzSure();const y=st.yz.find(x=>x.id==="yz-yildiz-eski");({gun:Math.round((y.bit-y.bas)/864e5),bas:Math.abs(y.bas-ultNow())<12e4,g1:y.g1,k:ultYzKal(y).t})`);
+  ok("G-1: eski Yıldız yeni süreyi geçiş anından alır (7 gün, bas + g1)",r.gun===7&&r.bas&&r.g1===1&&r.k==="7 gün",JSON.stringify(r));
   r=await E(`const st=ultSt();const y=st.yz[0];st.kadro=st.kadro||[];st.kadro[0]=y.id;y.bit=ultNow()-1000;ultYzSure();({bitti:!!y.bitti,kadro:st.kadro[0]!==y.id,an:(st.anQ||[]).some(a=>a.id==="yzbit-"+y.id),kart:!!ultCard(y.id),alb:ultAlbCards().some(c=>c.id===y.id&&c.bitti)})`);
   ok("süresi biten kart kadrodan çıktı",r.bitti&&r.kadro&&!r.kart,JSON.stringify(r));
   ok("bitince gelen kutusuna Bilgi düştü (B-İ-20) ve albümde duruyor",r.an&&r.alb,JSON.stringify(r));
@@ -99,7 +99,7 @@ const T=[];const ok=(ad,k,ek)=>{T.push([ad,!!k]);console.log((k?"tamam ":"HATA  
   // eski Formda kaydı 1 güne çevrilir
   r=await E(`const st=ultSt();st.yz.push({id:"yz-formda-eski",lv:"formda",pid:"${o2}",base:70,r:72,left:3,at:ultNow()-2*864e5,n:"Formda"});ultYzSure();const y=st.yz.find(x=>x.id==="yz-formda-eski");!!y.bitti`);
   ok("G-1: daha yeni bir Formda varken eski Formda biter (aynı anda bir tane)",r===true,String(r));
-  r=await E(`const st=ultSt(),yed=st.yz;st.yz=[{id:"yz-formda-e2",lv:"formda",pid:"${o2}",base:70,r:72,left:2,at:ultNow()-3*864e5,n:"Formda"},{id:"yz-formda-e1",lv:"formda",pid:"${o3}",base:70,r:72,left:3,at:ultNow()-5*864e5,n:"Formda"},{id:"yz-yildiz-srv",lv:"yildiz",pid:"${o3}",base:70,r:79,left:1,at:ultNow()-5*864e5,bas:ultNow()-36e5,bit:ultNow()+6*864e5,gc:1,n:"x"}];ultYzSure();
+  r=await E(`const st=ultSt(),yed=st.yz;st.yz=[{id:"yz-formda-e2",lv:"formda",pid:"${o2}",base:70,r:72,left:2,at:ultNow()-3*864e5,n:"Formda"},{id:"yz-formda-e1",lv:"formda",pid:"${o3}",base:70,r:72,left:3,at:ultNow()-5*864e5,n:"Formda"},{id:"yz-yildiz-srv",lv:"yildiz",pid:"${o3}",base:70,r:79,left:1,at:ultNow()-5*864e5,bas:ultNow()-36e5,bit:ultNow()+6*864e5,g1:1,n:"x"}];ultYzSure();
     const [a,b,c]=st.yz;const o={aSa:Math.round((a.bit-a.bas)/36e5),aAk:ultYzAk(a),bBitti:!!b.bitti,cAyni:c.bit>ultNow()+5*864e5&&!c.bitti};st.yz=yed;o`);
   ok("G-1: tek eski Formda geçiş anından 24 saat; daha eskisi biter",r.aSa===24&&r.aAk&&r.bBitti,JSON.stringify(r));
   ok("G-1: sunucunun yazdığı (bitişi olan) karta telefon dokunmaz",r.cAyni,JSON.stringify(r));
