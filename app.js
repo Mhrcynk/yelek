@@ -5011,8 +5011,8 @@ function ultPlOk(pl){if(!pl||typeof pl!=="object")return null;const o={};for(con
 // yeni kayıtlarda özellikler ve güç/kimya da saklanır (maç motoru 2)
 // maç kaydı alınırken kendi kadronda boş yer varsa en uygun kartla doldurulur: hiçbir maç 7'den az kişiyle oynanmaz
 function ultSnap(L){if(L&&L.usta&&Array.from(L).some(id=>!id||!ultCard(id))){const st=ultSt();let deg=0;for(let i=0;i<7;i++)if(!st.kadro[i]||!ultCard(st.kadro[i])){const id=ultDoldur(i);if(id){st.kadro[i]=id;deg=1}}if(deg){ultSave();const M=ultMy();M.pen=L.pen;M.kur=L.kur;if(L.x)M.x=L.x;L=M}}let sn=ultSnapA(ultSnapH(L));if(L&&L.usta&&sn&&sn.x&&ultDrGuc()>0)sn={...sn,x:{...sn.x,s:Math.round((+sn.x.s+2)*100)/100,dg:2}};
-  // Takım desteği (D-18): x.ds = takım gücüne eklenen (destek puanı / 7, iki basamak); yalnız kendi kadron, süresi içinde
-  if(L&&L.usta&&sn&&sn.x){const pu=(sn.c||[]).reduce((t,c)=>t+(c&&+c.r||0),0),dp=upDestekPuan(pu);if(dp>0){const ds=Math.round(dp/7*100)/100;sn={...sn,x:{...sn.x,s:Math.round((+sn.x.s+ds)*100)/100,ds}}}}
+  // Takım desteği (D-18, Yapım 07 biçimi): x.ds = destek puanı (kadro puanına eklenen, tam sayı); x.s'e puan başına 1/7 eklenir. Yalnız kendi kadron, süresi içinde
+  if(L&&L.usta&&sn&&sn.x){const pu=(sn.c||[]).reduce((t,c)=>t+(c&&+c.r||0),0),ds=Math.floor(upDestekPuan(pu));if(ds>0)sn={...sn,x:{...sn.x,s:Math.round((+sn.x.s+ds/7)*100)/100,ds}}}
   return sn}
 function ultFromSnap(sn){const L=(sn&&sn.c||[]).map(c=>c||null);while(L.length<7)L.push(null);L.f=sn&&sn.f||"2-2-2";L.t=sn&&sn.t||"dengeli";if(sn&&sn.pen)L.pen=sn.pen;if(sn&&sn.kur)L.kur=sn.kur;if(sn&&sn.x)L.x=sn.x;if(sn&&sn.pl)L.pl=sn.pl;if(sn&&Array.isArray(sn.yd))L.yd=sn.yd;if(sn&&sn.m)L.m=sn.m;return L}
 function ultCakisma(L,ex){let o=L;for(const pid of ex)o=ultRakipSiz(o,pid);return o}
@@ -8381,7 +8381,7 @@ function ultKadro(){const st=ultSt();const x=ultLine(ultMy());const err=ultOk(ul
     const p=P(c.pid)||{name:"?"},tg=md?`<span class="ulq-p md">Mevki dışı</span>`:"",dots=`<span class="ulq-k" aria-hidden="true">${[0,1,2].map(k=>`<i class="${k<(md?0:x.ch[i])?"on":""}"></i>`).join("")}</span>`;
     return `<div class="ulp-s ulq ulqk${sel}" data-si="${i}" style="left:${lx}%;top:${ly}%"><div class="uldw ulqk-c" data-udrag="${i}">${ultCardH(c,{sm:1,act:"ultSec",i})}</div><span class="ulqk-a">${tg}${dots}</span></div>`}).join("");
   const dz=st.dz||"2-2-2",tk=st.tk||"dengeli";
-  const pu=ultPuan(ultMy()),tv=ultTavan(),ds=upDestek(pu);
+  const pu=ultPuan(ultMy()),tv=ultTavan(),ds=upDestek(Array.from(ultMy()).reduce((t,id)=>{const c=id?ultCard(id):null;return t+(c?+c.r||0:0)},0));// maç kaydıyla aynı toplam (kartın o anki gücü)
   const kl=x.chem>=15?"iy":x.chem>=8?"or":"zy",kk=x.chem/21,IC={k:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',g:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',s:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'},ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   const u=x.n?ultTkUyum(x,tk):null,uy=!x.n?["–",""]:tk==="dengeli"?["Uygun","iy"]:!u?["–",""]:u.k>0?["İyi","iy"]:u.k<0?["Zayıf","zy"]:["Orta","or"];
   const pl=ultPlOk(st.pl)||{},nPl=Object.keys(pl).length,yds=ultYdSec().map(id=>ultCard(id)).filter(Boolean);
