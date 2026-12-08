@@ -5348,6 +5348,8 @@ html.dk .th2.thF .th2-r .thk-c{background:var(--fz);color:var(--fzk)}
 .field .nt.fzn{background:var(--fz);color:var(--fzk)}
 .fz-sum b{color:var(--fza)}
 .fz-fl .on,.fz-sz .on{background:var(--fz);color:var(--fzk)}
+.fz-sz.fz-szy{margin-top:0}.fz-sz.fz-szy button{min-height:36px;padding:0 12px;font-size:.75rem}
+.fz-szm{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#2A1D58;color:#fff}.fz-szm svg{width:22px;height:22px;flex:none;color:var(--fz)}.fz-szm span{display:grid;gap:2px}.fz-szm small{color:#D9CFFF;font:600 .75rem Inter,sans-serif}.fz-szm b{font:800 .9375rem/1.2 var(--display)}
 .fz-tb summary{color:var(--fza)}
 .fz-ok{margin-top:12px;padding:12px 14px;border-radius:14px;background:#2A1D58;display:grid;gap:4px}.fz-ok b{font-size:.9375rem}.fz-ok span{font-size:.8125rem;color:#D9CFFF;line-height:1.45}
 .fz-alt{white-space:nowrap}
