@@ -3441,7 +3441,7 @@ body[data-fs=D] .mzh::after{border-color:rgba(255,255,255,.14)}
 .bs-i{display:flex;align-items:center;gap:8px;background:var(--c-bg);border-radius:12px;padding:0 12px;min-height:44px;flex:1 1 120px}
 .bs-i span{font-size:.7812rem;color:var(--c-ink3);font-weight:700}.bs-i input{flex:1;min-width:0;border:0;background:none;color:#fff;font:800 1.3125rem var(--display);outline:0}
 .bs-q{display:flex;gap:6px;flex:1 1 180px}.bs-q button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-card2);color:#fff;font:700 .7812rem Inter,sans-serif}
-.bs-f{display:flex;align-items:center;justify-content:space-between;gap:10px}.bs-f span{font-size:.7812rem;color:var(--c-ink2)}.bs-f span b{display:block;font:800 1.3125rem/1.1 var(--display);color:var(--c-green)}
+.bs-f{display:flex;align-items:center;justify-content:space-between;gap:10px}.bs-n{margin:-2px 0 0;font-size:.75rem;line-height:1.3;color:var(--c-ink2);text-align:center}.bs-f span{font-size:.7812rem;color:var(--c-ink2)}.bs-f span b{display:block;font:800 1.3125rem/1.1 var(--display);color:var(--c-green)}
 .bs-f .btn{min-width:120px}
 .bkl{list-style:none;margin:0;padding:4px 14px!important;display:grid}
 .bk{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t v" "z x";gap:4px 10px;padding:12px 0;border-top:1px solid var(--c-line)}.bk:first-child{border-top:0}
