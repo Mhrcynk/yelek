@@ -647,7 +647,11 @@ async function photoFixRun(){if(!S.admin||S._pf)return;S._pf=true;
       let d=c.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");if(d.length>=250000)continue;
       const w=await rpc("admin_set_photo",{p_pin:S.pin||"",p_id:x.id,p_data:d});if(w&&w.ok){S.photos[x.id]=d;await rpc("admin_photo_fix_done",{p_pin:S.pin||"",p_id:x.id});n++}}
     if(n){toast(n+" fotoğraf hizalandı");render(true)}}catch(e){console.warn(e)}finally{S._pf=false}}
-async function notesSync(force){setTimeout(photoFixRun,2500);setTimeout(calcSync,1500);setTimeout(betRateSync,2500);setTimeout(betPrefetch,600);if(!S.admin||S._ns)return;S._ns=true;
+// F1: fiyat listesi olmadan açılmış kadro (yayından önce açıklanan maç) için listeyi bir kez yaz; liste varsa sunucu dokunmaz
+async function fzPriceSync(){if(!S.admin||S.fol||S._fp||!FZ.rows)return;S._fp=true;
+  try{for(const m of S.matches){if(isExt(m)||m.state!=="takim"||m.archived||Date.now()>=matchTs(m)||fzPL(m))continue;const fz=fzList(m);if(!(fz.b>0))continue;
+    const r=await rpc("admin_fantasy_prices",{p_pin:S.pin||"",p_match:m.id,p_fz:fz});if(r&&r.ok&&r.set){FZ.at=0;fzLoad(true)}}}catch(e){console.warn(e)}finally{S._fp=false}}
+async function notesSync(force){setTimeout(photoFixRun,2500);setTimeout(fzPriceSync,3000);setTimeout(calcSync,1500);setTimeout(betRateSync,2500);setTimeout(betPrefetch,600);if(!S.admin||S._ns)return;S._ns=true;
   try{for(const m of S.matches){if(!mDone(m)||(m.notes&&m.id!==force)||isExt(m))continue;const inf=S.mInfo[m.id];if(!inf||!inf.pts)continue;
     const n={};for(const[id,r]of Object.entries(inf.pts)){if(r&&isFinite(r.pts)){n[id]={n:Math.round(r.pts*10)/10};if(r.el!=null)n[id].el=r.el}}
     if(!Object.keys(n).length)continue;try{const r=await rpc("admin_set_notes",{p_pin:S.pin||"",p_id:m.id,p_notes:n});if(r&&r.ok)m.notes=n}catch(_){}}}
@@ -1732,18 +1736,25 @@ function duSerit(m){if(!isMember()||S.fol||typeof DU==="undefined")return"";cons
   const s=(w?w.w+" – "+w.l+" · ":"")+esc(fmtShort(pm.date))+" düelloları";
   return `<button class="ymf ymf-du1" data-act="duKralOpen" data-id="${esc(pm.id)}">${KRL_TAC}<span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">›</i></button>`}
 /* Fantezi Kadro: kadro açıklanınca 5 oyuncu (1 kaleci) seçilir; puan = seçilenlerin maç notu, kaptan 2 kat. Sikke yok. */
-const FZ={rows:null,n:{},who:{},at:0};
-const FZ_ERR={auth:"Önce giriş yapmalısın",match:"Maç bulunamadı",closed:"Maç başladı, kadro kilitlendi",sayi:"En az 4 oyuncu seçmelisin",kaptan:"Bir kaptan seç",kadro:"Seçtiklerin bu maçın kadrosunda olmalı",takim:"Bir takımdan en çok 3 oyuncu alabilirsin",kaleci:"Kadronda 1 kaleci olmalı",butce:"Bütçeyi aştın"};
+const FZ={rows:null,n:{},who:{},at:0,price:{}};
+const FZ_ERR={auth:"Önce giriş yapmalısın",match:"Maç bulunamadı",closed:"Maç başladı, kadro kilitlendi",sayi:"En az 4 oyuncu seçmelisin",kaptan:"Bir kaptan seç",kadro:"Seçtiklerin bu maçın kadrosunda olmalı",takim:"Bir takımdan en çok 3 oyuncu alabilirsin",kaleci:"Kadronda 1 kaleci olmalı",butce:"Bütçeyi aştın",yer:"Bir oyuncu yerine uymuyor",fiyat:"Fiyat listesi hazırlanıyor, biraz sonra tekrar dene"};
 const FZ_IC='<svg viewBox="0 0 256 256" fill="#fff" aria-hidden="true"><path d="M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22Z"/></svg>';
 function fzLoad(force){if(!isMember()||S.fol||!myPid())return;if(FZ.at===-1||(!force&&Date.now()-FZ.at<60000))return;FZ.at=-1;
-  rpc("fantasy_list",{}).then(r=>{FZ.at=Date.now();if(r&&r.ok){const o=JSON.stringify([FZ.rows,FZ.n]);FZ.rows=r.rows||[];FZ.n=r.n||{};FZ.who=r.who||{};FZ.cup=r.cup||null;setTimeout(fzDuyur,800);setTimeout(cupDuyur,1600);if(o!==JSON.stringify([FZ.rows,FZ.n])&&(S.tab==="mac"||S.tab==="oyun"))render(true)}}).catch(()=>{FZ.at=Date.now()-50000})}
+  rpc("fantasy_list",{}).then(r=>{FZ.at=Date.now();if(r&&r.ok){const o=JSON.stringify([FZ.rows,FZ.n]);FZ.rows=r.rows||[];FZ.n=r.n||{};FZ.who=r.who||{};FZ.price=r.price||{};FZ.cup=r.cup||null;setTimeout(fzDuyur,800);setTimeout(fzPriceSync,1200);setTimeout(cupDuyur,1600);if(o!==JSON.stringify([FZ.rows,FZ.n])&&(S.tab==="mac"||S.tab==="oyun"))render(true)}}).catch(()=>{FZ.at=Date.now()-50000})}
 const fzOpen=m=>!!m&&m.state==="takim"&&!m.archived&&Date.now()<matchTs(m);
 const fzPool=m=>plAll(m).filter(realP);
 const fzGks=m=>[lineupOf(m,"A")[0],lineupOf(m,"B")[0]].filter(Boolean);
 const fzRole=(m,id)=>fzGks(m).includes(id)?"KL":(roleIn(m,id,sideOf(m,id))||"OS");
-const fzPr=id=>Math.round(mvOf(id)*10)/10;
+// fiyat: kadro açıklanınca yöneticinin telefonunda hesaplanıp sunucuya yazılan liste (o an donar, herkes aynısını görür); liste yoksa canlı piyasa değeri
+const fzLive=id=>Math.round(mvOf(id)*10)/10;
 // bütçe: bu maçın oyuncularının ortalama değeri x 5 — ortalama bir kadro tam sığar, yıldız alan başka yerden kısar
-function fzBudget(m){const L=fzPool(m).map(fzPr).filter(v=>v>0);return L.length?Math.round(5*L.reduce((a,b)=>a+b,0)/L.length):0}
+function fzList(m){const ids=fzPool(m);const p={};ids.forEach(id=>{const v=fzLive(id);if(v>0)p[id]=v});const L=Object.values(p);return{p,b:L.length?Math.round(5*L.reduce((a,b)=>a+b,0)/L.length):0}}
+const fzPL=m=>m&&FZ.price&&FZ.price[m.id]&&FZ.price[m.id].p?FZ.price[m.id]:null;
+const fzPr=(m,id)=>{const L=fzPL(m);return L&&L.p[id]!=null?+L.p[id]:fzLive(id)};
+function fzBudget(m){const L=fzPL(m);return L?+L.b:fzList(m).b}
+// kayıttan sonra kadrodan ya da dizilişten çıkan seçimler
+const fzGone=m=>{const r=fzMine(m);return r?r.picks.filter(id=>!fzPool(m).includes(id)):[]};
+const fzGoneTxt=(m,id)=>`Seçtiğin <b>${esc(shortName(nameOf(id)))}</b> ${sideOf(m,id)?"kulübeye alındı":"kadrodan çıkarıldı"}, yerine birini seç`;
 const fzMine=m=>(FZ.rows||[]).find(r=>r.m===m.id&&r.p===myPid())||null;
 // puan: yalnızca maç kaydındaki veri (skor, gol, asist, saha verisi); oy ve maç notu sayılmaz
 // puan değerleri her maç için o maçtan önceki bütün maçlardan hesaplanır: bir mevkide gol/asist ne kadar seyrekse o kadar değerli
@@ -1790,7 +1801,7 @@ function fzFit(m,picks){const Y=FZ_Y.slice();const out=[null,null,null,null,null
   const go=k=>{if(k===5)return true;for(const id of left.slice()){if(out.includes(id)||!fzCan(m,id,Y[k]))continue;out[k]=id;if(go(k+1))return true;out[k]=null}return false};
   if(picks.length===5&&picks.every((id,k)=>fzCan(m,id,Y[k])))return picks.slice();if(go(0))return out;const o=[null,null,null,null,null];picks.slice(0,5).forEach((id,k)=>o[k]=id);return o}
 const fzSlots=sel=>sel.slots.filter(Boolean);
-function fzCheck(m,sel){const B=fzBudget(m);const P5=fzSlots(sel);const sum=P5.reduce((a,id)=>a+fzPr(id),0);
+function fzCheck(m,sel){const B=fzBudget(m);const P5=fzSlots(sel);const sum=P5.reduce((a,id)=>a+fzPr(m,id),0);
   const e=sel.slots.findIndex((x,k)=>k<4&&!x);if(e>=0)return FZ_YA[FZ_Y[e]]+" yeri boş";
   if(sel.slots.some((id,k)=>id&&!fzCan(m,id,FZ_Y[k])))return "Bir oyuncu yerine uymuyor";
   if(P5.filter(id=>sideOf(m,id)==="A").length>3||P5.filter(id=>sideOf(m,id)==="B").length>3)return "Bir takımdan en çok 3 oyuncu";
@@ -1811,7 +1822,7 @@ function fzKart(m){const me=myPid();if(!isMember()||S.fol||!me||!m||isExt(m))ret
   const SZ=FZ.rows?fzSeason():[];const sz=[["Sezon puanın",SZ.find(r=>r.p===me)?SZ.find(r=>r.p===me).pts:"–"],["Sezon sıran",fzRk(SZ,me)]];
   if(m.state==="kayit")return th2Kart("thF",FZ_IC,"Fantezi Kadro","Kadro bekleniyor",sz,`<span class="duw-n">Kadrolar açıklanınca açılır</span>`);
   if(!FZ.rows)return"";const mine=fzMine(m);
-  if(fzOpen(m))return th2Kart("thF",FZ_IC,"Fantezi Kadro",mine?"Kadron hazır":"Maç saatine kadar",mine?[["Kaptanın",esc(shortName(nameOf(mine.cap)))],["Kadro kuran",(FZ.n[m.id]||0)+" kişi"]]:[["Bütçe",fzBudget(m)+" M €"],["Kadro kuran",(FZ.n[m.id]||0)+" kişi"]],B(mine?"Değiştir":"Kadronu kur"));
+  if(fzOpen(m))return th2Kart("thF",FZ_IC,"Fantezi Kadro",mine?(fzGone(m).length?"Kadronu güncelle":"Kadron hazır"):"Maç saatine kadar",mine?[["Kaptanın",esc(shortName(nameOf(mine.cap)))],["Kadro kuran",(FZ.n[m.id]||0)+" kişi"]]:[["Bütçe",fzBudget(m)+" M €"],["Kadro kuran",(FZ.n[m.id]||0)+" kişi"]],B(mine?"Değiştir":"Kadronu kur"));
   if(fzReady(m)){const W=fzWeek(m);if(!W.length)return"";const my=W.find(r=>r.p===me);
     return th2Kart("thF",FZ_IC,"Fantezi Kadro","Sonuçlandı",my?[["Puanın",my.pts],["Sıran",fzRk(W,me)+" / "+W.length]]:[["Haftanın menajeri",esc(shortName(nameOf(W[0].p)))],["Puan",W[0].pts]],B(my?"Kadrom":"Sıralama",my?"":"sira"))}
   if(!mine)return"";return th2Kart("thF",FZ_IC,"Fantezi Kadro","Maç bekleniyor",[["Kaptanın",esc(shortName(nameOf(mine.cap)))],["Kadro kuran",(FZ.n[m.id]||0)+" kişi"]],B("Kadrom"))}
@@ -1959,7 +1970,7 @@ function sheetGmInfo(){const g=S.sheet.v==="du"?"du":"fz";
   return `<div class="ch"><div><div class="eyebrow">Fantezi Kadro</div><h2>Nasıl oynanır?</h2></div><button class="btn sm" data-act="close">Kapat</button></div>`+li([
     "Yönetici kadroyu açıklayınca oyun açılır.",
     "Kaleci, defans, orta saha ve forvet yerlerini doldur; <b>serbest yer isteğe bağlı</b>. Oyuncular ana ya da yedek mevkisiyle girebilir; kaleci yerine sadece maçın kalecisi.",
-    `Her oyuncunun bir değeri var. <b>${fzBudget(m)} M €</b> bütçeyi aşma, bir takımdan <b>en çok 3</b> kişi al.`,
+    `Her oyuncunun bir değeri var; değerler kadro açıklanınca sabitlenir. <b>${fzBudget(m)} M €</b> bütçeyi aşma, bir takımdan <b>en çok 3</b> kişi al.`,
     "Birini <b>kaptan</b> yap: onun puanı <b>2 katı</b> sayılır.",
     "<b>Maç saatine kadar</b> istediğin kadar değiştir, sonra kilitlenir. Kimin kadro kurduğu görünür, kadrolar maç başlayınca açılır.",
     "Maç bitince puanlar hesaplanır. Birinci <b>haftanın menajeri</b> olur.","<b>Mevki dengesi</b>: her mevki kendi ortalamasına göre puan alır; kaleci ya da defans seçmek dezavantaj değil."].concat(FZ.cup?["<b>Turnuva:</b> kurayla eşleşen oyuncular her hafta birebir kapışır; o haftanın fantezi puanı yüksek olan tur atlar, kadro kurmayan 0 puan alır. Son 4 kişi dörtlü finalde yarışır; en çok puanı alan şampiyon olur. Eşitlikte kaptanın puanına, sonra o tura kadar toplanan fantezi puanına, sonra kura sırasına bakılır. Şampiyon, finalist ve yarı finalistler rozet kazanır."]:[]))+inM(m,()=>{const R=fzRates(m);const q=o=>`+${o.FV} / +${o.OS} / +${o.DF} / +${o.KL}`;const oq=o=>FZ_R.slice().reverse().map(r=>r+" "+(o[r]==null?"–":fN(o[r]))).join(" · ");return `<details class="fz-tb" open><summary>Puanlar nasıl hesaplanır?</summary><div>${[["Maçta oynadı","+1"],["Gol: forvet / orta saha / defans / kaleci",q(R.gol)],["Asist: forvet / orta saha / defans / kaleci",q(R.ast)],["Takımı kazandı / berabere","+2 / +1"],
@@ -1983,26 +1994,27 @@ function sheetFz(){const sh=S.pg,m=S.matches.find(x=>x.id===sh.mid);const me=myP
     if(!sz&&!L.length){const n=FZ.n[m.id]||0;return hd+seg+`<div class="fz-bos"><b>${n} kişi kadro kurdu</b><span>${open||!fzReady(m)?"Kadrolar ve puanlar maçtan sonra burada":"Bu maçta kadro kuran olmadı"}</span></div>`+ft}
     if(!L.length)return hd+seg+`<div class="fz-bos"><b>Henüz puan yok</b><span>İlk maçtan sonra sezon sıralaması burada</span></div>`+ft;
     return hd+seg+`<div class="fz-lb">${L.map((r,i)=>{const p=P(r.p);return `<div class="fz-r${r.p===me?" me":""}"><span class="fz-k num">${i+1}</span>${p?avatar(p,"sm"):""}<span class="fz-t"><b>${r.p===me?"Sen":esc(shortName(nameOf(r.p)))}</b><small>${sz?r.n+" maç · en iyi "+r.best:"Kaptan: "+esc(shortName(nameOf(r.cap)))+(fzSc(m,r.cap)!=null?" · "+fzSc(m,r.cap)+" ×2":"")}</small></span><b class="fz-p num">${r.pts}</b></div>`}).join("")}</div>`+(sz?"":`<button class="dv-all" data-act="fzShare" data-v="fmen">${mnI("fw")}<span>Haftanın menajerini paylaş</span></button>`)+ft}
-  if(open&&!S.f.fzEdit&&fzMine(m)&&!(S.f.fz&&S.f.fz.mid===m.id&&S.f.fz.dirty)){const mn=fzMine(m);
-    return hd+`<div class="fz-saha">${fzField(m,fzFit(m,mn.picks),mn.cap,null)}</div>
+  const gone=open?fzGone(m):[];const uy=gone.length?`<div class="fz-uy" role="status">${gone.map(id=>`<p>${fzGoneTxt(m,id)}</p>`).join("")}</div>`:"";
+  if(open&&!S.f.fzEdit&&fzMine(m)&&!(S.f.fz&&S.f.fz.mid===m.id&&S.f.fz.dirty)){const mn=fzMine(m);const kp=fzFit(m,mn.picks).map(id=>id&&!gone.includes(id)?id:null);
+    return hd+uy+`<div class="fz-saha">${fzField(m,kp,kp.includes(mn.cap)?mn.cap:null,null)}</div>
       <div class="fz-go ust" style="margin-top:12px"><button class="btn primary block" data-act="fzDuz">Kadroyu değiştir</button></div>${ft}`}
-  if(open){const sel=fzSel(m);const B=fzBudget(m);const P5=fzSlots(sel);const sum=Math.round(P5.reduce((a,id)=>a+fzPr(id),0)*10)/10;const left=Math.round((B-sum)*10)/10;
+  if(open){const sel=fzSel(m);const B=fzBudget(m);const P5=fzSlots(sel);const sum=Math.round(P5.reduce((a,id)=>a+fzPr(m,id),0)*10)/10;const left=Math.round((B-sum)*10)/10;
     const act=Math.min(4,Math.max(0,sel.act|0));const ay=FZ_Y[act];const cur=sel.slots[act];const srt=S.f.fzS||"fiyat";
     const nA=P5.filter(id=>sideOf(m,id)==="A").length,nB=P5.filter(id=>sideOf(m,id)==="B").length;
     const why=id=>{if(id===cur)return"";const at=sel.slots.indexOf(id);const sd=sideOf(m,id);const curSd=cur?sideOf(m,cur):null;
-      if(at<0&&(sd==="A"?nA:nB)-(curSd===sd?1:0)>=3)return"Bu takımdan 3 oyuncu aldın";const free=left+(cur?fzPr(cur):0)+(at>=0?0:0);if(at<0&&fzPr(id)>free+0.001)return"Bütçe yetmiyor";return""};
+      if(at<0&&(sd==="A"?nA:nB)-(curSd===sd?1:0)>=3)return"Bu takımdan 3 oyuncu aldın";const free=left+(cur?fzPr(m,cur):0)+(at>=0?0:0);if(at<0&&fzPr(m,id)>free+0.001)return"Bütçe yetmiyor";return""};
     const slots=FZ_Y.map((y,k)=>{const id=sel.slots[k];const p=id&&P(id);const on=k===act;const c=id&&sel.cap===id;
       return `<button class="fz-sl${id?" dolu":""}${on?" akt":""}${c?" cap":""}" data-act="fzYer" data-i="${k}" aria-pressed="${on}" aria-label="${FZ_YA[y]} yeri${id?": "+esc(nameOf(id)):", boş"}">
-        <small>${y==="SB"?"SERBEST":y}</small>${id?`${p?avatar(p,"sm"):""}<b>${esc(firstName(nameOf(id)))}</b><span class="num">${fM(fzPr(id))}</span>`:`<span class="fz-ar">+</span><b>${y==="SB"?"Seçmeli":FZ_YA[y]}</b>`}${c?`<em>C</em>`:""}</button>`}).join("");
+        <small>${y==="SB"?"SERBEST":y}</small>${id?`${p?avatar(p,"sm"):""}<b>${esc(firstName(nameOf(id)))}</b><span class="num">${fM(fzPr(m,id))}</span>`:`<span class="fz-ar">+</span><b>${y==="SB"?"Seçmeli":FZ_YA[y]}</b>`}${c?`<em>C</em>`:""}</button>`}).join("");
     const avs={};const L=fzPool(m).filter(id=>fzCan(m,id,ay)).map(id=>{avs[id]=fzAvg(id);return id});
-    L.sort((a,b)=>srt==="ucuz"?fzPr(a)-fzPr(b):srt==="puan"?(avs[b]??-1)-(avs[a]??-1):fzPr(b)-fzPr(a));
+    L.sort((a,b)=>srt==="ucuz"?fzPr(m,a)-fzPr(m,b):srt==="puan"?(avs[b]??-1)-(avs[a]??-1):fzPr(m,b)-fzPr(m,a));
     const rows=L.map(id=>{const p=P(id);const at=sel.slots.indexOf(id);const on=id===cur;const w=why(id);const sd=sideOf(m,id);const alt=fzAltOf(m,id,ay);const av=avs[id];
       const tag=at>=0&&!on?`<i class="fz-tg">${FZ_Y[at]==="SB"?"Serbest":FZ_Y[at]}'de</i>`:"";
-      return `<button class="fz-pl${on?" on":""}${at>=0&&!on?" ici":""}" data-act="fzPick" data-p="${esc(id)}" aria-pressed="${on}"${!on&&w?" disabled":""}>${p?avatar(p,"sm"):""}<span class="fz-t"><b>${esc(shortName(nameOf(id)))}${tag}</b><small><i class="fz-d ${sd==="A"?"a":"b"}"></i>${esc(nmOf(m,sd))} · ${fzRole(m,id)}${alt?` <i class="fz-alt">${ay} olarak</i>`:""}${w?" · "+w:""}</small></span><span class="fz-st"><b class="num">${av!=null?fN(av):"–"}</b><small>ort. puan</small></span><b class="fz-pr num">${fM(fzPr(id))}</b><span class="fz-ad" aria-hidden="true">${on?ICON.check:"+"}</span></button>`}).join("");
+      return `<button class="fz-pl${on?" on":""}${at>=0&&!on?" ici":""}" data-act="fzPick" data-p="${esc(id)}" aria-pressed="${on}"${!on&&w?" disabled":""}>${p?avatar(p,"sm"):""}<span class="fz-t"><b>${esc(shortName(nameOf(id)))}${tag}</b><small><i class="fz-d ${sd==="A"?"a":"b"}"></i>${esc(nmOf(m,sd))} · ${fzRole(m,id)}${alt?` <i class="fz-alt">${ay} olarak</i>`:""}${w?" · "+w:""}</small></span><span class="fz-st"><b class="num">${av!=null?fN(av):"–"}</b><small>ort. puan</small></span><b class="fz-pr num">${fM(fzPr(m,id))}</b><span class="fz-ad" aria-hidden="true">${on?ICON.check:"+"}</span></button>`}).join("");
     const err=fzCheck(m,sel);const mine=fzMine(m);const same=mine&&mine.cap===sel.cap&&mine.picks.length===fzSlots(sel).length&&mine.picks.every((id,k)=>fzSlots(sel)[k]===id);
     const bar=cur?`<div class="fz-yb"><span><b>${esc(shortName(nameOf(cur)))}</b> · ${FZ_YA[ay]} yeri</span><button data-act="fzCap" data-p="${esc(cur)}" class="${sel.cap===cur?"on":""}" aria-pressed="${sel.cap===cur}">${sel.cap===cur?'<i class="fz-cpi" aria-hidden="true">C</i>Kaptan':"Kaptan yap"}</button><button data-act="fzCik" data-i="${act}">Çıkar</button></div>`
       :`<p class="fz-ip">${ay==="SB"?"Serbest yere kaleci dışında herkes girer":FZ_YA[ay]+" yeri için oyuncu seç"} · alternatif mevkisi uyan oyuncular da listede</p>`;
-    return hd+`<div class="fz-bd"><span><small>Kalan bütçe</small><b class="num">${fN1(left)} M €</b><em>/ ${B} M €</em></span><small>${P5.length} / 5 oyuncu</small></div>
+    return hd+uy+`<div class="fz-bd"><span><small>Kalan bütçe</small><b class="num">${fN1(left)} M €</b><em>/ ${B} M €</em></span><small>${P5.length} / 5 oyuncu</small></div>
       <div class="fz-bar"><i style="width:${B?Math.min(100,Math.round(sum/B*100)):0}%"></i></div>
       <div class="fz-sls">${slots}</div>${bar}<div class="fz-go ust">${same?`<button class="btn primary block" data-act="fzVaz">Dizilişe dön</button>`:`<button class="btn primary block" data-act="fzSave" data-id="${esc(m.id)}"${err?" disabled":""}>${err||(mine?"Değişikliği kaydet":"Kadroyu kaydet")}</button>${mine?`<button class="fz-vz" data-act="fzVaz">Vazgeç, kayıtlı kadroya dön</button>`:""}`}</div>
       <div class="fz-lh"><b>${FZ_YA[ay]} · ${L.length} oyuncu</b><span class="fz-fl">${[["fiyat","Pahalı"],["ucuz","Ucuz"],["puan","Puan"]].map(([v,l])=>`<button data-act="fzS" data-v="${v}" class="${srt===v?"on":""}" aria-pressed="${srt===v}">${l}</button>`).join("")}</span></div>
@@ -2011,7 +2023,7 @@ function sheetFz(){const sh=S.pg,m=S.matches.find(x=>x.id===sh.mid);const me=myP
   const mine=fzMine(m);if(!mine)return hd+`<div class="fz-bos"><b>Bu maçta kadro kurmadın</b><span>Sıralama sekmesinden diğerlerinin kadrolarına bakabilirsin</span></div>`+ft;
   const pv=id=>fzSc(m,id);const tot=fzPts(m,mine);const W=fzWeek(m),SZ=fzSeason();
   const fit=fzFit(m,mine.picks);const pl=fzField(m,fit,mine.cap,fzReady(m)?(id=>{const v=pv(id);return v==null?null:v*(id===mine.cap?2:1)}):null);
-  let best="";if(tot!=null){const pr=(mine.prices||[]);const val=mine.picks.map((id,i)=>[id,pv(id),+pr[i]||fzPr(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]/Math.max(1,b[2])-a[1]/Math.max(1,a[2]))[0];
+  let best="";if(tot!=null){const pr=(mine.prices||[]);const val=mine.picks.map((id,i)=>[id,pv(id),+pr[i]||fzPr(m,id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]/Math.max(1,b[2])-a[1]/Math.max(1,a[2]))[0];
     const all=fzPool(m).map(id=>[id,pv(id)]).filter(x=>x[1]!=null&&!mine.picks.includes(x[0])).sort((a,b)=>b[1]-a[1])[0];
     best=`<div class="fz-ip2">${val?`En iyi seçimin: <b>${esc(shortName(nameOf(val[0])))}</b> ${val[1]} puan · ${fM(val[2])}`:""}${all?`<br>Kaçırdığın: <b>${esc(shortName(nameOf(all[0])))}</b> ${all[1]} puan`:""}</div>`}
   const dk=fzReady(m)?`<div class="fz-dk">${mine.picks.map(id=>{const r=fzScore(m,id);const c=id===mine.cap;return `<div><b>${esc(shortName(nameOf(id)))}${c?" (C)":""}</b><span>${r?r.L.map(([t,v])=>esc(t)+" "+(v>0?"+":"")+v).join(" · "):"Oynamadı"}</span><em class="num">${r?r.pts*(c?2:1):0}</em></div>`}).join("")}</div>`:"";
@@ -4325,7 +4337,7 @@ document.addEventListener("click",async e=>{
       const nx=sel.slots.findIndex(x=>!x);if(nx>=0)sel.act=nx;render(true);break}
     case"fzCap":{const m=S.pg&&S.matches.find(x=>x.id===S.pg.mid);if(!m||!fzOpen(m))break;const sel=fzSel(m);if(sel.slots.includes(el.dataset.p)){sel.cap=el.dataset.p;render(true)}break}
     case"fzSave":{const m=S.matches.find(x=>x.id===id);if(!m)break;const sel=fzSel(m);if(fzCheck(m,sel))break;el.disabled=true;
-      try{const r=await rpc("fantasy_save",{p_match:m.id,p_picks:fzSlots(sel),p_cap:sel.cap,p_prices:fzSlots(sel).map(fzPr),p_budget:fzBudget(m)});
+      try{const r=await rpc("fantasy_save",{p_match:m.id,p_picks:fzSlots(sel),p_cap:sel.cap,p_prices:fzSlots(sel).map(id=>fzPr(m,id)),p_budget:fzBudget(m)});
         if(r&&r.ok){FZ.rows=r.rows||[];FZ.n=r.n||{};FZ.who=r.who||FZ.who;if("cup" in r)FZ.cup=r.cup;FZ.at=Date.now();S.f.fzEdit=false;S.f.fz=null;try{LS.set("y_fzsel_"+m.id,"");LS.set("y_fzed","")}catch(_){}toast("Kadron kaydedildi");render(true)}else{toast(FZ_ERR[r&&r.error]||"Kaydedilemedi");el.disabled=false}}catch(_){toast("Bağlantı yok");el.disabled=false}break}
     case"duTab":if(S.pg&&S.pg.type==="duello"){S.pg.rtab=el.dataset.v||"";render(true)}break;
     case"duRv":if(S.pg&&S.pg.type==="duello"){S.pg.pick=true;render(true)}break;
@@ -4640,7 +4652,7 @@ document.addEventListener("click",async e=>{
     case"moveTeam":{const s2=t.sel;const k=s2.team,o=k==="A"?"B":"A";const L=t["l"+k.toLowerCase()];const pid=s2.kind==="slot"?L[s2.idx]:s2.pid;if(!pid)break;
       t[k]=t[k].filter(x=>x!==pid);t[o].push(pid);const i=L.indexOf(pid);if(i>=0)L[i]=null;const LO=t["l"+o.toLowerCase()];const em=LO.indexOf(null);if(em>=0)LO[em]=pid;t.sel=null;toast(nameOf(pid)+" "+TEAM[o]+" takımına geçti");render(true);break}
     case"saveTeams":{if(!t.A.length||!t.B.length){toast("İki takımda da oyuncu olmalı");break}if(!t.la[0]||!t.lb[0]){toast("İki takıma da kaleci yerleştir");break}
-      const c=capsOf(t);const r=await A("admin_publish_lineup",{p_id:t.mid,p_data:{team_a:t.A,team_b:t.B,form_a:t.fa,form_b:t.fb,lineup_a:t.la,lineup_b:t.lb,pos_a:t.pa,pos_b:t.pb,cap_a:c.A,cap_b:c.B}},"Kadrolar kaydedildi");if(r){S.teams=null;render(true)}break}
+      const c=capsOf(t);const pd={team_a:t.A,team_b:t.B,form_a:t.fa,form_b:t.fb,lineup_a:t.la,lineup_b:t.lb,pos_a:t.pa,pos_b:t.pb,cap_a:c.A,cap_b:c.B};const m0=S.matches.find(x=>x.id===t.mid);let fz=null;try{if(m0&&!isExt(m0)&&m0.state!=="bitti"){fz=fzList({...m0,...pd});if(fz.b>0)pd.fz=fz;else fz=null}}catch(_){fz=null}const r=await A("admin_publish_lineup",{p_id:t.mid,p_data:pd},"Kadrolar kaydedildi");if(r){if(fz&&r.fz)FZ.price={...FZ.price,[t.mid]:fz};FZ.at=0;S.teams=null;render(true)}break}
     case"gStart":{const sd=S.f["sd_"+el.dataset.m];if(!sd)break;S.f.stOwn=false;sd.step={ph:"scorer",side:el.dataset.side};render(true);break}
     case"mngOpen":{S.sheet={type:"mng",mid:id};render(true);break}
     case"stTab":{S.f.stTab=el.dataset.v;const sd=Object.values(S.f).find(x=>x&&x.step);if(sd)sd.step=null;render(true);const sh=$(".sheet");if(sh)sh.scrollTop=0;break}
