@@ -5,7 +5,8 @@ fs.mkdirSync(out,{recursive:true});
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const body=html.split("<body>")[1].split(/<script src="app\.js/)[0];
 const esc=s=>s.replace(/<\/script/gi,"<\\/script");
-const page=`<title>Yelek Deneme</title>
+const page=`<!doctype html>
+<title>Yelek Deneme</title>
 <meta name="theme-color" content="#120A2A">
 <script>document.documentElement.classList.add("dk");document.documentElement.lang="tr"</script>
 <style>${fs.readFileSync(path.join(root,"app.css"),"utf8")}

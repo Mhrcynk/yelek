@@ -7734,3 +7734,8 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .fz-bk{margin-top:6px}
 .fz-rb.me{width:calc(100% + 20px)}
 html.dk .field.fzp.fzpt .ptk .nt,.field.fzp.fzpt .ptk .nt{top:-4px!important}
+/* A1: iptal edilen maç (fikstür) ve düzenleyicide tahmin kralı hatırlatması */
+.mzfx.ipt{cursor:default;opacity:.62}
+.mzfx.ipt .mzfx-l{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.xchip.ipt-c{justify-self:auto;margin-left:auto;flex:none;font-size:.75rem;padding:3px 10px;background:rgba(255,90,90,.16);color:#FF8A8A}
+.note.kmuaf{display:flex;align-items:center;gap:10px;margin:0 0 12px;background:#3A2E00;color:#FFE08A;font-weight:700}

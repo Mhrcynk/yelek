@@ -83,6 +83,24 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     ok(nw.filter(f=>f==="admin_publish_lineup").length===1,"kadro tek istekte gitmedi: "+nw.join(","));ok(!nw.includes("admin_save_lineup")&&!nw.includes("admin_set_captains"),"eski iki adımlı kayıt hâlâ çalışıyor");
     const body=JSON.parse(calls.slice(n0).find(c=>c[0]==="admin_publish_lineup")[1]);const d=body.p_data||{};ok(d.cap_a+"|"+d.cap_b===ca,"kaptanlar kadroyla birlikte gitmedi");
     ok(Array.isArray(d.team_a)&&Array.isArray(d.pos_b)&&typeof d.form_a==="string","kadro alanları eksik");ok(body.p_team_a===undefined,"eski alan adları gönderiliyor")});
+  await T("Maç haftası: otomatik kur herkesi alır, iptal, ertele, fikstürde iptal (A1)",async()=>{
+    // K2: 16 işaretli oyuncu → 8'e 8
+    await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.macY=true;const m=openMatch();m.state='kayit';m.rsvp={};m.rsvp_at={};S.players.filter(p=>!p.guest&&!UNAVAIL.includes(stOf(p))).slice(0,16).forEach((p,i)=>{m.rsvp[p.id]='g';m.rsvp_at[p.id]=i});render(true)");await pg.waitForTimeout(300);
+    const nmark=await E(pg,"Object.keys(openMatch().rsvp).length");ok(!(await pg.content()).includes("kişi oynar"),"yoklama dönemi \"ilk N kişi oynar\" yazısı duruyor");
+    await click(pg,'[data-act="autoKadro"]');const sz=await E(pg,"S.teams?S.teams.A.length+S.teams.B.length:0");ok(sz===nmark,"otomatik kur işaretlilerin hepsini almadı: "+sz+"/"+nmark);
+    await E(pg,"S.teams=null;render(true)");
+    // S2: kadro aşamasında İptal et onay ister, sonra admin_cancel_match
+    await E(pg,"S.f[\"am_\"+openMatch().id]=true;render(true)");await pg.waitForTimeout(200);
+    let n0=calls.length;await click(pg,'[data-act="iptalAsk"]');ok(await pg.locator('[data-act="iptalOk"]').count()===1,"iptal onayı sorulmadı");ok(!calls.slice(n0).some(c=>c[0]==="admin_cancel_match"),"onaysız iptal edildi");
+    await click(pg,'[data-act="iptalOk"]');await pg.waitForTimeout(300);ok(calls.slice(n0).some(c=>c[0]==="admin_cancel_match"),"iptal sunucuya gitmedi");
+    // S2: kadro açıklandıysa tarih değişikliği "Ertele ve haber ver" ve admin_move_match
+    await E(pg,"S.sheet=null;S.teams=null;const m=openMatch();m.state='takim';S.f.macY=true;S.f['mw_'+m.id]=true;S.f['when_'+m.id]={d:'2099-01-05',t:'21:00'};render(true)");await pg.waitForTimeout(200);
+    ok((await pg.locator('[data-act="setWhen"]').innerText()).includes("Ertele"),"kadro açıklanmışken düğme \"Ertele\" demiyor");
+    n0=calls.length;await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(calls.slice(n0).some(c=>c[0]==="admin_move_match"),"erteleme sunucuya gitmedi");ok(!calls.slice(n0).some(c=>c[0]==="admin_set_when"),"eski tarih işlevi çağrıldı");
+    // fikstür: iptal satırı dokunulamaz, "İptal" yazar
+    await E(pg,"const m=openMatch();S.iptal=[{id:'ipt-1',date:m.date,time:m.time,name_a:'Aslanlar',name_b:'Kaplanlar',kind:'ic'}];S.f.macY=false;S.tab='gecmis';S.view=null;render(true)");await pg.waitForTimeout(300);
+    ok(await pg.locator(".mzfx.ipt").count()===1,"fikstürde iptal satırı yok");ok((await pg.locator(".mzfx.ipt").innerText()).includes("İptal"),"iptal satırında \"İptal\" yazmıyor");ok(await pg.locator(".mzfx.ipt[data-act]").count()===0,"iptal satırı dokununca açılıyor");
+    await E(pg,"S.iptal=[];S.tab='mac';render(true)")});
   await T("Kondisyon yok",async()=>{ok(await pg.locator(".field .ptk-k").count()===0,"sahada kondisyon rozeti kalmış");
     await click(pg,'.nav [data-tab="kartlar"]');ok(await pg.locator(".mzpl .kchip").count()===0,"listede kondisyon kalmış");
     await click(pg,'#view [data-act="open"]');ok(await pg.locator("#modal .pv-k").count()===0,"oyuncu detayında kondisyon kalmış");await click(pg,'#modal [data-act="close"]')});
