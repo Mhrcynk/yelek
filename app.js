@@ -259,6 +259,8 @@ const mEnded=m=>!!m&&m.state!=="kayit"&&Date.now()>=matchTs(m)+36e5;
 const mDone=m=>m.state==="bitti"&&!vPend(m);
 // oylama, yönetici skoru girip maçı bitirince açılır (maç saatine göre değil)
 const vOpen=m=>!!m&&vPend(m)&&m.state==="bitti"&&m.score_a!=null&&m.score_b!=null;
+// oylama 6 kişiden az oyla kapandıysa oylama sayılmaz (Maçın Adamı, Fiyasko ve değerlendirme oylamadan çıkmaz)
+const oyYok=m=>!!m&&vOn(m)&&!!m.vote_closed_at&&!!m.vsum&&(+m.vsum._n||0)<6;
 const VL=["Çok iyi","İyi","Orta","Kötü"];
 const fin=()=>S.matches.filter(m=>mDone(m)&&!isExt(m)).sort((a,b)=>matchTs(a)-matchTs(b));
 const extFin=()=>S.matches.filter(m=>isExt(m)).sort((a,b)=>matchTs(a)-matchTs(b));
@@ -435,7 +437,7 @@ function noteSpread(p,cur,ch,D,role){
   return Object.keys(out).map(k=>[k,clamp(out[k],-ENG.maxStep,ENG.maxStep),tag[k]]).filter(x=>Math.abs(x[1])>1e-6)}
 // Maç sonu puanları dondurulur: yönetici cihazı bitmiş maçların sonucunu sırayla maç kaydına yazar.
 // Sonraki hesaplar donmuş maçı yeniden hesaplamaz; kurallar değişse de geçmiş aynı kalır. Maç düzeltilirse sunucu o maçı ve sonrakileri çözer.
-const ENG_V="2026-11-25";
+const ENG_V="2026-12-08";
 const dlPack=DL=>{const o={};for(const k in DL){const v=Math.round(DL[k]*1000)/1000;if(v)o[k]=v}return o};
 function calcOf(m,id,KS){const e=m.calc&&m.calc.p&&m.calc.p[id];if(!e||!e.dl||typeof e.dl!=="object")return null;
   for(const k in e.dl)if(!KS.includes(k))return null;return e}// mevki kaleciyle saha oyuncusu arasında değiştiyse yeniden hesapla
@@ -535,7 +537,8 @@ function computeCore(LV){
       ch=ch.filter(x=>x[0] in DL);const before=gen;const g0=genF(p,curOf());const nD=r?clamp((r.pts-(r.esik??lvEsik(r.lv??NOTE.ref)))*NOTE.kat,-NOTE.katMax,NOTE.katMax):0;if(r)ch=noteSpread(p,curOf(),ch,nD,r.role);const DL0={...DL};
       const req={};for(const[k,v]of ch){req[k]=(req[k]||0)+v;DL[k]=clamp(DL[k]+v,-ENG.cap,ENG.cap)}
       let ng=genF(p,curOf());
-      if(r){const rest=g0+nD-ng;if(Math.abs(rest)>.01){for(const k of KS)DL[k]=clamp(DL[k]+rest,-ENG.cap,ENG.cap);ng=genF(p,curOf())}}
+      if(r){const rest=before+clamp(g0-before+nD,-NOTE.katMax,NOTE.katMax)-ng;// maç başı toplam değişim (eski maç etkisinin azalması dahil) en çok ±katMax
+        if(Math.abs(rest)>.01){for(const k of KS)DL[k]=clamp(DL[k]+rest,-ENG.cap,ENG.cap);ng=genF(p,curOf())}}
       else{const lim=ENG.maxGen;if(Math.abs(ng-before)>lim){const f=lim/Math.abs(ng-before);for(const k of KS)DL[k]=DL0[k]+(DL[k]-DL0[k])*f;ng=genF(p,curOf())}}
       ch=Object.keys(req).map(k=>{const v=Math.round((DL[k]-DL0[k])*10)/10;return v?[k,v]:Math.abs(req[k])>=.05?[k,0,req[k]>0?"tavan":"taban"]:null}).filter(Boolean);
       gen=clamp(ng,40,99);ovr=flo(gen);
@@ -652,9 +655,10 @@ async function fzPriceSync(){if(!S.admin||S.fol||S._fp||!FZ.rows)return;S._fp=tr
   try{for(const m of S.matches){if(isExt(m)||m.state!=="takim"||m.archived||Date.now()>=matchTs(m)||fzPL(m))continue;const fz=fzList(m);if(!(fz.b>0))continue;
     const r=await rpc("admin_fantasy_prices",{p_pin:S.pin||"",p_match:m.id,p_fz:fz});if(r&&r.ok&&r.set){FZ.at=0;fzLoad(true)}}}catch(e){console.warn(e)}finally{S._fp=false}}
 async function notesSync(force){setTimeout(photoFixRun,2500);setTimeout(fzPriceSync,3000);setTimeout(calcSync,1500);setTimeout(betRateSync,2500);setTimeout(betPrefetch,600);if(!S.admin||S._ns)return;S._ns=true;
-  try{for(const m of S.matches){if(!mDone(m)||(m.notes&&m.id!==force)||isExt(m))continue;const inf=S.mInfo[m.id];if(!inf||!inf.pts)continue;
+  // not yazılır: maçta not yoksa, zorla istenirse ya da maç yeniden hesaplanıyorsa (saha verisi, değerlendirme, skor düzeltmesi, elle not, kural değişikliği) ve not değiştiyse
+  try{for(const m of S.matches){if(!mDone(m)||(m.notes&&m.id!==force&&m.calc)||isExt(m))continue;const inf=S.mInfo[m.id];if(!inf||!inf.pts)continue;
     const n={};for(const[id,r]of Object.entries(inf.pts)){if(r&&isFinite(r.pts)){n[id]={n:Math.round(r.pts*10)/10};if(r.el!=null)n[id].el=r.el}}
-    if(!Object.keys(n).length)continue;try{const r=await rpc("admin_set_notes",{p_pin:S.pin||"",p_id:m.id,p_notes:n});if(r&&r.ok)m.notes=n}catch(_){}}}
+    if(!Object.keys(n).length)continue;if(m.notes&&m.id!==force&&JSON.stringify(Object.entries(n).sort())===JSON.stringify(Object.entries(m.notes).map(([k,v])=>[k,v&&v.el!=null?{n:v.n,el:v.el}:{n:v&&v.n}]).sort()))continue;try{const r=await rpc("admin_set_notes",{p_pin:S.pin||"",p_id:m.id,p_notes:n});if(r&&r.ok)m.notes=n}catch(_){}}}
   finally{S._ns=false}}
 async function act(fn,args,okMsg){
   try{const r=await rpc(fn,args);
@@ -2229,7 +2233,7 @@ function _macSonra(m){const M=esc(m.id);const inf=S.mInfo[m.id]||{pts:{}};const 
   BH={mac:[],oyun:[],haber:[]};const top=hero(m)+odSerit();bh("haber",fzSerit(m));bh("haber",haberFeed(m));bh("haber",rztSerit(m));let h=odaCard(m);
   {const L=Object.entries(inf.pts||{}).filter(([id,r])=>r&&realP(id)&&isFinite(r.pts)).sort((a,b)=>b[1].pts-a[1].pts);
     if(L.length){const mo=inf.motm&&P(inf.motm)?inf.motm:null;const mine=me&&inf.pts[me]&&isFinite(inf.pts[me].pts)?inf.pts[me]:null;
-      h+=th2Kart("thG",STAR,vOn(m)?"Oylama":"Maç notları","Sonuçlandı",[mo?["Maçın adamı",esc(shortName(nameOf(mo)))]:["En iyi",esc(shortName(nameOf(L[0][0])))],mine?["Senin notun",fN(mine.pts)]:["En yüksek not",fN(L[0][1].pts)]],`<button class="thk-c" data-act="${m.vsum?"oySonuc":"msGo"}" data-id="${M}" data-v="notlar">Sıralama</button>`)}}
+      h+=th2Kart("thG",STAR,vOn(m)&&!oyYok(m)?"Oylama":"Maç notları",oyYok(m)?"Oylama yapılmadı":"Sonuçlandı",[mo?["Maçın adamı",esc(shortName(nameOf(mo)))]:["En iyi",esc(shortName(nameOf(L[0][0])))],mine?["Senin notun",fN(mine.pts)]:["En yüksek not",fN(L[0][1].pts)]],`<button class="thk-c" data-act="${m.vsum?"oySonuc":"msGo"}" data-id="${M}" data-v="notlar">Sıralama</button>`)}}
   if(isMember()&&!S.fol&&me&&!tahminYok()){const W=BET.week[m.id];betLoad("week",m.id);const Ls=BET.lists[me];if(!Ls)betLoad("list",me);
     const mine=Ls?Ls.rows.filter(c=>c.m===m.id):[];const dn=mine.filter(c=>c.z==="kazandi"||c.z==="kaybetti");const net=dn.reduce((a,c)=>a+((c.py||0)-c.st),0);const won=mine.filter(c=>c.z==="kazandi").length;
     h+=bh("oyun",fzKart(m));if(mine.length||(W&&W.n))h+=bh("oyun",th2Kart("",dIcon("bilet","green",24),"Tahmin",mine.some(c=>c.z==="acik")?"Sonuç bekleniyor":"Sonuçlandı",mine.length?[["Kazanılan sikke",(net>0?"+":net<0?"−":"")+fJ(Math.abs(net))],["Tutan tahmin",won+"/"+mine.length]]:[["Yapılan tahmin",W.n||0],["Tutan tahmin",W.won||0]],`<button class="thk-c" data-act="thkGo" data-v="kupon">Sonuçlar</button>`))}
@@ -2603,12 +2607,12 @@ function sheetOySonuc(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!m)retu
   const L=Object.entries(inf.pts||{}).filter(([id,r])=>r&&realP(id)&&isFinite(r.pts)).sort((a,b)=>Math.round(b[1].pts*10)-Math.round(a[1].pts*10)||(a[1].pk||9)-(b[1].pk||9)||b[1].pts-a[1].pts);
   const COL=["#00E58A","#8BE04E","#FFD400","#FF7A93"];const has=id=>id&&Array.isArray(vs[id])&&P(id);const cur=has(S.sheet.sel)?S.sheet.sel:has(me)?me:(L.find(x=>has(x[0]))||[])[0];const mc=cur?vs[cur]:null;const mp=mc&&P(cur);const sd=plOf(m,"A").includes(cur)?"A":"B";
   const tile=(id,n,on)=>{const p=P(id);return `<div class="vtl${on?" on":""}">${p?avatar(p):""}<b>${esc(shortName(nameOf(id)))}${n?` · ${n} oy`:""}</b></div>`};
-  const mo=inf.motm&&P(inf.motm)?inf.motm:null,fy=inf.fiy&&P(inf.fiy)?inf.fiy:null;
-  return `<div class="mzvh"><button class="mzic" data-act="close" aria-label="Kapat">${ICON.x}</button><div><h2>Oylama sonuçları</h2><small>${vs._n?vs._n+" kişi oy verdi · ":""}kimin ne verdiği gizli</small></div></div>
-    ${mp?`<div class="vpc">${avatar(mp)}<h3>${esc(mp.name)}</h3><p>${tDot(sd)}${esc(TEAM[sd])} · ${cur===me?"aldığın notlar":"aldığı notlar"}</p><div class="osrf">${mc.map((n,i)=>`<span><b class="num">${n}</b><small style="color:${COL[i]}">${VL[i]}</small></span>`).join("")}</div></div>`:""}
+  const mo=inf.motm&&P(inf.motm)?inf.motm:null,fy=inf.fiy&&P(inf.fiy)?inf.fiy:null;const oy0=oyYok(m);
+  return `<div class="mzvh"><button class="mzic" data-act="close" aria-label="Kapat">${ICON.x}</button><div><h2>${oy0?"Maç notları":"Oylama sonuçları"}</h2><small>${oy0?"Oylama yapılmadı":(vs._n?vs._n+" kişi oy verdi · ":"")+"kimin ne verdiği gizli"}</small></div></div>
+    ${mp&&!oy0?`<div class="vpc">${avatar(mp)}<h3>${esc(mp.name)}</h3><p>${tDot(sd)}${esc(TEAM[sd])} · ${cur===me?"aldığın notlar":"aldığı notlar"}</p><div class="osrf">${mc.map((n,i)=>`<span><b class="num">${n}</b><small style="color:${COL[i]}">${VL[i]}</small></span>`).join("")}</div></div>`:""}
     ${mo||fy?`<div class="osr2${mo&&fy?"":" one"}">${mo?`<div class="vsec"><h3 class="gold">Maçın adamı</h3>${tile(mo,vs._motm===mo?vs._motmN:0,true)}</div>`:""}${fy?`<div class="vsec"><h3>Fiyasko</h3>${tile(fy,vs._fiy===fy?vs._fiyN:0,false)}</div>`:""}</div>`:""}
     <div class="osrl">${L.map(([id,r],i)=>`<button class="rw${id===cur?" me":""}" data-act="oySel" data-p="${esc(id)}" aria-pressed="${id===cur}"><i>${i+1}</i>${pFace(id)}<b class="nm">${esc(shortName(nameOf(id)))}${id===me?" · sen":""}</b>${NOTE.perf[r.pk]?`<span class="pfc p${r.pk}">${NOTE.perf[r.pk][1]}</span>`:"<span></span>"}<span class="nt ${noteCls(r.pts)}">${fN(r.pts)}</span></button>`).join("")}</div>
-    ${vs._n!=null&&vs._n<6?`<p class="muted small">6'dan az oy geldiği için değerlendirme notları etkilemedi.</p>`:""}
+    ${oy0?`<p class="muted small">6 kişiden az oy verdiği için oylama sayılmadı · notlar maç verisinden${Object.values(stt).some(x=>+(x&&x.k))?" ve yönetici değerlendirmesinden":""}</p>`:""}
     ${S.view===m.id?"":`<button class="btn block" data-act="msGo" data-id="${esc(m.id)}" data-v="notlar">Notların ayrıntısı</button>`}
     ${S.admin?`<button class="btn ghost sm" data-act="vReopen" data-id="${esc(m.id)}">${S.f.vReopen===m.id?"Yeniden açmak için tekrar bas":"Oylamayı yeniden aç"}</button>`:""}`})}
 function sheetVdet(){const d=S.f.vd;const m=d&&S.matches.find(x=>x.id===d.mid);if(!m||!S.admin)return"";const pl=plAll(m);const sel=d.sel||pl[0];const dir=d.dir||"f";
@@ -2624,7 +2628,7 @@ function voteResults(m,inf){const vs=m.vsum;const stt=m.stats||{};const M=esc(m.
   const row=id=>{const c=vs[id];const mx=Math.max(...c);const p=P(id);const r=inf&&inf.pts[id];return `<button class="degr" data-act="open" data-id="${esc(id)}">${p?avatar(p,"sm"):""}<span class="degn"><b>${esc(nameOf(id))}</b>${r?`<span class="muted small">${tDot(r.side)}${esc(TEAM[r.side])}</span>`:""}</span><span class="vdist">${c.map((x,i)=>`<span class="q${i+1}${x===mx&&x>0?" h":""}" title="${VL[i]}">${x}</span>`).join("")}</span></button>`};
   const by=v=>pl.filter(id=>+stt[id]?.k===v).sort((a,b)=>sc(b)-sc(a));
   let h="";if(vs._motm&&P(vs._motm))h+=`<p class="vpk">Oylamada maçın adamı: <b>${esc(shortName(nameOf(vs._motm)))}</b> (${vs._motmN||1} oy)${vs._fiy&&P(vs._fiy)?` · fiyasko: <b>${esc(shortName(nameOf(vs._fiy)))}</b> (${vs._fiyN} oy)`:""}</p>`;
-  if(n<6)h+=`<p class="muted small">6'dan az oy geldiği için değerlendirme notları etkilemedi.</p><div class="degc">${pl.sort((a,b)=>sc(b)-sc(a)).map(row).join("")}</div>`;
+  if(n<6)h+=`<div class="empty emp2">${empIc("yildiz","gold")}<h3>Oylama yapılmadı</h3><p>6 kişiden az oy verdi; notlar maç verisinden${Object.values(stt).some(x=>+(x&&x.k))?" ve yönetici değerlendirmesinden":""}.</p></div>`;
   else h+=`<div class="degs">${[1,2,3,4].map(v=>{const ids=by(v);return ids.length?`<div class="degc"><div class="degh"><span class="pfc p${v}">${VL[v-1]}</span></div>${ids.map(row).join("")}</div>`:""}).join("")}</div>`;
   if(S.admin)h+=`<button class="btn ghost sm" data-act="vReopen" data-id="${M}">${S.f.vReopen===m.id?"Yeniden açmak için tekrar bas":"Oylamayı yeniden aç"}</button>`;
   return h}
@@ -2635,7 +2639,10 @@ async function voteClose(m){const r=await A("admin_votes",{p_match:m.id});if(!r)
   const q=perfQuota(L.length);const perf={};let g=0,used=0;
   L.forEach((id,i)=>{const pv=L[i-1];const tie=pv&&sc(pv)===sc(id)&&C[pv][0]===C[id][0]&&C[pv][3]===C[id][3]&&nt(pv)===nt(id);
     if(!tie)while(g<3&&used>=q[g]){g++;used=0}perf[id]=g+1;used++});
-  const ok=await A("admin_vote_close",{p_match:m.id,p_perf:voters>=6?perf:{},p_sum:C},"Oylama kapandı, notlar kesinleşti");
+  // Maçın Adamı / Fiyasko eşitliğinde sunucu bu notlara bakar: yeni değerlendirmeyle, ödülsüz maç notu
+  const note={};{const st2={};for(const id of pl){const s={...((m.stats||{})[id]||{})};delete s.k;if(voters>=6&&perf[id])s.k=perf[id];st2[id]=s}
+    try{const NT=matchNotes({...m,stats:st2},null,m.gol_id||null,null);for(const id in NT)if(isFinite(NT[id].pts))note[id]=NT[id].pts}catch(_){}}
+  const ok=await A("admin_vote_close",{p_match:m.id,p_perf:voters>=6?perf:{},p_sum:C,p_note:note},"Oylama kapandı, notlar kesinleşti");
   if(ok){S.f.vClose=null;delete S.vst[m.id];compute();if(m.state==="bitti")await notesSync(m.id);render(true)}}
 // Bu hafta: haftanın dört adımı ve tahmin kartı
 /* Hava durumu: maç saatine göre, Open-Meteo (anahtarsız, ücretsiz). Saatte bir yenilenir, telefonda saklanır. */
@@ -3018,7 +3025,9 @@ function _perfBlock(m,sd,skey){skey=skey||"sd_"+m.id;const SK=esc(skey);const M=
   const exT=k=>`<div class="exg"><span class="eyebrow">${EXL[k]}</span><div class="chipsP">${pl.map(id=>{const v=(sd[k]||{})[id]||0;
     return `<span class="exc${v?" on":""}"><button class="pk${v?" on":""}" data-act="exTap" data-s="${SK}" data-m="${M}" data-k="${k}" data-p="${esc(id)}" data-d="${v?-1:1}"><span>${esc(shortName(nameOf(id)))}${v>1?" ×"+v:""}</span></button>${v?`<button class="exp" data-act="exTap" data-s="${SK}" data-m="${M}" data-k="${k}" data-p="${esc(id)}" data-d="1" aria-label="Bir daha ekle">+1</button>`:""}</span>`}).join("")}</div></div>`;
   const exOpen=S.f["exo_"+skey]||EXK.some(k=>Object.values(sd[k]||{}).some(Boolean));
+  const qd=perfQuota(pl.length),sc4=[c[0],c[1],pl.length-c[0]-c[1]-c[3],c[3]];
   return `<div class="tblock"><p class="muted small" style="margin:0">Seçilmeyen oyuncu <b>orta</b> sayılır.</p>
+    <p class="muted small pfq" style="margin:0">Önerilen: ${qd.map((x,i)=>`<b class="num">${x}</b> ${NOTE.perf[i+1][1].toLocaleLowerCase("tr")}`).join(" · ")}<br>Seçtiğin: ${sc4.map((x,i)=>`<b class="num">${x}</b> ${NOTE.perf[i+1][1].toLocaleLowerCase("tr")}`).join(" · ")}</p>
     ${[["A",plOf(m,"A")],["B",plOf(m,"B")]].map(([k,T])=>`<div class="grp">${dot(k)} ${esc(TEAM[k])}</div>${T.map(row).join("")}`).join("")}
     <button class="lnk" data-act="tog" data-k="exo_${SK}">${exOpen?"▴":"▾"} Penaltı ve çizgiden çıkarma${EXK.some(k=>Object.values(sd[k]||{}).some(Boolean))?" ✓":""}</button>
     ${exOpen?`<div style="display:grid;gap:12px">${EXK.map(exT).join("")}</div>`:""}</div>`}
@@ -3155,7 +3164,7 @@ function _resultPanel(m,only){
   if(only)return h;
   // sade dört sekme: kadro Özet'in, oylama ve takım istatistikleri Notlar'ın altında açılır
   if(tab==="ozet")h+=`<details class="mdx"${tab0==="kadro"?" open":""}><summary>Kadro ve diziliş</summary>${_resultPanel(m,"kadro")}</details>`;
-  if(tab==="notlar")h+=(vOn(m)?(m.vsum&&m.vote_closed_at?`<button class="btn block mdx-b" data-act="oySonuc" data-id="${M}">Oylama sonuçları</button>`:`<details class="mdx"${tab0==="oy"?" open":""}><summary>Oylama sonuçları</summary>${_resultPanel(m,"oy")}</details>`):"");
+  if(tab==="notlar")h+=(vOn(m)?(m.vsum&&m.vote_closed_at?`<button class="btn block mdx-b" data-act="oySonuc" data-id="${M}">${oyYok(m)?"Maç notları":"Oylama sonuçları"}</button>`:`<details class="mdx"${tab0==="oy"?" open":""}><summary>Oylama sonuçları</summary>${_resultPanel(m,"oy")}</details>`):"");
   if(tab==="ist"&&(trkHas(m)||S.admin))h+=`<h3 class="kgg">Saha verileri</h3><div style="display:grid;gap:12px">${trkPanel(m)}</div>`;
   return h+`</section>`;
 }
@@ -3336,7 +3345,7 @@ function listRow(p,rk){
     <span class="lr"><b class="num ${vcls(o)}">${o}</b>${tr}</span></button>`;
 }
 
-function sqSelect(id,bind,val){return `<label class="f" for="${id}">Kadro<select id="${id}" data-bind="${bind}"><option value=""${val?"":" selected"}>As kadro</option><option value="1"${val?" selected":""}>Yedek kadro · gelmezse kartı düşmez</option></select></label>`}
+function sqSelect(id,bind,val){return `<label class="f" for="${id}">Kadro<select id="${id}" data-bind="${bind}"><option value=""${val?"":" selected"}>As kadro</option><option value="1"${val?" selected":""}>Yedek kadro</option></select></label>`}
 function posSelect(id,bind,val,none,skip){
   return `<select id="${id}" data-bind="${bind}">${none?`<option value=""${!val?" selected":""}>Yok</option>`:""}${Object.entries(GROUP_POS).map(([r,l])=>{const ks=EPOS_KEYS.filter(k=>EPOS[k][0]===r&&k!==skip);return ks.length?`<optgroup label="${l}">${ks.map(k=>`<option value="${k}"${val===k?" selected":""}>${k} · ${EPOS[k][1]}</option>`).join("")}</optgroup>`:""}).join("")}</select>`}
 function chText(ch){if(!ch||!ch.length)return"";return ch.map(([k,v,c])=>v?`${esc(SUBN[k]||k)} ${fD(v)}`:`${esc(SUBN[k]||k)} ${c==="tavan"?"zirvede":"dipte"}`).join(" · ")}
