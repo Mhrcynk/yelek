@@ -7650,7 +7650,8 @@ function ultArtH(){const d=ULT_ART.d,P=ultArtPen(),n=ultNow(),me=myPid(),bas=`<d
   return `<section class="card ulart ulsec on">${bas}<div class="ulart-g">${kart(a.pid,a.r,a.base)}<div class="ulart-x"><b>${nm} · Yıldız</b><small>+9 güç · 14 gün</small><span class="ulart-z">${a.top?`${fTer(a.top)} Ter · ${esc(shortName(nameOf(a.kim)))}`:"Henüz teklif yok · açılış 400"}</span><small class="ulart-s">Bitişe ${ultArtSure(kap-n)} · ${a.n||0} teklif</small></div></div>
     <div class="ulart-bb">${btn(alt)}${btn(Math.max(ust,alt+75))}</div>${not?`<p class="ulart-not${ben?" on":""}">${not}</p>`:""}</section>`}
 function ultTerPkWk(){const t=ultTerSt(),wk=isoWeek(new Date(ultNow()));return t.pkW&&t.pkW.k===wk?t.pkW.n:0}
-function ultTransfer(){const pkN=ultPacks().yeni.filter(p=>!(p.hos&&!(ultSt().kulup||[]).length)).length,st=ultSt(),t=ultTerSt(),tt=["sat","art","can"].includes(st.trf)?st.trf:"vit",w=ultTerPkWk();ultArtYukle();
+function ultTransfer(){if(upAcik())return ultPazar3();return ultTransferEski()}
+function ultTransferEski(){const pkN=ultPacks().yeni.filter(p=>!(p.hos&&!(ultSt().kulup||[]).length)).length,st=ultSt(),t=ultTerSt(),tt=["sat","art","can"].includes(st.trf)?st.trf:"vit",w=ultTerPkWk();ultArtYukle();
   const ah=ultArtH(),canli=ah.includes("ulart ulsec on");
   const bar=`<div class="ulso ulso-4 ulmt" role="tablist">${[["vit","Paketler"],["sat","Sat"],["art","Artırma"],["can","Çanta"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}${v==="art"&&canli?`<i class="ulmt-n canli" aria-label="açık"></i>`:v==="can"&&pkN?`<i class="ulmt-n" aria-label="${pkN} paket hazır">${pkN}</i>`:""}</button>`).join("")}</div>`;
   if(tt==="art")return bar+ah;
@@ -7661,6 +7662,24 @@ function ultTransfer(){const pkN=ultPacks().yeni.filter(p=>!(p.hos&&!(ultSt().ku
   const pk=`<div class="ulvtr">${ULT_TER_PK.map(([n,f,ad,alt])=>{const ok=ultTerHarcanir()>=f&&w<ULT_TER_PKW;return `<div class="ulvtr-i">${ultFoil(n,n>2?"b":"n",n>2?"ÖZEL GARANTİ":"")}<b>${ad}</b><small>${alt}</small><em>${n>2?"Yıldız %6":"Kart başına Yıldız %2"}</em><button class="btn primary ultp-b${ok?"":" dis"}" ${ok?`data-act="ultTerAl" data-v="${n}"`:"disabled"} aria-label="${ad} · ${f} Ter">${ULT_TER_IC(18,"k")}<b class="num">${fTer(f)}</b></button></div>`}).join("")}</div>`;
   return bar+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w}/${ULT_TER_PKW}</b> paket</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span></div>${pk}
 `}
+// ---------- Bakım 1b · S3 (D-10): Pazar = Paketler · Sat · Artırma; Çanta kalkar ----------
+// bekleyen paketler Paketler'in en üstünde tek satırda (nereden geldiği yazılı); haklar (kimya, hızlandırma, kiralık, çerçeve) tek satırla Çantan sayfasını açar
+function ultPazar3(){const st=ultSt(),t=ultTerSt(),tt=["sat","art"].includes(st.trf)?st.trf:"vit",w=ultTerPkWk(),pk=ultPacks();ultArtYukle();
+  const ah=ultArtH(),canli=ah.includes("ulart ulsec on");
+  const bar=`<div class="ulso ulso-3 ulmt" role="tablist">${[["vit","Paketler"],["sat","Sat"],["art","Artırma"]].map(([v,l])=>`<button role="tab" class="${tt===v?"on":""}" aria-selected="${tt===v}" data-act="ultTrf" data-v="${v}">${l}${v==="art"&&canli?`<i class="ulmt-n canli" aria-label="açık"></i>`:""}</button>`).join("")}</div>`;
+  if(tt!=="vit"){const eski=st.trf;st.trf=tt;const h=ultTransferEski();st.trf=eski;return h.replace(/^<div class="ulso ulso-4 ulmt" role="tablist">[\s\S]*?<\/div>/,bar)}
+  const Y=pk.yeni.filter(p=>!(p.hos&&!(st.kulup||[]).length)),kay=[...new Set(Y.map(p=>p.why).filter(Boolean))];
+  const bek=Y.length?`<button class="card ulpz3 on" data-act="ultPack" data-v="${esc(Y[0].k)}"><span class="ulpk-m sm"><i>ULT</i></span><span><b>Açılmayı bekleyen ${Y.length} paket</b><small>${esc(kay.slice(0,3).join(" · "))}</small></span><em class="btn sm primary">Aç</em></button>`
+    :`<div class="card ulpz3 ok"><span class="ulpz3-ok" aria-hidden="true">✓</span><span><b>Bekleyen paketin yok</b><small>Ödül paketleri gelince burada, en üstte</small></span></div>`;
+  const cz=[[st.kimya,"kimya artışı"],[st.usta,"kimya ustası"],[st.hiz,"hızlandırma"],[(st.kira||[]).length,"kiralık"],[st.koz.length+st.nadir.length,"çerçeve"]].filter(x=>x[0]);
+  const hak=cz.length?`<button class="card ulpz3 hk" data-act="ultCantaS"><span><b>Hakların</b><small>${cz.map(([n,l])=>n+" "+l).join(" · ")}</small></span><em aria-hidden="true">›</em></button>`:"";
+  const dol=w>=ULT_TER_PKW,kal=ultGunSonra(ultHaftaSonu());
+  const kart=`<div class="ulvtr">${ULT_TER_PK.map(([n,f,ad,alt])=>{const ok=ultTerHarcanir()>=f&&!dol;return `<div class="ulvtr-i">${ultFoil(n,n>2?"b":"n",n>2?"ÖZEL GARANTİ":"")}<b>${ad}</b><small>${alt}</small><em>${n>2?"Yıldız %6":"Kart başına Yıldız %2"}</em><button class="btn primary ultp-b${ok?"":" dis"}" ${ok?`data-act="ultTerAl" data-v="${n}"`:"disabled"} aria-label="${ad} · ${f} Ter">${dol?"Hak doldu":`${ULT_TER_IC(18,"k")}<b class="num">${fTer(f)} Ter</b>`}</button></div>`}).join("")}</div>`;
+  const not=`<p class="ult-n">Yıldız paketten çıkabilir, 7 gün oynar. İkon paketten çıkmaz; Lig ve Kupa şampiyonuna gelir, 14 gün oynar.</p>`;
+  return bar+bek+hak+`<div class="ulter-ch"><span>Bu hafta <b class="num">${w} / ${ULT_TER_PKW}</b> paket${dol?` · yeni hak ${kal}`:""}</span><span>Yıldız garantisine <b class="num">${ULT_TER_PITY-(t.pity||0)}</b> paket</span></div>${kart}${not}${ultYzH(ultSans(),(st.yz||[]).filter(y=>ultYzAk(y)||y.bek&&!y.bit))}`}
+// haftanın bitişi (Pazartesi 00.00, İstanbul) ve göreli gün
+function ultHaftaSonu(){const g=ultIstParca(ultNow()),b0=Date.UTC(+g.year,+g.month-1,+g.day),wd=new Date(b0).getUTCDay()||7;return b0+(8-wd)*864e5-3*36e5}
+const ultGunSonra=t=>{const g=Math.ceil((t-ultNow())/864e5);return g<=0?"bugün":g===1?"yarın":g+" gün sonra"};
 // ---------- Ultimate+ : Kampüs, tesisler, sponsor, Ter defteri (sözleşme: claude/ultimate-plus-yapim.md 4a) ----------
 // Ultimate+ açılana kadar sunucu her işlevde "kapali" döner; o hâlde bu bölümün hiçbir şeyi ekrana çıkmaz, bugünkü Ultimate aynen görünür.
 // Açıkken Ter'i telefon yazmaz: bakiye ve hareketler ult_ter()'den okunur; paket, satış ve küçük ödüller sunucu işlevleriyle.
@@ -8875,6 +8894,7 @@ async function ultAct(a,el){if(/^ultUp/.test(a)){await upAct(a,el);return}const 
     case"ultKim":if(st.kimya>0){st.kimyaOn=!st.kimyaOn;ultSave();toast(st.kimyaOn?"Kimya artışı sıradaki maçında kullanılacak":"Kimya artışı çıkarıldı")}render(true);break;
     case"ultGiy":st.giy=el.dataset.v||null;ultSave();render(true);break;
     case"ultCanta":ultGit("canta");break;
+    case"ultCantaS":S.sheet={type:"ult",v:"canta"};render(true);break;
     case"ultRakip":S.sheet={type:"ult",v:"rakip"};render(true);break;
     case"ultInfo":S.sheet={type:"ult",v:"info"};render(true);break;
     case"ultAyar":S.sheet={type:"ult",v:"ayar"};render(true);break;

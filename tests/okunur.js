@@ -176,6 +176,8 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
   L.push(["bk1kart",SB+"ultGit('kartlar')"]);
   L.push(["bk1yz",SB+"ultGit('odul');setTimeout(()=>{const e=document.querySelector('.ulyz');if(e)e.scrollIntoView({block:'start'})},300)"]);
   L.push(["bk1kartay",SB+"S.sheet={type:'ult',v:'card',id:ultSt().yz[1].id}"]);
+  L.push(["s3pazar",UPB+"ULT_ART.yk=1;{const st=ultSt();st.kulup=ultCards().filter(c=>c.type==='temel').map(c=>c.id);st.kadro=ultAuto(myPid());st.ilkMac=1;st.kimya=2;st.hiz=1};ultSt().tab='transfer';ultSt().trf='vit';ultTerSt().bak=1200"]);
+  L.push(["s3pazarsat",UPB+"ULT_ART.yk=1;{const st=ultSt();st.kulup=ultCards().filter(c=>c.type==='temel').slice(0,8).map(c=>c.id)};ultSt().tab='transfer';ultSt().trf='sat'"]);
   L.push(["upkapali","S.session={access_token:'x',user:{id:'d8bac3ce-40c8-4ef7-babe-0732872cd273'}};ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};UP.acik=false;ultSt().tab='klp';ultSt().kk='gorev'"]);
   await E("window.__M0=JSON.stringify(S.matches)");
   for(const [n,c] of L){if(ONLY&&!ONLY.includes(n))continue;await E("S.matches=JSON.parse(window.__M0);compute();S.sheet=null;S.pg=null;S.view=null;S.f.setp='';S.f.macY=false;S.f.bg='';S.f.dsr='';"+c+";render(true)");await pg.waitForTimeout(500);if(OUT)await pg.screenshot({path:OUT+"/"+n+".png",fullPage:true});R[n]=await pg.evaluate(AUD)}
