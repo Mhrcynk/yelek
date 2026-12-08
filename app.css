@@ -7746,3 +7746,6 @@ button.ulr:disabled,.ulch3-i:disabled,.ulpack:disabled,.ulkt button:disabled,.ul
 .ulbh-ek{display:flex;flex-direction:column;gap:8px;margin:-4px 0 12px}
 .ulbh-x{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid rgba(245,197,66,.4);background:rgba(245,197,66,.06);color:#fff;font:600 .8125rem/1.3 Inter,sans-serif;text-align:left}
 .ulbh-x span{flex:1}.ulbh-x em{font-style:normal;color:#F5C542}
+/* Bakım 1b · B-R-2, B-R-10: Ultimate başlığı 360'ta sığar; dişli (ve nedensiz noktası) başlıktan Menü › Ayarlar'a */
+.bjh.gph-ult h1{font-size:1.1875rem;letter-spacing:0}
+.bjh.gph-ult .ulter small{white-space:nowrap}
