@@ -5354,6 +5354,10 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .zn{position:absolute;box-sizing:border-box;border-radius:10px;border:1px solid var(--zc);background:color-mix(in srgb,var(--zc) 10%,transparent);display:flex;flex-direction:column;align-items:center;padding-top:3px;overflow:hidden;color:rgba(255,255,255,.62);line-height:1.15;text-align:center}
 .zn b{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--zc)}.zn span{font-size:8.5px;white-space:nowrap}
 .zn.kl{--zc:#FFD400}.zn.df{--zc:#4DA3FF}.zn.os{--zc:#C6F432}.zn.fv{--zc:#FF3EA5}
-.field.zed .tok{max-width:18%;z-index:1}.field.zed .tok .shirt{width:30px;height:30px;font-size:.75rem}
-.field.zed .tok .tn{font-size:.625rem;padding:0 4px}.field.zed .tok .ps{display:none}
+.field.zed .tok{max-width:17%;z-index:1;transform:translate(-50%,-100%)}.field.zed .tok.dragging{transform:translate(-50%,-50%)}
+.field.zed .tok .shirt{width:26px;height:26px;font-size:.6875rem;overflow:visible}
+.field.zed .tok .tn{font-size:.5625rem;padding:0 4px;line-height:1.35;display:flex;gap:3px;align-items:baseline}.field.zed .tok .tnr{font-family:var(--display);font-weight:900;color:var(--acc)}
+.field.zed .tok .ps,.field.zed .tok .ov{display:none}
+.field.zed .tok .cap{left:-9px;top:-5px;bottom:auto;width:14px;height:14px;font-size:.6rem}
+.field.zed .zn span{font-size:8px}.field.zed .zn{padding-top:2px}.field.zed .tok{gap:1px}
 .form-pick button.nf{border-style:dashed}

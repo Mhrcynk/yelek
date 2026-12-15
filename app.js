@@ -134,11 +134,11 @@ const FORMS={
   "3-3":{slots:[[50,7,"KL"],[10,24,"DF"],[50,24,"DF"],[90,24,"DF"],[10,54,"OS"],[90,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: bek-stoper-bek, sol ve sağ orta saha, önde on numara",nf:1},
   "2-1-2-1 S9":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[10,54,"OS"],[90,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ön libero, sol ve sağ orta saha, önde on numara",nf:1}
 };
-/* Saha bölgeleri (kullanıcı kararı, 15 Aralık): eşit kutular, 5 sütun × 6 sıra; her kutuda bir oyuncu. [mevki, sütun, sıra (0 = hücum), kayıtta x, y] */
-const ZBOX=[["SLK",0,0,10,85],["SNT",2,0,50,85],["SĞK",4,0,90,85],["MOO",2,1,50,69],["SLO",0,2,10,54],["MO",2,2,50,54],["SĞO",4,2,90,54],["DOS",2,3,50,38],
+/* Saha bölgeleri (kullanıcı kararı, 15 Aralık): eşit kutular, 5 sütun × 6 sıra, saha çizgilerinin içinde; her kutuda bir oyuncu. Sol/sağ kanat on numara sırasında durur ama Hücum sayılır. [mevki, sütun, sıra (0 = en ön), kayıtta x, y] */
+const ZBOX=[["SNT",2,0,50,85],["SLK",0,1,10,85],["MOO",2,1,50,69],["SĞK",4,1,90,85],["SLO",0,2,10,54],["MO",2,2,50,54],["SĞO",4,2,90,54],["DOS",2,3,50,38],
   ["SLB",0,4,10,24],["STP",1,4,30,24],["STP",2,4,50,24],["STP",3,4,70,24],["SĞB",4,4,90,24],["KL",2,5,50,7]];
 const ZROLE={SLB:"DF",STP:"DF","SĞB":"DF",DOS:"OS",SLO:"OS",MO:"OS","SĞO":"OS",MOO:"OS",SLK:"FV",SNT:"FV","SĞK":"FV",KL:"KL"};
-const zbRect=b=>({l:b[1]*20+1,w:18,t:2+b[2]*16.2,h:15.2});
+const zbRect=b=>({l:6.5+b[1]*17.4,w:16.2,t:3.5+b[2]*15.5,h:14.8});
 const ZAD={SLB:"Sol bek",STP:"Stoper","SĞB":"Sağ bek",DOS:"Ön libero",SLO:"Sol orta saha",MO:"Merkez","SĞO":"Sağ orta saha",MOO:"On numara",SLK:"Sol kanat",SNT:"Santrfor","SĞK":"Sağ kanat",KL:"Kaleci"};
 
 const NOTE={base:6,esik:6.5,esikAdim:.12,kat:.25,katMax:.6,min:1,max:10,motm:.6,fiy:-.6,kk:-1,
@@ -2509,7 +2509,7 @@ function tokHtml(T,editable,sel,caps,notes){
   const attrs=editable?`data-act="slot" data-k="${T.k}" data-i="${T.i}"`:(id?`data-act="open" data-id="${esc(id)}"`:`tabindex="-1"`);
   const st=`left:${T.l.toFixed(1)}%;top:${T.t.toFixed(1)}%`;
   if(!id)return `<button class="tok empty ${kc}${s?" sel":""}" style="${st}" ${attrs} aria-label="Boş ${EPOS[T.ep][1]} yeri"><span class="shirt${T.ep.length>2?" p3":""}">${T.ep}</span><span class="tn">Boş</span></button>`;
-  return `<button class="tok ${kc}${T.i===0?" gk":""}${s?" sel":""}" style="${st}" ${attrs} aria-label="${esc(nameOf(id))}, ${EPOS[T.ep][1]}, reyting ${ovrOf(id)}"><span class="shirt ${photoOf(id)?"hasph":"ini"}">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(initials(nameOf(id)))}<i class="ps">${T.ep}</i><i class="ov">${P(id)?.guest?"MİS":ovrOf(id)}</i>${caps&&caps[T.k]===id?'<i class="cap" aria-label="Kaptan">C</i>':""}${notes&&notes.pts[id]?`<i class="nt ${noteCls(notes.pts[id].pts)}${notes.motm===id?" motm":""}" aria-label="Maç notu ${fN(notes.pts[id].pts)}">${notes.motm===id?"★":""}${fN(notes.pts[id].pts)}</i>`:""}</span><span class="tn">${esc(shortName(nameOf(id)))}</span></button>`;
+  return `<button class="tok ${kc}${T.i===0?" gk":""}${s?" sel":""}" style="${st}" ${attrs} aria-label="${esc(nameOf(id))}, ${EPOS[T.ep][1]}, reyting ${ovrOf(id)}"><span class="shirt ${photoOf(id)?"hasph":"ini"}">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(initials(nameOf(id)))}<i class="ps">${T.ep}</i><i class="ov">${P(id)?.guest?"MİS":ovrOf(id)}</i>${caps&&caps[T.k]===id?'<i class="cap" aria-label="Kaptan">C</i>':""}${notes&&notes.pts[id]?`<i class="nt ${noteCls(notes.pts[id].pts)}${notes.motm===id?" motm":""}" aria-label="Maç notu ${fN(notes.pts[id].pts)}">${notes.motm===id?"★":""}${fN(notes.pts[id].pts)}</i>`:""}</span><span class="tn">${esc(shortName(nameOf(id)))}${T.z?`<b class="tnr">${P(id)?.guest?"MİS":ovrOf(id)}</b>`:""}</span></button>`;
 }
 const noteCls=v=>v>=8?"n8":v>=7?"n7":v>=6.5?"n65":v>=6?"n6":"n5";
 // saha üstünde kart: iki takımda kompakt kart, tek takımda büyük FUT kartı
@@ -2529,7 +2529,7 @@ function cardTok(T,mode,caps,notes,editable,sel){const id=T.id,kc=T.k.toLowerCas
 // düzenlemede (tek takım) eşit kutulu bölgeli saha: zeminde mevki adları, her kutuda bir oyuncu; renk mevki yarışındaki grubu gösterir
 function zoneFieldHtml(k,PS,L,sel,caps){const GC={KL:"kl",DF:"df",OS:"os",FV:"fv"};const K=boxesOf(PS);
   const zs=ZBOX.map(b=>{const r=zbRect(b);return `<div class="zn ${GC[YP_GRP[b[0]]]}" style="left:${r.l}%;width:${r.w}%;top:${r.t.toFixed(1)}%;height:${r.h}%"><b>${b[0]}</b><span>${ZAD[b[0]]}</span></div>`}).join("");
-  const toks=L.map((id,i)=>{const b=ZBOX[K[i]],r=zbRect(b);return tokHtml({k,i,id,ep:b[0],l:r.l+r.w/2,t:r.t+r.h*.67},true,sel,caps)}).join("");
+  const toks=L.map((id,i)=>{const b=ZBOX[K[i]],r=zbRect(b);return tokHtml({k,i,id,ep:b[0],l:r.l+r.w/2,t:r.t+r.h-.8,z:1},true,sel,caps)}).join("");
   return `<div class="field single zed edit" data-mode="${k}">${fieldSvg()}<div class="zones" aria-hidden="true">${zs}</div>${toks}</div>`}
 function fieldHtml(mode,pa,pb,la,lb,editable,sel,caps,notes){
   if(editable&&mode!=="both")return zoneFieldHtml(mode,mode==="A"?pa:pb,mode==="A"?la:lb,sel,caps);
@@ -4590,7 +4590,7 @@ function endDrag(e){if(!DRAG||(e&&e.pointerId!==DRAG.id))return;const d=DRAG;DRA
   const u=d.mode==="both"?unpos2(d.k,d.l,d.t):{x:d.l,y:(95-d.t)/.88};const x=Math.round(clamp(u.x,4,96)),y=Math.round(clamp(u.y,2,100));
   const lk=d.k.toLowerCase();if(d.i===0){render(true);return}
   if(d.zed){const bx=ZBOX.map((b,k)=>[zbRect(b),k]);let hit=bx.find(([r])=>d.l>=r.l&&d.l<=r.l+r.w&&d.t>=r.t&&d.t<=r.t+r.h);
-    if(!hit)hit=bx.slice().sort((a,b)=>Math.hypot(a[0].l+9-d.l,a[0].t+7.6-d.t)-Math.hypot(b[0].l+9-d.l,b[0].t+7.6-d.t))[0];
+    if(!hit)hit=bx.slice().sort((a,b)=>Math.hypot(a[0].l+a[0].w/2-d.l,a[0].t+a[0].h/2-d.t)-Math.hypot(b[0].l+b[0].w/2-d.l,b[0].t+b[0].h/2-d.t))[0];
     const to=hit[1];const K=boxesOf(t["p"+lk]);if(to!==13&&to!==K[d.i]){const j=K.indexOf(to);if(j>0)K[j]=K[d.i];K[d.i]=to}
     t["p"+lk]=boxPS(K);t.sel=null;render(true);return}
   const PSd=t["p"+lk];PSd[d.i]=[x,Math.max(y,16),roleFromY(d.i,Math.max(y,16))];t["p"+lk]=canonPS(PSd);t.sel=null;render(true)}
