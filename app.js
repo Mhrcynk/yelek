@@ -757,7 +757,7 @@ function yelekRace(F){const pl={};
   for(const k of ["KL","DF","OS","FV"])R[k].sort((a,b)=>b.tot-a.tot||a.n-b.n||nm(a,b));
   return R}
 /* K1 (15 Aralık): 2. Sezondan itibaren mevki yarışı C kuralıyla. 1. Sezon (ve 1. Sezonu içeren "Tüm zamanlar") eski kuralla kalır (K5). */
-const YP_C_SEZON=2,YP_MIN=2;
+const YP_C_SEZON=2,YP_MIN=3;
 const ypC=F=>!!F.length&&F.every(m=>+m.season>=YP_C_SEZON);
 // mevki yarışının ödül sırasındaki değeri: C kuralında maç başı ortalama, eski kuralda toplam
 const ypVal=(R,o)=>R.c?o.avg:o.tot;
