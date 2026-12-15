@@ -1137,10 +1137,10 @@ function ypPlace(T,W,bw,bh,obs){const gap=6;
   const hit=(A,B,w,h)=>[w+gap-Math.abs(A.x-B.x),h+gap-Math.abs(A.y-B.y)];
   const pass=xOnly=>{let mv=false;
     for(let a=0;a<T.length;a++){const A=T[a];
-      for(let b=a+1;b<T.length;b++){const B=T[b];const[ox,oy]=hit(A,B,bw,bh);if(ox<=0||oy<=0)continue;mv=true;
-        if(xOnly||ox/bw<oy/bh){const d=(A.x>B.x||(A.x===B.x&&a%2)?1:-1)*(ox/2+.3);A.x+=d;B.x-=d}else{const d=(A.y>B.y||(A.y===B.y&&a%2)?1:-1)*(oy/2+.3);A.y+=d;B.y-=d}}
+      for(let b=a+1;b<T.length;b++){const B=T[b];const[ox,oy]=hit(A,B,bw,bh);if(ox<=0||oy<=0||Math.abs(A.y-B.y)>2)continue;mv=true;
+        {const d=(A.x>B.x||(A.x===B.x&&a%2)?1:-1)*(ox/2+.3);A.x+=d;B.x-=d}}
       for(const o of obs||[]){const ox=(bw+o.w)/2+gap-Math.abs(A.x-o.x),oy=(bh+o.h)/2+gap-Math.abs(A.y-o.y);if(ox<=0||oy<=0)continue;mv=true;
-        if(xOnly||ox/bw<oy/bh)A.x+=(A.x>=o.x?1:-1)*(ox+.3);else A.y+=(A.y>=o.y?1:-1)*(oy+.3)}}
+        A.x+=(A.x>=o.x?1:-1)*(ox+.3)}}
     T.forEach(t=>{t.x=clamp(t.x,bw/2,W-bw/2);t.y=clamp(t.y,t.y0+bh/2,t.y1-bh/2)});return mv};
   for(let it=0;it<500;it++)if(!pass(false))break;
   for(let it=0;it<500;it++)if(!pass(it%3===0))break;
@@ -1155,12 +1155,12 @@ const ypPitch=(H,both)=>{const W=476,m=H/2,a='fill="none" stroke="#ffffff" strok
   :`<circle cx="${W/2}" cy="1" r="56" ${a}/><rect x="128" y="${H-90}" width="220" height="89" ${a}/><rect x="186" y="${H-36}" width="104" height="35" ${a}/><path d="M190 ${H-90}a48 48 0 0 0 96 0" ${a}/>`)+`</svg>`};
 // bir takımın dizilişi: kaleci üstte (top) ya da altta; y0–y1 takımın yarı sahası
 function ypTeamToks(m,k,y0,y1,top,chip,z){const T=(k==="A"?m.team_a:m.team_b)||[];const L=lineupOf(m,k);const ids=L.some(x=>x&&T.includes(x))?pad7(L,T):T.slice(0,TEAM_SIZE);const ps=posArr(m,k);const cap=k==="A"?m.cap_a:m.cap_b;const out=[];
-  ps.forEach(([x,y],i)=>{const id=ids[i];if(!id||!P(id))return;const fy=(clamp(y,7,85)-7)/78;const span=y1-y0-z.h;
-    out.push({id,x:z.w/2+4+xIn(x)/100*(476-z.w-8),y:top?y0+z.h/2+span*fy:y1-z.h/2-span*fy,y0,y1,t:k==="A"?"ta":"tb",n:ypSn(id),cap:cap===id,...chip(id)})});return out}
+  const LU=lineUp(ps);ps.forEach(([x,y],i)=>{const id=ids[i];if(!id||!P(id))return;const fy=LU[i].n>1?LU[i].rank/(LU[i].n-1):0;const span=y1-y0-z.h;
+    out.push({id,x:z.w/2+4+LU[i].x/100*(476-z.w-8),y:top?y0+z.h/2+span*fy:y1-z.h/2-span*fy,y0,y1,t:k==="A"?"ta":"tb",n:ypSn(id),cap:cap===id,...chip(id)})});return out}
 function ypSide(m,k,left,y){const nm=TRU(nmOf(m,k));const px=ypFit(nm,16,150,{ls:.08});const w=Math.ceil(ypW(nm,px,800,BC,.08)+22);
   return{html:`<div class="yp-side ${k==="A"?"yp-ta":"yp-tb"} ${left?"yp-l":"yp-r"}" style="top:${y-13}px;width:${w}px;font-size:${px}px" data-b>${esc(nm)}</div>`,o:{x:left?w/2:476-w/2,y,w,h:26}}}
 // sığmazsa kutular küçülür; en küçük boyutta bile çakışma kalırsa o boy kullanılır (test bunu yakalar)
-const YZ2S=[{w:84,h:70,av:44,nm:14},{w:80,h:66,av:42,nm:13.5},{w:76,h:62,av:38,nm:13},{w:72,h:58,av:34,nm:12}];
+const YZ2S=[{w:84,h:70,av:44,nm:14},{w:80,h:66,av:42,nm:13.5},{w:76,h:62,av:38,nm:13},{w:72,h:58,av:34,nm:12},{w:70,h:52,av:30,nm:11.5},{w:66,h:46,av:26,nm:11}];
 function ypField(m,chip){const H=YP_H,mid=H/2;const LB=ypSide(m,"B",true,mid-22),LA=ypSide(m,"A",false,mid+22);let T,z;
   for(z of YZ2S){T=ypPlace([...ypTeamToks(m,"B",0,mid,true,chip,z),...ypTeamToks(m,"A",mid,H,false,chip,z)],476,z.w,z.h,[LB.o,LA.o]);if(!ypClash(T,z.w,z.h,[LB.o,LA.o]))break}
   return ypPitch(H,true)+LB.html+LA.html+T.map(t=>ypTok(t,z)).join("")}
@@ -2473,22 +2473,30 @@ function pos2(k,x,y){return k==="A"?{l:x,t:96-y*.44}:{l:100-x,t:4+y*.44}}
 function unpos2(k,l,t){return k==="A"?{x:l,y:(96-t)/.44}:{x:100-l,y:(t-4)/.44}}
 // görünümde yanlar ortaya biraz toplanır: kenardaki oyuncu saha çizgisinin içinde kalır
 const xIn=x=>50+(x-50)*.74;
+/* düz hatlar: her oyuncu mevkisinin hattına (kaleci, savunma, ön libero, orta saha, on numara/kanat, santrfor) ve sütununa oturur;
+   aynı hatta sıkışanlar ortaya göre simetrik açılır. Dönen: [{rank (0 = kaleci), n (hat sayısı), x (0–100)}] */
+const LROW={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,SLO:3,MO:3,"SĞO":3,SLK:4,MOO:4,"SĞK":4,SNT:5};
+const LCOL={SLB:10,"SĞB":90,SLO:10,MO:50,"SĞO":90,SLK:10,MOO:50,"SĞK":90,SNT:50,DOS:50,KL:50};
+function lineUp(PS){const it=PS.map((p,i)=>{const e=i?slotPos(p[0],p[1],p[2]):"KL";return{i,row:LROW[e]??3,x:e==="STP"?(p[0]<40?30:p[0]>60?70:50):LCOL[e]??50,x0:p[0]}});
+  const by={};it.forEach(o=>(by[o.row]=by[o.row]||[]).push(o));const rows=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  for(const r of rows){const L=by[r].sort((a,b)=>a.x-b.x||a.x0-b.x0);let tight=false;for(let j=1;j<L.length;j++)if(L[j].x-L[j-1].x<20)tight=true;
+    if(tight){const n=L.length,w=Math.min(80,(n-1)*26);L.forEach((o,j)=>o.x=n===1?50:50-w/2+w*j/(n-1))}}
+  return it.map(o=>({rank:rows.indexOf(o.row),n:rows.length,x:xIn(o.x)}))}
 function layout(mode,pa,pb,la,lb,cards){
   const toks=[];
   // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
   const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3,"SĞO":3,MOO:4,SLK:5,SNT:5,"SĞK":5};
   const rowOf=PS=>{const H=PS.map(([x,y,r],i)=>i===0?0:HAT[slotPos(x,y,r)]??3);const U=[...new Set(H.map(h=>Math.round(h)))].sort((a,b)=>a-b);
     const T=h=>{const n=U.length-1;const r=Math.round(h);const k=U.indexOf(r);const base=n?87-k*(70.5/n):87;return base-(h-r)*(n?70.5/n:0)};return H.map(T)};
-  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x0,y,r],i)=>{const x=xIn(x0);let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x0,y,r),l,t})})};
+  const add=(k,PS,L)=>{const LU=lineUp(PS);PS.forEach(([x0,y,r],i)=>{const u=LU[i],f=u.n>1?u.rank/(u.n-1):0;let l,t;if(mode==="both"){l=k==="A"?u.x:100-u.x;t=k==="A"?93-f*36:7+f*36}else{l=u.x;t=cards?87-f*74:90-f*80}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x0,y,r),l,t})})};
   if(mode!=="B")add("A",pa,la);if(mode!=="A")add("B",pb,lb);
   const wx=cards?(mode==="both"?22.5:25):mode==="both"?22:25,wy=cards?(mode==="both"?12.4:20):mode==="both"?11.5:14;
-  const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,93.5):clamp(T.t,7,44);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
+  const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,54,93.5):clamp(T.t,6.5,46);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
   toks.forEach(lim);
   for(let it=0;it<200;it++){let moved=false;
     for(let a=0;a<toks.length;a++)for(let b=a+1;b<toks.length;b++){const A=toks[a],B=toks[b];
-      const ox=wx-Math.abs(A.l-B.l),oy=wy-Math.abs(A.t-B.t);if(ox<=0||oy<=0)continue;moved=true;
-      if(ox/wx<oy/wy){const d=(A.l>B.l||(A.l===B.l&&a%2)?1:-1)*(ox/2+.15);A.l+=d;B.l-=d}
-      else{const d=(A.t>B.t||(A.t===B.t&&a%2)?1:-1)*(oy/2+.15);A.t+=d;B.t-=d}}
+      const ox=wx-Math.abs(A.l-B.l),oy=wy-Math.abs(A.t-B.t);if(ox<=0||oy<=0||Math.abs(A.t-B.t)>1)continue;moved=true;
+      {const d=(A.l>B.l||(A.l===B.l&&a%2)?1:-1)*(ox/2+.15);A.l+=d;B.l-=d}}// yalnız yana: hatlar düz kalır
     toks.forEach(lim);if(!moved)break}
   return toks;
 }
@@ -4707,7 +4715,7 @@ async function shareImg(m){await fontsOk();
   const ph=1380,pw=Math.round(ph*68/140),px=Math.round((W-pw)/2),py=410;cPitch(x,px,py,pw,ph);
   const pa=posArr(m,"A"),pb=posArr(m,"B"),la=pad7(lineupOf(m,"A"),A0),lb=pad7(lineupOf(m,"B"),B0);
   const TT=layout("both",pa,pb,la,lb,true),IM={};await Promise.all(TT.filter(T=>T.id).map(async T=>{IM[T.id]=await loadImg(photoOf(T.id))}));
-  const cw=Math.round(pw*.165),chh=Math.round(cw*74/56),k=cw/56;
+  const cw=Math.round(pw*.15),chh=Math.round(cw*74/56),k=cw/56;
   for(const T of TT){if(!T.id)continue;const cx=px+T.l/100*pw,cy=py+T.t/100*ph;const p=P(T.id);
     const X=cx-cw/2,Y=cy-chh/2,rad=10*k,nbH=16*k;
     // kart zemini (takım rengi)
