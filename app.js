@@ -91,6 +91,16 @@ const EPOS_KEYS=Object.keys(EPOS);
 const POS_ORDER={KL:0,STP:1,"SĞB":2,SLB:3,DOS:4,MO:5,"SĞO":6,SLO:7,MOO:8,"SĞK":9,SLK:10,SNT:11};
 const byPos=(a,b)=>{const pa=P(a),pb=P(b);return (POS_ORDER[eposOf(pa)]??99)-(POS_ORDER[eposOf(pb)]??99)||genOf(b)-genOf(a)};
 const GROUP_POS={KL:"Kaleci",DF:"Defans",OS:"Orta saha",FV:"Forvet"};
+/* Kartta mevki (15 Aralık): oyuncunun sezonda en çok oynadığı grup (Kaleci · Savunmacı · Orta sahacı · Hücumcu); bu sezon maçı yoksa bütün maçları, hiç yoksa kart mevkisi.
+   Yalnız görünüm: reyting hesabı kart mevkisiyle (epos) aynen devam eder. */
+const CG_K={KL:"KL",DF:"SAV",OS:"ORT",FV:"HÜC"},CG_AD={KL:"Kaleci",DF:"Savunmacı",OS:"Orta sahacı",FV:"Hücumcu"};
+const CGC={k:null,m:{}};
+function cardGrp(p){if(!p)return"OS";let nb=0;for(const m of S.matches||[])if(m.state==="bitti")nb++;const k=nb+"|"+(S.matches||[]).length+"|"+curYr();if(CGC.k!==k){CGC.k=k;CGC.m={}}if(CGC.m[p.id])return CGC.m[p.id];
+  const own=YP_GRP[eposOf(p)]||posOf(p);let g=own;
+  try{const F=fin().filter(m=>!isExt(m)&&plAll(m).includes(p.id));const y=curYr();let L=F.filter(m=>yrOf(m)===y);if(!L.length)L=F;
+    const c={};for(const m of L){const x=grpIn(m,p.id);if(x)c[x]=(c[x]||0)+1}const mx=Math.max(0,...Object.values(c));
+    if(mx>0&&c[own]!==mx)g=["KL","DF","OS","FV"].find(x=>c[x]===mx)||own}catch(_){}
+  return CGC.m[p.id]=g}
 const DEF_EPOS={"Kaleci":"KL","Defans":"STP","Orta saha":"MO","Forvet":"SNT"};
 const ROLE_NAME={KL:"Kaleci",DF:"Defans",OS:"Orta saha",FV:"Forvet"};
 
@@ -1332,7 +1342,7 @@ function ypFiy(m){const inf=S.mInfo[m.id]||{pts:{}};const id=inf.fiy;if(!id)retu
   return{html,cap:`Haftanın fiyaskosu… ${nameOf(id)} 🙈\nGelecek hafta rövanş var!\n${HT()} #fiyasko #halısaha`,name:"fiyasko-"+m.date}}
 
 /* ================= oyuncu ================= */
-const ypFc=(p,tag)=>{const ph=photoOf(p.id);const nm=TRU(p.name);return `<div class="yp-fc" data-b><div class="yp-o">${p.guest?"MİS":ovrOf(p.id)}</div><div class="yp-m">${esc(posOf(p))}</div>${tag?ypTag(tag,90):""}<div class="yp-ph">${ph?`<img src="${esc(ph)}" alt="">`:`<svg viewBox="0 0 256 320" width="146" height="182" aria-hidden="true"><circle cx="128" cy="100" r="56" fill="#ffffff" fill-opacity=".5"/><path d="M14 320c0-82 51-128 114-128s114 46 114 128z" fill="#ffffff" fill-opacity=".5"/></svg>`}</div><div class="yp-b" style="font-size:${ypFit(nm,28,226,{ls:.06})}px">${esc(nm)}</div></div>`};
+const ypFc=(p,tag)=>{const ph=photoOf(p.id);const nm=TRU(p.name);return `<div class="yp-fc" data-b><div class="yp-o">${p.guest?"MİS":ovrOf(p.id)}</div><div class="yp-m">${esc(CG_K[cardGrp(p)])}</div>${tag?ypTag(tag,90):""}<div class="yp-ph">${ph?`<img src="${esc(ph)}" alt="">`:`<svg viewBox="0 0 256 320" width="146" height="182" aria-hidden="true"><circle cx="128" cy="100" r="56" fill="#ffffff" fill-opacity=".5"/><path d="M14 320c0-82 51-128 114-128s114 46 114 128z" fill="#ffffff" fill-opacity=".5"/></svg>`}</div><div class="yp-b" style="font-size:${ypFit(nm,28,226,{ls:.06})}px">${esc(nm)}</div></div>`};
 function ypCard(p){const{yr,F}=hkSeason();let g=0,a=0,n=0,mo=0;F.forEach(m=>{const r=S.mInfo[m.id]?.pts?.[p.id];if(r){n++;g+=r.g||0;a+=r.a||0}if(S.mInfo[m.id]?.motm===p.id)mo++});
   const lt=ligTable(F);const li=lt.findIndex(x=>x.id===p.id);const age=ageOf(p);
   const ch=[n+" maç",g?g+" gol":"",a?a+" asist":"",mo?mo+" kez maçın adamı":""].filter(Boolean);
@@ -1632,7 +1642,7 @@ function card(p,big){
   const x=STATUS[st];const flag=st!=="hazir"?`<span class="flag ${x.cls==="bad"?"":x.cls}">${x.cls==="bad"?"✚ ":""}${x.flag}</span>`:"";
   const tw=lastTotw().includes(p.id);const chp=reigningChamp()===p.id;const cls=(s.lastD>0?" rise":s.lastD<0?" fall":"")+(tw?" totw":"")+(chp?" champ":"")+(!big&&S.me===p.id?" me":"")+(big?anim("fb_"+p.id)+(s.lastD>0&&!ANIM.has("pop_"+p.id)?(ANIM.add("pop_"+p.id)," pop"):""):"");
   return `<button class="fut ${tierOf(o)}${UNAVAIL.includes(st)?" out":""}${big?" big":""}${cls}" ${big?'tabindex="-1"':`data-act="open" data-id="${esc(p.id)}"`} aria-label="${esc(p.name)} kartı, reyting ${o}">
-    <span class="face"><span class="tl"><span class="ovr num">${o}</span><span class="ps">${posOf(p)}</span>${tr}${p.guest?"":p.yedek?'<span class="sq">YEDEK</span>':'<span class="sq as">AS</span>'}</span>
+    <span class="face"><span class="tl"><span class="ovr num">${o}</span><span class="ps">${CG_K[cardGrp(p)]}</span>${tr}${p.guest?"":p.yedek?'<span class="sq">YEDEK</span>':'<span class="sq as">AS</span>'}</span>
     ${chp?'<span class="chb" title="Son şampiyon">🏆</span>':""}<span class="stripe"></span>${tw?'<span class="xi">XI</span>':""}<span class="pic">${ph?`<img src="${esc(ph)}" alt="">`:SIL}</span><span class="nm">${esc(up(shortName(p.name)))}</span>${kondBar(p.id,"fk")}<span class="at">${at}</span>${BALL}</span>${flag}</button>`;
 }
 /* Kondisyon (sadece bilgi; reytinge ve takım dengesine etkisi yok) üç parçadan oluşur:
@@ -2985,9 +2995,9 @@ function viewKartlar(){
   const sort=S.f.sort||"ovr";const flt=S.filter;
   const kv=S.f.kv||LS.get("y_kv")||"list";
   const sq=S.f.sqMode?"all":(S.f.sq||"as");const nAs=S.players.filter(p=>!p.yedek).length,nYd=S.players.length-nAs;
-  let ps=S.players.filter(p=>(sq==="all"||(sq==="yedek"?!!p.yedek:!p.yedek))&&(flt==="all"||flt==="as"||flt==="yedek"||p.pos===flt||(altOf(p)&&GROUP_POS[EPOS[altOf(p)][0]]===flt)));
+  let ps=S.players.filter(p=>(sq==="all"||(sq==="yedek"?!!p.yedek:!p.yedek))&&(flt==="all"||flt==="as"||flt==="yedek"||GROUP_POS[cardGrp(p)]===flt));
   ps=[...ps].sort((a,b)=>sort==="mv"?mvOf(b.id)-mvOf(a.id)||genOf(b.id)-genOf(a.id):sort==="isim"?a.name.localeCompare(b.name,"tr"):sort==="form"?(S.stats[b.id]?.form??-1)-(S.stats[a.id]?.form??-1)||(S.stats[b.id]?.lastD||0)-(S.stats[a.id]?.lastD||0)||genOf(b.id)-genOf(a.id):genOf(b.id)-genOf(a.id));
-  const POSL=[["all","Tümü"],["Kaleci","KL"],["Defans","DF"],["Orta saha","OS"],["Forvet","FV"]];const fv=flt==="as"||flt==="yedek"?"all":flt;
+  const POSL=[["all","Tümü"],["Kaleci","KL"],["Defans","SAV"],["Orta saha","ORT"],["Forvet","HÜC"]];const fv=flt==="as"||flt==="yedek"?"all":flt;
   const nonDef=sq!=="as"||sort!=="ovr";
   let h=`<div class="mzf">${`<div class="mzseg grow" role="group" aria-label="Mevki">${POSL.map(([k,l])=>`<button data-act="filter" data-v="${esc(k)}" class="${fv===k?"on":""}" aria-pressed="${fv===k}">${l}</button>`).join("")}</div>`}
     <span class="kmw"><button class="mzib${nonDef?" dot":""}" data-act="kmenu" aria-label="Görünüm ve sıralama" aria-haspopup="menu" aria-expanded="${!!S.f.kmenu}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>${S.f.kmenu?`<button class="kmx" data-act="kmenu" aria-label="Menüyü kapat" tabindex="-1"></button><div class="kmenu" role="menu">
@@ -3003,11 +3013,11 @@ function viewKartlar(){
 }
 function mzRow(p,rk){const s=S.stats[p.id]||{ovr:baseOf(p),lastD:0};const st=stOf(p);const o=s.ovr;const ph=photoOf(p.id);const x=STATUS[st];
   const tr=s.lastD>0?`<span class="mzpl-tr up">▲${fA(s.lastD)}</span>`:s.lastD<0?`<span class="mzpl-tr dn">▼${fA(s.lastD)}</span>`:"";
-  const srt=S.f.sort;const sub=srt==="mv"?`<span class="mzpl-mv">${fM(mvOf(p.id))}</span>${ageOf(p)!=null?`<span class="mzpl-t">${ageOf(p)} yaş</span>`:""}`:srt==="form"?formNotes(s):`${kondChip(p.id)}<span class="mzpl-t">${posOf(p)}</span>${altGrp(p)?`<span class="mzpl-t alt">${altGrp(p)}</span>`:""}${p.guest?"":p.yedek?'<span class="mzpl-t yd">Yedek</span>':""}`;
+  const srt=S.f.sort;const sub=srt==="mv"?`<span class="mzpl-mv">${fM(mvOf(p.id))}</span>${ageOf(p)!=null?`<span class="mzpl-t">${ageOf(p)} yaş</span>`:""}`:srt==="form"?formNotes(s):`${kondChip(p.id)}<span class="mzpl-t">${CG_AD[cardGrp(p)]}</span>${p.guest?"":p.yedek?'<span class="mzpl-t yd">Yedek</span>':""}`;
   return `<button class="mzpl-r${UNAVAIL.includes(st)?" out":""}${S.me===p.id?" me":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${o}, ${posOf(p)}"><span class="mzpl-k num">${rk}</span><span class="mzpl-p ${tierOf(o)}">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials(p.name))}</span>
     <span class="mzpl-x"><b>${esc(p.name)}</b><span class="mzpl-s">${sub}${st!=="hazir"&&x?`<span class="mzpl-t st">${x.flag} ${esc(x.label)}</span>`:""}</span></span><span class="mzpl-o"><b class="num ${tierOf(o)}">${o}</b>${tr}</span></button>`}
 function mzCard(p){const s=S.stats[p.id]||{};const o=s.ovr??baseOf(p);const ph=photoOf(p.id);const st=stOf(p);
-  return `<button class="mzc ${tierOf(o)}${UNAVAIL.includes(st)?" out":""}${S.me===p.id?" me":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${o}, ${posOf(p)}"><span class="mzc-o"><b class="num">${o}</b><small>${posOf(p)}</small></span>${ph?`<img src="${esc(ph)}" alt="">`:`<span class="mzc-sil">${SIL}</span>`}<span class="mzc-n">${esc(shortName(p.name))}</span>${p.yedek?'<i class="mzc-y" title="Yedek kadro">Y</i>':""}${st!=="hazir"&&STATUS[st]?`<i class="mzc-st">${STATUS[st].flag}</i>`:""}</button>`}
+  return `<button class="mzc ${tierOf(o)}${UNAVAIL.includes(st)?" out":""}${S.me===p.id?" me":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${o}, ${posOf(p)}"><span class="mzc-o"><b class="num">${o}</b><small>${CG_K[cardGrp(p)]}</small></span>${ph?`<img src="${esc(ph)}" alt="">`:`<span class="mzc-sil">${SIL}</span>`}<span class="mzc-n">${esc(shortName(p.name))}</span>${p.yedek?'<i class="mzc-y" title="Yedek kadro">Y</i>':""}${st!=="hazir"&&STATUS[st]?`<i class="mzc-st">${STATUS[st].flag}</i>`:""}</button>`}
 const vcls=v=>v>=80?"v8":v>=70?"v7":v>=60?"v6":"v5";
 function formNotes(s){const L=(s.hist||[]).filter(x=>x.kind==="oynadi"&&x.r&&x.r.pts!=null).slice(-5);
   return L.length?`<span class="fnts" aria-label="Son ${L.length} maç notu">${L.map(x=>`<i class="f${noteCls(x.r.pts)}">${fN(x.r.pts)}</i>`).join("")}</span>`:'<span class="muted small">Henüz maç yok</span>'}
@@ -3018,7 +3028,7 @@ function listRow(p,rk){
   return `<button class="lrow${UNAVAIL.includes(st)?" out":""}${S.me===p.id?" me":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${o}, ${eposOf(p)}">
     <span class="lth ${tierOf(o)}">${ph?`<img src="${esc(ph)}" alt="">`:SIL}</span>
     <span class="lmid"><span class="lhd"><span class="rk">${rk}</span><span class="ln">${esc(p.name)}</span></span>
-      <span class="lsub">${S.f.sort==="mv"&&S.tab==="kartlar"?`<span class="mvt">${fM(mvOf(p.id))}</span>${ageOf(p)!=null?`<span class="muted small">${ageOf(p)} yaş</span>`:""}`:S.f.sort==="form"&&S.tab==="kartlar"?formNotes(s):`${kondChip(p.id)}<span class="pchip">${posOf(p)}</span>${altGrp(p)?`<span class="pchip alt">${altGrp(p)}</span>`:""}${p.guest?"":p.yedek?'<span class="pchip sqc">Yedek</span>':'<span class="pchip sqa">As</span>'}`}${flag}</span></span>
+      <span class="lsub">${S.f.sort==="mv"&&S.tab==="kartlar"?`<span class="mvt">${fM(mvOf(p.id))}</span>${ageOf(p)!=null?`<span class="muted small">${ageOf(p)} yaş</span>`:""}`:S.f.sort==="form"&&S.tab==="kartlar"?formNotes(s):`${kondChip(p.id)}<span class="pchip">${CG_AD[cardGrp(p)]}</span>${p.guest?"":p.yedek?'<span class="pchip sqc">Yedek</span>':'<span class="pchip sqa">As</span>'}`}${flag}</span></span>
     <span class="lr"><b class="num ${vcls(o)}">${o}</b>${tr}</span></button>`;
 }
 
@@ -3099,13 +3109,13 @@ function sheetMe(){
   const head=`<div class="ch"><h2>Sen kimsin?</h2><button class="mzic" data-act="close" aria-label="Kapat">${ICON.x}</button></div>`;
   if(!ps.length)return head+`<div class="empty emp2">${empIc("kisi","lila")}<h3>Henüz oyuncu yok</h3><p>Yönetici oyuncuları ekleyince burada kendi kartını seçersin.</p></div>`;
   const om=openMatch(),rs=om?.rsvp||{};const lastId=S.me||LS.get("y_me_last")||"";const used=new Set();const pg=S.f.mePos||"";
-  const row=p=>{used.add(p.id);const o=ovrOf(p.id);const ph=photoOf(p.id);const g=(EPOS[eposOf(p)]||["OS"])[0];
-    return `<button class="mer met ${tierOf(o)}${p.id===S.me?" on":""}" data-act="pickMe" data-id="${esc(p.id)}" data-q="${esc(trq(p.name))}" data-g="${g}"${pg&&pg!==g?" hidden":""}><b class="num">${o}</b><small>${esc(posOf(p))}</small><span class="metp">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span><span class="metn">${esc(shortName(p.name))}</span></button>`};
+  const row=p=>{used.add(p.id);const o=ovrOf(p.id);const ph=photoOf(p.id);const g=cardGrp(p);
+    return `<button class="mer met ${tierOf(o)}${p.id===S.me?" on":""}" data-act="pickMe" data-id="${esc(p.id)}" data-q="${esc(trq(p.name))}" data-g="${g}"${pg&&pg!==g?" hidden":""}><b class="num">${o}</b><small>${esc(CG_K[g])}</small><span class="metp">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span><span class="metn">${esc(shortName(p.name))}</span></button>`};
   const sec=(l,arr)=>arr.length?`<div class="mes">${l?`<div class="mel">${l}</div>`:""}<div class="meg">${arr.map(row).join("")}</div></div>`:"";
   let h=head;const lp=lastId&&P(lastId);
   if(S.me&&lp){used.add(lp.id);const ph=photoOf(lp.id);h+=`<div class="mecur"><span class="mecp ${tierOf(ovrOf(lp.id))}">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials(lp.name))}</span><span><small>Şu an sen</small><b>${esc(lp.name)}</b></span><button class="btn sm" data-act="pickMe" data-id="">Çıkış</button></div>`}
   h+=`<label class="mesr">${ICON_SRCH}<input id="meQ" type="search" placeholder="İsmini yaz" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="İsmini ara"></label>
-    <div class="mzseg mepos">${[["","Tümü"],["KL","KL"],["DF","DF"],["OS","OS"],["FV","FV"]].map(([k,l])=>`<button data-act="mePos" data-v="${k}" class="${pg===k?"on":""}">${l}</button>`).join("")}</div><div id="meL">`;
+    <div class="mzseg mepos">${[["","Tümü"],["KL","KL"],["DF","SAV"],["OS","ORT"],["FV","HÜC"]].map(([k,l])=>`<button data-act="mePos" data-v="${k}" class="${pg===k?"on":""}">${l}</button>`).join("")}</div><div id="meL">`;
   if(!(S.me&&lp)&&lp)h+=sec("Bu cihazda son",[lp]);
   if(om)h+=sec("Bu hafta gelenler",ps.filter(p=>rs[p.id]==="g"&&!used.has(p.id)));
   const rest=ps.filter(p=>!used.has(p.id));h+=sec(om?"Diğerleri":"",rest);
@@ -3183,8 +3193,8 @@ function istAttr(p){const s=S.stats[p.id]||{};const a=p.attrs||{};const cur=s.cu
 function pHead(p,inline){const s=S.stats[p.id]||{};const o=ovrOf(p.id);const ph=photoOf(p.id);
   const H=(s.hist||[]).filter(x=>x.kind==="oynadi"&&x.r);
   const gx=isFinite(s.genX)?s.genX:o;const gs=f1(gx).split(",");
-  return `<div class="pv-h"><div class="pv-c ${tierOf(o)}"><b class="num" aria-label="Reyting ${gs.join(",")}">${gs[0]}<i>,${gs[1]}</i></b><small>${posOf(p)}</small><span class="pv-ph">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span></div>
-    <div class="pv-x"><b class="pv-n">${esc(p.name)}</b><span class="pv-dl"><small>Mevki</small><b>${posOf(p)}${altGrp(p)?` <i>${altGrp(p)}</i>`:""}</b>${ageOf(p)!=null?`<small>Yaş</small><b class="num">${ageOf(p)}</b>`:""}<small>Değer</small><b class="num">${fN1(mvOf(p.id))} M€</b>${s.lastD?`<small>Son maç</small><b class="num ${s.lastD>0?"up":"dn"}">${s.lastD>0?"▲":"▼"} ${fA(s.lastD)}</b>`:""}</span>${reigningChamp()===p.id?`<span class="pv-chs"><span class="pv-ch ch">🏆 Şampiyon</span></span>`:""}</div>
+  return `<div class="pv-h"><div class="pv-c ${tierOf(o)}"><b class="num" aria-label="Reyting ${gs.join(",")}">${gs[0]}<i>,${gs[1]}</i></b><small>${CG_K[cardGrp(p)]}</small><span class="pv-ph">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span></div>
+    <div class="pv-x"><b class="pv-n">${esc(p.name)}</b><span class="pv-dl"><small>Mevki</small><b>${CG_AD[cardGrp(p)]} <i>${eposOf(p)}</i></b>${ageOf(p)!=null?`<small>Yaş</small><b class="num">${ageOf(p)}</b>`:""}<small>Değer</small><b class="num">${fN1(mvOf(p.id))} M€</b>${s.lastD?`<small>Son maç</small><b class="num ${s.lastD>0?"up":"dn"}">${s.lastD>0?"▲":"▼"} ${fA(s.lastD)}</b>`:""}</span>${reigningChamp()===p.id?`<span class="pv-chs"><span class="pv-ch ch">🏆 Şampiyon</span></span>`:""}</div>
     ${inline?"":`<div class="pv-b"><button class="mzic" data-act="close" aria-label="Kapat">${ICON.x}</button><button class="mzic" data-act="cmpOpen" data-id="${esc(p.id)}" aria-label="Karşılaştır">${ICON.scale}</button></div>`}</div>
     ${(()=>{const y=curYr(),Hs=H.filter(x=>yrOf(x.m)===y);const iki=pvIki()&&H.length>0;const kar=iki&&S.f.pvK==="k";const L=kar||!iki?H:Hs;const N=L.filter(x=>x.r.pts!=null);const g=L.reduce((t,x)=>t+(x.r.g||0),0),a=L.reduce((t,x)=>t+(x.r.a||0),0);
       const st=`<div class="pv-st">${[[L.length,"Maç","takvim","lila"],[g,"Gol","top","pink"],[a,"Asist","krampon","cyan"],[N.length?fN(N.reduce((t,x)=>t+x.r.pts,0)/N.length):"–","Not","yildiz","gold"]].map(([v,l,ic,c])=>`<div>${dIcon(ic,c,24)}<b class="num">${v}</b><span>${l}</span></div>`).join("")}</div>`;
