@@ -52,8 +52,6 @@ function yelekRetry(){var n=0;try{n=+sessionStorage.getItem("y_rt")||0;sessionSt
   try{sessionStorage.removeItem("y_rt")}catch(_){}
   document.body.innerHTML='<div style="font:16px system-ui;color:#fff;background:#120A2A;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center"><b>Yelek güncelleniyor</b><span style="opacity:.8">Birkaç saniye sonra tekrar dene.</span><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:12px;border:0;background:#F2C94C;color:#120A2A;font-weight:700">Tekrar dene</button></div>'}
 </script>
-<script src="meydan.js?v=261211192242"></script>
-<script src="motor20.js?v=261211192242"></script>
 <script src="app.js?v=261211192242" onerror="yelekRetry()"></script>
 </body>
 </html>

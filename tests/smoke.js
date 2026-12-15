@@ -54,9 +54,9 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
   const rg=await pg.evaluate(async()=>{document.querySelector('.nav [data-tab="kartlar"]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#view [data-act="open"]').click();await new Promise(r=>setTimeout(r,500));
     location.hash="#lig/x";await new Promise(r=>setTimeout(r,1200));const cur=document.querySelector('.nav [aria-current="page"]');return document.querySelector("#modal .sheet")?"pencere kapanmadı":cur&&cur.dataset.tab==="lig"?"":"yönlenme sonrası sekme "+(cur&&cur.dataset.tab)});
   if(rg)fails.push("yönlenme: "+rg);
-  const un=await pg.evaluate(()=>{window.__E(`S.session={access_token:'x',user:{id:'u'}};S.mem={status:'onayli',player_id:S.players[0].id};S.me=S.players[0].id;ULT_SRV.ok=true;ULT_SRV.at=Date.now();S.tab='oyun';S.pg={type:'ult',mid:S.matches[0].id};const st=ultSt();st.tab='bugun';if(!(st.kulup||[]).length)st.kulup=['x'];render(true)`);return {t:document.body.innerText,a:window.__E("ultAna()"),b:document.querySelector('[data-act="ultBilgi"][data-v="kulup"]')?'i':''}});
-  if(!/Bugün/.test(un.t)||!/Takım/.test(un.t)||!/Maçlar/.test(un.t))fails.push("üç sekme yok");
-  if(un.a!=="bugun"||un.b!=="i")fails.push("Bugün sekmesi açılmadı");
+  // Ultimate ve Fantezi kaldırıldı (K2): eski bildirim bağlantıları hata vermeden Maç ekranında açılmalı
+  for(const h of ["#mac/ultimate","#mac/fantezi","#mac/fantezi/turnuva"]){const r=await pg.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,700));const t=document.body.innerText;return {ult:/Ultimate|Fantezi/.test(t),gp:document.body.classList.contains("gp")}},h);
+    if(r.ult)fails.push(h+": Ultimate/Fantezi yazısı göründü");if(r.gp)fails.push(h+": oyun sayfası açıldı")}
   if(errs.length)fails.push("JS hatası: "+errs.join(" | "));
   await b.close();srv.close();
   if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: bütün ekranlar açılıyor.");

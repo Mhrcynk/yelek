@@ -1,7 +1,7 @@
 {
   "name": "yelek",
   "private": true,
-  "description": "Halı saha ekibi için oyuncu kartları ve Yelek Ultimate.",
+  "description": "Halı saha ekibi için oyuncu kartları, maç takibi, Tahmin ve Düello.",
   "scripts": {
     "test": "node tests/run.js"
   },

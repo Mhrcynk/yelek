@@ -25,7 +25,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
       if(res&&res.ok)c.put(key,res.clone());return res}
     catch(_){const hit=await c.match(key);if(hit)return hit;return fetch(r)}})())});
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:"Yelek",body:e.data&&e.data.text()}}
-  // açık uygulamaya da haber ver: Ultimate davet ve maçları hemen yenilensin
+  // açık uygulamaya da haber ver (bildirim etiketiyle)
   e.waitUntil(Promise.all([self.registration.showNotification(d.title||"Yelek",{body:d.body||"",tag:d.tag,icon:"icon-192.png",badge:"icon-192.png",data:{url:d.url||"./"}}),
     self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({t:"push",tag:d.tag||""}))).catch(()=>{})]))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u0=new URL((e.notification.data&&e.notification.data.url)||"./",self.registration.scope);u0.searchParams.set("bd","1");const url=u0.href;// bd=1: bildirimden açıldı, adresteki bölüme git

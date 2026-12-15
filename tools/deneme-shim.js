@@ -24,12 +24,12 @@ function mkMatch(k,date,state){const pl=shuf(act()).filter(id=>P0[id].pos!=="Kal
   if(state==="bitti")finish(m);return m}
 function genReal(){seed=11;const players=RL.players.map(p=>({id:p.id,name:p.name,pos:p.pos,no:p.no||"",attrs:p.attrs||{},status:{type:p.st||"hazir"},status_log:[],created_at:p.c,archived:!!p.ar,photo_v:0,guest:!!p.g,epos:p.epos,alt_pos:p.alt,yedek:!!p.y,by:p.by}));
   P0={};players.forEach(p=>P0[p.id]=p);const matches=RL.matches.map(m=>Object.assign({rsvp:{},rsvp_at:{},late:{},votes:{},preds:{},links:null,tac_a:null,tac_b:null,opponent:null,created_at:m.date+"T10:00:00Z",finished_at:m.state==="bitti"?m.date+"T22:00:00Z":null,notes:null,vote_on:false,archived:false},JSON.parse(JSON.stringify(m))));
-  D={players,matches,fz:[],k:6};matches.filter(m=>m.state==="bitti").forEach(m=>otherFz(m,true));return D}
+  D={players,matches,k:6};return D}
 function gen(){if(RL)return genReal();seed=11;const players=AD.map(([n,pos],i)=>({id:uid(i+1),name:n,pos,no:String(i+1),attrs:attrs(pos),status:{type:"hazir"},status_log:[],created_at:"2026-09-01T00:00:00Z",archived:false,photo_v:0,guest:false,epos:null,alt_pos:null,yedek:false}));
   P0={};players.forEach(p=>P0[p.id]=p);const today=new Date();today.setHours(12,0,0,0);const matches=[];
   for(let i=5;i>=1;i--)matches.push(mkMatch(i,ymd(new Date(today-i*7*DAY+DAY)),"bitti"));
   matches.push(mkMatch(6,ymd(new Date(+today+DAY)),"takim"));
-  D={players,matches,fz:[],k:6};matches.filter(m=>m.state==="bitti").forEach(m=>otherFz(m,true));return D}
+  D={players,matches,k:6};return D}
 function db(){try{const d=JSON.parse(ls.getItem(LSK)||"null");if(d&&d.players){P0={};d.players.forEach(p=>P0[p.id]=p);return d}}catch(_){}const d=gen();save(d);return d}
 function save(d){try{ls.setItem(LSK,JSON.stringify(d))}catch(_){}}
 var D;D=db();
@@ -40,15 +40,11 @@ window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:SE
 const TN=RL?RL.s.g+" · Deneme":"Deneme FC";const open=()=>D.matches.find(m=>m.state==="takim");const fins=()=>D.matches.filter(m=>m.state==="bitti").sort((a,b)=>a.date<b.date?-1:1);
 const mts=m=>Date.parse(m.date+"T"+m.time+":00");
 const mon=s=>{const d=new Date(s+"T12:00:00");const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
-function fzJson(){const me=ME;const rows=D.fz.filter(r=>{const m=D.matches.find(x=>x.id===r.m);return m&&(r.p===me||mts(m)<=Date.now()||m.state==="bitti")});const n={},who={};D.fz.forEach(r=>{n[r.m]=(n[r.m]||0)+1;(who[r.m]=who[r.m]||[]).push(r.p)});return{ok:true,rows,n,who}}
 function kings(){const L=fins();const lm=L[L.length-1];if(!lm)return[];const pl=[...lm.team_a,...lm.team_b].filter(x=>x!==ME);const a=pl[2],b=pl[5],c=pl[8];return[{m:lm.id,p:a,top:[{p:a,w:3,l:0,n:3},{p:b,w:2,l:1,n:3},{p:c,w:1,l:1,n:2}],pick:null,pm:null}]}
 function betKral(){const L=fins();const lm=L[L.length-1];if(!lm)return{ok:true};const pl=[...lm.team_a,...lm.team_b].filter(x=>x!==ME);return{ok:true,wk:mon(lm.date),p:pl[4],net:4350,top:[{p:pl[4],net:4350,n:4,won:3},{p:pl[1],net:2100,n:3,won:2},{p:ME,net:800,n:2,won:1}]}}
 const RPC={
   my_membership:()=>({status:"onayli",role:"uye",player_id:ME}),team_rev:()=>({r:D.k,p:D.k}),player_ages:()=>D.players.map((p,i)=>({id:p.id,age:p.by?2026-p.by:(RL?null:24+((i*7)%17))})).filter(x=>x.age!=null),
   my_teams:()=>[{id:1,name:TN,slug:"deneme",tag:"uye"}],my_follows:()=>[],teams_hub:()=>({mine:[{id:1,name:TN,slug:"deneme",tag:"uye"}],all:[]}),
-  fantasy_list:()=>{const m=open();if(m&&!D.fz.some(r=>r.m===m.id&&r.p!==ME)){otherFz(m);save(D)}return fzJson()},
-  fantasy_save:a=>{const m=open();if(!m||m.id!==a.p_match||Date.now()>=mts(m))return{ok:false,error:"closed"};if(!a.p_picks||(a.p_picks.length<4||a.p_picks.length>5))return{ok:false,error:"sayi"};
-    D.fz=D.fz.filter(r=>!(r.m===m.id&&r.p===ME));D.fz.push({m:m.id,p:ME,picks:a.p_picks,cap:a.p_cap,prices:a.p_prices,budget:a.p_budget});save(D);return fzJson()},
   duel_list:()=>({ok:true,rows:[],kings:kings()}),bet_kral:()=>betKral(),
   usage_hit:()=>({ok:true}),log_error:()=>null,push_prefs_get:()=>({ok:true,off:[],quiet:false})};
 const json=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:{"Content-Type":"application/json"}});
@@ -62,19 +58,15 @@ window.fetch=async(u,o)=>{const url=typeof u==="string"?u:u.url;if(!/supabase\.c
   if(t==="players")return json(D.players);if(t==="matches")return json(D.matches.slice().sort((a,b)=>a.date<b.date?1:-1));
   return json([])};
 // deneme paneli
-function otherFz(m,me){const pool=[...m.team_a,...m.team_b];const gks=[m.lineup_a[0],m.lineup_b[0]];const others=D.players.filter(p=>!p.archived&&!p.guest).map(p=>p.id).filter(id=>id!==ME);
-  (me?[ME,...shuf(others).slice(0,7)]:shuf(others).slice(0,7)).forEach(p=>{const gk=pick(gks);const out=shuf(pool.filter(x=>!gks.includes(x)));const L=[];let na=m.team_a.includes(gk)?1:0,nb=1-na;const rl=x=>{const sd=m.team_a.includes(x)?"a":"b";const i=m["lineup_"+sd].indexOf(x);const ps=m["pos_"+sd];return ps&&ps[i]?ps[i][2]:"OS"};
-    for(const need of ["DF","OS","FV",null])for(const x of out){if(L.length>=4||L.includes(x))continue;if(need&&rl(x)!==need)continue;const a=m.team_a.includes(x);if(a&&na>=3||!a&&nb>=3)continue;L.push(x);a?na++:nb++;if(need)break}
-    const picks=[gk,...L];D.fz.push({m:m.id,p,picks,cap:pick(L),prices:picks.map(()=>5),budget:40})})}
 // sayfayı yenilemeden uygulamaya yeni veriyi yükle (deneme sayfası cihaza kayıt tutamayabilir)
-async function tazele(msg){save(D);try{await window.__YD('(async()=>{S.sheet=null;S.view=null;S.f.fz=null;FZ.at=0;DU.at=0;S.tab="mac";S.f.bht="";await load(true);fzLoad(true);duLoad(true);render(true)})()');scrollTo(0,0)}catch(e){console.error("YD tazele",e&&e.message);location.reload()}if(msg)alert0(msg)}
+async function tazele(msg){save(D);try{await window.__YD('(async()=>{S.sheet=null;S.view=null;DU.at=0;S.tab="mac";S.f.bht="";await load(true);duLoad(true);render(true)})()');scrollTo(0,0)}catch(e){console.error("YD tazele",e&&e.message);location.reload()}if(msg)alert0(msg)}
 const ACT={
-  bitir(){const m=open();if(!m){alert0("Açık maç yok, önce yeni hafta aç");return}if(!D.fz.some(r=>r.m===m.id&&r.p!==ME))otherFz(m);seed=Date.now()%233280;finish(m);m.date=ymd(new Date(Date.now()-DAY));D.k++;tazele("Maç bitti. Oyunlar → Fantezi Kadro")},
-  baslat(){const m=open();if(!m){alert0("Açık maç yok");return}m.date=ymd(new Date(Date.now()-DAY));if(!D.fz.some(r=>r.m===m.id&&r.p!==ME))otherFz(m);D.k++;tazele("Maç başladı, kadrolar kilitlendi")},
+  bitir(){const m=open();if(!m){alert0("Açık maç yok, önce yeni hafta aç");return}seed=Date.now()%233280;finish(m);m.date=ymd(new Date(Date.now()-DAY));D.k++;tazele("Maç bitti")},
+  baslat(){const m=open();if(!m){alert0("Açık maç yok");return}m.date=ymd(new Date(Date.now()-DAY));D.k++;tazele("Maç başladı, kadrolar kilitlendi")},
   hafta(){if(open()){alert0("Zaten açık bir maç var");return}const n=++D.k;seed=Date.now()%233280;D.matches.push(mkMatch(n+10,ymd(new Date(Date.now()+DAY)),"takim"));tazele("Yeni hafta açıldı")},
   sifirla(){try{Object.keys(ls).forEach(k=>{if(k!=="yd_v")ls.removeItem(k)})}catch(_){}D=gen();tazele("Baştan başladı")}};
 function alert0(t){try{if(window.__YD){window.__YD("toast("+JSON.stringify(t)+")");return}}catch(_){}const e=document.getElementById("ydMsg");if(e){e.textContent=t;setTimeout(()=>e.textContent="",2500)}}
-addEventListener("DOMContentLoaded",()=>{const b=document.createElement("div");b.id="yd";b.innerHTML=`<button id="ydT" aria-expanded="false">Deneme</button><div id="ydP" hidden><b>Deneme sürümü</b><small>Hiçbir şey sunucuya gitmez. Sıra: Oyunlar → Fantezi Kadro'da kadronu kur → burada "Maçı bitir" → Oyunlar → Fantezi Kadro'da puanına bak.</small>
+addEventListener("DOMContentLoaded",()=>{const b=document.createElement("div");b.id="yd";b.innerHTML=`<button id="ydT" aria-expanded="false">Deneme</button><div id="ydP" hidden><b>Deneme sürümü</b><small>Hiçbir şey sunucuya gitmez. Sıra: Bu hafta → Düello ya da Tahmin → burada "Maçı bitir" → sonuçlara bak.</small>
   <button data-yd="baslat">Maçı başlat (kadrolar kilitlenir)</button><button data-yd="bitir">Maçı bitir (rastgele skor)</button><button data-yd="hafta">Yeni hafta aç</button><button data-yd="sifirla">Baştan başla</button><span id="ydMsg"></span></div>`;document.body.appendChild(b);
   const P=b.querySelector("#ydP"),T=b.querySelector("#ydT");T.onclick=()=>{P.hidden=!P.hidden;T.setAttribute("aria-expanded",String(!P.hidden))};b.querySelectorAll("[data-yd]").forEach(x=>x.onclick=()=>{ACT[x.dataset.yd]();setTimeout(()=>{P.hidden=true;T.setAttribute("aria-expanded","false")},1800)})});
 })();

@@ -12,3 +12,8 @@ Lig haftası (`private.ult_wk`) bilinçli olarak UTC'de bırakıldı. Fikstür b
 
 
 
+
+## K2 · Ultimate ve Fantezi kaldırıldı (15 Aralık 2026)
+
+`20261215_k2_ultimate_fantezi_arsiv.sql` bekliyor (uygulanmadı): zamanlanmış işler durur, 38 tablo `arsiv` şemasına taşınır, işlevlerin çağırma izni kalkar. Önce uygulama yayına girer, sonra bu dosya. Geri alma için işlevlerin önceki halleri `20261215_k2_onceki_tanimlar.sql`'de.
+Ultimate'e ait eski migration dosyaları (`20261130_ultimate_*`, `ultplus/`) geçmiş kaydı olarak duruyor; bir daha uygulanmaz.
