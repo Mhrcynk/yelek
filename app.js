@@ -91,16 +91,9 @@ const EPOS_KEYS=Object.keys(EPOS);
 const POS_ORDER={KL:0,STP:1,"SĞB":2,SLB:3,DOS:4,MO:5,"SĞO":6,SLO:7,MOO:8,"SĞK":9,SLK:10,SNT:11};
 const byPos=(a,b)=>{const pa=P(a),pb=P(b);return (POS_ORDER[eposOf(pa)]??99)-(POS_ORDER[eposOf(pb)]??99)||genOf(b)-genOf(a)};
 const GROUP_POS={KL:"Kaleci",DF:"Defans",OS:"Orta saha",FV:"Forvet"};
-/* Kartta mevki (15 Aralık): oyuncunun sezonda en çok oynadığı grup (Kaleci · Savunmacı · Orta sahacı · Hücumcu); bu sezon maçı yoksa bütün maçları, hiç yoksa kart mevkisi.
-   Yalnız görünüm: reyting hesabı kart mevkisiyle (epos) aynen devam eder. */
-const CG_K={KL:"KL",DF:"SAV",OS:"ORT",FV:"HÜC"},CG_AD={KL:"Kaleci",DF:"Savunmacı",OS:"Orta sahacı",FV:"Hücumcu"};
-const CGC={k:null,m:{}};
-function cardGrp(p){if(!p)return"OS";let nb=0;for(const m of S.matches||[])if(m.state==="bitti")nb++;const k=nb+"|"+(S.matches||[]).length+"|"+curYr();if(CGC.k!==k){CGC.k=k;CGC.m={}}if(CGC.m[p.id])return CGC.m[p.id];
-  const own=YP_GRP[eposOf(p)]||posOf(p);let g=own;
-  try{const F=fin().filter(m=>!isExt(m)&&plAll(m).includes(p.id));const y=curYr();let L=F.filter(m=>yrOf(m)===y);if(!L.length)L=F;
-    const c={};for(const m of L){const x=grpIn(m,p.id);if(x)c[x]=(c[x]||0)+1}const mx=Math.max(0,...Object.values(c));
-    if(mx>0&&c[own]!==mx)g=["KL","DF","OS","FV"].find(x=>c[x]===mx)||own}catch(_){}
-  return CGC.m[p.id]=g}
+/* Kartta mevki (15 Aralık): kart mevkisinin grubu (Kaleci · Savunmacı · Oyun kurucu · Hücumcu); yönetici kart mevkisini değiştirerek belirler. Reyting rateEp ile, değişmez. */
+const CG_K={KL:"KL",DF:"SAV",OS:"OYN",FV:"HÜC"},CG_AD={KL:"Kaleci",DF:"Savunmacı",OS:"Oyun kurucu",FV:"Hücumcu"};
+function cardGrp(p){if(!p)return"OS";return YP_GRP[eposOf(p)]||posOf(p)}
 const DEF_EPOS={"Kaleci":"KL","Defans":"STP","Orta saha":"MO","Forvet":"SNT"};
 const ROLE_NAME={KL:"Kaleci",DF:"Defans",OS:"Orta saha",FV:"Forvet"};
 
@@ -242,6 +235,8 @@ const nextDay=dow=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()
 const P=id=>S.all.find(p=>p.id===id);
 const nameOf=id=>P(id)?.name||"Eski oyuncu";
 const eposOf=p=>EPOS[p?.epos]?p.epos:(DEF_EPOS[p?.pos]||"MO");
+// reyting mevkisi (15 Aralık): reyting bu mevkinin ağırlıklarıyla hesaplanır; kart mevkisi (epos) değişse de reyting değişmez
+const rateEp=p=>{const r=EPOS[p?.rate_epos]?p.rate_epos:eposOf(p);return (r==="KL")!==(p?.pos==="Kaleci")?(DEF_EPOS[p?.pos]||"MO"):r};
 const altOf=p=>EPOS[p?.alt_pos]&&p.alt_pos!==eposOf(p)?p.alt_pos:"";
 /* A5: ekranda mevki dört grupla yazılır (KL · DF · OS · FV); ikinci mevki ancak başka gruptaysa */
 const altGrp=p=>{const a=altOf(p);return a&&EPOS[a][0]!==posOf(p)?EPOS[a][0]:""};
@@ -374,7 +369,7 @@ function matchNotes(m,motm,gol,fiy,lvF){const pl=plAll(m);const R={};for(const i
   return R}
 const fD=d=>{const v=Math.round(d*10)/10;return (v>0?"+":"")+String(v).replace(".",",")};
 const fA=d=>String(Math.round(Math.abs(d)*10)/10).replace(".",",");
-function baseOf(p){const set=attrSet(p.pos);const a=p.attrs||{};let ep=eposOf(p);if((ep==="KL")!==(p.pos==="Kaleci"))ep=DEF_EPOS[p.pos]||"MO";const w=W[ep];
+function baseOf(p){const set=attrSet(p.pos);const a=p.attrs||{};let ep=rateEp(p);const w=W[ep];
   let s=0,t=0;for(const[k]of set){const x=w[k]??0;s+=x*mainX(a,k,p.pos);t+=x}return flo(t?s/t:set.reduce((q,[k])=>q+mainX(a,k,p.pos),0)/set.length)}
 
 /* ===== Özellik motoru: maçta yapılan iş alt özellikleri değiştirir, GEN özelliklerden hesaplanır ===== */
@@ -387,7 +382,7 @@ const MENTAL={FV:"sut_poz",OS:"pas_viz",DF:"def_bil",KL:"poz_yer"};
 // kaleci ve defans için halı saha baremleri (takımın yediği gol)
 const CONC=[[3,"iyi+"],[6,"iyi"],[9,"orta"],[12,"kötü"],[999,"kötü+"]];
 const concBand=op=>{const d=op-gyOrt();return d<=-3?"iyi+":d<=-1?"iyi":d<=1?"orta":d<=3?"kötü":"kötü+"};
-function genF(p,cur){const set=attrSet(p.pos);let ep=eposOf(p);if((ep==="KL")!==(p.pos==="Kaleci"))ep=DEF_EPOS[p.pos]||"MO";const w=W[ep];
+function genF(p,cur){const set=attrSet(p.pos);let ep=rateEp(p);const w=W[ep];
   const mv=k=>{const d=set.find(x=>x[0]===k);return d[3].reduce((q,[sk])=>q+cur[k+"_"+sk],0)/d[3].length};
   let s2=0,t=0;for(const[k]of set){const x=w[k]??0;s2+=x*mv(k);t+=x}return t?s2/t:set.reduce((q,[k])=>q+mv(k),0)/set.length}
 function matchChanges(p,r,m,st,ctx){const ch=[];const add=(k,v,why)=>{if(v)ch.push([k,v,why])};const g=r.g,a=r.a,og=+st.og||0,role=r.role,op=r.op;
@@ -413,7 +408,7 @@ function matchChanges(p,r,m,st,ctx){const ch=[];const add=(k,v,why)=>{if(v)ch.pu
   {const mk=role==="DF"?["def_bil","def_kes","def_mud"]:[MENTAL[role]],mv=ENG.step/2/mk.length;
     if(r.res==="G")for(const k of mk)add(k,mv,"galibiyet");else if(r.res==="M"&&op-my>=5)for(const k of mk)add(k,-mv,(op-my)+" farklı yenilgi")}
   // Maçın Adamı: pozisyondan bağımsız GEN'e sabit +motmGen, kartın en ağırlıklı ana özelliğine yazılır
-  if(ctx.motm){const set=attrSet(p.pos);let ep=eposOf(p);if((ep==="KL")!==(p.pos==="Kaleci"))ep=DEF_EPOS[p.pos]||"MO";const w=W[ep];
+  if(ctx.motm){const set=attrSet(p.pos);let ep=rateEp(p);const w=W[ep];
     const top=set.reduce((b,x)=>(w[x[0]]??0)>(w[b[0]]??0)?x:b,set[0]);const t=set.reduce((q,[k])=>q+(w[k]??0),0)||1;
     for(const[sk]of top[3])add(top[0]+"_"+sk,ENG.motmGen*t/(w[top[0]]||1),"Maçın Adamı")}
   if(ctx.att>0&&ctx.att%4===0)add(p.pos==="Kaleci"?"hiz_cab":"fiz_day",ENG.step,ctx.att+" maç üst üste geldi");
@@ -434,7 +429,7 @@ function noteSpread(p,cur,ch,D,role){
   const imp=M=>{const c={...cur};for(const k in M)c[k]+=M[k];return genF(p,c)-genF(p,cur)};
   const Ep={},En={},why={};for(const[k,v,w]of ch){if(!(k in cur)||!v)continue;const T=v>0?Ep:En;T[k]=(T[k]||0)+Math.abs(v);why[k]=why[k]||w}
   const hp=Object.keys(Ep).length>0,hn=Object.keys(En).length>0;if(Math.abs(D)<.005&&!hp&&!hn)return [];const sg=Math.sign(D);
-  const set=attrSet(p.pos);let ep=eposOf(p);if((ep==="KL")!==(p.pos==="Kaleci"))ep=DEF_EPOS[p.pos]||"MO";const wc=W[ep]||{};const wr=p.pos==="Kaleci"?wc:(W[ROLE_EP[role]]||wc);
+  const set=attrSet(p.pos);let ep=rateEp(p);const wc=W[ep]||{};const wr=p.pos==="Kaleci"?wc:(W[ROLE_EP[role]]||wc);
   const U={};for(const[k,,,subs]of set){const w=(1-ENG.roleW)*(wc[k]??0)+ENG.roleW*(wr[k]??0);if(w<=0)continue;for(const[sk]of subs)if((k+"_"+sk) in cur)U[k+"_"+sk]=w/subs.length}
   const out={},tag={};const put=(M,share,w)=>{const iu=imp(M);if(Math.abs(iu)<1e-6)return 0;let f=share/iu;let mx=0;for(const k in M)mx=Math.max(mx,Math.abs(M[k]*f));if(mx>ENG.maxStep)f*=ENG.maxStep/mx;
     for(const k in M){out[k]=(out[k]||0)+M[k]*f;tag[k]=tag[k]||(typeof w==="string"?w:w[k])}return iu*f};
@@ -587,7 +582,7 @@ async function load(force){
   if(TID===0){applyData([],[],[],[]);S.offline=0;setBrand();render();return}
   if(S.fol){try{const d=await rpc("follow_data",{p_team:TID});if(d&&d.ok){applyData([d.settings],d.players||[],d.matches||[],[]);S.photos={};S.offline=0}else{S.fol=false;applyData([],[],[],[])}}catch(e){if(!S.loaded)S.err="Verilere ulaşılamadı. İnternet bağlantını kontrol edip sayfayı yenile."}setBrand();render();return}
   try{
-    const[st,pl,ms,sv2,ag]=await Promise.all([sbGet("settings?id=eq."+TID+"&select=*"),sbGet("players?select=id,name,pos,no,attrs,status,status_log,created_at,archived,photo_v,guest,epos,alt_pos,yedek&order=created_at.asc"),
+    const[st,pl,ms,sv2,ag]=await Promise.all([sbGet("settings?id=eq."+TID+"&select=*"),sbGet("players?select=id,name,pos,no,attrs,status,status_log,created_at,archived,photo_v,guest,epos,alt_pos,yedek,rate_epos&order=created_at.asc"),
       sbGet("matches?select=*&archived=eq.false&order=date.desc&limit=400"),Promise.resolve([]),rpc("player_ages",{}).catch(()=>[]),rpc("team_rev",{}).then(r=>{if(r)S.rev=r}).catch(()=>{})]);
     if(Array.isArray(st)&&!st.length){// takım silinmiş ya da yok: hatırlanan takımı unut, tanıtım/takımlar ekranına dön
       cacheClear();TID=0;LS.set("y_team","0");LS.del("y_me");S.me="";S.mem=null;S.admin=false;S.tcard=undefined;applyData([],[],[],[]);S.offline=0;setBrand();if(S.session)afterAuth().then(()=>render(true));render(true);return}
@@ -2997,7 +2992,7 @@ function viewKartlar(){
   const sq=S.f.sqMode?"all":(S.f.sq||"as");const nAs=S.players.filter(p=>!p.yedek).length,nYd=S.players.length-nAs;
   let ps=S.players.filter(p=>(sq==="all"||(sq==="yedek"?!!p.yedek:!p.yedek))&&(flt==="all"||flt==="as"||flt==="yedek"||GROUP_POS[cardGrp(p)]===flt));
   ps=[...ps].sort((a,b)=>sort==="mv"?mvOf(b.id)-mvOf(a.id)||genOf(b.id)-genOf(a.id):sort==="isim"?a.name.localeCompare(b.name,"tr"):sort==="form"?(S.stats[b.id]?.form??-1)-(S.stats[a.id]?.form??-1)||(S.stats[b.id]?.lastD||0)-(S.stats[a.id]?.lastD||0)||genOf(b.id)-genOf(a.id):genOf(b.id)-genOf(a.id));
-  const POSL=[["all","Tümü"],["Kaleci","KL"],["Defans","SAV"],["Orta saha","ORT"],["Forvet","HÜC"]];const fv=flt==="as"||flt==="yedek"?"all":flt;
+  const POSL=[["all","Tümü"],["Kaleci","KL"],["Defans","SAV"],["Orta saha","OYN"],["Forvet","HÜC"]];const fv=flt==="as"||flt==="yedek"?"all":flt;
   const nonDef=sq!=="as"||sort!=="ovr";
   let h=`<div class="mzf">${`<div class="mzseg grow" role="group" aria-label="Mevki">${POSL.map(([k,l])=>`<button data-act="filter" data-v="${esc(k)}" class="${fv===k?"on":""}" aria-pressed="${fv===k}">${l}</button>`).join("")}</div>`}
     <span class="kmw"><button class="mzib${nonDef?" dot":""}" data-act="kmenu" aria-label="Görünüm ve sıralama" aria-haspopup="menu" aria-expanded="${!!S.f.kmenu}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>${S.f.kmenu?`<button class="kmx" data-act="kmenu" aria-label="Menüyü kapat" tabindex="-1"></button><div class="kmenu" role="menu">
@@ -3115,7 +3110,7 @@ function sheetMe(){
   let h=head;const lp=lastId&&P(lastId);
   if(S.me&&lp){used.add(lp.id);const ph=photoOf(lp.id);h+=`<div class="mecur"><span class="mecp ${tierOf(ovrOf(lp.id))}">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials(lp.name))}</span><span><small>Şu an sen</small><b>${esc(lp.name)}</b></span><button class="btn sm" data-act="pickMe" data-id="">Çıkış</button></div>`}
   h+=`<label class="mesr">${ICON_SRCH}<input id="meQ" type="search" placeholder="İsmini yaz" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="İsmini ara"></label>
-    <div class="mzseg mepos">${[["","Tümü"],["KL","KL"],["DF","SAV"],["OS","ORT"],["FV","HÜC"]].map(([k,l])=>`<button data-act="mePos" data-v="${k}" class="${pg===k?"on":""}">${l}</button>`).join("")}</div><div id="meL">`;
+    <div class="mzseg mepos">${[["","Tümü"],["KL","KL"],["DF","SAV"],["OS","OYN"],["FV","HÜC"]].map(([k,l])=>`<button data-act="mePos" data-v="${k}" class="${pg===k?"on":""}">${l}</button>`).join("")}</div><div id="meL">`;
   if(!(S.me&&lp)&&lp)h+=sec("Bu cihazda son",[lp]);
   if(om)h+=sec("Bu hafta gelenler",ps.filter(p=>rs[p.id]==="g"&&!used.has(p.id)));
   const rest=ps.filter(p=>!used.has(p.id));h+=sec(om?"Diğerleri":"",rest);
@@ -3281,7 +3276,7 @@ const ICON_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const CHVR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sheetPEdit(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=photoOf(p.id);
   const a=S.f.ed||(S.f.ed={name:p.name,pos:p.pos,epos:eposOf(p),alt:altOf(p),yedek:p.yedek?"1":"",age:p.age!=null?String(p.age):"",attrs:{...(p.attrs||{})}});
-  const o0=ovrOf(p.id),o1=baseOf({pos:a.pos,epos:a.epos,attrs:a.attrs});
+  const o0=ovrOf(p.id),o1=baseOf({pos:a.pos,epos:a.epos,rate_epos:p.rate_epos,attrs:a.attrs});
   return `<div class="pe-h"><button class="mzic" data-act="pback" aria-label="Geri">${ICON_BACK}</button><h2>Kartı düzenle</h2><button class="btn primary sm" data-act="saveCard">Kaydet</button></div>
   <div class="pe-pv"><span class="pe-c ${tierOf(o1)}"><b class="num" id="ed_ovr">${o1}</b><small>${esc(a.epos)}</small></span><span class="pe-x"><b>${esc(a.name||p.name)}</b><small>Değiştirdikçe başlangıç reytingi canlı güncellenir</small><small>Şu anki reyting: <b class="num">${o0}</b></small></span></div>
   <div class="pe-l">
