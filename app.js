@@ -804,8 +804,14 @@ function yelekRaceC(F){const pl={},gs={};
   for(const o of Object.values(pl)){let d=0;for(const x of Object.values(o.m))d+=x.p-ga(x.role);o.tot=Math.round((d/o.n+YP_GEL*o.n)*100)/100;o.ok=o.n>=Math.min(YP_ALL_MIN,Math.ceil(F.length/2));
     for(const k of Object.keys(o.rc)){if(!R[k])continue;const m={};let t=0,n=0;const oth={};
       for(const[mi,x]of Object.entries(o.m))if(x.role===k){m[mi]=x;t+=x.p;n++}else oth[mi]=x.role;
-      R[k].push({id:o.id,race:k,tot:Math.round(t*100)/100,n,avg:n?Math.round((t/n+YP_GEL*n)*100)/100:0,ok:n>=YP_MIN,m,oth,nAll:o.n})}}
+      R[k].push({id:o.id,race:k,tot:Math.round(t*100)/100,n,avg:n?Math.round((t/n+YP_GEL*o.n)*100)/100:0,ok:n>=YP_MIN,m,oth,nAll:o.n})}}
   for(const k of ["KL","DF","OS","FV"])R[k].sort((a,b)=>(b.ok-a.ok)||(a.ok?b.avg-a.avg||b.n-a.n:b.n-a.n||b.avg-a.avg)||nm(a,b));
+  // bir oyuncu tek mevki ödülü alır (kullanıcı kararı, 15 Aralık): birden çok yarışta birinciyse en çok maç oynadığı yarışı kazanır
+  // (eşitse rakibini daha çok geçtiği yarış); öteki yarışlarda ödüle aday sayılmaz, sıradaki oyuncu kazanır
+  for(let it=0;it<8;it++){const ld={};const can=o=>o.ok&&o.avg>0&&odulOk(o.id)&&!o.ust;
+    for(const k of ["KL","DF","OS","FV"]){const L=R[k].filter(can);if(L[0])(ld[L[0].id]=ld[L[0].id]||[]).push([k,L[0],L[0].avg-(L[1]?L[1].avg:0)])}
+    let ch=false;for(const L of Object.values(ld)){if(L.length<2)continue;L.sort((a,b)=>b[1].n-a[1].n||b[2]-a[2]);for(const[,o]of L.slice(1))o.ust=L[0][0];ch=true}
+    if(!ch)break}
   R.all=Object.values(pl).sort((a,b)=>(b.ok-a.ok)||b.tot-a.tot||b.n-a.n||nm(a,b));
   return R}
 // Sezonun oyuncusu: ödüle aday mı, değer ve birim (2. Sezonda "grubuna göre fark")
@@ -813,12 +819,12 @@ const ypMv=o=>o.tot>0&&o.ok!==false&&odulOk(o.id);
 const ypAV=o=>(o.c&&o.tot>0?"+":"")+fP(o.tot),ypAU=o=>o.c?"fark":"puan";
 /* K1 (15 Aralık): 2. Sezondan itibaren mevki yarışı C kuralıyla. 1. Sezon (ve 1. Sezonu içeren "Tüm zamanlar") eski kuralla kalır (K5). */
 const YP_C_SEZON=2,YP_MIN=3;
-// maça gelen ödüllendirilir (kullanıcı kararı, 15 Aralık): 2. Sezon yarışlarında oynanan her maç ortalamaya +0,03 ekler
+// maça gelen ödüllendirilir (kullanıcı kararı, 15 Aralık): 2. Sezon yarışlarında sezonda oynanan her maç (hangi mevkide olursa olsun) ortalamaya +0,03 ekler
 let YP_GEL=.03;
 const ypC=F=>!!F.length&&F.every(m=>+m.season>=YP_C_SEZON);
 // mevki yarışının ödül sırasındaki değeri: C kuralında maç başı ortalama, eski kuralda toplam
 const ypVal=(R,o)=>R.c?o.avg:o.tot;
-const ypAday=(R,o)=>o.ok&&ypVal(R,o)>0&&odulOk(o.id);
+const ypAday=(R,o)=>o.ok&&ypVal(R,o)>0&&odulOk(o.id)&&!(R.c&&o.ust);
 function seasonAwards(n){const F=fin().filter(m=>+m.season===n);if(!F.length)return null;const L=ligTable(F);const ag=yrAgg(F);
   const av={};for(const m of F){const inf=S.mInfo[m.id];if(!inf)continue;for(const[id,r]of Object.entries(inf.pts||{})){if(!r||!P(id)||P(id).guest)continue;(av[id]=av[id]||{n:0,p:0});av[id].n++;av[id].p+=r.pts}}
   const mvp=yelekAll(F).filter(o=>ypMv(o))[0]||null;
@@ -878,9 +884,9 @@ function posRaceHtml(F){const YR=yelekRace(F);const C={KL:"#FFD400",DF:"#5FE3F5"
     return `<span class="pr-w" style="--n:${len}" aria-label="Maç maç puanlar">${[...Array(len)].map((_,i)=>{if(i>=F.length)return '<i class="fu"></i>';const x=o.m[i];if(!x)return o.oth&&o.oth[i]?`<i class="no ot" title="${esc(fmtShort(F[i].date))} · ${esc((YR.c?GRP_MAC:ROLE_NAME)[o.oth[i]]||"")} oynadı"></i>`:'<i class="no" title="Gelmedi"></i>';
       return `<i class="${x.p===best&&x.p>0?"hi":""}${x.role!==k?" ot":""}" style="--h:${Math.max(10,Math.round(x.p/mxP*100))}%" title="${esc(fmtShort(F[i].date))} · ${fP(x.p)}"><em>${fP(x.p)}</em></i>`}).join("")}</span>`};
   const card=`<section class="pr-c" style="--c:${C[k]}"><div class="pr-h"><span class="pr-t"><i class="dit">${dIcon({KL:"eldiven",DF:"kalkan",OS:"krampon",FV:"hedef"}[k],C[k],24)}</i><b>${esc(t)}</b></span></div>
-    ${(()=>{let rk=0;const yer=(YR.c?YER_C:YER_AD)[k]||"";return R.map(o=>{const p=P(o.id);if(!p)return"";const x=photoOf(o.id);const yd=!odulOk(o.id)||!o.ok;if(!yd)rk++;
+    ${(()=>{let rk=0;const yer=(YR.c?YER_C:YER_AD)[k]||"";return R.map(o=>{const p=P(o.id);if(!p)return"";const x=photoOf(o.id);const yd=!odulOk(o.id)||!o.ok||!!(YR.c&&o.ust);if(!yd)rk++;
       // oyuncunun bu yerdeki maç sayısı (K1): C kuralında yarıştaki maçlar; eski kuralda sezondaki maçlardan kaçının bu yerde olduğu
-      const ms=YR.c?`${o.n} maç ${yer}${o.ok?"":` · sıralama için ${YP_MIN} maç`}`:(o.rc&&o.rc[k]||0)===o.n?`${o.n} maç ${yer}`:`${o.n} maç · ${o.rc&&o.rc[k]||0}'${ekA(o.rc&&o.rc[k]||0)} ${yer}`;
+      const ms=YR.c?`${o.n} maç ${yer}${o.ok?"":` · sıralama için ${YP_MIN} maç`}${o.ust?` · ${GRP_MAC[o.ust]} yarışında birinci`:""}`:(o.rc&&o.rc[k]||0)===o.n?`${o.n} maç ${yer}`:`${o.n} maç · ${o.rc&&o.rc[k]||0}'${ekA(o.rc&&o.rc[k]||0)} ${yer}`;
       return `<button class="pr-r${!yd&&rk===1?" l":""}${yd?" yd":""}" data-act="open" data-id="${esc(o.id)}"><span class="pr-k num">${yd?"":rk}</span><span class="pr-a">${x?`<img src="${esc(x)}" alt="">`:esc(initials(p.name))}</span><span class="pr-n"><b>${esc(p.name)}</b><small>${ms}</small></span><b class="pr-v num">${fP(ypVal(YR,o))}${YR.c?"<small>ort.</small>":""}</b>${bars(o)}</button>`}).join("")})()}
     ${Q.length>6?`<button class="pr-m" data-act="tog" data-k="prAll_${k}">${all?"Daha az göster":`Tümünü göster · ${Q.length} oyuncu`}</button>`:""}</section>`;
   return `<div class="tsx"><h2>Mevki yarışları</h2></div>${seg}${card}`}
@@ -3482,7 +3488,7 @@ function viewKurallar(inSheet){
    <div class="rules">${row("Kurallar değişirse","sezon başından yeniden hesaplanır")}${row("Maç düzeltilirse","o maç ve sonraki maçlar yeniden hesaplanır")}${row("Maça gelmeyen","kartı değişmez")}${row("Reyting","listelerde tam sayı (74,99 → 74), kartı açınca ondalıklı görünür")}${row("Bir özellik başlangıçtan en fazla","±8")}${row("Eski maçların etkisi her maç","%5 azalır")}</div>
    <p class="muted small">Haftanın Takımı, form ve ortalamalar da maç notuna göre hesaplanır.</p></details>
   <details class="card rdet"><summary>${dIcon("yelek","gold",28)}<h2>Sezon ve ödüller</h2></summary><div class="rules">${row("Sezon",sLen()+" maç; puan durumu ve istatistikler her sezon sıfırlanır, reyting devam eder")}${row("Puan durumu","galibiyet 3, beraberlik 1 puan; sezonun 6. maçından sonra en az 3 maça çıkanlar yer alır")}${row("Sıralama","puan → ikili averaj → averaj → reyting. İkili averaj: puanı eşit oyuncuların birbirine rakip olduğu maçlarda kazandığı eksi kaybettiği. Tabloda İA işaretine dokununca görünür")}${row("Yedekler","tabloda silik ve sırasız görünür; şampiyon olamaz, krallık, mevki, Sezonun oyuncusu ve En çok gelişen ödüllerine girmez")}${row("Şampiyon","puan durumunda birinci")}${row("Gol ve asist kralı","en çok gol / asist; eşitlikte daha az maçta yapan")}
-   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması, oynanan her maç için +0,03 eklenerek en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Oyun kurucu (merkez, on numara, sol/sağ orta saha) · Hücum (sol/sağ kanat, santrfor). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalaması; o grupta oynanan her maç +0,03 ekler (maça gelen ödüllendirilir)yla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır. Dizilişte ön libero yerinde oynayan maç notunda ön libero gibi, kanat orta (sol/sağ orta) forvet gibi, kanat forvet (sol/sağ kanat) orta saha gibi puanlanır")}
+   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması, oynanan her maç için +0,03 eklenerek en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Oyun kurucu (merkez, on numara, sol/sağ orta saha) · Hücum (sol/sağ kanat, santrfor). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalaması; sezonda oynanan her maç +0,03 ekler (maça gelen ödüllendirilir, hangi mevkide oynadığı fark etmez). Bir oyuncu tek mevki ödülü alır: birden çok yarışta birinciyse en çok maç oynadığı yarışı kazanır, ötekinde sıradaki oyuncu kazanıryla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır. Dizilişte ön libero yerinde oynayan maç notunda ön libero gibi, kanat orta (sol/sağ orta) forvet gibi, kanat forvet (sol/sağ kanat) orta saha gibi puanlanır")}
    ${row("Düzeltilmiş ortalama","her oyuncuya 3 maç ekip ortalaması eklenmiş gibi hesaplanır; az maçla gelen tek parlak not öne geçemez")}</div></details>`;
 }
 
