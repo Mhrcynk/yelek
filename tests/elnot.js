@@ -44,8 +44,8 @@ let saved=null;
   if(r1.p8!==8||r1.el!==8||r1.a8==null)fails.push("elle not uygulanmadı "+JSON.stringify(r1));
   if(r1.e5!=null)fails.push("başka oyuncuya not geçti");
   // yönetici ekranı
-  const ui=await pg.evaluate(async([M,P5,P8])=>{window.__E(`S.admin=true;S.pin='x';S.sheet={type:'mng',mid:'${M}'};render(true)`);await new Promise(r=>setTimeout(r,300));
-    const b=document.querySelector('#modal [data-act="elOpen"]');if(!b)return"menüde düğme yok";b.click();await new Promise(r=>setTimeout(r,300));
+  const ui=await pg.evaluate(async([M,P5,P8])=>{window.__E(`S.admin=true;S.pin='x';S.sheet=null;S.tab='yonet';S.f.ymid='${M}';render(true)`);await new Promise(r=>setTimeout(r,300));
+    const b=document.querySelector('#view [data-act="elOpen"]');if(!b)return"menüde düğme yok";b.click();await new Promise(r=>setTimeout(r,300));
     const ins=document.querySelectorAll('#modal input.eln');if(ins.length<14)return"satır sayısı "+ins.length;
     const i8=document.querySelector(`#modal input.eln[data-el="${P8}"]`);if(i8.value!=="8,0")return"mevcut elle not görünmüyor: "+i8.value;
     const i5=document.querySelector(`#modal input.eln[data-el="${P5}"]`);i5.value="7,5";i5.dispatchEvent(new Event("input",{bubbles:true}));

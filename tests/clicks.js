@@ -71,13 +71,13 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     ok(t2!==t,"geri sayım ilerlemiyor");await click(pg,'.nav [data-tab="mac"]')});
 
   await T("Seçim menüsü uygulamanın kendi listesiyle açılıyor",async()=>{await E(pg,"window._t=S.tab;S.sheet=null;S.tab='lig';render(true)");await pg.waitForTimeout(300);await click(pg,'.yrsel select');ok(await pg.locator('.csel').count()===1,"menü açılmadı");const v0=await pg.evaluate(()=>document.querySelector('.yrsel select').value);await click(pg,'.csel button:not(.on)');ok(await pg.locator('.csel').count()===0,"menü kapanmadı");ok(await pg.evaluate(()=>document.querySelector('.yrsel select').value)!==v0,"seçim uygulanmadı");await E(pg,"S.yr='all';render(true)");await pg.evaluate(()=>{const s=document.querySelector('.yrsel select');s.value=s.options[0].value;s.dispatchEvent(new Event('change',{bubbles:true}))});await E(pg,"S.tab=window._t;render(true)");await pg.waitForTimeout(300)});
-  await T("Kadro adımları iptal edilebiliyor",async()=>{await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.macY=false;openMatch().state='takim';render(true)");await pg.waitForTimeout(300);
-    ok(await pg.locator('[data-act="backRsvp"]').count()===0,"yönetici bölümü Bu hafta ekranında açık duruyor");await click(pg,'[data-act="macY"][data-v="1"]');
+  await T("Kadro adımları iptal edilebiliyor",async()=>{await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';openMatch().state='takim';render(true)");await pg.waitForTimeout(300);
+    ok(await pg.locator('[data-act="backRsvp"]').count()===0,"yönetici bölümü Bu hafta ekranında açık duruyor");ok(await pg.locator('#view .admc,#view .nxs').count()===0,"Bu hafta'da yönetici kartı kaldı (Ö4)");await click(pg,'.nav [data-tab="yonet"]');
     const n0=calls.filter(c=>c[0]==="admin_set_state").length;await click(pg,'[data-act="backRsvp"]');ok(await pg.locator(".mg-ask").count()===1,"onay sorulmadı");ok(calls.filter(c=>c[0]==="admin_set_state").length===n0,"onaysız aşama değişti");
     await click(pg,'[data-act="rsvpNo"]');ok(await pg.locator(".mg-ask").count()===0,"vazgeçince onay kapanmadı");ok(calls.filter(c=>c[0]==="admin_set_state").length===n0,"vazgeçince aşama değişti");
     await click(pg,'[data-act="editTeams"]');ok(await pg.locator('.ch [data-act="cancelTeams"]').count()===1,"düzenleyicide üstte Vazgeç yok");const s0=calls.filter(c=>c[0]==="admin_publish_lineup").length;await click(pg,'.ch [data-act="cancelTeams"]');ok(await pg.locator(".ked-bar").count()===0,"düzenleyici kapanmadı");ok(calls.filter(c=>c[0]==="admin_publish_lineup").length===s0,"vazgeçince kadro kaydedildi");
     await E(pg,"openMatch().state='kayit';render(true)");await pg.waitForTimeout(200);await click(pg,'[data-act="fwdTakim"]');ok(calls.some(c=>c[0]==="admin_set_state"&&/takim/.test(c[1])),"kadrolar aynı kalsın sunucuya gitmedi");await E(pg,"openMatch().state='takim';S.tab='mac';render(true)");await pg.waitForTimeout(200)});
-  await T("Kadro ve kaptanlar tek istekte kaydediliyor",async()=>{await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.macY=true;openMatch().state='takim';render(true)");await pg.waitForTimeout(300);
+  await T("Kadro ve kaptanlar tek istekte kaydediliyor",async()=>{await E(pg,"S.sheet=null;S.teams=null;S.tab='yonet';openMatch().state='takim';render(true)");await pg.waitForTimeout(300);
     await click(pg,'[data-act="editTeams"]');const ca=await E(pg,"S.teams.ca=S.teams.A[0];S.teams.cb=S.teams.B[1]||S.teams.B[0];render(true);S.teams.ca+'|'+S.teams.cb");
     const n0=calls.length;await click(pg,'[data-act="saveTeams"]');await pg.waitForTimeout(300);const nw=calls.slice(n0).map(c=>c[0]);
     ok(nw.filter(f=>f==="admin_publish_lineup").length===1,"kadro tek istekte gitmedi: "+nw.join(","));ok(!nw.includes("admin_save_lineup")&&!nw.includes("admin_set_captains"),"eski iki adımlı kayıt hâlâ çalışıyor");
@@ -85,7 +85,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     ok(Array.isArray(d.team_a)&&Array.isArray(d.pos_b)&&typeof d.form_a==="string","kadro alanları eksik");ok(body.p_team_a===undefined,"eski alan adları gönderiliyor")});
   await T("Maç haftası: otomatik kur herkesi alır, iptal, ertele, fikstürde iptal (A1)",async()=>{
     // K2: 16 işaretli oyuncu → 8'e 8
-    await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.macY=true;const m=openMatch();m.state='kayit';m.rsvp={};m.rsvp_at={};S.players.filter(p=>!p.guest&&!UNAVAIL.includes(stOf(p))).slice(0,16).forEach((p,i)=>{m.rsvp[p.id]='g';m.rsvp_at[p.id]=i});render(true)");await pg.waitForTimeout(300);
+    await E(pg,"S.sheet=null;S.teams=null;S.tab='yonet';const m=openMatch();m.state='kayit';m.rsvp={};m.rsvp_at={};S.players.filter(p=>!p.guest&&!UNAVAIL.includes(stOf(p))).slice(0,16).forEach((p,i)=>{m.rsvp[p.id]='g';m.rsvp_at[p.id]=i});render(true)");await pg.waitForTimeout(300);
     const nmark=await E(pg,"Object.keys(openMatch().rsvp).length");ok(!(await pg.content()).includes("kişi oynar"),"yoklama dönemi \"ilk N kişi oynar\" yazısı duruyor");
     await click(pg,'[data-act="autoKadro"]');const sz=await E(pg,"S.teams?S.teams.A.length+S.teams.B.length:0");ok(sz===nmark,"otomatik kur işaretlilerin hepsini almadı: "+sz+"/"+nmark);
     await E(pg,"S.teams=null;render(true)");
@@ -94,11 +94,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     let n0=calls.length;await click(pg,'[data-act="iptalAsk"]');ok(await pg.locator('[data-act="iptalOk"]').count()===1,"iptal onayı sorulmadı");ok(!calls.slice(n0).some(c=>c[0]==="admin_cancel_match"),"onaysız iptal edildi");
     await click(pg,'[data-act="iptalOk"]');await pg.waitForTimeout(300);ok(calls.slice(n0).some(c=>c[0]==="admin_cancel_match"),"iptal sunucuya gitmedi");
     // S2: kadro açıklandıysa tarih değişikliği "Ertele ve haber ver" ve admin_move_match
-    await E(pg,"S.sheet=null;S.teams=null;const m=openMatch();m.state='takim';S.f.macY=true;S.f['mw_'+m.id]=true;S.f['when_'+m.id]={d:'2099-01-05',t:'21:00'};render(true)");await pg.waitForTimeout(200);
+    await E(pg,"S.sheet=null;S.teams=null;const m=openMatch();m.state='takim';S.tab='yonet';S.f['mw_'+m.id]=true;S.f['when_'+m.id]={d:'2099-01-05',t:'21:00'};render(true)");await pg.waitForTimeout(200);
     ok((await pg.locator('[data-act="setWhen"]').innerText()).includes("Ertele"),"kadro açıklanmışken düğme \"Ertele\" demiyor");
     n0=calls.length;await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(calls.slice(n0).some(c=>c[0]==="admin_move_match"),"erteleme sunucuya gitmedi");ok(!calls.slice(n0).some(c=>c[0]==="admin_set_when"),"eski tarih işlevi çağrıldı");
     // fikstür: iptal satırı dokunulamaz, "İptal" yazar
-    await E(pg,"const m=openMatch();S.iptal=[{id:'ipt-1',date:m.date,time:m.time,name_a:'Aslanlar',name_b:'Kaplanlar',kind:'ic'}];S.f.macY=false;S.tab='gecmis';S.view=null;render(true)");await pg.waitForTimeout(300);
+    await E(pg,"const m=openMatch();S.iptal=[{id:'ipt-1',date:m.date,time:m.time,name_a:'Aslanlar',name_b:'Kaplanlar',kind:'ic'}];S.tab='gecmis';S.view=null;render(true)");await pg.waitForTimeout(300);
     ok(await pg.locator(".mzfx.ipt").count()===1,"fikstürde iptal satırı yok");ok((await pg.locator(".mzfx.ipt").innerText()).includes("İptal"),"iptal satırında \"İptal\" yazmıyor");ok(await pg.locator(".mzfx.ipt[data-act]").count()===0,"iptal satırı dokununca açılıyor");
     await E(pg,"S.iptal=[];S.tab='mac';render(true)")});
   await T("Kondisyon yok",async()=>{ok(await pg.locator(".field .ptk-k").count()===0,"sahada kondisyon rozeti kalmış");
@@ -132,7 +132,21 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await pg.fill("#extGuestName","Misafir Hasan");await pg.locator('form[data-form="extGuest"] button[type=submit]').click();await pg.waitForTimeout(600);
     ok(calls.some(c=>c[0]==="admin_add_guest"&&/Misafir Hasan/.test(c[1])),"misafir sunucuya gitmedi");
     ok(await pg.evaluate(()=>window.__E("S.f.ext.team.includes('00000000-0000-4000-8000-000000000999')")),"misafir dış maç kadrosuna girmedi");await click(pg,'#modal [data-act="close"]')});
-  await T("Kadro: hızlı seçim ve kopyala",async()=>{await E(pg,`S.sheet=null;S.tab="mac";S.f.macY=true;const m=openMatch();m.state="kayit";render(true)`);await pg.waitForTimeout(300);
+  await T("Arayüz 7: Haberler yok, Yönet sekmesi, maç günü, bülten bağlantısı",async()=>{
+    await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.bht='';const m=openMatch();m.state='takim';render(true)");await pg.waitForTimeout(300);
+    ok(await pg.locator('.bht [data-v="haber"]').count()===0,"Haberler alt sekmesi duruyor");ok(await pg.locator('.nav [data-tab="yonet"]').count()===1,"yöneticide Yönet sekmesi yok");
+    ok(await pg.locator('#view [data-act="vClose"],#view .nxs,#view .admc').count()===0,"Bu hafta'da yönetici kartı var");
+    ok((await pg.locator('.hak').innerText()).includes("Tahmin"),"adım çubuğunda Tahmin yazmıyor");
+    await E(pg,"const m=openMatch();const d=new Date(Date.now()+2*36e5);m.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');m.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');render(true)");await pg.waitForTimeout(300);
+    const gun=await pg.evaluate(()=>new Date().getHours()<22);if(gun){ok(await pg.locator('.mzgun [data-mcd]').count()===1,"maç günü sayacı yok");const k=await pg.evaluate(()=>{const b=document.querySelector('.bhp');const f=b&&b.querySelector('.card,section');return f&&f.id});ok(k==="kadrolar","maç günü Kadrolar en üstte değil ("+k+")")}
+    await E(pg,"S.admin=false;render(true)");await pg.waitForTimeout(200);ok(await pg.locator('.nav [data-tab="yonet"]').count()===0,"oyuncuda Yönet sekmesi görünüyor");
+    await E(pg,"S.admin=true;S.tab='gecmis';S.view=lastFinM().id;render(true)");await pg.waitForTimeout(300);await click(pg,'[data-act="mngOpen"]');
+    ok(await E(pg,"S.tab")==="yonet"&&await pg.locator('.ymng [data-act="delMatch"]').count()===1,"maç ayrıntısındaki Yönet, Yönet sekmesine gitmedi");
+    await click(pg,'[data-act="yBack"]');ok(await pg.locator('.ymng').count()===0,"Yönet'e geri dönülmedi");
+    await E(pg,"S.view=null;S.sheet=null;routeGo('m/'+lastFinM().id+'/bulten')");await pg.waitForTimeout(400);ok(await E(pg,"!S.sheet&&S.tab==='gecmis'&&S.view===lastFinM().id"),"bülten bağlantısı maç sayfasına gitmedi");
+    await E(pg,"S.view=null;S.tab='ben';render(true)");await pg.waitForTimeout(200);ok(!(await pg.content()).includes("Sezon hedeflerim"),"Sezon hedefleri duruyor");
+    await E(pg,"S.tab='mac';render(true)")});
+  await T("Kadro: hızlı seçim ve kopyala",async()=>{await E(pg,`S.sheet=null;S.tab="yonet";const m=openMatch();m.state="kayit";render(true)`);await pg.waitForTimeout(300);
     ok(await pg.locator('[data-act="copyTxt"][data-v="rsvp"]').count()===1,"kadro listesini kopyala yok");
     await click(pg,'[data-act="rosterSet"][data-v="ready"]');ok(calls.some(c=>c[0]==="admin_set_roster"),"hazır olanlar sunucuya gitmedi");await E(pg,`openMatch().state="takim";render(true)`)});
   await T("Üye kendi durumunu günceller",async()=>{await E(pg,`S.admin=false;S.mem={status:"onayli",role:"uye",player_id:"${ids[4]}"};S.me="${ids[4]}";S.tab="ben";S.f.setp="";S.f.benSt=true;S.sheet=null;render(true)`);await pg.waitForTimeout(300);
@@ -150,13 +164,13 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   // dar ekranda yatay taşma
   await T("Dar ekran",async()=>{await pg.setViewportSize({width:320,height:640});
-    for(const t of["mac","gecmis","lig","kartlar","ben","ayarlar"]){await E(pg,`S.sheet=null;S.view=null;S.f.setp="";S.tab="${t}";render(true)`);await pg.waitForTimeout(300);
+    for(const t of["mac","gecmis","lig","kartlar","ben","ayarlar","yonet"]){await E(pg,`S.sheet=null;S.view=null;S.f.setp="";S.tab="${t}";render(true)`);await pg.waitForTimeout(300);
       if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))fails.push("320 px'te yatay taşma: "+t)}});
   if(pg.errs.length)fails.push("JS hatası (kurulu takım): "+pg.errs.join(" | "));await pg.ctx.close();
 
   // --- yeni takım: kurulum rehberi ---
   const p2=await page(DB0);await login(p2,"11111111-1111-1111-1111-111111111111","yonetici");
-  await T("Kurulum rehberi",async()=>{await click(p2,'.nav [data-tab="mac"]');ok(await p2.locator(".gd").count()===1,"rehber görünmüyor");
+  await T("Kurulum rehberi",async()=>{await click(p2,'.nav [data-tab="yonet"]');ok(await p2.locator(".gd").count()===1,"rehber görünmüyor");
     const st=await p2.evaluate(()=>[...document.querySelectorAll(".gdl li")].map(l=>l.className));ok(st[0]==="ok"&&st[1]==="now","rehber adımları yanlış ("+st+")");
     await click(p2,'[data-act="gdHide"]');ok(await p2.locator(".gd").count()===0,"Gizle çalışmadı")});
   if(p2.errs.length)fails.push("JS hatası (yeni takım): "+p2.errs.join(" | "));await p2.ctx.close();
