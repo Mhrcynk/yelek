@@ -300,7 +300,8 @@ function matchPoints(m,pid,motmId,golId,fiyId,lvIn){
   const my=side==="A"?+m.score_a||0:+m.score_b||0,op=side==="A"?+m.score_b||0:+m.score_a||0;
   const altFV=pp&&posOf(pp)!=="FV"&&altOf(pp)&&EPOS[altOf(pp)][0]==="FV";
   // DOS kuralı yalnızca savunma karakterli DOS için; alternatifi forvet olan DOS orta saha sayılır
-  const nr=role==="OS"&&pp&&eposOf(pp)==="DOS"&&!altFV?"DOS":role;
+  // 2. Sezondan: dizilişte ön libero yerinde oynayan ön libero ağırlıklarıyla (az gol yeme artısı dahil) puanlanır (kullanıcı kararı, 15 Aralık)
+  const nr=+m.season>=2?(role==="OS"&&epIn(m,pid)==="DOS"?"DOS":role):role==="OS"&&pp&&eposOf(pp)==="DOS"&&!altFV?"DOS":role;
   // bol gollü maçta orta saha ve forvetin gol/asist değeri düşer: 10 gollü maç = ×1; 15 gol ×0,67; 5 gol ×1,2
   const gAll=Math.round(clamp(NOTE.golRef/Math.max(my+op,1),NOTE.golF.min,NOTE.golF.max)*100)/100;const gf=nr==="OS"||nr==="FV"?gAll:1;
   // alternatif pozisyonu forvet olan (kartı forvet değil) oyuncuda gol/asist etkisi yarı
@@ -769,9 +770,11 @@ function yelekRace(F){if(ypC(F))return yelekRaceC(F);const pl={};
    Sezonun oyuncusu: her maçta "not − grubun sezon ortalaması" farkının ortalaması (en az YP_ALL_MIN maç); mevki ve maç sayısı avantajı yok. */
 const YP_ALL_MIN=4;
 const YP_GRP={KL:"KL",SLB:"DF",STP:"DF","SĞB":"DF",DOS:"DF",MO:"OS",MOO:"OS",SLO:"FV","SĞO":"FV",SLK:"FV",SNT:"FV","SĞK":"FV"};
-function grpIn(m,pid){const side=sideOf(m,pid);if(!side)return null;const L=lineupOf(m,side);const i=L.indexOf(pid);if(i===0)return"KL";
-  const PS=side==="A"?m.pos_a:m.pos_b;let sl=i>0&&PS&&PS.length===TEAM_SIZE&&PS[i]?PS[i]:null;if(!sl&&i>0){const Fm=FORMS[side==="A"?m.form_a:m.form_b];sl=Fm&&Fm.slots[i]}
-  return sl?YP_GRP[slotPos(sl[0],sl[1],sl[2])]||sl[2]:roleIn(m,pid,side)}
+// oyuncunun o maçtaki ayrıntılı mevkisi (dizilişteki yerinden); yer yoksa null
+function epIn(m,pid){const side=sideOf(m,pid);if(!side)return null;const L=lineupOf(m,side);const i=L.indexOf(pid);if(i===0)return"KL";if(i<0)return null;
+  const PS=side==="A"?m.pos_a:m.pos_b;let sl=PS&&PS.length===TEAM_SIZE&&PS[i]?PS[i]:null;if(!sl){const Fm=FORMS[side==="A"?m.form_a:m.form_b];sl=Fm&&Fm.slots[i]}
+  return sl?slotPos(sl[0],sl[1],sl[2]):null}
+function grpIn(m,pid){const e=epIn(m,pid);if(e)return YP_GRP[e]||null;const side=sideOf(m,pid);return side?roleIn(m,pid,side):null}
 function yelekRaceC(F){const pl={},gs={};
   F.forEach((m,mi)=>{const inf=S.mInfo[m.id];if(!inf)return;
     for(const[id,r]of Object.entries(inf.pts||{})){if(!r||!isFinite(r.pts)||!P(id)||P(id).guest)continue;const g=grpIn(m,id)||r.role;
@@ -3422,7 +3425,7 @@ function viewKurallar(inSheet){
    <div class="rules">${row("Kurallar değişirse","sezon başından yeniden hesaplanır")}${row("Maç düzeltilirse","o maç ve sonraki maçlar yeniden hesaplanır")}${row("Maça gelmeyen","kartı değişmez")}${row("Reyting","listelerde tam sayı (74,99 → 74), kartı açınca ondalıklı görünür")}${row("Bir özellik başlangıçtan en fazla","±8")}${row("Eski maçların etkisi her maç","%5 azalır")}</div>
    <p class="muted small">Haftanın Takımı, form ve ortalamalar da maç notuna göre hesaplanır.</p></details>
   <details class="card rdet"><summary>${dIcon("yelek","gold",28)}<h2>Sezon ve ödüller</h2></summary><div class="rules">${row("Sezon",sLen()+" maç; puan durumu ve istatistikler her sezon sıfırlanır, reyting devam eder")}${row("Puan durumu","galibiyet 3, beraberlik 1 puan; sezonun 6. maçından sonra en az 3 maça çıkanlar yer alır")}${row("Sıralama","puan → ikili averaj → averaj → reyting. İkili averaj: puanı eşit oyuncuların birbirine rakip olduğu maçlarda kazandığı eksi kaybettiği. Tabloda İA işaretine dokununca görünür")}${row("Yedekler","tabloda silik ve sırasız görünür; şampiyon olamaz, krallık, mevki, Sezonun oyuncusu ve En çok gelişen ödüllerine girmez")}${row("Şampiyon","puan durumunda birinci")}${row("Gol ve asist kralı","en çok gol / asist; eşitlikte daha az maçta yapan")}
-   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Orta saha (merkez ve on numara) · Hücum (kanatlar ve forvet). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalamasıyla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır")}
+   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Orta saha (merkez ve on numara) · Hücum (kanatlar ve forvet). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalamasıyla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır. Dizilişte ön libero yerinde oynayan maç notunda ön libero gibi puanlanır")}
    ${row("Düzeltilmiş ortalama","her oyuncuya 3 maç ekip ortalaması eklenmiş gibi hesaplanır; az maçla gelen tek parlak not öne geçemez")}</div></details>`;
 }
 
