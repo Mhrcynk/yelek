@@ -5339,3 +5339,5 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .note.kmuaf{display:flex;align-items:center;gap:10px;margin:0 0 12px;background:#3A2E00;color:#FFE08A;font-weight:700}
 /* A5: fotoğrafsız Maçın Adamı / ödül kutusu: baş harfler ortada, büyük */
 .mph.noph{place-items:center}.mph.noph .av{width:56px;height:56px;font-size:1.25rem}
+/* K1: mevki yarışında maç başı ortalama */
+.pr-v small{font:600 .6875rem/1 Inter,sans-serif;color:var(--c-ink3);margin-left:3px}
