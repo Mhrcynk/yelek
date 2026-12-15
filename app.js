@@ -1294,9 +1294,9 @@ function ypTkral(){if(!isMember())return null;const T=BET.tbl;if(!T){betLoad("tb
   let L=betRank(T).slice(0,3),sz=T.season;if(!L.length){const K=skralSon();if(K){L=(K.top||[]).filter(r=>P(r.p)).slice(0,3);sz=K.s}}if(!L.length)return null;
   const html=ypPost({c:"t",ey:sz+". Sezon"+" · Tahmin",ti:"Sezonun tahmin kralı",hero:ypPod(L.map(r=>({id:r.p,v:(r.net>0?"+":"")+fJ(r.net),l:"Sikke"}))),ft:"#tahminkralı"});
   return{html,cap:`Tahmin kralı yarışı 🎯\n${L.map((r,i)=>(i+1)+". "+nameOf(r.p)+" "+(r.net>0?"+":"")+fJ(r.net)+" sikke").join("\n")}\n${HT()} #halısaha`,name:"tahmin-krali"}}
-function ypDuel(m){const PG={Defans:"DF","Orta saha":"OS",Forvet:"FV",Kaleci:"KL",DF:"DF",OS:"OS",FV:"FV",KL:"KL"};const grp=id=>cardGrp(P(id));
+function ypDuel(m){const grp=id=>grpIn(m,id)||cardGrp(P(id));// o maç durduğu yerin grubu
   const best=(k,g)=>plOf(m,k).filter(id=>P(id)&&!P(id).guest&&grp(id)===g).sort((a,b)=>ovrOf(b)-ovrOf(a))[0];
-  const R=[["DF","Defans"],["OS","Orta saha"],["FV","Forvet"]].map(([g,l])=>[l,best("A",g),best("B",g)]).filter(r=>r[1]&&r[2]);if(!R.length)return null;
+  const R=[["DF","Savunma"],["OS","Oyun kurucu"],["FV","Hücum"]].map(([g,l])=>[l,best("A",g),best("B",g)]).filter(r=>r[1]&&r[2]);if(!R.length)return null;
   const side=(id,t,r,up)=>{const n=TRU(ypSn(id));return `<div class="yp-dqs${r?" yp-r":""}">${ypAv(id,t,"width:64px;height:64px")}<div class="yp-dqt"><b style="font-size:${ypFit(n,24,128,{ls:.04})}px">${esc(n)}</b><em class="${up?"yp-up":""}">${ovrOf(id)}</em></div></div>`};
   const na=TRU(nmOf(m,"A")),nb=TRU(nmOf(m,"B"));
   const hero=`<div class="yp-dq"><div class="yp-dqh" data-b><span class="yp-ta" style="font-size:${ypFit(na,15,200,{ls:.08})}px">${esc(na)}</span><span class="yp-tb" style="font-size:${ypFit(nb,15,200,{ls:.08})}px">${esc(nb)}</span></div>${R.map(([l,a,b])=>`<div class="yp-dqr" data-b>${side(a,"ta",0,ovrOf(a)>ovrOf(b))}<span class="yp-dqm">${esc(TRU(l))}</span>${side(b,"tb",1,ovrOf(b)>ovrOf(a))}</div>`).join("")}</div>`;
@@ -1326,7 +1326,7 @@ function ypScore(m){const inf=S.mInfo[m.id]||{pts:{}};const a=+m.score_a||0,b=+m
   return{html,cap:`${igDate(m.date)} · ${nA} ${a}–${b} ${nB} ${a===b?"🤝":"🔥"}\n${mo?nameOf(mo)+" maçın adamı ⭐\n":""}${gl?"⚽ "+gl+"\n":""}${HT()} #halısaha #yelek`,name:"mac-sonucu-"+m.date}}
 const ypMG=(m,id)=>{const s=(m.stats||{})[id]||{};return{g:+s.g||0,a:+s.a||0}};
 function ypMotm(m){const inf=S.mInfo[m.id]||{pts:{}};const id=inf.motm;if(!id)return null;const r=inf.pts[id];const{g,a}=ypMG(m,id);
-  const html=ypPerson({id,f:{ey:hkMatchFt(m),ti:"Maçın adamı",...ypScW(m),ft:"#maçınadamı"},bdg:[r?fN(r.pts):"–","Not"],sts:[[String(g),"Gol",1],[String(a),"Asist"],[eposOf(P(id)),"Mevki"]]});
+  const html=ypPerson({id,f:{ey:hkMatchFt(m),ti:"Maçın adamı",...ypScW(m),ft:"#maçınadamı"},bdg:[r?fN(r.pts):"–","Not"],sts:[[String(g),"Gol",1],[String(a),"Asist"],[epIn(m,id)||eposOf(P(id)),"Mevki"]]});
   return{html,cap:`Maçın adamı: ${nameOf(id)} ⭐\n${igDate(m.date)} · ${nmOf(m,"A")} ${m.score_a}–${m.score_b} ${nmOf(m,"B")}${r?" · not "+fN(r.pts):""}\n${HT()} #maçınadamı #halısaha`,name:"macin-adami-"+m.date}}
 function ypTotw(m){const inf=S.mInfo[m.id]||{pts:{}};const T=inf.totw||[];if(!T.length)return null;const fk=T.form||"2-3-1",sl=T.slot||{};const z=YZ1,H=YP_H;
   const rows={KL:[],DF:[],OS:[],FV:[]};T.forEach(id=>{const r=sl[id]||inf.pts[id]?.role||"OS";(rows[r]||rows.OS).push(id)});const Y={KL:7,DF:30,OS:56,FV:83};const toks=[];
@@ -1414,7 +1414,7 @@ function ypNotum(m){const id=myPid();const inf=S.mInfo[m.id]||{pts:{}};const r=i
   const html=ypPerson({id,f:{ey:hkMatchFt(m),ti:"Maç notum",...ypScW(m),ft:NOTE.perf[r.pk]?"Oylamada: "+NOTE.perf[r.pk][1]:"#halısaha"},bdg:[fN(r.pts),"Not"],sts:[[rk+".","Sıra",1],[String(g),"Gol"],[String(a),"Asist"]]});
   return{html,cap:`Maç notum: ${fN(r.pts)} · ${L.length} oyuncu arasında ${rk}. sıra\n${igDate(m.date)} · ${nmOf(m,"A")} ${m.score_a}–${m.score_b} ${nmOf(m,"B")}\n${HT()} #halısaha`,name:"mac-notum-"+m.date}}
 function ypNew(p){const n=S.players.filter(x=>!x.guest&&!x.archived).length;
-  const html=ypPost({ey:"Yeni transfer · Hoş geldin",ti:"Aramıza katıldı",hc:"mid",hero:ypFc(p,"Yeni"),pn:ypSts([[posOf(p),"Mevki",1],[ageOf(p)!=null?String(ageOf(p)):"–","Yaş"],[fM(mvOf(p.id)),"Başlangıç değeri"]]),ft:"Kadro "+n+" kişi oldu"});
+  const html=ypPost({ey:"Yeni transfer · Hoş geldin",ti:"Aramıza katıldı",hc:"mid",hero:ypFc(p,"Yeni"),pn:ypSts([[eposOf(p),"Mevki",1],[ageOf(p)!=null?String(ageOf(p)):"–","Yaş"],[fM(mvOf(p.id)),"Başlangıç değeri"]]),ft:"Kadro "+n+" kişi oldu"});
   return{html,cap:`Aramıza hoş geldin ${p.name}! 🤝\n${eposOf(p)} · ${ovrOf(p.id)} reyting\n${HT()} #halısaha #yelek`,name:"yeni-"+p.name}}
 function ypBday(p){const{F}=hkSeason();const t=new Date();const age=ageOf(p);
   const html=ypPerson({id:p.id,age:null,f:{c:"gd",ey:t.getDate()+" "+AYLAR[t.getMonth()],ti:"İyi ki doğdun",ft:"Nice gollere"},bdg:age!=null?[String(age),"Yaşında"]:null,sts:[[String(ovrOf(p.id)),"Reyting",1],[String(ypSG(p.id,F)),"Bu sezon gol"],[String(S.stats[p.id]?.games||0),"Toplam maç"]]});
@@ -1470,7 +1470,7 @@ function ypMid(){const{yr,F}=hkSeason();if(F.length<3)return null;const lt=ligTa
   return{html,cap:`${yr}. Sezon ara karnesi 📊\n${rows.map(([l,id,v])=>l+": "+nameOf(id)+" ("+v+")").join("\n")}\n${HT()} #halısaha`,name:"ara-karne"}}
 function ypPosRace(k){const{F}=hkSeason();const YR=yelekRace(F),R=YR[k]||[];const L=R.filter(o=>ypAday(YR,o)).slice(0,3);const u=YR.c?"Maç başı":"Puan";if(!L.length)return null;const aw=POS_AW.find(x=>x[0]===k);
   const hd={FV:"Sezonun golcüsü",OS:"Sezonun maestrosu",DF:"Sezonun duvarı",KL:"Sezonun panteri"}[k];
-  const html=ypPost({ey:"Mevki yarışı · "+ROLE_NAME[k],ti:hd,wk:ypHw(F),hero:ypPod(L.map((o,i)=>({id:o.id,v:fP(ypVal(YR,o)),l:u}))),ft:"#halısaha"});
+  const html=ypPost({ey:"Mevki yarışı · "+(YR.c?GRP_MAC[k]:ROLE_NAME[k]),ti:hd,wk:ypHw(F),hero:ypPod(L.map((o,i)=>({id:o.id,v:fP(ypVal(YR,o)),l:u}))),ft:"#halısaha"});
   return{html,cap:`${hd} yarışı ${aw?aw[2]:""}\n${L.map((o,i)=>(i+1)+". "+nameOf(o.id)+" "+fP(ypVal(YR,o))).join("\n")}\n${HT()} #halısaha`,name:"yaris-"+k}}
 function ypTable(){const{yr,F}=hkSeason();if(!F.length)return null;const L=ligTable(F);if(!L.length)return null;const n=L.length;
   // herkes görünür: 12 kişiye kadar tek sütun, fazlasında iki sütun
@@ -2044,7 +2044,7 @@ function odulGelL(F){const ids=new Set(F.map(m=>m.id));const L=[];
 function odulSay(F,f){const t={};for(const m of F){const inf=S.mInfo[m.id];if(!inf)continue;for(const[id,v]of f(m,inf)){if(!v||!odulOk(id))continue;t[id]=(t[id]||0)+v}}return Object.entries(t).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0]),"tr")).map(e=>({id:e[0],v:e[1]}))}
 // tören sırası: şampiyondan sonra gelen ödüller; her birinin ilk üçü. [reklam başlığı, düz ad, liste, birim]
 function odulList(w){const F=w.F;const ilk=(o,L)=>o?[o,...L.filter(x=>x.id!==o.id)].slice(0,3):[];const pts=(m,inf)=>Object.entries(inf.pts||{}).filter(e=>e[1]);const YR=yelekRace(F);
-  const HL={KL:["GEÇİT YOK","Sezonun kalecisi"],DF:["AŞILMAZ DUVAR","Sezonun defansı"],OS:["OYUNUN BEYNİ","Sezonun orta sahası"],FV:["CEZA SAHASININ PATRONU","Sezonun forveti"]};
+  const HL=YR.c?{KL:["GEÇİT YOK","Sezonun kalecisi"],DF:["AŞILMAZ DUVAR","Sezonun savunmacısı"],OS:["OYUNUN BEYNİ","Sezonun oyun kurucusu"],FV:["CEZA SAHASININ PATRONU","Sezonun hücumcusu"]}:{KL:["GEÇİT YOK","Sezonun kalecisi"],DF:["AŞILMAZ DUVAR","Sezonun defansı"],OS:["OYUNUN BEYNİ","Sezonun orta sahası"],FV:["CEZA SAHASININ PATRONU","Sezonun forveti"]};
   const A=[["SAHANIN YILDIZI","Sezonun oyuncusu",yelekAll(F).filter(o=>ypMv(o)).slice(0,3).map(o=>({id:o.id,v:ypAV(o)})),YR.c?"Fark":"Puan"],
     ["AĞLARIN EFENDİSİ","Gol kralı",ilk(w.g,odulSay(F,(m,inf)=>pts(m,inf).map(([id,r])=>[id,r.g]))),"Gol"],
     ["GOLÜN MİMARI","Asist kralı",ilk(w.a,odulSay(F,(m,inf)=>pts(m,inf).map(([id,r])=>[id,r.a]))),"Asist"],
@@ -2536,8 +2536,11 @@ function fieldHtml(mode,pa,pb,la,lb,editable,sel,caps,notes){
   return `<div class="field ${mode==="both"?"both":"single"} cards${editable?" edit":""}${S.f.fs?" fs"+S.f.fs:""}" data-mode="${mode}">${fieldSvg()}${layout(mode,pa,pb,la,lb,true).map(T=>T.id||editable?cardTok(T,mode,caps,notes,editable,sel):"").join("")}</div>`;
 }
 const posArr=(m,k)=>{const p=k==="A"?m.pos_a:m.pos_b;return p&&p.length===TEAM_SIZE?p:FORMS[formOf(m,k)].slots};
-const formLabel=(fk,ps)=>samePos(ps,fk)?fk:"Özel";
-const formText=(fk,ps)=>samePos(ps,fk)?fk:"Özel diziliş";
+// dizilişin adı: kayıtlı yerler bir dizilişin bölgeleriyle aynıysa o dizilişin adı (eski kayıtlar da tanınır)
+const zKey=ps=>ps.slice(1).map(p=>slotPos(p[0],p[1],p[2])).sort().join(",");
+const formFind=(fk,ps)=>{if(!ps||samePos(ps,fk))return fk;const z=zKey(ps);return FORMS[fk]&&zKey(FORMS[fk].slots)===z?fk:Object.keys(FORMS).find(f=>zKey(FORMS[f].slots)===z)||null};
+const formLabel=(fk,ps)=>formFind(fk,ps)||"Özel";
+const formText=(fk,ps)=>formFind(fk,ps)||"Özel diziliş";
 const dot=k=>k==="A"?'<span class="bibdot"></span>':'<span class="nobib"></span>';
 function viewSeg(mode,act,both){
   const opts=both?[["both","İkisi"],["A",TEAM.A],["B",TEAM.B]]:[["A",TEAM.A],["B",TEAM.B]];
@@ -4679,7 +4682,7 @@ async function shareStory(m,kind){await fontsOk();
     const gl=x.createRadialGradient(W/2,fy+fh/2,60,W/2,fy+fh/2,520);gl.addColorStop(0,"rgba(255,62,165,.35)");gl.addColorStop(1,"rgba(255,62,165,0)");x.fillStyle=gl;x.fillRect(0,fy-60,W,700);
     if(p)await drawFut(x,p,fx,fy,fw,{border:"#7B3FF2",noTrend:true});
     if(r)noteBadge(x,r.pts,fx+fw-20,fy+14,66,false);
-    const k=r?r.side:sideOf(m,mo);x.textAlign="center";x.fillStyle=C_INK;x.font=`700 34px ${SF}`;x.fillText(`${p?EPOS[eposOf(p)][1]:""}${k?" · "+nmOf(m,k):""}`,W/2,fy+fh+80);
+    const k=r?r.side:sideOf(m,mo);x.textAlign="center";x.fillStyle=C_INK;x.font=`700 34px ${SF}`;x.fillText(`${p?EPOS[epIn(m,mo)||eposOf(p)][1]:""}${k?" · "+nmOf(m,k):""}`,W/2,fy+fh+80);
     const o=st[mo]||{};const kl=r&&r.role==="KL";const boxes=[[kl?"YENİLEN":"GOL",kl?(r.op):(+o.g||0)],["ASİST",+o.a||0],["NOT",r?fN(r.pts):"–"],["KART",ovrOf(mo)]];
     const bw=216,bg=20,bx0=(W-(bw*4+bg*3))/2,by=fy+fh+120;
     boxes.forEach(([l,v],i)=>{const X=bx0+i*(bw+bg);if(i===0){cCard(x,X,by,bw,170,28,"#F3EEFF",C_V)}else cCard(x,X,by,bw,170,28);x.textAlign="center";x.fillStyle=C_MUT;x.font=`800 24px ${SF}`;x.fillText(l,X+bw/2,by+52);x.fillStyle=i===0?C_V:C_INK;x.font=`900 80px ${SD}`;x.fillText(String(v),X+bw/2,by+138)});
