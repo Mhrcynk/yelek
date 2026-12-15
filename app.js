@@ -121,16 +121,25 @@ function inM(m,f){const a=TEAM.A,b=TEAM.B;TEAM.A=nmOf(m,"A");TEAM.B=nmOf(m,"B");
 const cleanName=v=>String(v||"").replace(/[<>&"'`]/g,"").trim().slice(0,20);
 const TEAM_SIZE=7,CAP=14;
 const FORMS={
-  // 7'li futbol, gerçek konumlar (y: kendi kalesi 0 → rakip kale 100). Hat sırası: stoper/bek ~24 · ön libero ~40 · orta saha ~52 · kanat orta ~60 · on numara ~68 · forvet ~84
-  "2-3-1":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[15,60,"OS"],[50,50,"OS"],[85,60,"OS"],[50,84,"FV"]],d:"İki stoper, ortada üçlü, tek santrfor; en dengeli düzen"},
-  "3-2-1":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[33,52,"OS"],[67,52,"OS"],[50,84,"FV"]],d:"Bek-stoper-bek, iki merkez orta saha, tek santrfor"},
-  "2-1-2-1":{slots:[[50,7,"KL"],[32,23,"DF"],[68,23,"DF"],[50,39,"OS"],[15,61,"OS"],[85,61,"OS"],[50,85,"FV"]],d:"Stoperlerin önünde ön libero, kanatlar ileride"},
-  "2-1-1-2":{slots:[[50,7,"KL"],[32,23,"DF"],[68,23,"DF"],[50,39,"OS"],[50,67,"OS"],[37,85,"FV"],[63,85,"FV"]],d:"Ön libero ve on numara, önde iki santrfor"},
-  "3-1-1-1":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[50,40,"OS"],[50,67,"OS"],[50,85,"FV"]],d:"Üçlü savunma, ön libero, on numara, santrfor"},
-  "2-2-2":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[33,52,"OS"],[67,52,"OS"],[37,84,"FV"],[63,84,"FV"]],d:"İki stoper, iki merkez orta saha, iki santrfor"},
-  "3-1-2":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[50,50,"OS"],[37,84,"FV"],[63,84,"FV"]],d:"Üçlü savunma, tek merkez orta saha, iki santrfor"},
-  "2-1-3":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[50,48,"OS"],[15,78,"FV"],[50,86,"FV"],[85,78,"FV"]],d:"Merkezde tek orta saha, önde iki kanat forvet ve santrfor"}
+  // 7'li futbol, bölgeli saha (y: kendi kalesi 0 → rakip kale 100; kullanıcı kararı, 15 Aralık). Yerler bölge ortalarında: savunma ~24 · ön libero ~38 · orta saha ~54 · on numara ~69 · hücum ~85
+  "2-3-1":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[16,54,"OS"],[50,54,"OS"],[84,54,"OS"],[50,85,"FV"]],d:"İki stoper, ortada üçlü, tek santrfor; en dengeli düzen"},
+  "3-2-1":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[42,54,"OS"],[58,54,"OS"],[50,85,"FV"]],d:"Bek-stoper-bek, iki merkez orta saha, tek santrfor"},
+  "2-1-2-1":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[16,54,"OS"],[84,54,"OS"],[50,85,"FV"]],d:"Stoperlerin önünde ön libero, iki yanda orta saha, tek santrfor"},
+  "2-1-1-2":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[50,69,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"Ön libero ve on numara, önde iki santrfor"},
+  "3-1-1-1":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[50,38,"OS"],[50,69,"OS"],[50,85,"FV"]],d:"Üçlü savunma, ön libero, on numara, santrfor"},
+  "2-2-2":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[42,54,"OS"],[58,54,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"İki stoper, iki merkez orta saha, iki santrfor"},
+  "3-1-2":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[50,54,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"Üçlü savunma, tek merkez orta saha, iki santrfor"},
+  "2-1-3":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,54,"OS"],[16,85,"FV"],[50,85,"FV"],[84,85,"FV"]],d:"Merkezde tek orta saha, önde sol kanat, santrfor, sağ kanat"},
+  "2-4":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[16,54,"OS"],[50,54,"OS"],[84,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ortada üçlü, önde on numara (sahte 9)",nf:1},
+  "3-3":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[42,54,"OS"],[58,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: bek-stoper-bek, iki merkez, önde on numara",nf:1},
+  "2-1-2-1 S9":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[16,54,"OS"],[84,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ön libero, iki yanda orta saha, önde on numara",nf:1}
 };
+/* Saha bölgeleri (kullanıcı kararı, 15 Aralık): yerin mevkisi koordinattan gelir. Sınırlar: savunma y<32 (bek x<26 / x>74), ön libero 32–45, orta saha 45–64 (yanlar x<33 / x>67), on numara 64–74, hücum 74+ */
+const ZONES=[["SLB",0,26,14,32],["STP",26,42,14,32],["STP",42,58,14,32],["STP",58,74,14,32],["SĞB",74,100,14,32],["DOS",22,78,32,45],
+  ["SLO",0,33,45,64],["MO",33,67,45,64],["SĞO",67,100,45,64],["MOO",22,78,64,74],["SLK",0,33,74,97],["SNT",33,67,74,97],["SĞK",67,100,74,97],["KL",30,70,0,14]];
+const ZROLE={SLB:"DF",STP:"DF","SĞB":"DF",DOS:"OS",SLO:"OS",MO:"OS","SĞO":"OS",MOO:"OS",SLK:"FV",SNT:"FV","SĞK":"FV",KL:"KL"};
+const ZAD={SLB:"Sol bek",STP:"Stoper","SĞB":"Sağ bek",DOS:"Ön libero",SLO:"Sol orta saha",MO:"Merkez","SĞO":"Sağ orta saha",MOO:"On numara",SLK:"Sol kanat",SNT:"Santrfor","SĞK":"Sağ kanat",KL:"Kaleci"};
+
 const NOTE={base:6,esik:6.5,esikAdim:.12,kat:.25,katMax:.6,min:1,max:10,motm:.6,fiy:-.6,kk:-1,
   // yöneticinin maç değerlendirmesi (kontenjan yok, kalecide daha ağır) ve özel olaylar (forvetin o maçtaki gol değerine göre)
   penGol:.5,penKurtar:1,penKL:.5,perf:[null,[1.5,"Çok iyi"],[.6,"İyi"],[0,"Orta"],[-.8,"Kötü"]],perfKL:[null,2,.8,0,-1],perfQ:[3,4,4,3],cizgi:1,penalti:-.5,
@@ -309,8 +318,8 @@ function matchPoints(m,pid,motmId,golId,fiyId,lvIn){
   const altFV=pp&&posOf(pp)!=="FV"&&altOf(pp)&&EPOS[altOf(pp)][0]==="FV";
   // DOS kuralı yalnızca savunma karakterli DOS için; alternatifi forvet olan DOS orta saha sayılır
   // 2. Sezondan: dizilişte ön libero yerinde oynayan ön libero ağırlıklarıyla (az gol yeme artısı dahil) puanlanır (kullanıcı kararı, 15 Aralık)
-  // 2. Sezondan (kullanıcı kararı, 15 Aralık): ön libero → ön libero ağırlıkları; kanat orta (SLO, SĞO) → forvet ağırlıkları; kanat forvet (SLK, SĞK) → orta saha ağırlıkları
-  const nr=+m.season>=2?(e=>e==="DOS"&&role==="OS"?"DOS":(e==="SLO"||e==="SĞO")?"FV":(e==="SLK"||e==="SĞK")?"OS":role)(role==="KL"||role==="DF"?null:epIn(m,pid)):role==="OS"&&pp&&eposOf(pp)==="DOS"&&!altFV?"DOS":role;
+  // 2. Sezondan (kullanıcı kararı, 15 Aralık): ön libero → ön libero ağırlıkları; sol/sağ kanat (SLK, SĞK) → forvet ağırlıkları; sol/sağ orta saha (SLO, SĞO) → orta saha ağırlıkları
+  const nr=+m.season>=2?(e=>e==="DOS"&&role==="OS"?"DOS":(e==="SLK"||e==="SĞK")?"FV":(e==="SLO"||e==="SĞO")?"OS":role)(role==="KL"||role==="DF"?null:epIn(m,pid)):role==="OS"&&pp&&eposOf(pp)==="DOS"&&!altFV?"DOS":role;
   // bol gollü maçta orta saha ve forvetin gol/asist değeri düşer: 10 gollü maç = ×1; 15 gol ×0,67; 5 gol ×1,2
   const gAll=Math.round(clamp(NOTE.golRef/Math.max(my+op,1),NOTE.golF.min,NOTE.golF.max)*100)/100;const gf=nr==="OS"||nr==="FV"?gAll:1;
   // alternatif pozisyonu forvet olan (kartı forvet değil) oyuncuda gol/asist etkisi yarı
@@ -778,7 +787,7 @@ function yelekRace(F){if(ypC(F))return yelekRaceC(F);const pl={};
    Mevki yarışı: o grupta oynanan maçların maç notu ortalaması (en az YP_MIN maç). Gol, asist, gol yeme, oylar ve saha verisi yalnız maç notunda sayılır.
    Sezonun oyuncusu: her maçta "not − grubun sezon ortalaması" farkının ortalaması (en az YP_ALL_MIN maç); mevki ve maç sayısı avantajı yok. */
 const YP_ALL_MIN=4;
-const YP_GRP={KL:"KL",SLB:"DF",STP:"DF","SĞB":"DF",DOS:"DF",MO:"OS",MOO:"OS",SLO:"FV","SĞO":"FV",SLK:"OS",SNT:"FV","SĞK":"OS"};// kanat (SLK, SĞK) oyun kurucu (kullanıcı kararı, 15 Aralık)
+const YP_GRP={KL:"KL",SLB:"DF",STP:"DF","SĞB":"DF",DOS:"DF",MO:"OS",MOO:"OS",SLO:"OS","SĞO":"OS",SLK:"FV",SNT:"FV","SĞK":"FV"};// sol/sağ orta saha (SLO, SĞO) oyun kurucu, sol/sağ kanat (SLK, SĞK) hücum (kullanıcı kararı, 15 Aralık)
 // oyuncunun o maçtaki ayrıntılı mevkisi (dizilişteki yerinden); yer yoksa null
 function epIn(m,pid){const side=sideOf(m,pid);if(!side)return null;const L=lineupOf(m,side);const i=L.indexOf(pid);if(i===0)return"KL";if(i<0)return null;
   const PS=side==="A"?m.pos_a:m.pos_b;let sl=PS&&PS.length===TEAM_SIZE&&PS[i]?PS[i]:null;if(!sl){const Fm=FORMS[side==="A"?m.form_a:m.form_b];sl=Fm&&Fm.slots[i]}
@@ -2428,7 +2437,7 @@ function autoLineup(ids,fk){
   const slots=FORMS[fk].slots;const out=new Array(slots.length).fill(null);let pool=[...ids];
   const gk=pickGk(pool);if(gk){out[0]=gk;pool=pool.filter(x=>x!==gk)}
   const byO=arr=>arr.sort((a,b)=>genOf(b)-genOf(a));
-  const sg=i=>YP_GRP[slotPos(slots[i][0],slots[i][1],slots[i][2])]||slots[i][2];// yerin grubu (ör. kanat orta → Hücum)
+  const sg=i=>YP_GRP[slotPos(slots[i][0],slots[i][1],slots[i][2])]||slots[i][2];// yerin grubu (ör. sol kanat → Hücum)
   for(let i=1;i<slots.length;i++){const c=byO(pool.filter(id=>cardGrp(P(id))===sg(i)))[0];if(c){out[i]=c;pool=pool.filter(x=>x!==c)}}
   const near={DF:["OS","FV","KL"],OS:["DF","FV","KL"],FV:["OS","DF","KL"]};
   for(let i=1;i<slots.length;i++){if(out[i])continue;let c=null;for(const r of near[sg(i)]){c=byO(pool.filter(id=>cardGrp(P(id))===r))[0];if(c)break}
@@ -2438,8 +2447,13 @@ function autoLineup(ids,fk){
 const genOf=id=>S.stats[id]?.genX??ovrOf(id);const sumAvg=ids=>ids.length?flo(ids.reduce((s,x)=>s+genOf(x),0)/ids.length):0;
 const slotsOf=fk=>FORMS[fk].slots.map(s=>[...s]);
 /* Dizilişe hizala: kaleci yerinde kalır, diğerleri en yakın ve aynı mevkideki yere oturur */
-function alignTo(L,PS,fk){const T=slotsOf(fk);let best=[1,2,3,4,5,6],bc=Infinity;const a=[1,2,3,4,5,6];
-  const go=k=>{if(k===6){let c=0;for(let j=0;j<6;j++){const f=PS[a[j]]||T[j+1],to=T[j+1];const dx=f[0]-to[0],dy=f[1]-to[1];c+=dx*dx+dy*dy+(L[a[j]]&&f[2]!==to[2]?2500:0)}if(c<bc){bc=c;best=a.slice()}return}
+function alignTo(L,PS,fk){const T=slotsOf(fk);const ez=i=>slotPos(T[i][0],T[i][1],T[i][2]);const old=i=>PS[i]?slotPos(PS[i][0],PS[i][1],PS[i][2]):null;
+  const ROW={SLK:0,SNT:0,"SĞK":0,MOO:1,SLO:2,MO:2,"SĞO":2,DOS:3,SLB:4,STP:4,"SĞB":4};const G=YP_GRP;
+  // önce kart mevkisi, sonra yedek mevkisi, sonra en yakın grup (kullanıcı kararı, 15 Aralık); eşitlikte eski yerinde kalan
+  const cost=(id,j,prev)=>{if(!id)return 0;const p=P(id);if(!p)return 0;const e=eposOf(p),a=altOf(p),c=ez(j),d=Math.abs((ROW[e]??2)-(ROW[c]??2));
+    const k=e===c?0:G[e]===G[c]?1+.1*d:a===c?2:(a&&G[a]===G[c])?3:5+d;return k+(prev===c?0:.01)};
+  let best=[1,2,3,4,5,6],bc=Infinity;const a=[1,2,3,4,5,6];
+  const go=k=>{if(k===6){let c=0;for(let j=0;j<6;j++)c+=cost(L[a[j]],j+1,old(a[j]));if(c<bc){bc=c;best=a.slice()}return}
     for(let i=k;i<6;i++){[a[k],a[i]]=[a[i],a[k]];go(k+1);[a[k],a[i]]=[a[i],a[k]]}};
   go(0);return{L:[L[0],...best.map(i=>L[i]??null)],P:T}}
 const roleFromY=(i,y)=>i===0?"KL":y<36?"DF":y<66?"OS":"FV";
@@ -2456,13 +2470,13 @@ function fieldSvg(){return `<svg class="lines" viewBox="0 0 68 100" preserveAspe
   <rect x="29" y="1" width="10" height="2"/><rect x="29" y="97" width="10" height="2"/></g></svg>`}
 function pos2(k,x,y){return k==="A"?{l:x,t:96-y*.44}:{l:100-x,t:4+y*.44}}
 function unpos2(k,l,t){return k==="A"?{x:l,y:(96-t)/.44}:{x:100-l,y:(t-4)/.44}}
-function layout(mode,pa,pb,la,lb,cards){
+function layout(mode,pa,pb,la,lb,cards,raw){
   const toks=[];
-  // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha (kanat orta biraz önde) · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
-  const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3.4,"SĞO":3.4,MOO:4,SLK:5,SNT:5,"SĞK":5};
+  // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
+  const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3,"SĞO":3,MOO:4,SLK:5,SNT:5,"SĞK":5};
   const rowOf=PS=>{const H=PS.map(([x,y,r],i)=>i===0?0:HAT[slotPos(x,y,r)]??3);const U=[...new Set(H.map(h=>Math.round(h)))].sort((a,b)=>a-b);
     const T=h=>{const n=U.length-1;const r=Math.round(h);const k=U.indexOf(r);const base=n?87-k*(70.5/n):87;return base-(h-r)*(n?70.5/n:0)};return H.map(T)};
-  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(cards){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
+  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"&&!raw?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88+(raw&&i?3:0)}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
   if(mode!=="B")add("A",pa,la);if(mode!=="A")add("B",pb,lb);
   const wx=cards?(mode==="both"?22.5:25):mode==="both"?22:25,wy=cards?(mode==="both"?12.4:20):mode==="both"?11.5:14;
   const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,93.5):clamp(T.t,7,44);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
@@ -2475,11 +2489,20 @@ function layout(mode,pa,pb,la,lb,cards){
     toks.forEach(lim);if(!moved)break}
   return toks;
 }
-// ön libero: y<45 (2-1-2-1 ön orta sahası y=43 dahil); MOO: y>64
-function slotPos(x,y,r){if(r==="KL")return"KL";const L=x<34,Rr=x>66;
-  if(r==="DF")return x<26?"SLB":x>74?"SĞB":"STP";
-  if(r==="FV")return L?"SLK":Rr?"SĞK":"SNT";
-  if(y<45)return"DOS";if(x<26)return"SLO";if(x>74)return"SĞO";if(y>64)return"MOO";return"MO"}
+// bölgeli saha: yerin mevkisi yalnız koordinattan (kaleci yeri hariç)
+function slotPos(x,y,r){if(r==="KL")return"KL";
+  if(y<32)return x<26?"SLB":x>74?"SĞB":"STP";
+  if(y<45)return"DOS";
+  if(y<64)return x<33?"SLO":x>67?"SĞO":"MO";
+  if(y<74)return"MOO";
+  return x<33?"SLK":x>67?"SĞK":"SNT"}
+/* bırakılan yeri bölgeye oturt: aynı bölgedekiler yan yana dizilir */
+function snapZones(PS){const zi=p=>{const e=slotPos(p[0],p[1],p[2]);const c=Math.max(p[1],14);return ZONES.findIndex(z=>z[0]===e&&p[0]>=z[1]-.001&&(p[0]<z[2]||z[2]===100)&&c>=z[3]&&c<z[4])};
+  const by={};PS.forEach((p,i)=>{if(i===0)return;let k=zi(p);if(k<0){const e=slotPos(p[0],p[1],p[2]);k=ZONES.findIndex(z=>z[0]===e)}(by[k]=by[k]||[]).push(i)});
+  const out=PS.map(p=>[...p]);for(const[k,L]of Object.entries(by)){const z=ZONES[k];L.sort((a,b)=>PS[a][0]-PS[b][0]);
+    const cy=z[0]==="DOS"?38:z[0]==="MOO"?69:z[0].match(/^(SLK|SNT|SĞK)$/)?85:z[0].match(/^(SLO|MO|SĞO)$/)?54:24;
+    const n=L.length,w=z[2]-z[1],pad=n>1?Math.min(8,w/(n+1)):0;L.forEach((i,j)=>{const x=n===1?(z[1]+z[2])/2:z[1]+pad+(w-2*pad)*j/(n-1);out[i]=[Math.round(x),cy,ZROLE[z[0]]]})}
+  out[0]=[50,7,"KL"];return out}
 function tokHtml(T,editable,sel,caps,notes){
   const id=T.id,kc=T.k.toLowerCase(),s=sel&&sel.kind==="slot"&&sel.team===T.k&&sel.idx===T.i;
   const attrs=editable?`data-act="slot" data-k="${T.k}" data-i="${T.i}"`:(id?`data-act="open" data-id="${esc(id)}"`:`tabindex="-1"`);
@@ -2502,8 +2525,10 @@ function cardTok(T,mode,caps,notes,editable,sel){const id=T.id,kc=T.k.toLowerCas
   const kc2=p&&!p.guest?kondOf(id):null;const kd=kc2?`<i class="tk" aria-hidden="true">${ICON_BOLT}<b>${kc2.k}</b></i>`:"";
   const kd2=kc2?`<i class="ptk-k k${kc2.lv}" aria-hidden="true">${ICON_BOLT}${kc2.k}</i>`:"";
   return `<button class="tcard ptk ${mode==="both"?"sm":"lg"} ${kc}${xc}" style="${st}" ${act} ${lab}><span class="ptk-c"><span class="ptk-p">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span>${cap?'<i class="ptk-cap" aria-label="Kaptan">C</i>':""}<b class="ptk-o num">${ov}</b>${nt}</span><span class="ptk-n">${esc(shortName(nameOf(id)))}</span><span class="ptk-m"><i>${T.ep}</i>${kd2}</span></button>`}
+// düzenlemede zeminde bölgeler ve adları; renk mevki yarışındaki grubu gösterir
+function zonesHtml(){const GC={KL:"kl",DF:"df",OS:"os",FV:"fv"};return `<div class="zones" aria-hidden="true">${ZONES.map(([e,x0,x1,y0,y1])=>`<div class="zn ${GC[YP_GRP[e]]}" style="left:${x0}%;width:${x1-x0}%;top:${(95-y1*.88).toFixed(1)}%;height:${((y1-y0)*.88).toFixed(1)}%"><b>${e}</b>${e==="STP"?"":`<span>${ZAD[e]}</span>`}</div>`).join("")}</div>`}
 function fieldHtml(mode,pa,pb,la,lb,editable,sel,caps,notes){
-  return `<div class="field ${mode==="both"?"both":"single"} cards${editable?" edit":""}${S.f.fs?" fs"+S.f.fs:""}" data-mode="${mode}">${fieldSvg()}${layout(mode,pa,pb,la,lb,true).map(T=>T.id||editable?cardTok(T,mode,caps,notes,editable,sel):"").join("")}</div>`;
+  return `<div class="field ${mode==="both"?"both":"single"} cards${editable?" edit":""}${S.f.fs?" fs"+S.f.fs:""}" data-mode="${mode}">${fieldSvg()}${editable&&mode!=="both"?zonesHtml():""}${layout(mode,pa,pb,la,lb,true,editable&&mode!=="both").map(T=>T.id||editable?cardTok(T,mode,caps,notes,editable,sel):"").join("")}</div>`;
 }
 const posArr=(m,k)=>{const p=k==="A"?m.pos_a:m.pos_b;return p&&p.length===TEAM_SIZE?p:FORMS[formOf(m,k)].slots};
 const formLabel=(fk,ps)=>samePos(ps,fk)?fk:"Özel";
@@ -2551,7 +2576,7 @@ function editorPanel(m){
   const t=S.teams;const k=t.view||"A";const lk=k.toLowerCase();
   const benchIds=t[k].filter(x=>!t["l"+lk].includes(x)).sort(byPos);
   const benchBtns=benchIds.map(id=>{const s=t.sel&&t.sel.kind==="bench"&&t.sel.pid===id;return `<button class="tp${s?" sel":""}" data-act="bench" data-k="${k}" data-id="${esc(id)}"><span class="o num">${ovrOf(id)}</span><span class="n">${esc(nameOf(id))}</span><span class="small muted">${posOf(P(id))}</span></button>`}).join("")||'<span class="muted small">Yedek yok</span>';
-  const fp=`<div class="form-pick" role="group" aria-label="${TEAM[k]} dizilişi">${Object.keys(FORMS).map(f=>`<button data-act="form" data-k="${k}" data-f="${f}" class="${t["f"+lk]===f&&samePos(t["p"+lk],f)?"on":""}" title="${FORMS[f].d}">${f}</button>`).join("")}</div>`;
+  const fp=`<div class="form-pick" role="group" aria-label="${TEAM[k]} dizilişi">${Object.keys(FORMS).map(f=>`<button data-act="form" data-k="${k}" data-f="${f}" class="${t["f"+lk]===f&&samePos(t["p"+lk],f)?"on":""}${FORMS[f].nf?" nf":""}" title="${FORMS[f].d}">${f}</button>`).join("")}</div><p class="small muted">Kesik çizgili düzenler forvetsiz: önde on numara oynar. Oyuncuyu sahada istediğin bölgeye sürükleyebilirsin.</p>`;
   const selName=t.sel?nameOf(t.sel.kind==="slot"?t["l"+t.sel.team.toLowerCase()][t.sel.idx]:t.sel.pid):"";
   const selHasPlayer=t.sel&&(t.sel.kind==="bench"||t["l"+t.sel.team.toLowerCase()][t.sel.idx]);
   const L=rsvpLists(S.matches.find(x=>x.id===t.mid)||{});const inT=id=>t.A.includes(id)||t.B.includes(id);
@@ -3421,7 +3446,7 @@ function viewKurallar(inSheet){
   <details class="card rdet"><summary>${dIcon("top","pink",28)}<h2>Gol ve asist</h2></summary><p class="muted small">Oyuncu o maç sahada hangi mevkide oynadıysa ona göre sayılır. Bölgesinden uzak katkı daha değerli.</p>
    <div class="scroll-x"><table class="tbl"><thead><tr><th>Mevki</th><th>Gol</th><th>Asist</th><th>Katkı yok</th></tr></thead><tbody>
    ${RL.map(([k,l])=>`<tr><td>${l}</td><td>${f(n.gol[k])}</td><td>${f(n.asist[k])}</td><td>${n.bos[k]?f(n.bos[k]):"–"}</td></tr>`).join("")}</tbody></table></div>
-   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat orta Forvet satırı, sol/sağ kanat Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,75'i. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
+   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat Forvet satırı, sol/sağ orta saha Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,75'i. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
   <details class="card rdet"><summary>${dIcon("eldiven","cyan",28)}<h2>Yenilen gol</h2></summary><p class="muted small">Grubun maç başı gol ortalamasına göre bakılır (şu an <b>${fN(gyOrt())}</b>). Ortalamanın altında gol yiyen savunma artı alır, üstünde yiyen eksi.</p><div class="scroll-x"><table class="tbl"><thead><tr><th>Ortalamaya göre</th><th>Kaleci</th><th>Defans</th><th>Def. orta saha</th></tr></thead><tbody>
    ${n.savunma.map(([lim,v],i)=>`<tr><td>${i===0?Math.abs(lim)+"+ az":i===n.savunma.length-1?(n.savunma[i-1][0]+1)+"+ fazla":(()=>{const a=n.savunma[i-1][0]+1,b=lim;const t=x=>x<0?Math.abs(x)+" az":x>0?x+" fazla":"aynı";return a===b?t(a):t(a)+" – "+t(b)})()}</td><td>${f(v.KL)}</td><td>${f(v.DF)}</td><td>${f(v.DOS)}</td></tr>`).join("")}</tbody></table></div><p class="muted small">Kalecinin yediği penaltı golleri yarım gol sayılır.</p></details>
   <details class="card rdet"><summary>${dIcon("grafik","lila",28)}<h2>Maç değerlendirmesi</h2></summary><p class="muted small">Yönetici maç skorunu girince oylama açılır. Oynayan herkes kendisi hariç tüm oyuncuları çok iyi, iyi, orta veya kötü diye oylar (en fazla 3 kişiye çok iyi, 3 kişiye kötü denebilir; iyi ve orta sınırsız); sonunda "çok iyi" dediklerinden birini maçın adamı, "kötü" dediklerinden birini fiyasko seçer. En çok seçilen oyuncular maçın adamı ve fiyasko olur; eşitlikte maç notu yüksek olan maçın adamı, düşük olan fiyasko olur, yine eşitse çıkmaz. Yönetici oylamayı kapatınca oyuncular aldıkları oyların ortalamasına göre sıralanır: 14 kişilik maçta ilk 3 çok iyi, sonraki 4 iyi, sonraki 4 orta, son 3 kötü olur. 6'dan az kişi oy verirse oylama sayılmaz: değerlendirme notu etkilemez, maçın adamı ve fiyasko çıkmaz. Kimin kime ne oy verdiğini sadece yönetici görür. Kurtarış sayısı tutulmadığı için kalecide değerlendirme daha ağır sayılır.</p>
@@ -3435,7 +3460,7 @@ function viewKurallar(inSheet){
    <div class="rules">${row("Kurallar değişirse","sezon başından yeniden hesaplanır")}${row("Maç düzeltilirse","o maç ve sonraki maçlar yeniden hesaplanır")}${row("Maça gelmeyen","kartı değişmez")}${row("Reyting","listelerde tam sayı (74,99 → 74), kartı açınca ondalıklı görünür")}${row("Bir özellik başlangıçtan en fazla","±8")}${row("Eski maçların etkisi her maç","%5 azalır")}</div>
    <p class="muted small">Haftanın Takımı, form ve ortalamalar da maç notuna göre hesaplanır.</p></details>
   <details class="card rdet"><summary>${dIcon("yelek","gold",28)}<h2>Sezon ve ödüller</h2></summary><div class="rules">${row("Sezon",sLen()+" maç; puan durumu ve istatistikler her sezon sıfırlanır, reyting devam eder")}${row("Puan durumu","galibiyet 3, beraberlik 1 puan; sezonun 6. maçından sonra en az 3 maça çıkanlar yer alır")}${row("Sıralama","puan → ikili averaj → averaj → reyting. İkili averaj: puanı eşit oyuncuların birbirine rakip olduğu maçlarda kazandığı eksi kaybettiği. Tabloda İA işaretine dokununca görünür")}${row("Yedekler","tabloda silik ve sırasız görünür; şampiyon olamaz, krallık, mevki, Sezonun oyuncusu ve En çok gelişen ödüllerine girmez")}${row("Şampiyon","puan durumunda birinci")}${row("Gol ve asist kralı","en çok gol / asist; eşitlikte daha az maçta yapan")}
-   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Oyun kurucu (merkez, on numara, sol/sağ kanat) · Hücum (sol/sağ kanat orta, santrfor). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalamasıyla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır. Dizilişte ön libero yerinde oynayan maç notunda ön libero gibi, kanat orta (sol/sağ orta) forvet gibi, kanat forvet (sol/sağ kanat) orta saha gibi puanlanır")}
+   ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, oynadığın grubun sezon ortalamasından farkı; bu farkların ortalaması en yüksek olan (en az "+YP_ALL_MIN+" maç; sezon başında oynanan maçların yarısı)")}${row("Mevki ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Savunma (bek, stoper, ön libero) · Oyun kurucu (merkez, on numara, sol/sağ orta saha) · Hücum (sol/sağ kanat, santrfor). Her maç, o maç dizilişte oynadığın yerin grubuna yazılır; birden çok yarışta görünebilirsin. Sıralama o gruptaki maç notu ortalamasıyla; yarışa girmek için o grupta en az "+YP_MIN+" maç. Gol, asist ve gol yeme yalnız maç notunda sayılır. Dizilişte ön libero yerinde oynayan maç notunda ön libero gibi, kanat orta (sol/sağ orta) forvet gibi, kanat forvet (sol/sağ kanat) orta saha gibi puanlanır")}
    ${row("Düzeltilmiş ortalama","her oyuncuya 3 maç ekip ortalaması eklenmiş gibi hesaplanır; az maçla gelen tek parlak not öne geçemez")}</div></details>`;
 }
 
@@ -4555,7 +4580,7 @@ document.addEventListener("pointermove",e=>{if(!DRAG||e.pointerId!==DRAG.id)retu
 function endDrag(e){if(!DRAG||(e&&e.pointerId!==DRAG.id))return;const d=DRAG;DRAG=null;if(!d.moved)return;SUPPRESS=true;setTimeout(()=>SUPPRESS=false,50);
   const t=S.teams;if(!t||d.l==null){render(true);return}
   const u=d.mode==="both"?unpos2(d.k,d.l,d.t):{x:d.l,y:(95-d.t)/.88};const x=Math.round(clamp(u.x,4,96)),y=Math.round(clamp(u.y,2,100));
-  t["p"+d.k.toLowerCase()][d.i]=[x,y,roleFromY(d.i,y)];t.sel=null;render(true)}
+  if(d.i===0){render(true);return}const PSd=t["p"+d.k.toLowerCase()];const yy=Math.max(y,16);PSd[d.i]=[x,yy,ZROLE[slotPos(x,yy,"")]];t["p"+d.k.toLowerCase()]=snapZones(PSd);t.sel=null;render(true)}
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 document.addEventListener("click",e=>{if(SUPPRESS){e.stopImmediatePropagation();e.preventDefault()}},true);
 
