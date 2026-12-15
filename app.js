@@ -1657,7 +1657,7 @@ function bhWrap(top,mac){const B=BH;BH=null;const T=[["mac","Maç",mac+B.mac.joi
 function viewMac(){if(S.tab==="mac"&&pgRestore())return viewOyun();
   if(!S.players.length)return `<section class="card"><div class="empty emp2">${empIc("kisi","pink")}<h3>Önce kadroyu kur</h3><p>${S.admin?"Kartlar sekmesinden oyuncuları ekle.":"Yönetici oyuncuları ekleyince maçlar burada görünür."}</p>${S.admin?'<button class="btn primary" data-act="tab" data-tab="kartlar">Oyuncu ekle</button>':""}</div></section>`;
   const om=openMatch();if(om){
-    BH={mac:[],oyun:[]};const body=matchBody(om);bh("mac",muafKart(om));bh("oyun",duSerit(om));return bhWrap(hero(om)+odSerit()+yHint()+(BH.top||""),body)}
+    BH={mac:[],oyun:[]};const body=matchBody(om);bh("oyun",duSerit(om));return bhWrap(hero(om)+odSerit()+yHint()+(BH.top||""),body)}
   const lm=lastFinM();if(lm&&!lm.archived&&S.mInfo[lm.id])return macSonra(lm);
   return noMatchHero()+odSerit()+yHint()// maçsız hafta: boş Düello kartı yok
 }
