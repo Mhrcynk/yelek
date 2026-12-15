@@ -118,16 +118,15 @@ function inM(m,f){const a=TEAM.A,b=TEAM.B;TEAM.A=nmOf(m,"A");TEAM.B=nmOf(m,"B");
 const cleanName=v=>String(v||"").replace(/[<>&"'`]/g,"").trim().slice(0,20);
 const TEAM_SIZE=7,CAP=14;
 const FORMS={
-  "2-3-1":{slots:[[50,7,"KL"],[30,27,"DF"],[70,27,"DF"],[17,55,"OS"],[50,51,"OS"],[83,55,"OS"],[50,83,"FV"]],d:"Dengeli, en çok oynanan düzen"},
-  "3-2-1":{slots:[[50,7,"KL"],[20,28,"DF"],[50,23,"DF"],[80,28,"DF"],[32,56,"OS"],[68,56,"OS"],[50,83,"FV"]],d:"Sağlam savunma, kontra atak"},
-  "2-1-2-1":{slots:[[50,7,"KL"],[30,25,"DF"],[70,25,"DF"],[50,43,"OS"],[20,63,"OS"],[80,63,"OS"],[50,85,"FV"]],d:"Elmas orta saha, pas oyunu"},
-  "2-2-2":{slots:[[50,7,"KL"],[30,27,"DF"],[70,27,"DF"],[30,55,"OS"],[70,55,"OS"],[33,82,"FV"],[67,82,"FV"]],d:"Kanatlardan çift forvet"},
-  "3-1-2":{slots:[[50,7,"KL"],[20,28,"DF"],[50,23,"DF"],[80,28,"DF"],[50,51,"OS"],[32,80,"FV"],[68,80,"FV"]],d:"Arkada üç stoper, önde iki golcü"},
-  "1-3-2":{slots:[[50,7,"KL"],[50,25,"DF"],[17,52,"OS"],[50,49,"OS"],[83,52,"OS"],[33,80,"FV"],[67,80,"FV"]],d:"Tek libero, hücum ağırlıklı"},
-  "2-1-1-2":{slots:[[50,7,"KL"],[30,25,"DF"],[70,25,"DF"],[50,41,"OS"],[50,67,"OS"],[33,84,"FV"],[67,84,"FV"]],d:"Ön libero ve on numara, önde iki forvet"},
-  "3-1-1-1":{slots:[[50,7,"KL"],[20,28,"DF"],[50,23,"DF"],[80,28,"DF"],[50,41,"OS"],[50,67,"OS"],[50,85,"FV"]],d:"Üç stoper, ön libero ve on numara"},
-  "2-1-3":{slots:[[50,7,"KL"],[30,25,"DF"],[70,25,"DF"],[50,42,"OS"],[18,74,"FV"],[50,80,"FV"],[82,74,"FV"]],d:"Arkada ön libero, önde üçlü hücum"},
-  "3-3":{slots:[[50,7,"KL"],[20,29,"DF"],[50,25,"DF"],[80,29,"DF"],[20,72,"FV"],[50,78,"FV"],[80,72,"FV"]],d:"İki sıra, basit ve net"}
+  // 7'li futbol, gerçek konumlar (y: kendi kalesi 0 → rakip kale 100). Hat sırası: stoper/bek ~24 · ön libero ~40 · orta saha ~52 · kanat orta ~60 · on numara ~68 · forvet ~84
+  "2-3-1":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[15,60,"OS"],[50,50,"OS"],[85,60,"OS"],[50,84,"FV"]],d:"İki stoper, ortada üçlü, tek santrfor; en dengeli düzen"},
+  "3-2-1":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[33,52,"OS"],[67,52,"OS"],[50,84,"FV"]],d:"Bek-stoper-bek, iki merkez orta saha, tek santrfor"},
+  "2-1-2-1":{slots:[[50,7,"KL"],[32,23,"DF"],[68,23,"DF"],[50,39,"OS"],[15,61,"OS"],[85,61,"OS"],[50,85,"FV"]],d:"Stoperlerin önünde ön libero, kanatlar ileride"},
+  "2-1-1-2":{slots:[[50,7,"KL"],[32,23,"DF"],[68,23,"DF"],[50,39,"OS"],[50,67,"OS"],[37,85,"FV"],[63,85,"FV"]],d:"Ön libero ve on numara, önde iki santrfor"},
+  "3-1-1-1":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[50,40,"OS"],[50,67,"OS"],[50,85,"FV"]],d:"Üçlü savunma, ön libero, on numara, santrfor"},
+  "2-2-2":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[33,52,"OS"],[67,52,"OS"],[37,84,"FV"],[63,84,"FV"]],d:"İki stoper, iki merkez orta saha, iki santrfor"},
+  "3-1-2":{slots:[[50,7,"KL"],[17,27,"DF"],[50,22,"DF"],[83,27,"DF"],[50,50,"OS"],[37,84,"FV"],[63,84,"FV"]],d:"Üçlü savunma, tek merkez orta saha, iki santrfor"},
+  "2-1-3":{slots:[[50,7,"KL"],[32,24,"DF"],[68,24,"DF"],[50,48,"OS"],[15,78,"FV"],[50,86,"FV"],[85,78,"FV"]],d:"Merkezde tek orta saha, önde iki kanat forvet ve santrfor"}
 };
 const NOTE={base:6,esik:6.5,esikAdim:.12,kat:.25,katMax:.6,min:1,max:10,motm:.6,fiy:-.6,kk:-1,
   // yöneticinin maç değerlendirmesi (kontenjan yok, kalecide daha ağır) ve özel olaylar (forvetin o maçtaki gol değerine göre)
@@ -2446,8 +2445,11 @@ function pos2(k,x,y){return k==="A"?{l:x,t:96-y*.44}:{l:100-x,t:4+y*.44}}
 function unpos2(k,l,t){return k==="A"?{x:l,y:(96-t)/.44}:{x:100-l,y:(t-4)/.44}}
 function layout(mode,pa,pb,la,lb,cards){
   const toks=[];
-  const ROW={KL:87,DF:63.5,OS:40,FV:16.5};
-  const add=(k,PS,L)=>PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(cards){l=x;t=ROW[i===0?"KL":r]??95-y*.88}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})});
+  // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha (kanat orta biraz önde) · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
+  const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3.4,"SĞO":3.4,MOO:4,SLK:5,SNT:5,"SĞK":5};
+  const rowOf=PS=>{const H=PS.map(([x,y,r],i)=>i===0?0:HAT[slotPos(x,y,r)]??3);const U=[...new Set(H.map(h=>Math.round(h)))].sort((a,b)=>a-b);
+    const T=h=>{const n=U.length-1;const r=Math.round(h);const k=U.indexOf(r);const base=n?87-k*(70.5/n):87;return base-(h-r)*(n?70.5/n:0)};return H.map(T)};
+  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(cards){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
   if(mode!=="B")add("A",pa,la);if(mode!=="A")add("B",pb,lb);
   const wx=cards?(mode==="both"?22.5:25):mode==="both"?22:25,wy=cards?(mode==="both"?12.4:20):mode==="both"?11.5:14;
   const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,93.5):clamp(T.t,7,44);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
@@ -2462,7 +2464,7 @@ function layout(mode,pa,pb,la,lb,cards){
 }
 // ön libero: y<45 (2-1-2-1 ön orta sahası y=43 dahil); MOO: y>64
 function slotPos(x,y,r){if(r==="KL")return"KL";const L=x<34,Rr=x>66;
-  if(r==="DF")return L?"SLB":Rr?"SĞB":"STP";
+  if(r==="DF")return x<26?"SLB":x>74?"SĞB":"STP";
   if(r==="FV")return L?"SLK":Rr?"SĞK":"SNT";
   if(y<45)return"DOS";if(x<26)return"SLO";if(x>74)return"SĞO";if(y>64)return"MOO";return"MO"}
 function tokHtml(T,editable,sel,caps,notes){
