@@ -121,23 +121,24 @@ function inM(m,f){const a=TEAM.A,b=TEAM.B;TEAM.A=nmOf(m,"A");TEAM.B=nmOf(m,"B");
 const cleanName=v=>String(v||"").replace(/[<>&"'`]/g,"").trim().slice(0,20);
 const TEAM_SIZE=7,CAP=14;
 const FORMS={
-  // 7'li futbol, bölgeli saha (y: kendi kalesi 0 → rakip kale 100; kullanıcı kararı, 15 Aralık). Yerler bölge ortalarında: savunma ~24 · ön libero ~38 · orta saha ~54 · on numara ~69 · hücum ~85
-  "2-3-1":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[16,54,"OS"],[50,54,"OS"],[84,54,"OS"],[50,85,"FV"]],d:"İki stoper, ortada üçlü, tek santrfor; en dengeli düzen"},
-  "3-2-1":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[42,54,"OS"],[58,54,"OS"],[50,85,"FV"]],d:"Bek-stoper-bek, iki merkez orta saha, tek santrfor"},
-  "2-1-2-1":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[16,54,"OS"],[84,54,"OS"],[50,85,"FV"]],d:"Stoperlerin önünde ön libero, iki yanda orta saha, tek santrfor"},
-  "2-1-1-2":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[50,69,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"Ön libero ve on numara, önde iki santrfor"},
-  "3-1-1-1":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[50,38,"OS"],[50,69,"OS"],[50,85,"FV"]],d:"Üçlü savunma, ön libero, on numara, santrfor"},
-  "2-2-2":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[42,54,"OS"],[58,54,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"İki stoper, iki merkez orta saha, iki santrfor"},
-  "3-1-2":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[50,54,"OS"],[42,85,"FV"],[58,85,"FV"]],d:"Üçlü savunma, tek merkez orta saha, iki santrfor"},
-  "2-1-3":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,54,"OS"],[16,85,"FV"],[50,85,"FV"],[84,85,"FV"]],d:"Merkezde tek orta saha, önde sol kanat, santrfor, sağ kanat"},
-  "2-4":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[16,54,"OS"],[50,54,"OS"],[84,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ortada üçlü, önde on numara (sahte 9)",nf:1},
-  "3-3":{slots:[[50,7,"KL"],[13,24,"DF"],[50,24,"DF"],[87,24,"DF"],[42,54,"OS"],[58,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: bek-stoper-bek, iki merkez, önde on numara",nf:1},
-  "2-1-2-1 S9":{slots:[[50,7,"KL"],[34,24,"DF"],[66,24,"DF"],[50,38,"OS"],[16,54,"OS"],[84,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ön libero, iki yanda orta saha, önde on numara",nf:1}
+  // 7'li futbol, bölgeli saha (y: kendi kalesi 0 → rakip kale 100; kullanıcı kararı, 15 Aralık). Her yer bir bölgenin ortası; bir bölgede bir oyuncu
+  "2-3-1":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[10,54,"OS"],[50,54,"OS"],[90,54,"OS"],[50,85,"FV"]],d:"İki stoper, ortada üçlü, tek santrfor; en dengeli düzen"},
+  "3-2-1":{slots:[[50,7,"KL"],[10,24,"DF"],[50,24,"DF"],[90,24,"DF"],[10,54,"OS"],[90,54,"OS"],[50,85,"FV"]],d:"Bek-stoper-bek, sol ve sağ orta saha, tek santrfor"},
+  "2-1-2-1":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[10,54,"OS"],[90,54,"OS"],[50,85,"FV"]],d:"Stoperlerin önünde ön libero, sol ve sağ orta saha, tek santrfor"},
+  "2-1-1-2":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[50,69,"OS"],[10,85,"FV"],[90,85,"FV"]],d:"Ön libero ve on numara, önde sol ve sağ kanat"},
+  "3-1-1-1":{slots:[[50,7,"KL"],[10,24,"DF"],[50,24,"DF"],[90,24,"DF"],[50,38,"OS"],[50,69,"OS"],[50,85,"FV"]],d:"Üçlü savunma, ön libero, on numara, santrfor"},
+  "2-2-2":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[10,54,"OS"],[90,54,"OS"],[10,85,"FV"],[90,85,"FV"]],d:"İki stoper, sol ve sağ orta saha, önde sol ve sağ kanat"},
+  "3-1-2":{slots:[[50,7,"KL"],[10,24,"DF"],[50,24,"DF"],[90,24,"DF"],[50,54,"OS"],[10,85,"FV"],[90,85,"FV"]],d:"Üçlü savunma, tek merkez orta saha, önde sol ve sağ kanat"},
+  "2-1-3":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,54,"OS"],[10,85,"FV"],[50,85,"FV"],[90,85,"FV"]],d:"Merkezde tek orta saha, önde sol kanat, santrfor, sağ kanat"},
+  "2-4":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[10,54,"OS"],[50,54,"OS"],[90,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ortada üçlü, önde on numara (sahte 9)",nf:1},
+  "3-3":{slots:[[50,7,"KL"],[10,24,"DF"],[50,24,"DF"],[90,24,"DF"],[10,54,"OS"],[90,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: bek-stoper-bek, sol ve sağ orta saha, önde on numara",nf:1},
+  "2-1-2-1 S9":{slots:[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[10,54,"OS"],[90,54,"OS"],[50,69,"OS"]],d:"Forvetsiz: ön libero, sol ve sağ orta saha, önde on numara",nf:1}
 };
-/* Saha bölgeleri (kullanıcı kararı, 15 Aralık): yerin mevkisi koordinattan gelir. Sınırlar: savunma y<32 (bek x<26 / x>74), ön libero 32–45, orta saha 45–64 (yanlar x<33 / x>67), on numara 64–74, hücum 74+ */
-const ZONES=[["SLB",0,26,14,32],["STP",26,42,14,32],["STP",42,58,14,32],["STP",58,74,14,32],["SĞB",74,100,14,32],["DOS",22,78,32,45],
-  ["SLO",0,33,45,64],["MO",33,67,45,64],["SĞO",67,100,45,64],["MOO",22,78,64,74],["SLK",0,33,74,97],["SNT",33,67,74,97],["SĞK",67,100,74,97],["KL",30,70,0,14]];
+/* Saha bölgeleri (kullanıcı kararı, 15 Aralık): eşit kutular, 5 sütun × 6 sıra; her kutuda bir oyuncu. [mevki, sütun, sıra (0 = hücum), kayıtta x, y] */
+const ZBOX=[["SLK",0,0,10,85],["SNT",2,0,50,85],["SĞK",4,0,90,85],["MOO",2,1,50,69],["SLO",0,2,10,54],["MO",2,2,50,54],["SĞO",4,2,90,54],["DOS",2,3,50,38],
+  ["SLB",0,4,10,24],["STP",1,4,30,24],["STP",2,4,50,24],["STP",3,4,70,24],["SĞB",4,4,90,24],["KL",2,5,50,7]];
 const ZROLE={SLB:"DF",STP:"DF","SĞB":"DF",DOS:"OS",SLO:"OS",MO:"OS","SĞO":"OS",MOO:"OS",SLK:"FV",SNT:"FV","SĞK":"FV",KL:"KL"};
+const zbRect=b=>({l:b[1]*20+1,w:18,t:2+b[2]*16.2,h:15.2});
 const ZAD={SLB:"Sol bek",STP:"Stoper","SĞB":"Sağ bek",DOS:"Ön libero",SLO:"Sol orta saha",MO:"Merkez","SĞO":"Sağ orta saha",MOO:"On numara",SLK:"Sol kanat",SNT:"Santrfor","SĞK":"Sağ kanat",KL:"Kaleci"};
 
 const NOTE={base:6,esik:6.5,esikAdim:.12,kat:.25,katMax:.6,min:1,max:10,motm:.6,fiy:-.6,kk:-1,
@@ -2460,7 +2461,7 @@ const roleFromY=(i,y)=>i===0?"KL":y<36?"DF":y<66?"OS":"FV";
 const samePos=(p,fk)=>JSON.stringify(p)===JSON.stringify(FORMS[fk].slots);
 function startEditor(mid,A,B,fa,fb,la,lb,pa,pb){fa=FORMS[fa]?fa:"2-3-1";fb=FORMS[fb]?fb:"2-3-1";
   S.teams={mid,A:[...A],B:[...B],fa,fb,la:la&&la.length?pad7(la,A):autoLineup(A,fa),lb:lb&&lb.length?pad7(lb,B):autoLineup(B,fb),
-    pa:pa&&pa.length===TEAM_SIZE?pa.map(s=>[...s]):slotsOf(fa),pb:pb&&pb.length===TEAM_SIZE?pb.map(s=>[...s]):slotsOf(fb),sel:null};
+    pa:canonPS(pa&&pa.length===TEAM_SIZE?pa.map(s=>[...s]):slotsOf(fa)),pb:canonPS(pb&&pb.length===TEAM_SIZE?pb.map(s=>[...s]):slotsOf(fb)),sel:null};
   const mm=S.matches.find(x=>x.id===mid);S.teams.ca=mm&&A.includes(mm.cap_a)?mm.cap_a:null;S.teams.cb=mm&&B.includes(mm.cap_b)?mm.cap_b:null}
 const capsOf=t=>({A:t.A.includes(t.ca)?t.ca:null,B:t.B.includes(t.cb)?t.cb:null});
 function pad7(l,ids){const o=l.slice(0,TEAM_SIZE).map(x=>ids.includes(x)?x:null);while(o.length<TEAM_SIZE)o.push(null);return o}
@@ -2470,13 +2471,13 @@ function fieldSvg(){return `<svg class="lines" viewBox="0 0 68 100" preserveAspe
   <rect x="29" y="1" width="10" height="2"/><rect x="29" y="97" width="10" height="2"/></g></svg>`}
 function pos2(k,x,y){return k==="A"?{l:x,t:96-y*.44}:{l:100-x,t:4+y*.44}}
 function unpos2(k,l,t){return k==="A"?{x:l,y:(96-t)/.44}:{x:100-l,y:(t-4)/.44}}
-function layout(mode,pa,pb,la,lb,cards,raw){
+function layout(mode,pa,pb,la,lb,cards){
   const toks=[];
   // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
   const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3,"SĞO":3,MOO:4,SLK:5,SNT:5,"SĞK":5};
   const rowOf=PS=>{const H=PS.map(([x,y,r],i)=>i===0?0:HAT[slotPos(x,y,r)]??3);const U=[...new Set(H.map(h=>Math.round(h)))].sort((a,b)=>a-b);
     const T=h=>{const n=U.length-1;const r=Math.round(h);const k=U.indexOf(r);const base=n?87-k*(70.5/n):87;return base-(h-r)*(n?70.5/n:0)};return H.map(T)};
-  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"&&!raw?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88+(raw&&i?3:0)}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
+  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
   if(mode!=="B")add("A",pa,la);if(mode!=="A")add("B",pb,lb);
   const wx=cards?(mode==="both"?22.5:25):mode==="both"?22:25,wy=cards?(mode==="both"?12.4:20):mode==="both"?11.5:14;
   const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,93.5):clamp(T.t,7,44);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
@@ -2496,13 +2497,13 @@ function slotPos(x,y,r){if(r==="KL")return"KL";
   if(y<64)return x<33?"SLO":x>67?"SĞO":"MO";
   if(y<74)return"MOO";
   return x<33?"SLK":x>67?"SĞK":"SNT"}
-/* bırakılan yeri bölgeye oturt: aynı bölgedekiler yan yana dizilir */
-function snapZones(PS){const zi=p=>{const e=slotPos(p[0],p[1],p[2]);const c=Math.max(p[1],14);return ZONES.findIndex(z=>z[0]===e&&p[0]>=z[1]-.001&&(p[0]<z[2]||z[2]===100)&&c>=z[3]&&c<z[4])};
-  const by={};PS.forEach((p,i)=>{if(i===0)return;let k=zi(p);if(k<0){const e=slotPos(p[0],p[1],p[2]);k=ZONES.findIndex(z=>z[0]===e)}(by[k]=by[k]||[]).push(i)});
-  const out=PS.map(p=>[...p]);for(const[k,L]of Object.entries(by)){const z=ZONES[k];L.sort((a,b)=>PS[a][0]-PS[b][0]);
-    const cy=z[0]==="DOS"?38:z[0]==="MOO"?69:z[0].match(/^(SLK|SNT|SĞK)$/)?85:z[0].match(/^(SLO|MO|SĞO)$/)?54:24;
-    const n=L.length,w=z[2]-z[1],pad=n>1?Math.min(8,w/(n+1)):0;L.forEach((i,j)=>{const x=n===1?(z[1]+z[2])/2:z[1]+pad+(w-2*pad)*j/(n-1);out[i]=[Math.round(x),cy,ZROLE[z[0]]]})}
-  out[0]=[50,7,"KL"];return out}
+/* dizilişteki her yeri bir kutuya oturt; aynı kutuya düşen olursa aynı sıradaki, yoksa en yakın boş kutuya geçer */
+function boxesOf(PS){const used=new Set([13]);const out=[13];
+  for(let i=1;i<PS.length;i++){const p=PS[i];const e=slotPos(p[0],p[1],p[2]);let c=ZBOX.map((b,k)=>[b,k]).filter(([b,k])=>b[0]===e&&!used.has(k)).sort((a,b)=>Math.abs(a[0][3]-p[0])-Math.abs(b[0][3]-p[0]));
+    let k=c.length?c[0][1]:-1;if(k<0){const b0=ZBOX.find(b=>b[0]===e)||ZBOX[5];k=ZBOX.map((b,k)=>[b,k]).filter(([b,k])=>!used.has(k)).sort((a,b)=>(Math.abs(a[0][2]-b0[2])*3+Math.abs(a[0][1]-b0[1]))-(Math.abs(b[0][2]-b0[2])*3+Math.abs(b[0][1]-b0[1])))[0][1]}
+    used.add(k);out.push(k)}return out}
+const boxPS=K=>K.map((k,i)=>i===0?[50,7,"KL"]:[ZBOX[k][3],ZBOX[k][4],ZROLE[ZBOX[k][0]]]);
+const canonPS=PS=>boxPS(boxesOf(PS));
 function tokHtml(T,editable,sel,caps,notes){
   const id=T.id,kc=T.k.toLowerCase(),s=sel&&sel.kind==="slot"&&sel.team===T.k&&sel.idx===T.i;
   const attrs=editable?`data-act="slot" data-k="${T.k}" data-i="${T.i}"`:(id?`data-act="open" data-id="${esc(id)}"`:`tabindex="-1"`);
@@ -2525,10 +2526,14 @@ function cardTok(T,mode,caps,notes,editable,sel){const id=T.id,kc=T.k.toLowerCas
   const kc2=p&&!p.guest?kondOf(id):null;const kd=kc2?`<i class="tk" aria-hidden="true">${ICON_BOLT}<b>${kc2.k}</b></i>`:"";
   const kd2=kc2?`<i class="ptk-k k${kc2.lv}" aria-hidden="true">${ICON_BOLT}${kc2.k}</i>`:"";
   return `<button class="tcard ptk ${mode==="both"?"sm":"lg"} ${kc}${xc}" style="${st}" ${act} ${lab}><span class="ptk-c"><span class="ptk-p">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span>${cap?'<i class="ptk-cap" aria-label="Kaptan">C</i>':""}<b class="ptk-o num">${ov}</b>${nt}</span><span class="ptk-n">${esc(shortName(nameOf(id)))}</span><span class="ptk-m"><i>${T.ep}</i>${kd2}</span></button>`}
-// düzenlemede zeminde bölgeler ve adları; renk mevki yarışındaki grubu gösterir
-function zonesHtml(){const GC={KL:"kl",DF:"df",OS:"os",FV:"fv"};return `<div class="zones" aria-hidden="true">${ZONES.map(([e,x0,x1,y0,y1])=>`<div class="zn ${GC[YP_GRP[e]]}" style="left:${x0}%;width:${x1-x0}%;top:${(95-y1*.88).toFixed(1)}%;height:${((y1-y0)*.88).toFixed(1)}%"><b>${e}</b>${e==="STP"?"":`<span>${ZAD[e]}</span>`}</div>`).join("")}</div>`}
+// düzenlemede (tek takım) eşit kutulu bölgeli saha: zeminde mevki adları, her kutuda bir oyuncu; renk mevki yarışındaki grubu gösterir
+function zoneFieldHtml(k,PS,L,sel,caps){const GC={KL:"kl",DF:"df",OS:"os",FV:"fv"};const K=boxesOf(PS);
+  const zs=ZBOX.map(b=>{const r=zbRect(b);return `<div class="zn ${GC[YP_GRP[b[0]]]}" style="left:${r.l}%;width:${r.w}%;top:${r.t.toFixed(1)}%;height:${r.h}%"><b>${b[0]}</b><span>${ZAD[b[0]]}</span></div>`}).join("");
+  const toks=L.map((id,i)=>{const b=ZBOX[K[i]],r=zbRect(b);return tokHtml({k,i,id,ep:b[0],l:r.l+r.w/2,t:r.t+r.h*.67},true,sel,caps)}).join("");
+  return `<div class="field single zed edit" data-mode="${k}">${fieldSvg()}<div class="zones" aria-hidden="true">${zs}</div>${toks}</div>`}
 function fieldHtml(mode,pa,pb,la,lb,editable,sel,caps,notes){
-  return `<div class="field ${mode==="both"?"both":"single"} cards${editable?" edit":""}${S.f.fs?" fs"+S.f.fs:""}" data-mode="${mode}">${fieldSvg()}${editable&&mode!=="both"?zonesHtml():""}${layout(mode,pa,pb,la,lb,true,editable&&mode!=="both").map(T=>T.id||editable?cardTok(T,mode,caps,notes,editable,sel):"").join("")}</div>`;
+  if(editable&&mode!=="both")return zoneFieldHtml(mode,mode==="A"?pa:pb,mode==="A"?la:lb,sel,caps);
+  return `<div class="field ${mode==="both"?"both":"single"} cards${editable?" edit":""}${S.f.fs?" fs"+S.f.fs:""}" data-mode="${mode}">${fieldSvg()}${layout(mode,pa,pb,la,lb,true).map(T=>T.id||editable?cardTok(T,mode,caps,notes,editable,sel):"").join("")}</div>`;
 }
 const posArr=(m,k)=>{const p=k==="A"?m.pos_a:m.pos_b;return p&&p.length===TEAM_SIZE?p:FORMS[formOf(m,k)].slots};
 const formLabel=(fk,ps)=>samePos(ps,fk)?fk:"Özel";
@@ -4571,16 +4576,21 @@ setInterval(()=>{if(document.visibilityState==="visible"&&!S.teams&&!S.sheet)rev
 /* Sahada sürükle-bırak */
 let DRAG=null,SUPPRESS=false;
 document.addEventListener("pointerdown",e=>{const tok=e.target.closest(".field.edit .tok,.field.edit .tc,.field.edit .tcard");if(!tok||!S.teams)return;if(e.pointerType==="mouse")e.preventDefault();
-  const fld=tok.closest(".field");DRAG={tok,k:tok.dataset.k,i:+tok.dataset.i,mode:fld.dataset.mode,sx:e.clientX,sy:e.clientY,f:fld.getBoundingClientRect(),moved:false,id:e.pointerId}});
+  const fld=tok.closest(".field");DRAG={tok,k:tok.dataset.k,i:+tok.dataset.i,mode:fld.dataset.mode,zed:fld.classList.contains("zed"),sx:e.clientX,sy:e.clientY,f:fld.getBoundingClientRect(),moved:false,id:e.pointerId}});
 document.addEventListener("pointermove",e=>{if(!DRAG||e.pointerId!==DRAG.id)return;const d=DRAG;
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<7)return;
   if(!d.moved){d.moved=true;d.tok.classList.add("dragging");try{d.tok.setPointerCapture(e.pointerId)}catch(_){}}
   e.preventDefault();const l=clamp((e.clientX-d.f.left)/d.f.width*100,8,92);let tp=clamp((e.clientY-d.f.top)/d.f.height*100,5,95);
-  if(d.mode==="both")tp=d.k==="A"?clamp(tp,52,95):clamp(tp,5,48);d.tok.style.left=l+"%";d.tok.style.top=tp+"%";d.l=l;d.t=tp},{passive:false});
+  if(d.mode==="both"&&!d.zed)tp=d.k==="A"?clamp(tp,52,95):clamp(tp,5,48);d.tok.style.left=l+"%";d.tok.style.top=tp+"%";d.l=l;d.t=tp},{passive:false});
 function endDrag(e){if(!DRAG||(e&&e.pointerId!==DRAG.id))return;const d=DRAG;DRAG=null;if(!d.moved)return;SUPPRESS=true;setTimeout(()=>SUPPRESS=false,50);
   const t=S.teams;if(!t||d.l==null){render(true);return}
   const u=d.mode==="both"?unpos2(d.k,d.l,d.t):{x:d.l,y:(95-d.t)/.88};const x=Math.round(clamp(u.x,4,96)),y=Math.round(clamp(u.y,2,100));
-  if(d.i===0){render(true);return}const PSd=t["p"+d.k.toLowerCase()];const yy=Math.max(y,16);PSd[d.i]=[x,yy,ZROLE[slotPos(x,yy,"")]];t["p"+d.k.toLowerCase()]=snapZones(PSd);t.sel=null;render(true)}
+  const lk=d.k.toLowerCase();if(d.i===0){render(true);return}
+  if(d.zed){const bx=ZBOX.map((b,k)=>[zbRect(b),k]);let hit=bx.find(([r])=>d.l>=r.l&&d.l<=r.l+r.w&&d.t>=r.t&&d.t<=r.t+r.h);
+    if(!hit)hit=bx.slice().sort((a,b)=>Math.hypot(a[0].l+9-d.l,a[0].t+7.6-d.t)-Math.hypot(b[0].l+9-d.l,b[0].t+7.6-d.t))[0];
+    const to=hit[1];const K=boxesOf(t["p"+lk]);if(to!==13&&to!==K[d.i]){const j=K.indexOf(to);if(j>0)K[j]=K[d.i];K[d.i]=to}
+    t["p"+lk]=boxPS(K);t.sel=null;render(true);return}
+  const PSd=t["p"+lk];PSd[d.i]=[x,Math.max(y,16),roleFromY(d.i,Math.max(y,16))];t["p"+lk]=canonPS(PSd);t.sel=null;render(true)}
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 document.addEventListener("click",e=>{if(SUPPRESS){e.stopImmediatePropagation();e.preventDefault()}},true);
 

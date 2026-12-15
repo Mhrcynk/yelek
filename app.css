@@ -5349,11 +5349,11 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .ymf.yhint{background:#2A1E52;padding:10px 16px}.yhint small,.yhint i{color:#C9BCFF}.yhint b{font-size:.9375rem}
 .ymf.yrow{background:var(--c-card2,#231443);margin-top:4px}.yrow small,.yrow i{color:var(--c-ink3,#B5A8D9)}.yrow i{font-size:.8125rem}
 
-/* bölgeli saha (düzenleme) */
-.zones{position:absolute;inset:0;pointer-events:none;z-index:0}
-.zn{position:absolute;box-sizing:border-box;padding:3px;display:flex;justify-content:center;align-items:flex-start;gap:4px;white-space:nowrap;overflow:hidden;font-size:9px;line-height:1.2;color:rgba(255,255,255,.62)}
-.zn::before{content:"";position:absolute;inset:2px;border-radius:9px;border:1px solid var(--zc);background:color-mix(in srgb,var(--zc) 9%,transparent)}
-.zn b{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--zc);position:relative}.zn span{position:relative}
+/* bölgeli saha (düzenleme): eşit kutular, sahanın içinde */
+.field.zed .zones{position:absolute;inset:0;pointer-events:none}
+.zn{position:absolute;box-sizing:border-box;border-radius:10px;border:1px solid var(--zc);background:color-mix(in srgb,var(--zc) 10%,transparent);display:flex;flex-direction:column;align-items:center;padding-top:3px;overflow:hidden;color:rgba(255,255,255,.62);line-height:1.15;text-align:center}
+.zn b{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--zc)}.zn span{font-size:8.5px;white-space:nowrap}
 .zn.kl{--zc:#FFD400}.zn.df{--zc:#4DA3FF}.zn.os{--zc:#C6F432}.zn.fv{--zc:#FF3EA5}
-.field.edit .tcard,.field.edit .tok{z-index:1}
+.field.zed .tok{max-width:18%;z-index:1}.field.zed .tok .shirt{width:30px;height:30px;font-size:.75rem}
+.field.zed .tok .tn{font-size:.625rem;padding:0 4px}.field.zed .tok .ps{display:none}
 .form-pick button.nf{border-style:dashed}
