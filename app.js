@@ -1156,7 +1156,7 @@ const ypPitch=(H,both)=>{const W=476,m=H/2,a='fill="none" stroke="#ffffff" strok
 // bir takımın dizilişi: kaleci üstte (top) ya da altta; y0–y1 takımın yarı sahası
 function ypTeamToks(m,k,y0,y1,top,chip,z){const T=(k==="A"?m.team_a:m.team_b)||[];const L=lineupOf(m,k);const ids=L.some(x=>x&&T.includes(x))?pad7(L,T):T.slice(0,TEAM_SIZE);const ps=posArr(m,k);const cap=k==="A"?m.cap_a:m.cap_b;const out=[];
   ps.forEach(([x,y],i)=>{const id=ids[i];if(!id||!P(id))return;const fy=(clamp(y,7,85)-7)/78;const span=y1-y0-z.h;
-    out.push({id,x:z.w/2+4+x/100*(476-z.w-8),y:top?y0+z.h/2+span*fy:y1-z.h/2-span*fy,y0,y1,t:k==="A"?"ta":"tb",n:ypSn(id),cap:cap===id,...chip(id)})});return out}
+    out.push({id,x:z.w/2+4+xIn(x)/100*(476-z.w-8),y:top?y0+z.h/2+span*fy:y1-z.h/2-span*fy,y0,y1,t:k==="A"?"ta":"tb",n:ypSn(id),cap:cap===id,...chip(id)})});return out}
 function ypSide(m,k,left,y){const nm=TRU(nmOf(m,k));const px=ypFit(nm,16,150,{ls:.08});const w=Math.ceil(ypW(nm,px,800,BC,.08)+22);
   return{html:`<div class="yp-side ${k==="A"?"yp-ta":"yp-tb"} ${left?"yp-l":"yp-r"}" style="top:${y-13}px;width:${w}px;font-size:${px}px" data-b>${esc(nm)}</div>`,o:{x:left?w/2:476-w/2,y,w,h:26}}}
 // sığmazsa kutular küçülür; en küçük boyutta bile çakışma kalırsa o boy kullanılır (test bunu yakalar)
@@ -2471,13 +2471,15 @@ function fieldSvg(){return `<svg class="lines" viewBox="0 0 68 100" preserveAspe
   <rect x="29" y="1" width="10" height="2"/><rect x="29" y="97" width="10" height="2"/></g></svg>`}
 function pos2(k,x,y){return k==="A"?{l:x,t:96-y*.44}:{l:100-x,t:4+y*.44}}
 function unpos2(k,l,t){return k==="A"?{x:l,y:(96-t)/.44}:{x:100-l,y:(t-4)/.44}}
+// görünümde yanlar ortaya biraz toplanır: kenardaki oyuncu saha çizgisinin içinde kalır
+const xIn=x=>50+(x-50)*.74;
 function layout(mode,pa,pb,la,lb,cards){
   const toks=[];
   // kart görünümünde hatlar mevkinin derinliğine göre: kaleci · savunma · ön libero · orta saha · on numara · forvet; dizilişte olan hatlar sahaya eşit dağılır
   const HAT={KL:0,SLB:1,STP:1,"SĞB":1,DOS:2,MO:3,SLO:3,"SĞO":3,MOO:4,SLK:5,SNT:5,"SĞK":5};
   const rowOf=PS=>{const H=PS.map(([x,y,r],i)=>i===0?0:HAT[slotPos(x,y,r)]??3);const U=[...new Set(H.map(h=>Math.round(h)))].sort((a,b)=>a-b);
     const T=h=>{const n=U.length-1;const r=Math.round(h);const k=U.indexOf(r);const base=n?87-k*(70.5/n):87;return base-(h-r)*(n?70.5/n:0)};return H.map(T)};
-  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x,y,r],i)=>{let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x,y,r),l,t})})};
+  const add=(k,PS,L)=>{const RW=cards&&mode!=="both"?rowOf(PS):null;PS.forEach(([x0,y,r],i)=>{const x=xIn(x0);let l,t;if(mode==="both"){({l,t}=pos2(k,x,y))}else if(RW){l=x;t=RW[i]}else{l=x;t=95-y*.88}toks.push({k,i,id:L[i],r:i===0?"KL":r,ep:i===0?"KL":slotPos(x0,y,r),l,t})})};
   if(mode!=="B")add("A",pa,la);if(mode!=="A")add("B",pb,lb);
   const wx=cards?(mode==="both"?22.5:25):mode==="both"?22:25,wy=cards?(mode==="both"?12.4:20):mode==="both"?11.5:14;
   const lim=cards?T=>{T.l=clamp(T.l,11,89);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,93.5):clamp(T.t,7,44);else T.t=clamp(T.t,11,89)}:T=>{T.l=clamp(T.l,10,90);if(mode==="both")T.t=T.k==="A"?clamp(T.t,56,92):clamp(T.t,7,44);else T.t=clamp(T.t,7,92)};
