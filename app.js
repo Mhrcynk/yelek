@@ -5154,41 +5154,6 @@ function muafKartCo(m,ks){const me=ks.includes(myPid());const pl=plAll(m);const 
     :[null,null];if(!t)return"";// krallar kadroda değilse haber değil (A4 öneri 7)
   return `<button class="ymf" data-act="kralOpen">${KRL_TAC}<span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">›</i></button>`}
 const KRL_TAC='<svg class="krl-tac" viewBox="0 0 64 40" aria-hidden="true"><path d="M6 34 2 10l16 12L32 3l14 19 16-12-4 24z" fill="#FFD400" stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="3.5" r="3.5" fill="#FF3EA5"/><circle cx="2.5" cy="10" r="2.5" fill="#12C46B"/><circle cx="61.5" cy="10" r="2.5" fill="#12C46B"/></svg>';
-/* Haber ayrıntısı: kral penceresi düzeninde */
-function sheetHaber(){const sh=S.sheet,id=sh.id,m=S.matches.find(x=>x.id===sh.mid);const inf=m&&S.mInfo[m.id];if(!m||!inf||!P(id))return"";const k=sh.k;
-  const nm=x=>esc(shortName(nameOf(x)));const pt=inf.pts||{},r=pt[id]||{};const d=parseYmd(m.date);const when=d.getDate()+" "+AYLAR[d.getMonth()];
-  const sc=`${esc(nmOf(m,"A"))} ${+m.score_a}–${+m.score_b} ${esc(nmOf(m,"B"))}`;const ga=x=>x?`${x.g||0} gol · ${x.a||0} asist`:"";
-  const y=yrOf(m),Fy=fin().filter(x=>yrOf(x)===y);let ic,c,c0,ey,t,big,sm,pill="",note="",list=[];
-  if(k==="motm"){ic="yildiz";c="odul";ey="Maçın adamı";t="Bu maçın en iyisi";big=fN(r.pts);sm="maç notu";pill=ga(r);note=sc;
-    list=Object.entries(pt).filter(([x,v])=>x!==id&&realP(x)&&isFinite(v.pts)).sort((a,b)=>b[1].pts-a[1].pts).slice(0,2).map(([x,v])=>[nm(x),fN(v.pts)])}
-  else if(k==="gol"){ic="file";c="gol";ey="Haftanın golü";t="Oylamada en çok beğenilen gol";big=String(r.g||1);sm=(r.g||1)>1?"gol bu maçta":"gol";pill=ga(r);note=sc}
-  else if(k==="hat"){ic=r.g>=5?"hat5":"hat";c="gol";ey=r.g>=5?"Süper hat-trick":"Hat-trick";t="Tek maçta "+r.g+" gol";big=String(r.g);sm="gol";pill=ga(r);note=sc}
-  else if(k==="yuk"){const st=S.stats[id]||{};ic="yukselis";c="odul";ey="En çok yükselen";t="Reytingi bu maçta en çok artan";big="▲"+fA(st.lastD||0);sm="reyting artışı";pill="Şimdi "+f1(genOf(id));note=ga(r);
-    list=Object.keys(pt).filter(x=>x!==id&&realP(x)).map(x=>[x,(S.stats[x]||{}).lastD||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([x,v])=>[nm(x),"▲"+fA(v)])}
-  else if(k==="lider"){const T=ligTable(Fy),o=T.find(x=>x.id===id)||{};ic="tac";c="odul";ey=y+". Sezon · puan durumu";t="Ligin lideri";big=String(o.p||0);sm="puan";pill=`${o.G||0}G ${o.B||0}B ${o.M||0}M · ${o.n||0} maç`;
-    list=T.filter(x=>x.id!==id).slice(0,2).map(x=>[nm(x.id),x.p+" puan"])}
-  else if(k==="golk"){const tt={};for(const x of Fy){const pi=(S.mInfo[x.id]||{}).pts||{};for(const q in pi)if(realP(q)&&pi[q].g)tt[q]=(tt[q]||0)+pi[q].g}const L=Object.entries(tt).sort((a,b)=>b[1]-a[1]);
-    ic="gol";c="gol";ey=y+". Sezon · gol krallığı";t="Gol kralı";big=String(tt[id]||0);sm="gol";list=L.filter(x=>x[0]!==id).slice(0,2).map(([x,v])=>[nm(x),v+" gol"])}
-  else if(k==="seri"){const st=(S.stats[id]||{}).streak||{};const n=(String(st.t||"").match(/\d+/)||["–"])[0];ic="alev";c="gol";ey="Seri";t=esc(st.t||"");big=n;sm="maç üst üste";note=ga(r)}
-  else if(k==="rozet"){const B=(S.stats[id]||{}).rztNew||[];ic=B[0]?(RZ_M[B[0].t]||["yildiz"])[0]:"yildiz";c=B[0]?(RZ_M[B[0].t]||[0,"odul"])[1]:"odul";ey="Yeni rozet";t=B.length>1?B.length+" yeni rozet kazandı":"Yeni rozet kazandı";
-    return `<div class="krl hbk" style="--hc:${RZ_C[c]}"><div class="eyebrow">${ey} · ${when}</div><div class="krl-av">${rzIc(ic,c,"hbk-md")}${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:`<span>${esc(initials(nameOf(id)))}</span>`}</div>
-      <h2>${esc(nameOf(id))}</h2><p class="krl-t">${t}</p><div class="hbk-rz">${B.map(b=>`<div>${rzMed(b.t)}<span><b>${esc(b.t)}</b><small>${esc(b.d||"")}</small></span></div>`).join("")}</div>
-      <div class="krl-b"><button class="btn" data-act="open" data-id="${esc(id)}">Kartı aç</button><button class="btn primary" data-act="close">Tamam</button></div></div>`}
-  else if(k==="km"||k==="ilkgol"||k==="ilkmac"){const ts=matchTs(m),cc={mac:0,gol:0,asist:0};for(const x of fin())if(matchTs(x)<=ts&&plAll(x).includes(id)){const q=ypMG(x,id);cc.mac++;cc.gol+=q.g;cc.asist+=q.a}
-    ic=k==="ilkgol"?"file":"yildiz";c0=k==="ilkgol"?"gol":k==="ilkmac"?"oyun":"odul";
-    if(k==="km"){const lb={mac:"maç",gol:"gol",asist:"asist"},q=ypMG(m,id),b0={mac:cc.mac-1,gol:cc.gol-q.g,asist:cc.asist-q.a};let v=0,t0="mac";for(const x of["mac","gol","asist"]){const w=[...YP_MS[x]].reverse().find(w=>b0[x]<w&&cc[x]>=w);if(w){v=w;t0=x;break}}
-      ey="Kilometre taşı";t=(v||cc[t0])+". "+lb[t0];big=String(v||cc[t0]);sm=lb[t0]}
-    else if(k==="ilkgol"){ey="İlk gol";t="İlk golünü attı";big=String(r.g||1);sm="gol bu maçta"}
-    else{ey="Aramıza katıldı";t="İlk maçına çıktı";big="1";sm="maç"}
-    pill=`${cc.mac} maç · ${cc.gol} gol · ${cc.asist} asist`;note=sc;c=c0}
-  else if(k==="deger"){const v=mvInfo(id);if(!v||!v.prev)return"";ic="yukselis";c="odul";ey="Değer sıçraması";t="Piyasa değeri bu maçla yükseldi";big="▲"+fN1(v.v-v.prev);sm="M €";pill="Şimdi "+fM(v.v);note=ga(r)}
-  else return"";
-  const C=["#FFD400","#12C46B","#FF3EA5","#3EC6FF","#B9A8FF"];const cf=Array.from({length:18},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${C[i%5]};animation-delay:${((i*53)%24)/10}s;animation-duration:${2.6+((i*29)%14)/10}s"></i>`).join("");const ph=photoOf(id);
-  return `<div class="krl hbk" style="--hc:${RZ_C[c]}"><div class="krl-cf" aria-hidden="true">${cf}</div><div class="eyebrow">${ey} · ${when}</div>
-  <div class="krl-av">${rzIc(ic,c,"hbk-md")}${ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(initials(nameOf(id)))}</span>`}</div>
-  <h2>${esc(nameOf(id))}</h2><p class="krl-t">${t}</p><div class="krl-n num">${big}<small>${sm}</small></div>${pill?`<p class="krl-o hbk-o">${pill}</p>`:""}${note?`<p class="muted small">${note}</p>`:""}
-  ${list.length?`<ol class="krl-l">${list.map(([n,v],i)=>`<li><b>${i+2}</b><span>${n}</span><em class="num">${v}</em></li>`).join("")}</ol>`:""}
-  <div class="krl-b"><button class="btn" data-act="open" data-id="${esc(id)}">Kartı aç</button><button class="btn primary" data-act="close">Tamam</button></div></div>`}
 // sezonun tahmin kralı (sunucu sezonun bütün tahminleri sonuçlanınca yazar; yalnız unvan)
 function skralSon(){const K=(BET.kings||[]).filter(k=>P(k.p));return K[K.length-1]||null}
 function skralOf(s){return (BET.kings||[]).find(k=>k.s===s&&P(k.p))||null}
