@@ -65,6 +65,32 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(pg,'#modal .ch [data-act="close"]');ok(!(await sheetOpen(pg)),"Sen kimsin Kapat ile kapanmadı");
     await E(pg,`S.sheet={type:"me"};render(true)`);await pg.waitForTimeout(300);await click(pg,'#modal .grab');ok(!(await sheetOpen(pg)),"Tutamaca dokununca kapanmadı")});
 
+  await T("Oyuncu · haftalık özet",async()=>{
+    await E(pg,"S.tab='mac';S.sheet=null;S.view=null;render(true)");
+    ok(await pg.locator('.wkStats .wkCard').isVisible(),"kişisel özet yok");
+    ok(!await pg.locator('#navIn [data-tab="ben"]').count(),"Ben iki kez gösterildi");
+    ok(await pg.locator('#meBtn').isVisible(),"profil düğmesi görünmüyor");
+    await click(pg,'#meBtn');
+    ok(await E(pg,"S.tab==='ben'"),"profil Ben sayfasına gitmedi");
+    await click(pg,'.nav [data-tab="mac"]');
+    await click(pg,'.wkCard');
+    ok(await E(pg,"S.sheet?.type==='player'&&S.sheet.id===myPid()"),"kart yanlış oyuncuyu açtı");
+    await E(pg,"S.sheet=null;S.yr='all';render(true)");
+    await click(pg,'.wkRank');
+    ok(await E(pg,"S.tab==='lig'&&selYr()===curYr()"),"lig kutusu güncel sezona gitmedi");
+    await E(pg,"S.yr=null;S.tab='mac';S.sheet=null;render(true)");
+    ok(await pg.locator('.wkGames #thk').count()===1,"Tahmin doğrudan erişilemiyor");
+    RPC.bet_board={ok:true,open:true,closes:new Date(Date.now()+7200000).toISOString(),sum:{bal:5000},markets:[]};
+    await E(pg,"betLoad('board',openMatch().id,true)");
+    ok(await pg.locator('#thk [data-v="oyna"]').count()===1,"Tahmin bilgisi geldiğinde kutu yenilenmedi");
+    delete RPC.bet_board;
+    await E(pg,"const m=openMatch();window._time=[m.date,m.time];m.date="+JSON.stringify(ymd(new Date()))+";m.time='23:59';render(true);tickMcd()");
+    ok(await pg.locator('.mzgun [data-mcd]').count()===1,"günlük sayaç güncellenmedi");
+    await E(pg,"const m=openMatch();[m.date,m.time]=window._time;render(true)");
+    await click(pg,'#kadrolar summary');
+    ok(await pg.locator('#kadrolar[open] .field').isVisible(),"saha açılamadı");
+    await click(pg,'#kadrolar summary');
+  });
   await T("Geri sayım",async()=>{await click(pg,'.nav [data-tab="mac"]');ok(!(await pg.evaluate(()=>!!document.querySelector(".mafcd"))),"Maç sekmesinde geri sayım olmamalı");
     await click(pg,'.nav [data-tab="lig"]');await click(pg,'.oyt2 [data-tab="gecmis"]');const t=await pg.evaluate(()=>document.querySelector(".mzfx.nx .tkcd")?.textContent||"");
     ok(/^\d\d:\d\d:\d\d$/.test(t),"24 saat içindeki maçta geri sayım yok ("+t+")");let t2=t;for(let i=0;i<8&&t2===t;i++){await pg.waitForTimeout(600);t2=await pg.evaluate(()=>document.querySelector(".mzfx.nx .tkcd")?.textContent||"")}
