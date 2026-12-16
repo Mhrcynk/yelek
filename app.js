@@ -1827,7 +1827,8 @@ function gmNotes(g){const me=myPid();const O=[];if(!me)return O;
     if(d.s==="bekliyor")O.push({nw:d.b===me,p:ot,t:d.b===me?`<b>${n}</b> sana meydan okudu: ${k}.`:`<b>${n}</b> teklifine henüz yanıt vermedi: ${k}.`});
     else if(d.s==="kabul")O.push({p:ot,t:d.a===me?`<b>${n}</b> teklifini kabul etti: ${k}.`:`<b>${n}</b> ile ${k.toLocaleLowerCase("tr")} başladı.`});
     else if(d.s==="gecersiz")O.push({p:ot,t:`<b>${n}</b> ile ${k.toLocaleLowerCase("tr")} sayılmadı: saha verisi ya da kadro eksik.`});
-    else if(d.s==="red")O.push({p:ot,t:d.a===me?`<b>${n}</b> teklifini reddetti. Hakkın geri geldi.`:`<b>${n}</b> teklifini reddettin.`})});
+    else if(d.s==="red")O.push({p:ot,t:d.a===me?`<b>${n}</b> teklifini reddetti. Hakkın geri geldi.`:`<b>${n}</b> teklifini reddettin.`});
+    else if(d.s==="iptal"&&d.a===me)O.push({p:ot,t:`<b>${n}</b> 1 saat içinde cevap vermedi: ${k}. Hakkın geri geldi.`})});
   (DU.kings||[]).slice(0,3).forEach(k=>{const ks=duKs(k);if(!ks.length)return;const o=ks.length>1;O.push({ic:"kupa",t:ks.includes(me)?(o?`Haftanın ortak düello kralısın!`:`Haftanın düello kralı sensin!`):`Haftanın düello ${o?"kralları":"kralı"} <b>${esc(duKAd(k,x=>shortName(nameOf(x))))}</b>.`})});return O}
 function sheetGmNotes(){const g="du";const N=gmNotes(g);const ck="duello";const on=!(PUSH.off||[]).includes(ck);
   const ic=n=>n.p?avatar(P(n.p)||{id:n.p,name:"?"},"sm"):`<span class="bn-ic">${n.ic==="kupa"?dIcon("kupa","gold",22):dIcon("kilic","cyan",22)}</span>`;
@@ -5171,7 +5172,7 @@ function betRow(b,mine,who){const bk=betBekle(b);const[z,c]=bk?["Bekliyor","mid"
   ${mine&&b.z==="acik"&&betCanUndo(b)?`<button class="bk-x" data-act="betCancel" data-id="${esc(b.id)}" aria-label="Tahmini geri al">Geri al · ${Math.max(1,Math.ceil((Date.parse(b.at)+BET_UNDO-Date.now())/60000))} dk</button>`:""}</li>`}
 function betPlayers(m,bd){const me=myPid();const P2=bd.players||[];if(!P2.length)return"";
   const sel=S.f.bpl&&P2.some(x=>x.p===S.f.bpl)?S.f.bpl:(P2.find(x=>x.p!==me)||P2[0]).p;const cur=P2.find(x=>x.p===sel);
-  const chip=x=>`<button class="${x.p===sel?"on":""}${x.x?" me":""}" data-act="tog1" data-k="bpl" data-v="${esc(x.p)}" aria-pressed="${x.p===sel}">${avatar(P(x.p)||{id:x.p,name:"?"},"sm")}<span>${esc(shortName(nameOf(x.p)))}</span>${x.r?`<em>${x.r}</em>`:""}</button>`;
+  const chip=x=>`<button class="${x.p===sel?"on":""}${x.x?" me":""}" data-act="tog1" data-k="bpl" data-v="${esc(x.p)}" aria-pressed="${x.p===sel}">${avatar(P(x.p)||{id:x.p,name:"?"},"sm")}<span>${esc(shortName(nameOf(x.p)))}</span>${x.r?`<em>${CG_K[x.r]||x.r}</em>`:""}</button>`;
   return `<section class="card bmk bpm"><h3>Oyuncu tahminleri</h3>
     ${["A","B"].map(k=>`<div class="bpt"><span class="bpt-h t${k}">${esc(nmOf(m,k))}</span><div class="bpc" data-ks="bpc${k}">${P2.filter(x=>x.side===k).sort((a,b)=>"KLDFOSFV".indexOf(a.r||"OS")-"KLDFOSFV".indexOf(b.r||"OS")).map(chip).join("")}</div></div>`).join("")}
     ${cur&&betPHint(cur.p)?`<p class="bhint">${dIcon("simsek","gold",16)}<span>${esc(betPHint(cur.p))}</span></p>`:""}
