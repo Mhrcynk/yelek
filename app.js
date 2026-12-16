@@ -361,6 +361,7 @@ const TRK_MIN=4,TRK_CAP=1,TRK_K=.6;
 const trkOf=(m,id)=>{const t=m&&m.track&&m.track[id];return t&&typeof t==="object"&&Object.keys(t).length?t:null};
 const trkHas=m=>!!(m&&m.track&&Object.keys(m.track).some(k=>k!=="_yok"));
 const trkYok=m=>!!(m&&m.track&&m.track._yok);
+const TRK_YOK_RPC=true;// sunucu: admin_track_skip
 /* 2. Sezondan notlar ve kartlar Akıllı Saha verisi girilince açıklanır (kullanıcı kararı, 16 Aralık): veri girilmeden açıklanıp sonra değişmesin.
    Yönetici "bu maç veri yok" derse bekleme kalkar. 1. Sezon ve hesabı dondurulmuş maçlar etkilenmez. */
 const trkWait=m=>!!m&&m.state==="bitti"&&!isExt(m)&&(m.season==null||+m.season>=2)&&!m.calc&&!trkHas(m)&&!trkYok(m);
@@ -2689,7 +2690,7 @@ function nextStep(m){const M=esc(m.id);
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>${n<4?"Oynayacakları işaretle":"Takımları kur"}</b><span>${n} oyuncu işaretli</span></span>${n<4?"":`<button class="btn primary sm" data-act="autoKadro" data-id="${M}">Otomatik kur</button>`}</section>`}
   if(vOpen(m)){const vs=S.vst&&S.vst[m.id];const n=vs&&vs.n||0;const late=Date.now()>matchTs(m)+864e5;
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Oylamayı kapat</b><span>${n?n+" kişi oy verdi · ":""}${late?"Kapanana kadar kartlar ve puan durumu güncellenmez":"Herkes oy verince kapat"}</span></span><a class="btn ${late?"primary ":""}sm" href="#yoylama">Oylamaya git</a></section>`}
-  if(m.state==="bitti"&&!vPend(m)&&trkWait(m))return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Saha verisini gir</b><span>Notlar ve kartlar saha verisi girilince açıklanır</span></span><button class="btn primary sm" data-act="trkOpen" data-id="${M}">Gir</button></section>${typeof TRK_YOK_RPC!=="undefined"&&TRK_YOK_RPC?`<button class="btn ghost sm block" data-act="trkYok" data-id="${M}">${S.f.trkYok===m.id?"Emin misin? Notlar verisiz açıklanır":"Bu maç saha verisi yok"}</button>`:""}`;
+  if(m.state==="bitti"&&!vPend(m)&&trkWait(m))return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Saha verisini gir</b><span>Notlar ve kartlar saha verisi girilince açıklanır</span></span><button class="btn primary sm" data-act="trkOpen" data-id="${M}">Gir</button></section>${TRK_YOK_RPC?`<button class="btn ghost sm block" data-act="trkYok" data-id="${M}">${S.f.trkYok===m.id?"Emin misin? Notlar verisiz açıklanır":"Bu maç saha verisi yok"}</button>`:""}`;
   if(m.state==="bitti")return"";
   if(!mEnded(m))return"";// "Maç bitti mi?" maç saatinden 1 saat sonra görünür
   const draft=hasDraft(m),sd=draft?sdOf(m):null;
@@ -4305,6 +4306,8 @@ document.addEventListener("click",async e=>{
     case"exDel":{const m=S.matches.find(x=>x.id===el.dataset.m);const sd=S.f[el.dataset.s||"sd_"+el.dataset.m];const k=el.dataset.k,pid=el.dataset.p;if(!m||!sd||!sd[k])break;
       sd[k][pid]=(sd[k][pid]||0)-1;if(sd[k][pid]<=0)delete sd[k][pid];S.f.confirmFinish=null;if(sd.events)sdSave(m,sd);render(true);break}
     case"trkOpen":{const m=S.matches.find(x=>x.id===id);if(!m)break;const f={};plAll(m).forEach(pid=>{const t=trkOf(m,pid)||{};f[pid]={};TRK.forEach(([k])=>{f[pid][k]=t[k]!=null?String(Math.round(t[k]*10)/10).replace(".",","):""})});S.f.trk=f;S.f.trkOpen=plAll(m).find(pid=>!trkOf(m,pid))||null;S.sheet={type:"trk",mid:id};render(true);break}
+    case"trkYok":{const m=S.matches.find(x=>x.id===id);if(!m)break;if(S.f.trkYok!==id){S.f.trkYok=id;render(true);break}S.f.trkYok=null;
+      const r=await A("admin_track_skip",{p_id:id},"Saha verisi yok olarak işaretlendi, notlar açıklandı");if(r){m.track={_yok:true};compute();await notesSync(id)}render(true);break}
     case"trkSave":{const m=S.matches.find(x=>x.id===id);const f=S.f.trk||{};const out={};let bad=null;
       for(const[pid,v]of Object.entries(f)){const o={};for(const[k,l]of TRK){const raw=String(v[k]??"").trim().replace(",",".").replace("%","");if(raw==="")continue;const x=+raw;const lim={rt:10,km:15,hiz:45,spr:200,pas:400,isa:100,pp:150,tk:60,pa:60,dri:60,pt:150}[k];if(!isFinite(x)||x<0||x>lim){bad=nameOf(pid)+": "+l;break}o[k]=Math.round(x*10)/10}if(bad)break;if(Object.keys(o).length)out[pid]=o}
       if(bad){toast("Değeri kontrol et · "+bad);break}
