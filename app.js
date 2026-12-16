@@ -265,7 +265,7 @@ const isExt=m=>m.kind==="dis";
 const vOn=m=>!!m&&!!m.vote_on&&!isExt(m);
 const vPend=m=>vOn(m)&&!m.vote_closed_at;
 const mEnded=m=>!!m&&m.state!=="kayit"&&Date.now()>=matchTs(m)+36e5;
-const mDone=m=>m.state==="bitti"&&!vPend(m);
+const mDone=m=>m.state==="bitti"&&!vPend(m)&&!trkWait(m);
 // oylama, yönetici skoru girip maçı bitirince açılır (maç saatine göre değil)
 const vOpen=m=>!!m&&vPend(m)&&m.state==="bitti"&&m.score_a!=null&&m.score_b!=null;
 // oylama 6 kişiden az oyla kapandıysa oylama sayılmaz (Maçın Adamı, Fiyasko ve değerlendirme oylamadan çıkmaz)
@@ -359,7 +359,11 @@ const TRKN=Object.fromEntries(TRK.map(([k,l,u])=>[k,{l,u}]));
 const TRK_W={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:1}};
 const TRK_MIN=4,TRK_CAP=1,TRK_K=.6;
 const trkOf=(m,id)=>{const t=m&&m.track&&m.track[id];return t&&typeof t==="object"&&Object.keys(t).length?t:null};
-const trkHas=m=>!!(m&&m.track&&Object.keys(m.track).length);
+const trkHas=m=>!!(m&&m.track&&Object.keys(m.track).some(k=>k!=="_yok"));
+const trkYok=m=>!!(m&&m.track&&m.track._yok);
+/* 2. Sezondan notlar ve kartlar Akıllı Saha verisi girilince açıklanır (kullanıcı kararı, 16 Aralık): veri girilmeden açıklanıp sonra değişmesin.
+   Yönetici "bu maç veri yok" derse bekleme kalkar. 1. Sezon ve hesabı dondurulmuş maçlar etkilenmez. */
+const trkWait=m=>!!m&&m.state==="bitti"&&!isExt(m)&&(m.season==null||+m.season>=2)&&!m.calc&&!trkHas(m)&&!trkYok(m);
 function trkCtx(m){if(!trkHas(m))return null;const pl=plAll(m).filter(id=>trkOf(m,id));if(pl.length<TRK_MIN)return null;const st={};
   for(const[k]of TRK){const v=pl.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
     if(v.length<TRK_MIN)continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);st[k]={mean,sd:Math.max(sd,mean*.08,.5)}}
@@ -2327,7 +2331,7 @@ async function voteClose(m){const r=await A("admin_votes",{p_match:m.id});if(!r)
   // Maçın Adamı / Fiyasko eşitliğinde sunucu bu notlara bakar: yeni değerlendirmeyle, ödülsüz maç notu
   const note={};{const st2={};for(const id of pl){const s={...((m.stats||{})[id]||{})};delete s.k;if(voters>=6&&perf[id])s.k=perf[id];st2[id]=s}
     try{const NT=matchNotes({...m,stats:st2},null,m.gol_id||null,null);for(const id in NT)if(isFinite(NT[id].pts))note[id]=NT[id].pts}catch(_){}}
-  const ok=await A("admin_vote_close",{p_match:m.id,p_perf:voters>=6?perf:{},p_sum:C,p_note:note},"Oylama kapandı, notlar kesinleşti");
+  const ok=await A("admin_vote_close",{p_match:m.id,p_perf:voters>=6?perf:{},p_sum:C,p_note:note},trkWait(m)?"Oylama kapandı · notlar saha verisi girilince açıklanır":"Oylama kapandı, notlar kesinleşti");
   if(ok){S.f.vClose=null;delete S.vst[m.id];compute();if(m.state==="bitti")await notesSync(m.id);render(true)}}
 // Bu hafta: haftanın dört adımı ve tahmin kartı
 /* Hava durumu: maç saatine göre, Open-Meteo (anahtarsız, ücretsiz). Saatte bir yenilenir, telefonda saklanır. */
@@ -2395,7 +2399,7 @@ function matchBody(m){
     let kadroH=`<details class="card kdd kq" id="kadrolar"><summary><span class="kq-h"><span class="kq-i">${dIcon("yelek","pink",22)}</span><span class="kq-t"><i>Kadrolar</i><small>${plOf(m,"A").length} · ${plOf(m,"B").length} oyuncu</small></span><span class="kq-p"><span class="c">Dizilişi gör</span><span class="o">Kapat</span>${CHVD}</span></span><span class="kq-2">${["A","B"].map(k=>`<span class="kq-tm">${crest(nmOf(m,k),k,22)}<span class="kq-av">${av(k)}</span></span>`).join("")}</span></summary>${teamsView(m,true)}${ended?"":`<div class="kq-pv">${preview(m)}</div>`}</details>`;
     {const mp=myPid();if(mp&&!S.fol&&!ended&&P(mp)&&!plAll(m).includes(mp))kadroH+=`<p class="mzhint kdyok">Bu hafta kadroda değilsin · maçı buradan izleyebilirsin</p>`}
     if(mg)h+=kadroH;
-    h+=odaCard(m);if(vOpen(m)){const v=voteCard(m);if(BH)BH.top=(BH.top||"")+v;else h+=v}else if(ended&&vPend(m)&&!S.admin)h+=`<section class="nxs"><span class="nxs-x"><small>Oylama</small><b>Skor bekleniyor</b><span>Yönetici maç skorunu girince oylama açılır</span></span></section>`;
+    h+=odaCard(m);if(vOpen(m)){const v=voteCard(m);if(BH)BH.top=(BH.top||"")+v;else h+=v}else if(ended&&vPend(m)&&!S.admin)h+=`<section class="nxs"><span class="nxs-x"><small>Oylama</small><b>Skor bekleniyor</b><span>Yönetici maç skorunu girince oylama açılır</span></span></section>`;else if(!vPend(m)&&trkWait(m)&&!S.admin)h+=`<section class="nxs"><span class="nxs-x"><small>Maç notları</small><b>Saha verisi bekleniyor</b><span>Akıllı Saha verileri girilince notlar ve kartlar açıklanır</span></span></section>`;
     h+=bh("oyun",tahminKart(m));h+=bh("oyun",duelCard(m));
     if(!mg)h+=kadroH;
   }
@@ -2668,7 +2672,7 @@ function mngHtml(m){const M=esc(m.id);
 // Ö4 (15 Aralık): yöneticinin işleri tek sekmede. Bu hafta'da yöneticiye ek kart yok, en çok tek satır uyarı.
 function yStep(){if(!S.admin||S.fol)return"";const om=openMatch();
   if(om){if(om.state==="kayit"){const rs=om.rsvp||{};const n=S.players.filter(p=>!p.guest&&rs[p.id]==="g"&&!UNAVAIL.includes(stOf(p))).length;return n<4?"Oynayacakları işaretle":"Takımları kur"}
-    if(vOpen(om))return"Oylamayı kapat";if(om.state!=="bitti"&&mEnded(om))return"Skoru gir";return""}
+    if(vOpen(om))return"Oylamayı kapat";if(!vPend(om)&&trkWait(om))return"Saha verisini gir";if(om.state!=="bitti"&&mEnded(om))return"Skoru gir";return""}
   const lm=lastFinM();if(lm&&!lm.archived&&!trkHas(lm))return"Saha verisini gir";return"Sıradaki maçı aç"}
 function yHint(){const t=yStep();return t?`<button class="ymf yhint" data-act="tab" data-tab="yonet"><span><small>Yönetici · sıradaki iş</small><b>${t}</b></span><i>Yönet ›</i></button>`:""}
 function viewYonet(){if(!S.admin){S.tab="mac";return viewMac()}
@@ -2685,6 +2689,7 @@ function nextStep(m){const M=esc(m.id);
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>${n<4?"Oynayacakları işaretle":"Takımları kur"}</b><span>${n} oyuncu işaretli</span></span>${n<4?"":`<button class="btn primary sm" data-act="autoKadro" data-id="${M}">Otomatik kur</button>`}</section>`}
   if(vOpen(m)){const vs=S.vst&&S.vst[m.id];const n=vs&&vs.n||0;const late=Date.now()>matchTs(m)+864e5;
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Oylamayı kapat</b><span>${n?n+" kişi oy verdi · ":""}${late?"Kapanana kadar kartlar ve puan durumu güncellenmez":"Herkes oy verince kapat"}</span></span><a class="btn ${late?"primary ":""}sm" href="#yoylama">Oylamaya git</a></section>`}
+  if(m.state==="bitti"&&!vPend(m)&&trkWait(m))return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Saha verisini gir</b><span>Notlar ve kartlar saha verisi girilince açıklanır</span></span><button class="btn primary sm" data-act="trkOpen" data-id="${M}">Gir</button></section>${typeof TRK_YOK_RPC!=="undefined"&&TRK_YOK_RPC?`<button class="btn ghost sm block" data-act="trkYok" data-id="${M}">${S.f.trkYok===m.id?"Emin misin? Notlar verisiz açıklanır":"Bu maç saha verisi yok"}</button>`:""}`;
   if(m.state==="bitti")return"";
   if(!mEnded(m))return"";// "Maç bitti mi?" maç saatinden 1 saat sonra görünür
   const draft=hasDraft(m),sd=draft?sdOf(m):null;
@@ -4303,7 +4308,7 @@ document.addEventListener("click",async e=>{
     case"trkSave":{const m=S.matches.find(x=>x.id===id);const f=S.f.trk||{};const out={};let bad=null;
       for(const[pid,v]of Object.entries(f)){const o={};for(const[k,l]of TRK){const raw=String(v[k]??"").trim().replace(",",".").replace("%","");if(raw==="")continue;const x=+raw;const lim={rt:10,km:15,hiz:45,spr:200,pas:400,isa:100,pp:150,tk:60,pa:60,dri:60,pt:150}[k];if(!isFinite(x)||x<0||x>lim){bad=nameOf(pid)+": "+l;break}o[k]=Math.round(x*10)/10}if(bad)break;if(Object.keys(o).length)out[pid]=o}
       if(bad){toast("Değeri kontrol et · "+bad);break}
-      const n=Object.keys(out).length;const r=await A("admin_track_save",{p_id:id,p_data:out},n?(n<TRK_MIN?n+" oyuncu kaydedildi · yansıması için en az "+TRK_MIN+" gerekir":n+" oyuncunun verisi kaydedildi, notlar güncellendi"):"Saha verileri silindi");if(r){S.sheet=null;S.f.mtab="saha";}render(true);break}
+      const n=Object.keys(out).length;const r=await A("admin_track_save",{p_id:id,p_data:out},n?(n<TRK_MIN?n+" oyuncu kaydedildi · yansıması için en az "+TRK_MIN+" gerekir":n+" oyuncunun verisi kaydedildi, notlar güncellendi"):"Saha verileri silindi");if(r){S.sheet=null;S.f.mtab="saha";if(m)m.track=out;compute();await notesSync(id)}render(true);break}
     case"elOpen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f["el_"+id]={};S.sheet={type:"elnot",mid:id};render(true);break}
     case"saveEl":{const m=S.matches.find(x=>x.id===id);const f=S.f["el_"+id]||{};const inf=S.mInfo[id];if(!m||!inf||!inf.pts)break;let bad="";const n={};
       for(const[pid,r]of Object.entries(inf.pts)){if(!r||!isFinite(r.pts))continue;const au=r.auto!=null?r.auto:r.pts;let el=r.el;
