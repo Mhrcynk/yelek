@@ -5370,3 +5370,14 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .ymf.ykap{cursor:default;opacity:.75}
 /* mevki yarışı: lakabın altında grup adı (2. Sezon) */
 .pr-s button span{display:flex;flex-direction:column;align-items:center;line-height:1.15}.pr-g{display:block;font-size:.6875rem;font-weight:600;opacity:.75}.pr-t .pr-g{margin-left:8px;display:inline}
+/* Yelek Kupası */
+.cupet{display:inline-flex;align-items:center;gap:4px;color:#FFD400;font-weight:700}
+.cupl{padding:4px 0}.cup-r{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.06)}
+.cup-r:first-child{border-top:0}.cup-r.on{background:rgba(255,212,0,.08)}
+.cup-w{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:.75rem;color:var(--mut,#A99CD6)}
+.cup-r.on .cup-w{background:#FFD400;color:#1A0F3D}
+.cup-m{display:flex;flex-direction:column;gap:2px;min-width:0}.cup-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cup-t.w{color:#fff;font-weight:800}.cup-t.w::after{content:" ✓";color:#00E58A}.cup-t.l{opacity:.5}
+.cup-s{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.cup-s small{font-size:.6875rem;color:var(--mut,#A99CD6)}
+.cup-x{padding:0 14px 10px 52px}
+.cupsp{display:flex;align-items:center;gap:12px;padding:14px}.cupsp small{display:block;color:#FFD400;font-weight:700;font-size:.75rem}.cupsp b{font-size:1.125rem}
