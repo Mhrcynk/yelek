@@ -5430,3 +5430,10 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 /* Lig ve Sezon · Kupa (16 Aralık): mevki ödülü uyarısı, Sezonun oyuncusu sıralama dışı satırı */
 .pr-uy{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:rgba(255,176,32,.12);color:#FFD9A0;font-size:13px;line-height:1.35}
 .yl-dis{margin:8px 2px 0;color:var(--c-ink2);font-size:13px}
+
+/* Kupa · skor ekranında penaltı, düzenleyicide kupa kaptanı */
+.stPen{display:grid;gap:6px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.22)}
+.stPen>span{display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:700;color:#FFE08A}
+.stPen .btn.on{background:var(--gold,#FFD400);color:#111;border-color:transparent}
+.xchip.kk-c{justify-self:auto;display:inline-flex;align-items:center;gap:5px;font-size:.75rem;padding:4px 10px;background:rgba(255,212,0,.14);color:#FFE08A}
+.cupk .row{flex-wrap:wrap;gap:8px}
