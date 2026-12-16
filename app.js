@@ -307,9 +307,9 @@ setInterval(()=>{tickCd();tickCd2()},1000);
 /* ================= Puanlama ================= */
 function topVote(m,key){const t={};for(const v of Object.values(m.votes||{})){const id=v&&v[key];if(id)t[id]=(t[id]||0)+1}
   const e=Object.entries(t).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;if(e[1]&&e[1][1]===e[0][1])return null;return e[0][0]}
-// 2. Sezondan gol ve asistin artısı ve eksisi ×0,9 (15 Aralık ×0,75; 16 Aralık not dengesiyle ×0,9); 1. Sezon donmuş kalır
-// 16 Aralık: not dengesi için %25 yerine %10 azaltma
-let GA_K=.9;const gaK=m=>s2On(m)?GA_K:1;
+// 2. Sezondan gol ve asistin artısı ve eksisi ×0,9 (15 Aralık ×0,75; 16 Aralık not dengesiyle ×0,88); 1. Sezon donmuş kalır
+// 16 Aralık: not dengesi için %25 yerine %12 azaltma (gol-asist payı %30)
+let GA_K=.88;const gaK=m=>s2On(m)?GA_K:1;
 // 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez; yalnız maç notu üzerinden sayılır (kullanıcı kararı, 15 Aralık)
 const ypGA=m=>+(m&&m.season)>=2?0:1;
 // maçtaki grup: 2. Sezondan Kaleci · Savunma · Oyun kurucu · Hücum (o maç sahada durulan yer), 1. Sezonda eski mevki
@@ -361,7 +361,7 @@ const TRK_W={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.
 const TRK_MIN=4,TRK_CAP=1,TRK_K=.6;
 /* 2. Sezon not dengesi (kullanıcı kararı, 16 Aralık): not farkında hedef pay ≈ oylama %30, gol-asist %30, sonuç %20, Akıllı Saha %15 (kaleci hariç), kalanı yenilen gol ve olaylar.
    Akıllı Saha oyuncuyu maçtaki kendi grubuyla kıyaslar (grupta en az 3 veri varsa); kalecide yalnız pas sayısı ve isabeti, yarım etki. Oylama aralığının dışına taşanın yarısı sayılır. */
-let S2P={res:1.5,trkK:1.05,trkCap:1.4,klK:.5,bantK:.5};// 1. Sezon verisiyle ölçüldü: oylama %29, gol-asist %31, sonuç %19, Akıllı Saha %14, yenilen gol %9, olaylar %8 (sahacılar)
+let S2P={res:1.5,trkK:1.08,trkCap:1.45,klK:.5,bantK:.5};// 1. Sezon verisiyle ölçüldü (sahacılar): gol-asist %30, oylama %29, sonuç %19, Akıllı Saha %15, yenilen gol %10, olaylar %8
 const s2On=m=>!!m&&(m.season==null||+m.season>=2);
 const TRK_W2={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:.6,pas:.4}};
 const trkOf=(m,id)=>{const t=m&&m.track&&m.track[id];return t&&typeof t==="object"&&Object.keys(t).length?t:null};
@@ -3490,7 +3490,7 @@ function viewKurallar(inSheet){
   <details class="card rdet"><summary>${dIcon("top","pink",28)}<h2>Gol ve asist</h2></summary><p class="muted small">Oyuncu o maç sahada hangi mevkide oynadıysa ona göre sayılır. Bölgesinden uzak katkı daha değerli.</p>
    <div class="scroll-x"><table class="tbl"><thead><tr><th>Mevki</th><th>Gol</th><th>Asist</th><th>Katkı yok</th></tr></thead><tbody>
    ${RL.map(([k,l])=>`<tr><td>${l}</td><td>${f(n.gol[k])}</td><td>${f(n.asist[k])}</td><td>${n.bos[k]?f(n.bos[k]):"–"}</td></tr>`).join("")}</tbody></table></div>
-   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat Forvet satırı, sol/sağ orta saha Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,9'u. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
+   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat Forvet satırı, sol/sağ orta saha Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,88'i. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
   <details class="card rdet"><summary>${dIcon("eldiven","cyan",28)}<h2>Yenilen gol</h2></summary><p class="muted small">Grubun maç başı gol ortalamasına göre bakılır (şu an <b>${fN(gyOrt())}</b>). Ortalamanın altında gol yiyen savunma artı alır, üstünde yiyen eksi.</p><div class="scroll-x"><table class="tbl"><thead><tr><th>Ortalamaya göre</th><th>Kaleci</th><th>Defans</th><th>Def. orta saha</th></tr></thead><tbody>
    ${n.savunma.map(([lim,v],i)=>`<tr><td>${i===0?Math.abs(lim)+"+ az":i===n.savunma.length-1?(n.savunma[i-1][0]+1)+"+ fazla":(()=>{const a=n.savunma[i-1][0]+1,b=lim;const t=x=>x<0?Math.abs(x)+" az":x>0?x+" fazla":"aynı";return a===b?t(a):t(a)+" – "+t(b)})()}</td><td>${f(v.KL)}</td><td>${f(v.DF)}</td><td>${f(v.DOS)}</td></tr>`).join("")}</tbody></table></div><p class="muted small">Kalecinin yediği penaltı golleri yarım gol sayılır.</p></details>
   <details class="card rdet"><summary>${dIcon("grafik","lila",28)}<h2>Maç değerlendirmesi</h2></summary><p class="muted small">Yönetici maç skorunu girince oylama açılır. Oynayan herkes kendisi hariç tüm oyuncuları çok iyi, iyi, orta veya kötü diye oylar (en fazla 3 kişiye çok iyi, 3 kişiye kötü denebilir; iyi ve orta sınırsız); sonunda "çok iyi" dediklerinden birini maçın adamı, "kötü" dediklerinden birini fiyasko seçer. En çok seçilen oyuncular maçın adamı ve fiyasko olur; eşitlikte maç notu yüksek olan maçın adamı, düşük olan fiyasko olur, yine eşitse çıkmaz. Yönetici oylamayı kapatınca oyuncular aldıkları oyların ortalamasına göre sıralanır: 14 kişilik maçta ilk 3 çok iyi, sonraki 4 iyi, sonraki 4 orta, son 3 kötü olur. 6'dan az kişi oy verirse oylama sayılmaz: değerlendirme notu etkilemez, maçın adamı ve fiyasko çıkmaz. Kimin kime ne oy verdiğini sadece yönetici görür. Kurtarış sayısı tutulmadığı için kalecide değerlendirme daha ağır sayılır.</p>
