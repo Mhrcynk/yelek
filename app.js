@@ -2396,7 +2396,8 @@ function wxIc(c,h,sz){const n=h>=19||h<6;const cl='<path d="M7 18h10a4 4 0 0 0 .
 const WX_AD=c=>c===0?"Açık":c<=3?"Parçalı bulutlu":c<=48?"Sisli":c<=57?"Çiseleme":c<=67?"Yağmurlu":c<=77?"Karlı":c<=82?"Sağanak":c<=86?"Kar sağanağı":"Gök gürültülü";
 function wxOneri(x){if(!x)return"";if(x.c>=95)return"⛈️ Fırtına bekleniyor: maç saatinde gökyüzünü kontrol et";if((x.c>=71&&x.c<=77)||x.c===85||x.c===86)return"❄️ Kar bekleniyor: kalın giyin, zemin kaygan olabilir";
   if(x.p>=60)return"☔ Yağmur bekleniyor: yedek çorap al";if(x.w>=30)return"💨 Rüzgârlı: uzun toplar sapabilir";if(x.f<=3)return"🥶 Soğuk: ısınmaya erken başla, eldivenini al";if(x.p>=30)return"🌦️ Yağmur ihtimali var: yedek tişört iyi olur";if(x.t>=30)return"🥵 Sıcak: bol su getir";return""}
-function wxBox(om){const ts=matchTs(om);if(!ts||ts<Date.now()-2*36e5||ts>Date.now()+15*864e5)return null;wxLoad();const W=wxAt(ts);if(!W||!W.m)return null;const m=W.m;
+function wxBox(om){return null;// hava durumu kaldırıldı (kullanıcı isteği, 16 Aralık)
+  const ts=matchTs(om);if(!ts||ts<Date.now()-2*36e5||ts>Date.now()+15*864e5)return null;wxLoad();const W=wxAt(ts);if(!W||!W.m)return null;const m=W.m;
   const box=`<span class="mzw" title="Maç saatinde: ${WX_AD(m.c)} · hissedilen ${m.f}° · rüzgâr ${m.w} km/s · yağış %${m.p} · Open-Meteo" aria-label="Maç saatinde hava: ${WX_AD(m.c)}, ${m.t} derece">${wxIc(m.c,m.h,18)}${m.t}°</span>`;
   const o=wxOneri(m);return{box,o:o?`<p class="mzw-o">${o}</p>`:""}}
 function haftaAkis(m){const kadro=m.state!=="kayit";const ended=kadro&&mEnded(m);const acik=kadro&&!ended&&Date.now()<matchTs(m);const cur=!kadro?0:vOpen(m)?3:acik?1:2;
