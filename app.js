@@ -377,10 +377,10 @@ function trkCtx(m,roleOf){if(!trkHas(m))return null;const pl=plAll(m).filter(id=
   // 2. Sezon: grup içi kıyas (o maç aynı yerdeki oyuncularla), grupta en az 3 veri varsa
   const sr={};if(roleOf&&s2On(m)){const by={};for(const id of pl){const r=roleOf(id);if(r)(by[r]=by[r]||[]).push(id)}
     for(const[r,L]of Object.entries(by)){sr[r]={};for(const[k]of TRK){const v=L.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
-      if(v.length<3)continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);sr[r][k]={mean,sd:Math.max(sd,mean*.08,.5)}}}}
+      if(v.length<(r==="KL"?2:3))continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);sr[r][k]={mean,sd:Math.max(sd,mean*.08,.5)}}}}// kaleci yalnız öbür kaleciyle kıyaslanır
   return{ids:pl,st,sr}}
 // maç ortalamasına göre sapma (−2…+2)
-function trkDev(m,id,ctx,role){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const[k]of TRK){const s=(role&&ctx.sr&&ctx.sr[role]&&ctx.sr[role][k])||ctx.st[k];if(!s||t[k]==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((+t[k]-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
+function trkDev(m,id,ctx,role){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const[k]of TRK){const s=(role&&ctx.sr&&ctx.sr[role]&&ctx.sr[role][k])||(role==="KL"&&ctx.sr?null:ctx.st[k]);if(!s||t[k]==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((+t[k]-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
 function trkBonus(role,dev,s2){const w=(s2?TRK_W2:TRK_W)[role]||TRK_W.OS;let s=0,tw=0;for(const[k,x]of Object.entries(w))if(dev[k]!=null){s+=x*dev[k];tw+=x}if(!tw)return 0;const K=s2?S2P.trkK*(role==="KL"?S2P.klK:1):TRK_K,C=s2?S2P.trkCap*(role==="KL"?S2P.klK:1):TRK_CAP;return Math.round(clamp(s/tw*K,-C,C)*100)/100}
 function matchNotes(m,motm,gol,fiy,lvF){const pl=plAll(m);const R={};for(const id of pl){const r=matchPoints(m,id,motm,gol,fiy,lvF?lvF(id):undefined);if(r)R[id]=r}
   const ids=Object.keys(R);if(!ids.length)return R;
@@ -462,10 +462,11 @@ function noteSpread(p,cur,ch,D,role){
   const hp=Object.keys(Ep).length>0,hn=Object.keys(En).length>0;if(Math.abs(D)<.005&&!hp&&!hn)return [];const sg=Math.sign(D);
   const set=attrSet(p.pos);let ep=rateEp(p);const wc=W[ep]||{};const wr=p.pos==="Kaleci"?wc:(W[ROLE_EP[role]]||wc);
   const U={};for(const[k,,,subs]of set){const w=(1-ENG.roleW)*(wc[k]??0)+ENG.roleW*(wr[k]??0);if(w<=0)continue;for(const[sk]of subs)if((k+"_"+sk) in cur)U[k+"_"+sk]=w/subs.length}
-  const out={},tag={};const put=(M,share,w)=>{const iu=imp(M);if(Math.abs(iu)<1e-6)return 0;let f=share/iu;let mx=0;for(const k in M)mx=Math.max(mx,Math.abs(M[k]*f));if(mx>ENG.maxStep)f*=ENG.maxStep/mx;
+  const out={},tag={};const put=(M,share,w,cap=ENG.maxStep)=>{const iu=imp(M);if(Math.abs(iu)<1e-6)return 0;let f=share/iu;let mx=0;for(const k in M)mx=Math.max(mx,Math.abs(M[k]*f));if(mx>cap)f*=cap/mx;
     for(const k in M){out[k]=(out[k]||0)+M[k]*f;tag[k]=tag[k]||(typeof w==="string"?w:w[k])}return iu*f};
   const big=Math.max(Math.abs(D)*ENG.evShare,ENG.evMin);let used=0;
-  if(hp)used+=put(Ep,sg>0?big:ENG.evMin,why);if(hn)used+=put(En,-(sg<0?big:ENG.evMin),why);
+  // notun tersine yönde iş (kötü maçta gol, iyi maçta düşük ölçü) bir maçta en çok ±1 yazılır (16 Aralık): az ağırlıklı özellik ±2 oynamasın
+  if(hp)used+=put(Ep,sg>0?big:ENG.evMin,why,sg>0?ENG.maxStep:ENG.maxStep/2);if(hn)used+=put(En,-(sg<0?big:ENG.evMin),why,sg<0?ENG.maxStep:ENG.maxStep/2);
   if(Math.abs(D-used)>1e-4)put(U,D-used,"maç notu");
   return Object.keys(out).map(k=>[k,clamp(out[k],-ENG.maxStep,ENG.maxStep),tag[k]]).filter(x=>Math.abs(x[1])>1e-6)}
 // Maç sonu puanları dondurulur: yönetici cihazı bitmiş maçların sonucunu sırayla maç kaydına yazar.
