@@ -5363,3 +5363,4 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .form-pick button.nf{border-style:dashed}
 /* iki takım bir sahada: düz hatlar sıkışmasın diye kompakt oyuncu */
 .field.both .ptk.sm .ptk-c{width:38px;height:38px}.field.both .ptk.sm .ptk-n{padding:1px 5px}.field.both .ptk.sm{gap:1px}
+.ltb-sep{padding:14px 12px 6px;font-size:.6875rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut,#A99CD6);border-top:1px solid rgba(255,255,255,.08)}
