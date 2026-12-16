@@ -2177,13 +2177,13 @@ function viewGecmis(){
   {const c=CUP();if(c&&!cupDone(c)){const cur=om0&&cupOfMid(c,om0.id);const k0=cur?c.order.indexOf(cur.id):-1;const d0=om0?parseYmd(om0.date):null;
     const fot=p=>{const x=photoOf(p);return `<span class="cfx-ph">${x?`<img src="${esc(x)}" alt="">`:esc(initials(nameOf(p)))}</span>`};
     const L=c.order.map((id,k)=>({id,k,n:cupN(c,id)})).filter(o=>o.k>k0&&!(c.res[o.id]&&(c.res[o.id].mid||c.res[o.id].hk)));
-    const kn=L.filter(o=>cupSide(c,o.n,"a")&&cupSide(c,o.n,"b"));const nx=L.find(o=>!(cupSide(c,o.n,"a")&&cupSide(c,o.n,"b")));
-    const dOf=k=>{if(!d0||k0<0)return null;const d=new Date(d0);d.setDate(d.getDate()+7*(k-k0));return d};
+    const dOf=k=>{if(!d0||k0<0){const t=cupWkTarih(c,c.order[k]);return t?parseYmd(t):null}const d=new Date(d0);d.setDate(d.getDate()+7*(k-k0));return d};
     const dBox=d=>d?`<span class="cfx-d"><b>${d.getDate()}</b><small>${AYLAR[d.getMonth()].slice(0,3).toLocaleUpperCase("tr")}</small></span>`:`<span class="cfx-d"><b>–</b></span>`;
-    if(kn.length||nx){h+=`<div class="gm">Kupa fikstürü · belli olan maçlar</div>`;
-      for(const o of kn){const a=cupSide(c,o.n,"a"),b=cupSide(c,o.n,"b");
-        h+=`<button class="cfx" data-act="tab" data-tab="kupa">${dBox(dOf(o.k))}<span class="cfx-m"><span class="cfx-n">${fot(a)}${fot(b)}<b>${esc(firstName(nameOf(a)))} – ${esc(firstName(nameOf(b)))}</b></span><small>Kupa ${CUP_RN[o.n.r]} · ${o.k+1}. hafta · ${esc(cupTakim(a))} – ${esc(cupTakim(b))}</small></span></button>`}
-      if(nx)h+=`<button class="cfx bek" data-act="tab" data-tab="kupa">${dBox(dOf(nx.k))}<span class="cfx-m"><b>${CUP_RN[nx.n.r]} başlıyor</b><small>Eşleşmeler önceki tur bitince belli olur · Kupa'da tüm ağaç</small></span></button>`}}}
+    // Kupa fikstürü (16 Aralık): kalan bütün haftalar; belli olmayan taraf "Rıfat ya da Efe"
+    if(L.length){h+=`<div class="gm">Kupa fikstürü</div>`;
+      const yan=(o,k)=>{const p=cupSide(c,o.n,k);if(p)return{ph:fot(p),t:esc(firstName(nameOf(p)))};const s=o.n[k];return{ph:`<span class="cfx-ph q">?</span>`,t:s&&s.w?cupGalibi(c,s.w):"?"}};
+      for(const o of L){const a=yan(o,"a"),b=yan(o,"b");const tam=cupSide(c,o.n,"a")&&cupSide(c,o.n,"b");
+        h+=`<button class="cfx${tam?"":" bek"}${o.n.r===4?" fin":""}" data-act="tab" data-tab="kupa">${dBox(dOf(o.k))}<span class="cfx-m"><small class="cfx-e">Kupa ${CUP_RN[o.n.r]} · ${o.k+1}. Hafta</small>${tam?`<span class="cfx-n"><span class="cfx-pp">${a.ph}${b.ph}</span><b>${a.t} – ${b.t}</b></span>`:`<span class="cfx-2"><span>${a.ph}<b>${a.t}</b></span><span>${b.ph}<b>${b.t}</b></span></span>`}</span></button>`}}}}
   const FI=[...F,...PB,...(S.iptal||[]).filter(x=>x.kind!=="dis"&&inYr({...x,state:"iptal"})).map(x=>({...x,_iptal:1}))].sort((a,b)=>matchTs(b)-matchTs(a));
   for(const m of FI){const d=parseYmd(m.date);const mk=AYLAR[d.getMonth()]+" "+d.getFullYear();if(mk!==cur){h+=`<div class="gm">${mk}</div>`;cur=mk}
     if(m._iptal){h+=`<div class="mzfx ipt" aria-label="İptal edilen maç"><span class="mzd"><b>${d.getDate()}</b><small>${AYLAR[d.getMonth()].slice(0,3).toLocaleUpperCase("tr")}</small></span>
