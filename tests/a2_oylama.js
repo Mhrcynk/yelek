@@ -100,6 +100,10 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   // aynı not tekrar yazılmaz
   calls.length=0;await E(`(()=>{const a=fin()[1];S._ns=false;notesSync()})()`);await pg.waitForTimeout(600);
   ok(!calls.some(c=>c[0]==="admin_set_notes"&&c[1].p_id===F12[0]),"değişmeyen not yeniden yazıldı");
+  // 7) kaleci sahada oynayınca saha verisi karta yazılmaz (2. Sezon); saha oyuncusu kendi yerinde yazılır
+  const xo=await E(`(()=>{const kl={...S.all[0],pos:"Kaleci",epos:"KL",alt_pos:null},fv={...S.all[0],pos:"Forvet",epos:"SNT",alt_pos:null};const m={season:2,score_a:5,score_b:5};const r=x=>({g:0,a:0,op:5,side:"A",res:"B",role:x,trk:{spr:2,hiz:2,km:2}});
+    const c=(p,x)=>matchChanges(p,r(x),m,{},{fvDry:0,osDry:0,att:1}).map(q=>q[0]);return{g:[cardGrp(kl),cardGrp(fv)],kl:c(kl,"FV"),fv:c(fv,"FV"),s1:matchChanges(kl,r("FV"),{season:1,score_a:5,score_b:5},{},{fvDry:0,osDry:0,att:1}).map(q=>q[0])}})()`);
+  ok(!xo.kl.includes("hiz_acc")&&!xo.kl.includes("hiz_spr"),"kaleci sahada: saha verisi karta yazıldı "+xo.kl+" "+xo.g);ok(xo.fv.includes("hiz_acc"),"forvette saha verisi yazılmadı "+xo.fv);ok(xo.s1.includes("hiz_acc"),"1. Sezon değişti "+xo.s1);
   // 6) yedek seçicisi
   ok((await E(`sqSelect("x","y","")`)).includes(">Yedek kadro</option>"),"Yedek kadro yazısı");
   if(errs.length)ok(false,"JS hatası: "+errs.join(" | "));

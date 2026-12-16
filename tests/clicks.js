@@ -146,6 +146,20 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pg,"S.view=null;S.sheet=null;routeGo('m/'+lastFinM().id+'/bulten')");await pg.waitForTimeout(400);ok(await E(pg,"!S.sheet&&S.tab==='gecmis'&&S.view===lastFinM().id"),"bülten bağlantısı maç sayfasına gitmedi");
     await E(pg,"S.view=null;S.tab='ben';render(true)");await pg.waitForTimeout(200);ok(!(await pg.content()).includes("Sezon hedeflerim"),"Sezon hedefleri duruyor");
     await E(pg,"S.tab='mac';render(true)")});
+  await T("Kupa: alt menü kendini yeniler, dar ekranda yalnız seçili ad, maç ayrıntısı satırı, profil kupa yolu, Paylaş › Kupa",async()=>{
+    const ok0=await E(pg,`(()=>{const sv={m:JSON.stringify(S.matches),st:JSON.stringify(S.settings),pl:S.players.map(p=>p.yedek)};window.__ksv=sv;const A=S.players.filter(p=>!p.guest&&!p.archived);A.forEach((p,i)=>p.yedek=i>=14);if(asList().length!==14)return false;
+      S.matches.forEach(m=>{m.season=2;if(m.state==="bitti")m.track={_yok:true}});S.settings.season_closed=1;S.settings.season_len=13;delete S.settings.cup;compute();S.sheet=null;S.view=null;S.tab="mac";render(true);return true})()`);
+    if(!ok0)return;await pg.waitForTimeout(200);
+    await E(pg,`(()=>{const k=cupKura();const c=k.cup;const F=fin().sort((a,b)=>matchTs(a)-matchTs(b));const n=cupN(c,"r1-2");F[0].cap_a=n.a.p;F[0].cap_b=n.b.p;F[0].score_a=1;F[0].score_b=1;c.res["r1-2"]={mid:F[0].id,sa:"A",pen:"B"};S.settings.cup=c;compute();window.__kpen=F[0].id;window.__kp=n.b.p;render(true)})()`);await pg.waitForTimeout(300);
+    ok(await pg.locator('.nav [data-tab="kupa"]').count()===1,"kura çekilince Kupa sekmesi yenilemeden çıkmadı");
+    await pg.setViewportSize({width:320,height:640});await pg.waitForTimeout(300);
+    ok(await pg.evaluate(()=>document.getElementById("navIn").classList.contains("nvs")),"320 px'te alt menü sıkışık düzene geçmedi");
+    ok(await pg.evaluate(()=>[...document.querySelectorAll('#navIn button[data-tab]')].filter(b=>getComputedStyle(b.querySelector('.tl')).display!=="none").length===1),"dar ekranda birden çok sekme adı görünüyor");
+    await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.getElementById("navIn").classList.contains("nvs")),"390 px'te sekme adları gizli kaldı");
+    await E(pg,"S.yr='all';S.tab='gecmis';S.view=window.__kpen;render(true)");await pg.waitForTimeout(300);{const t=await pg.locator('.mafcup').first().innerText().catch(()=>"");ok(/Kupa 1\. tur/.test(t)&&/tur atladı · pen\./.test(t),"maç ayrıntısında kupa satırı yok ya da yanlış ("+t+")")}
+    await E(pg,"S.view=null;S.tab='kartlar';S.sheet={type:'player',id:window.__kp};S.f.ptab='ozet';render(true)");await pg.waitForTimeout(300);ok((await pg.locator('.cyol').innerText().catch(()=>"")).includes("Tur atladı · pen."),"profilde kupa yolu yok");
+    await E(pg,"S.sheet=null;S.f.pm={tab:'kupa',item:'kura',fmt:'post'};S.sheet={type:'pm'};render(true)");await pg.waitForTimeout(300);ok(await pg.locator('#modal [data-act="pmTab"][data-v="kupa"]').count()===1,"Paylaş'ta Kupa sekmesi yok");
+    await E(pg,`S.sheet=null;S.matches=JSON.parse(window.__ksv.m);S.settings=JSON.parse(window.__ksv.st);S.players.forEach((p,i)=>p.yedek=window.__ksv.pl[i]);compute();S.tab="mac";render(true)`);await pg.waitForTimeout(300)});
   await T("Kadro: hızlı seçim ve kopyala",async()=>{await E(pg,`S.sheet=null;S.tab="yonet";const m=openMatch();m.state="kayit";render(true)`);await pg.waitForTimeout(300);
     ok(await pg.locator('[data-act="copyTxt"][data-v="rsvp"]').count()===1,"kadro listesini kopyala yok");
     await click(pg,'[data-act="rosterSet"][data-v="ready"]');ok(calls.some(c=>c[0]==="admin_set_roster"),"hazır olanlar sunucuya gitmedi");await E(pg,`openMatch().state="takim";render(true)`)});

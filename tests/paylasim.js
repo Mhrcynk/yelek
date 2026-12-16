@@ -69,8 +69,17 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
     else if(it==="ilk7"){plan.push({tab,item:it,x7k:"A"});plan.push({tab,item:it,x7k:"B"})}
     else if(it==="yaris"){for(const race of["FV","OS","DF","KL"])plan.push({tab,item:it,race})}
     else plan.push({tab,item:it})}
+  // Yelek Kupası (16 Aralık): kura, kupa maçı, final, şampiyon; maç sonucu ve kadro görsellerinde kupa etiketi. Kupa durumu üç adımda kurulur (en sonda; önceki görselleri etkilemez)
+  const KS=st=>{if(st==="p0"){S.players.slice(14).forEach(p=>p.yedek=true);S.matches.forEach(m=>{m.season=2});S.settings.season_closed=1;S.settings.season_len=13;compute();
+      const k=cupKura();if(k.err)throw new Error(k.err);const c=k.cup;const F=fin().sort((a,b)=>matchTs(a)-matchTs(b));
+      const link=(id,m)=>{const n=cupN(c,id);m.cap_a=n.a.p;m.cap_b=n.b.p;m.name_a=cupTakim(n.a.p);m.name_b=cupTakim(n.b.p);c.res[id]={mid:m.id,sa:"A"}};
+      link("r1-2",F[0]);c.res["r1-2"].pen="B";link("r1-3",F[1]);c.res["r1-4"]={hk:"a"};S.settings.cup=c;compute();return F[0].id}
+    const c=S.settings.cup;for(const id of c.order){if(cupWinK(c,id))continue;if(st==="p1"&&id==="f")break;c.res[id]={hk:"a"}}compute();return null};
+  {const kmid="KUPA";plan.push({tab:"kupa",item:"kura",kset:"p0"},{tab:"kupa",item:"kmac",kset:"p0"},{tab:"mac",item:"skor",mid:kmid,kset:"p0"},{tab:"once",item:"kadro",kset:"p0"},
+    {tab:"kupa",item:"kfinal",kset:"p1"},{tab:"kupa",item:"kura",kset:"p1"},{tab:"kupa",item:"ksamp",kset:"p2"});items.kupa=["kura","kmac","kfinal","ksamp"]}
+  let kset=null,kmid=null;
   const fails=[],empty=new Set(),made=new Set();let n=0;
-  for(const f of plan)for(const fmt of["post","story"]){
+  for(const f0 of plan)for(const fmt of["post","story"]){if(f0.kset&&f0.kset!==kset){const r=await run(KS,f0.kset);if(r)kmid=r;kset=f0.kset}const f=f0.mid==="KUPA"?{...f0,mid:kmid}:f0;
     const r=await run(({f,fmt})=>{S.f.pm={...f,fmt};const x=igBuild();if(!x)return{empty:true};
       let box=document.getElementById("ypTest");if(!box){box=document.createElement("div");box.id="ypTest";box.style.cssText="position:absolute;left:0;top:0;z-index:99999;background:#000";document.body.appendChild(box)}
       box.innerHTML=igFrame(x,fmt);const root=box.querySelector(".yp");const R=root.getBoundingClientRect();

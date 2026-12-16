@@ -5417,7 +5417,7 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .mzh-cp{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c-card2,#2C2060);border:3px solid #FF3EA5;font-weight:800;font-size:.875rem;box-sizing:border-box}
 .mzh-cp.tB{border-color:#5FE3F5}.mzh-cp img{width:100%;height:100%;object-fit:cover}
 .cupx-c{flex:0 0 196px}
-.cupx-t{align-items:center}.cupx-ph{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--c-card2,#2C2060);display:grid;place-items:center;font-size:.625rem;font-weight:800;color:#fff}
+.cupx-t{align-items:center}.cupx-ph{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--c-card2,#2C2060);display:grid;place-items:center;font-size:.6875rem;font-weight:800;color:#fff;letter-spacing:-.02em}
 .cupx-ph img{width:100%;height:100%;object-fit:cover}.cupx-ph.q{background:none;border:1px dashed var(--c-line2,#5B4A9E);color:var(--c-ink3,#A99CD6);font-size:.75rem}
 .cupx-t i{flex:1}
 .cfx{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;background:var(--c-card,#1E1442);border-radius:16px;padding:10px 14px;margin-bottom:8px}
@@ -5437,3 +5437,26 @@ html.dk #modal .pmact .btn.pmgo:disabled{cursor:not-allowed;filter:grayscale(.85
 .stPen .btn.on{background:var(--gold,#FFD400);color:#111;border-color:transparent}
 .xchip.kk-c{justify-self:auto;display:inline-flex;align-items:center;gap:5px;font-size:.75rem;padding:4px 10px;background:rgba(255,212,0,.14);color:#FFE08A}
 .cupk .row{flex-wrap:wrap;gap:8px}
+
+/* Kupa · 16 Aralık (Ekranlar): dar alt menü, maç ayrıntısı kupa satırı, profil kupa yolu, kupa paylaşımları */
+#navIn.nvs button:not([aria-current="page"]) .tl{display:none}
+#navIn.nvs .tl{font-size:11px}
+.mafcup{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:12px 10px 10px;padding:10px 12px;min-height:44px;border:1px solid rgba(255,212,0,.35);border-radius:12px;background:rgba(255,212,0,.1);font:700 .8125rem/1.25 Inter,sans-serif;text-align:left;cursor:pointer}
+.mafcup span{flex:1;min-width:0;color:#FFE680}.mafcup i{font-style:normal;color:#FFE680;opacity:.8}
+.cyol{margin-top:14px}.cyol h3{margin:0 0 8px}
+.cyol-s{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:linear-gradient(120deg,rgba(255,212,0,.22),rgba(255,212,0,.06));border:1px solid rgba(255,212,0,.45)}
+.cyol-s b{display:block;color:#FFE680}.cyol-s small{color:var(--c-ink3,#B5A8D9);font-size:.75rem}
+.cyol-l{display:grid;gap:6px}
+.cyol-r{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.cyol-t{grid-row:1/3;font:700 .75rem/1.2 Inter,sans-serif;color:var(--c-ink3,#B5A8D9)}
+.cyol-o{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cyol-r b{font-size:1rem}.cyol-r small{grid-column:2/4;font-size:.75rem;color:var(--c-ink3,#B5A8D9)}
+.cyol-r.w{border-color:rgba(0,229,138,.4)}.cyol-r.w small{color:#5EF0B0}
+.cyol-r.l{opacity:.75}.cyol-r.l small{color:#FF9DB0}
+.yp-kl{width:100%;display:flex;flex-direction:column;gap:6px}
+.yp-kr{display:grid;grid-template-columns:26px auto minmax(0,1fr) 16px minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px;border-radius:12px;background:rgba(10,2,50,.55);border:1px solid rgba(255,255,255,.12);font:800 22px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em;white-space:nowrap}
+.yp-kr .yp-av{margin:0;border-width:1.5px;box-shadow:none}
+.yp-krn{font-size:17px;color:#FFD400}.yp-kr em{font-style:normal;opacity:.6;text-align:center}
+.yp-kra,.yp-krb{overflow:hidden}.yp-krb{text-align:right}
+.yp-kr .w{color:#FFD400}.yp-kr .l{opacity:.5;text-decoration:line-through}
+.yp-mini.yp-kup{border-color:rgba(255,212,0,.55)}
