@@ -3609,8 +3609,15 @@ function cupYol(pid){const c=CUP();if(!c)return"";const N=c.nodes.filter(n=>cupS
     if(n.id===c.bye&&wk===k)rows.push({t:CUP_RN[2],o:"Bay",sc:"",st:"Yarı finale doğrudan",cl:"w"})}
   const sp=cupWin(c,"f")===pid;
   return `<div class="cyol"><h3>Yelek Kupası</h3>${sp?`<div class="cyol-s">${dIcon("kupa","gold",22)}<span><b>Kupa şampiyonu</b><small>${c.season}. Sezon</small></span></div>`:""}<div class="cyol-l">${rows.map(x=>`<div class="cyol-r ${x.cl}"><span class="cyol-t">${x.t}</span><span class="cyol-o">${x.o}</span><b class="num">${x.sc}</b><small>${x.st}</small></div>`).join("")}</div></div>`}
-// eşleşme tarafının adı: oyuncu ya da "3. maçın galibi"
-function cupAd(c,n,k){const p=cupSide(c,n,k);if(p)return esc(shortName(nameOf(p)));const s=n[k];return s&&s.w?(c.order.indexOf(s.w)+1)+". maçın galibi":"?"}
+// eşleşme tarafının adı: oyuncu ya da "Mihraç ya da Yasin"
+function cupAd(c,n,k){const p=cupSide(c,n,k);if(p)return esc(shortName(nameOf(p)));const s=n[k];return s&&s.w?cupGalibi(c,s.w):"?"}
+// belli olmayan taraf: "Mihraç ya da Yasin"; iki taraf da belli değilse "9. hafta galibi"
+function cupGalibi(c,id){const n=cupN(c,id);if(!n)return"?";const a=cupSide(c,n,"a"),b=cupSide(c,n,"b");
+  return a&&b?esc(firstName(nameOf(a)))+" ya da "+esc(firstName(nameOf(b))):(c.order.indexOf(id)+1)+". hafta galibi"}
+// kupa haftasının tarihi: bağlı maçın tarihi, yoksa ilk kupa maçından haftalık sayılır
+function cupWkTarih(c,id){const m=cupMatch(c,id);if(m)return m.date;const f0=cupMatch(c,c.order[0]);if(!f0)return null;const d=parseYmd(f0.date);d.setDate(d.getDate()+7*c.order.indexOf(id));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const cupWkEt=(c,id)=>{const t=cupWkTarih(c,id);return (c.order.indexOf(id)+1)+". Hafta"+(t?" · "+fmtShort(t):"")};
 function cupPenKart(c){if(!S.admin||!c)return"";const L=c.order.filter(id=>cupBerabere(c,id));if(!L.length)return"";
   return L.map(id=>{const n=cupN(c,id),m=cupMatch(c,id);return `<section class="card cupk"><div class="eyebrow">Kupa · ${CUP_RN[n.r]} · berabere ${+m.score_a}–${+m.score_b}</div><h3 style="margin:4px 0 10px">Penaltıları kim kazandı?</h3><div class="grid2">${["A","B"].map(k=>`<button class="btn" data-act="cupPen" data-id="${esc(id)}" data-v="${k}">${esc(nmOf(m,k))}</button>`).join("")}</div><p class="muted small" style="margin:8px 0 0">Ligde iki takıma da 1 puan; penaltı yalnız kupada tur atlayanı belirler.</p></section>`}).join("")}
 // kupa maçının kaptanları (maç tarafına göre) · kupa maçı değilse null
@@ -3653,21 +3660,21 @@ function viewKupa(){let h=S.fol?folBar():"";const c=CUP();
     const ert=S.admin&&heroId===cur&&m&&m.state!=="bitti"?cupErtBtn(c,heroId,cupEksik(m)):"";
     h+=`<section class="cupx-hero"><div class="cupx-hh"><span class="cupx-ey">KUPA · ${CUP_RN[n.r].toLocaleUpperCase("tr")}</span><span class="cupx-wk">Hafta ${wk} / ${c.order.length}</span></div>
       <div class="cupx-vs"><button class="cupx-p" data-act="open" data-id="${esc(a)}">${face(a,1)}<b>${esc(shortName(nameOf(a)))}</b><small>${esc(cupTakim(a))}</small></button><span class="cupx-v">VS</span><button class="cupx-p" data-act="open" data-id="${esc(b)}">${face(b,1)}<b>${esc(shortName(nameOf(b)))}</b><small>${esc(cupTakim(b))}</small></button></div>
-      <div class="cupx-ch">${m?`<span>${["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"][parseYmd(m.date).getDay()]} ${esc(fmtShort(m.date))} · ${esc(String(m.time||"").slice(0,5))}</span>`:`<span>${wk}. hafta</span>`}<span>${nxt}</span></div>${ert?`<div class="cupx-ert">${ert}</div>`:""}</section>`}
+      <div class="cupx-ch">${m?`<span>${["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"][parseYmd(m.date).getDay()]} ${esc(fmtShort(m.date))} · ${esc(String(m.time||"").slice(0,5))}</span>`:`<span>${esc(cupWkEt(c,heroId))}</span>`}<span>${nxt}</span></div>${ert?`<div class="cupx-ert">${ert}</div>`:""}</section>`}
   // ağaç: turlar sütun sütun, yana kaydırılır
   const box=id=>{const n=cupN(c,id),m=cupMatch(c,id),r=c.res[id]||{};const wk=c.order.indexOf(id)+1;const wkk=cupWinK(c,id);
     const sc=k=>{if(!m||m.state!=="bitti"||m.score_a==null)return"";const sa=r.sa||"A";const v=(k==="a")===(sa==="A")?+m.score_a:+m.score_b;return `<em class="num">${v}</em>`};
     const row=k=>{const p=cupSide(c,n,k);const x=p&&photoOf(p);return `<span class="cupx-t${wkk===k?" w":wkk?" l":""}">${p?`<span class="cupx-ph">${x?`<img src="${esc(x)}" alt="">`:esc(initials(nameOf(p)))}</span>`:`<span class="cupx-ph q">?</span>`}<i>${p?esc(cupTakim(p)):cupAd(c,n,k)}</i>${sc(k)}</span>`};
-    const ft=r.hk?"hükmen":r.pen?"pen.":m&&m.state==="bitti"?"":m?esc(fmtShort(m.date)):wk+". hf";
+    const ft=esc(cupWkEt(c,id))+(r.hk?" · hükmen":r.pen?" · pen.":"");
     return `<div class="cupx-m${id===heroId?" on":""}${n.r===4?" f":""}">${row("a")}${row("b")}${ft?`<small>${ft}</small>`:""}</div>`};
   const col=r=>{const L=c.order.filter(id=>cupN(c,id).r===r);
     let x=`<div class="cupx-c r${r}"><span class="cupx-ct">${CUP_RN[r]}</span><div class="cupx-cl">${L.map(box).join("")}`;
-    if(r===2){const bw=cupWin(c,c.bye);x+=`<div class="cupx-m bay"><span class="cupx-t">${bw?`<span class="cupx-ph">${photoOf(bw)?`<img src="${esc(photoOf(bw))}" alt="">`:esc(initials(nameOf(bw)))}</span>`:`<span class="cupx-ph q">?</span>`}<i>${bw?esc(cupTakim(bw)):(c.order.indexOf(c.bye)+1)+". maçın galibi"}</i></span><small>bay · yarı finalde</small></div>`}
+    if(r===2){const bw=cupWin(c,c.bye);x+=`<div class="cupx-m bay"><span class="cupx-t">${bw?`<span class="cupx-ph">${photoOf(bw)?`<img src="${esc(photoOf(bw))}" alt="">`:esc(initials(nameOf(bw)))}</span>`:`<span class="cupx-ph q">?</span>`}<i>${bw?esc(cupTakim(bw)):cupGalibi(c,c.bye)}</i></span><small>Bay · doğrudan yarı finalde</small></div>`}
     return x+`</div></div>`};
   h+=`<div class="cupx-th"><h2>Kupa ağacı</h2><span>kaydır →</span></div><div class="cupx-tree">${[1,2,3,4].map(col).join("")}</div>`;
   const played=c.order.filter(id=>cupWinK(c,id)).length;
   const f0=cupMatch(c,c.order[0]);const fin0=f0?(()=>{const d=parseYmd(f0.date);d.setDate(d.getDate()+7*(c.order.length-1));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})():null;
-  h+=`<div class="cupx-st"><div><b class="num">14</b><small>oyuncu</small></div><div><b class="num">${played}/${c.order.length}</b><small>maç oynandı</small></div><div><b class="num g">${fin0?esc(fmtShort(fin0)):"13. hf"}</b><small>final</small></div></div>`;
+  h+=`<div class="cupx-st"><div><b class="num">14</b><small>oyuncu</small></div><div><b class="num">${played}/${c.order.length}</b><small>maç oynandı</small></div><div><b class="num g">${fin0?esc(fmtShort(fin0)):"13. Hafta"}</b><small>final</small></div></div>`;
   h+=`<p class="muted small" style="margin:4px 4px 0">Kura ${fmtShort(String(c.at).slice(0,10))}. Berabere biten maçta ligde herkese 1 puan, kupada penaltıları kazanan tur atlar. Kaptan gelemezse eşleşme sonraki haftaya kayar.</p>`;
   return h}
 // yeni sezon, henüz maç yok: listeler boş görünmesin, as oyuncular alfabetik ve verisiz (kullanıcı isteği, 16 Aralık)
