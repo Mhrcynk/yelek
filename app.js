@@ -145,7 +145,7 @@ const NOTE={base:6,esik:6.5,esikAdim:.12,kat:.25,katMax:.6,min:1,max:10,motm:.6,
   // oylamadan gelen maç değerlendirmesi (oyuncular birbirini oylar; kalecide daha ağır) ve özel olaylar (forvetin o maçtaki gol değerine göre)
   penGol:.5,penKurtar:1,penKL:.5,perf:[null,[1.5,"Çok iyi"],[.6,"İyi"],[0,"Orta"],[-.8,"Kötü"]],perfKL:[null,2,.8,0,-1],
   // 2. Sezondan oyuncu oylamasının payı küçüldü (kullanıcı kararı, 15 Aralık): sahadaki olaylar da ağırlık taşısın
-  perf2:[null,1,.4,0,-.6],perfKL2:[null,1.3,.5,0,-.75],perfQ:[3,4,4,3],cizgi:1,penalti:-.5,
+  perf2:[null,1.1,.45,0,-.65],perfKL2:[null,1.3,.5,0,-.75],perfQ:[3,4,4,3],cizgi:1,penalti:-.5,
   // skor farkına göre sonuç ve gol/asist değeri: [en fazla fark, kazanan, kaybeden, gol çarpanı (kazanan), gol çarpanı (kaybeden), ad]
   fark:[[0,0,0,1,1,"Beraberlik"],[2,.3,-.3,1,1,"Çekişmeli maç"],[5,.45,-.45,1,1,"Net maç"],[999,.6,-.6,1,1,"Farklı maç"]],fiyKotu:.5,tavan:8.5,tavanK:.5,bantK:.25,
   gol:{KL:2,DF:1,DOS:1,OS:.8,FV:.6},asist:{KL:1.2,DF:.7,DOS:.6,OS:.5,FV:.4},tamGol:3,
@@ -307,8 +307,9 @@ setInterval(()=>{tickCd();tickCd2()},1000);
 /* ================= Puanlama ================= */
 function topVote(m,key){const t={};for(const v of Object.values(m.votes||{})){const id=v&&v[key];if(id)t[id]=(t[id]||0)+1}
   const e=Object.entries(t).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;if(e[1]&&e[1][1]===e[0][1])return null;return e[0][0]}
-// 2. Sezondan gol ve asistin artısı ve eksisi ×0,75 (kullanıcı kararı, 15 Aralık); 1. Sezon donmuş kalır
-const GA_K=.75,gaK=m=>+(m&&m.season)>=2?GA_K:1;
+// 2. Sezondan gol ve asistin artısı ve eksisi ×0,9 (15 Aralık ×0,75; 16 Aralık not dengesiyle ×0,9); 1. Sezon donmuş kalır
+// 16 Aralık: not dengesi için %25 yerine %10 azaltma
+let GA_K=.9;const gaK=m=>s2On(m)?GA_K:1;
 // 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez; yalnız maç notu üzerinden sayılır (kullanıcı kararı, 15 Aralık)
 const ypGA=m=>+(m&&m.season)>=2?0:1;
 // maçtaki grup: 2. Sezondan Kaleci · Savunma · Oyun kurucu · Hücum (o maç sahada durulan yer), 1. Sezonda eski mevki
@@ -331,7 +332,7 @@ function matchPoints(m,pid,motmId,golId,fiyId,lvIn){
   const parts=[];let sum=0;const add=(l,v,x)=>{if(x&&v>0)v*=mul;v=Math.round(v*100)/100;if(v){parts.push([l,v]);sum+=v}};
   const g=+st.g||0,a=+st.a||0,og=+st.og||0;
   const df=Math.abs(my-op),fk=NOTE.fark.find(x=>df<=x[0]),won=my>op;const tf=won||!df?fk[3]:fk[4];
-  add(!df?"Beraberlik":(won?"Galibiyet":"Yenilgi")+` (${df} fark)`,!df?0:won?fk[1]:fk[2]);
+  add(!df?"Beraberlik":(won?"Galibiyet":"Yenilgi")+` (${df} fark)`,(!df?0:won?fk[1]:fk[2])*(s2On(m)?S2P.res:1));
   const pg=Math.min(+st.pg||0,g),gE=g-pg*(1-NOTE.penGol);const gk=gaK(m);add(g+" gol"+(pg?` (${pg} penaltı)`:""),golEff(gE)*NOTE.gol[nr]*gaF*gf*tf*gk,1);add(a+" asist",a*NOTE.asist[nr]*gaF*gf*tf*gk,1);
   if(!g&&!a)add("Gol/asist yok",(NOTE.bos[nr]||0)*gk);
   const fvG=NOTE.gol.FV*gAll,cl=+st.cl||0,pen=+st.pen||0,pk=+st.k||0;
@@ -340,7 +341,7 @@ function matchPoints(m,pid,motmId,golId,fiyId,lvIn){
   if(pm)add(pm>1?pm+" penaltı kaçırdı":"Penaltı kaçırdı",-pm*NOTE.gol[nr]*NOTE.penGol*gaF*gf*tf*gk);
   if(ps)add(ps>1?ps+" penaltı kurtardı":"Penaltı kurtardı",ps*fvG*NOTE.penKurtar,1);
   if(pen)add(pen>1?pen+" penaltı yaptırdı":"Penaltı yaptırdı",pen*fvG*NOTE.penalti);
-  if(NOTE.perf[pk]){const s2=+m.season>=2;add(NOTE.perf[pk][1]+" oynadı",nr==="KL"?(s2?NOTE.perfKL2:NOTE.perfKL)[pk]:s2?NOTE.perf2[pk]:NOTE.perf[pk][0])}
+  if(NOTE.perf[pk]){const s2=s2On(m);add(NOTE.perf[pk][1]+" oynadı",nr==="KL"?(s2?NOTE.perfKL2:NOTE.perfKL)[pk]:s2?NOTE.perf2[pk]:NOTE.perf[pk][0])}
   // kalecide rakibin penaltı golleri yarım gol sayılır
   const opPen=nr==="KL"?plOf(m,side==="A"?"B":"A").reduce((q,id)=>{const o=(m.stats||{})[id]||{};return q+Math.min(+o.pg||0,+o.g||0)},0):0;const opE=op-opPen*(1-NOTE.penKL);
   const gyO=gyOrt(),opR=opE-gyO;if(NOTE.savunma[0][1][nr]!=null)for(const[lim,v]of NOTE.savunma){if(opR<=lim){add((op===0?"Gol yemedi":op+" gol yediler"+(opPen?` (${opPen} penaltı)`:""))+` · ort. ${fN(gyO)}`,v[nr],1);break}}
@@ -358,6 +359,11 @@ const TRK=[["rt","Reyting","",1],["km","Koşu mesafesi","km",1],["pas","Toplam p
 const TRKN=Object.fromEntries(TRK.map(([k,l,u])=>[k,{l,u}]));
 const TRK_W={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:1}};
 const TRK_MIN=4,TRK_CAP=1,TRK_K=.6;
+/* 2. Sezon not dengesi (kullanıcı kararı, 16 Aralık): not farkında hedef pay ≈ oylama %30, gol-asist %30, sonuç %20, Akıllı Saha %15 (kaleci hariç), kalanı yenilen gol ve olaylar.
+   Akıllı Saha oyuncuyu maçtaki kendi grubuyla kıyaslar (grupta en az 3 veri varsa); kalecide yalnız pas sayısı ve isabeti, yarım etki. Oylama aralığının dışına taşanın yarısı sayılır. */
+let S2P={res:1.5,trkK:1.05,trkCap:1.4,klK:.5,bantK:.5};// 1. Sezon verisiyle ölçüldü: oylama %29, gol-asist %31, sonuç %19, Akıllı Saha %14, yenilen gol %9, olaylar %8 (sahacılar)
+const s2On=m=>!!m&&(m.season==null||+m.season>=2);
+const TRK_W2={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:.6,pas:.4}};
 const trkOf=(m,id)=>{const t=m&&m.track&&m.track[id];return t&&typeof t==="object"&&Object.keys(t).length?t:null};
 const trkHas=m=>!!(m&&m.track&&Object.keys(m.track).some(k=>k!=="_yok"));
 const trkYok=m=>!!(m&&m.track&&m.track._yok);
@@ -365,17 +371,21 @@ const TRK_YOK_RPC=true;// sunucu: admin_track_skip
 /* 2. Sezondan notlar ve kartlar Akıllı Saha verisi girilince açıklanır (kullanıcı kararı, 16 Aralık): veri girilmeden açıklanıp sonra değişmesin.
    Yönetici "bu maç veri yok" derse bekleme kalkar. 1. Sezon ve hesabı dondurulmuş maçlar etkilenmez. */
 const trkWait=m=>!!m&&m.state==="bitti"&&!isExt(m)&&(m.season==null||+m.season>=2)&&!m.calc&&!trkHas(m)&&!trkYok(m);
-function trkCtx(m){if(!trkHas(m))return null;const pl=plAll(m).filter(id=>trkOf(m,id));if(pl.length<TRK_MIN)return null;const st={};
+function trkCtx(m,roleOf){if(!trkHas(m))return null;const pl=plAll(m).filter(id=>trkOf(m,id));if(pl.length<TRK_MIN)return null;const st={};
   for(const[k]of TRK){const v=pl.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
     if(v.length<TRK_MIN)continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);st[k]={mean,sd:Math.max(sd,mean*.08,.5)}}
-  return{ids:pl,st}}
+  // 2. Sezon: grup içi kıyas (o maç aynı yerdeki oyuncularla), grupta en az 3 veri varsa
+  const sr={};if(roleOf&&s2On(m)){const by={};for(const id of pl){const r=roleOf(id);if(r)(by[r]=by[r]||[]).push(id)}
+    for(const[r,L]of Object.entries(by)){sr[r]={};for(const[k]of TRK){const v=L.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
+      if(v.length<3)continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);sr[r][k]={mean,sd:Math.max(sd,mean*.08,.5)}}}}
+  return{ids:pl,st,sr}}
 // maç ortalamasına göre sapma (−2…+2)
-function trkDev(m,id,ctx){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const[k]of TRK){const s=ctx.st[k];if(!s||t[k]==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((+t[k]-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
-function trkBonus(role,dev){const w=TRK_W[role]||TRK_W.OS;let s=0,tw=0;for(const[k,x]of Object.entries(w))if(dev[k]!=null){s+=x*dev[k];tw+=x}if(!tw)return 0;return Math.round(clamp(s/tw*TRK_K,-TRK_CAP,TRK_CAP)*100)/100}
+function trkDev(m,id,ctx,role){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const[k]of TRK){const s=(role&&ctx.sr&&ctx.sr[role]&&ctx.sr[role][k])||ctx.st[k];if(!s||t[k]==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((+t[k]-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
+function trkBonus(role,dev,s2){const w=(s2?TRK_W2:TRK_W)[role]||TRK_W.OS;let s=0,tw=0;for(const[k,x]of Object.entries(w))if(dev[k]!=null){s+=x*dev[k];tw+=x}if(!tw)return 0;const K=s2?S2P.trkK*(role==="KL"?S2P.klK:1):TRK_K,C=s2?S2P.trkCap*(role==="KL"?S2P.klK:1):TRK_CAP;return Math.round(clamp(s/tw*K,-C,C)*100)/100}
 function matchNotes(m,motm,gol,fiy,lvF){const pl=plAll(m);const R={};for(const id of pl){const r=matchPoints(m,id,motm,gol,fiy,lvF?lvF(id):undefined);if(r)R[id]=r}
   const ids=Object.keys(R);if(!ids.length)return R;
-  {const tc=trkCtx(m);if(tc)for(const id of ids){const dv=trkDev(m,id,tc);if(!dv)continue;R[id].trk=dv;const b=trkBonus(R[id].role,dv);if(b){R[id].raw+=b;R[id].tb=b;R[id].parts.push(["Saha performansı",b])}}}
-  const tf=(x,id)=>{let v=x>NOTE.tavan?NOTE.tavan+(x-NOTE.tavan)*NOTE.tavanK:x;const[lo,hi]=NOTE.bant[R[id].pk]||NOTE.bant[0];v=v>hi?hi+(v-hi)*NOTE.bantK:v<lo?lo-(lo-v)*NOTE.bantK:v;return clamp(v,NOTE.min,NOTE.max)};
+  {const s2=s2On(m);const tc=trkCtx(m,s2?(id=>R[id]&&R[id].role):null);if(tc)for(const id of ids){const dv=trkDev(m,id,tc,s2?R[id].role:null);if(!dv)continue;R[id].trk=dv;const b=trkBonus(R[id].role,dv,s2);if(b){R[id].raw+=b;R[id].tb=b;R[id].parts.push(["Saha performansı",b])}}}
+  const tf=(x,id)=>{let v=x>NOTE.tavan?NOTE.tavan+(x-NOTE.tavan)*NOTE.tavanK:x;const[lo,hi]=NOTE.bant[R[id].pk]||NOTE.bant[0];{const bk=s2On(m)?S2P.bantK:NOTE.bantK;v=v>hi?hi+(v-hi)*bk:v<lo?lo-(lo-v)*bk:v}return clamp(v,NOTE.min,NOTE.max)};
   // ortadaki oyuncu 7 alır (birkaç golcünün çok yüksek notu herkesi aşağı çekmesin)
   const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2};
   let sh=0;for(let i=0;i<6;i++){const md=med(ids.map(id=>tf(R[id].raw+sh,id)));sh+=NOTE.orta-md;if(Math.abs(NOTE.orta-md)<.005)break}
@@ -434,11 +444,11 @@ function matchChanges(p,r,m,st,ctx){const ch=[];const add=(k,v,why)=>{if(v)ch.pu
     for(const[sk]of top[3])add(top[0]+"_"+sk,ENG.motmGen*t/(w[top[0]]||1),"Maçın Adamı")}
   if(ctx.att>0&&ctx.att%4===0)add(p.pos==="Kaleci"?"hiz_cab":"fiz_day",ENG.step,ctx.att+" maç üst üste geldi");
   // saha verileri: maç ortalamasının belirgin üstü +1, altı −1 (gol +2)
-  if(r.trk){const d=r.trk,h=ENG.step/2;const T=(x,k,why)=>{if(x==null)return;if(x>=.8)add(k,h,why);else if(x<=-.8)add(k,-h,why)};
-    if(role==="KL")T(d.isa,"ayk_pas","pas isabeti");
-    else{T(d.km,"fiz_day","koşu mesafesi");T(d.hiz,"hiz_spr","maks hız");T(d.spr,"hiz_acc","sprint");
-      const pk=d.pas!=null&&d.isa!=null?(d.pas+d.isa)/2:(d.pas??d.isa);T(pk,"pas_kis","pas");
-      T(d.pp,"pas_viz","progresif pas");T(d.pt,"dri_sur","progresif taşıma");T(d.dri,"dri_cev","dripling");T(d.tk,"def_mud","top kapma");T(d.pa,"def_kes","pas arası")}}
+  if(r.trk){const d=r.trk,h=ENG.step/2;const W2=s2On(m)?TRK_W2[role]||{}:null;const T=(x,k,why,mk)=>{if(x==null)return;if(x>=.8)add(k,h,why);else if(x<=-.8&&(!W2||(mk||[]).some(q=>q in W2)))add(k,-h,why)};// 2. Sezon: düşüş yalnız mevkinin önemli ölçülerinde
+    if(role==="KL")T(d.isa,"ayk_pas","pas isabeti",["isa"]);
+    else{T(d.km,"fiz_day","koşu mesafesi",["km"]);T(d.hiz,"hiz_spr","maks hız",["hiz"]);T(d.spr,"hiz_acc","sprint",["spr"]);
+      const pk=d.pas!=null&&d.isa!=null?(d.pas+d.isa)/2:(d.pas??d.isa);T(pk,"pas_kis","pas",["pas","isa"]);
+      T(d.pp,"pas_viz","progresif pas",["pp"]);T(d.pt,"dri_sur","progresif taşıma",["pt"]);T(d.dri,"dri_cev","dripling",["dri"]);T(d.tk,"def_mud","top kapma",["tk"]);T(d.pa,"def_kes","pas arası",["pa"])}}
   return ch}
 // maç notunu karta çevir: GEN değişimi = (not − 6,5) × 0,4; değişim maçta yapılan işin özelliklerine dağıtılır
 // maç notu karta çevrilir: GEN değişimi = (not − eşik) × kat. Önce maçta yapılan iş (gol → şut, asist → pas, yenen gol → savunma)
@@ -3473,14 +3483,14 @@ function viewKurallar(inSheet){
   return `<p class="muted small" style="margin:0 4px 12px">Bir başlığa dokun, ayrıntısı açılsın.</p>
   <details class="card rdet"><summary>${dIcon("para","gold",28)}<h2>Piyasa değeri</h2></summary><p class="muted small">FC 27'deki oyuncu değerlerinden ayarlandı. Her maçtan sonra güncellenir.</p><div class="rules">${row("Reyting","her reytingin sabit değeri var: 65 = 5 M €, 70 = 9 M €, 75 = 16 M €, 80 = 30 M €, 85 = 47 M €, 90 = 62,6 M €, 100 = 90 M €")}${row("Kaleci","×0,85")}${row("Yaş","15 yaş ×1,2 · 22 yaş ×1,1 · 27 yaş ×1 · 31 yaş ×0,93 · 35+ ×0,85, aralar kademeli")}${row("Form","en az 3 maç oynayanlarda son 5 maçın not ortalaması 7'nin üstündeyse +, altındaysa −; en fazla ±%15")}${row("Devamlılık","en az 5 maç oynandıktan sonra, son 8 maçın katılımına göre en fazla ±%10; yedeklere uygulanmaz")}${row("Kupalar","son sezonun her kupası +%5, daha eskiler +%2")}${row("Taban","en düşük 1 M €")}</div></details>
   <details class="card rdet"><summary>${dIcon("yildiz","gold",28)}<h2>Maç notu</h2></summary><p>Sahada yapılanlar (sonuç, gol, asist, yenilen gol, değerlendirme) toplanır. Sonra <b>maç dengesi</b> uygulanır: maçtaki ortadaki oyuncu ${fN(n.orta)} alacak şekilde herkesin notu aynı miktarda kaydırılır. Böylece notlar şişmez, kim maçın ortalamasının üstünde kim altında net görünür. Not ${fN(n.tavan)}'i geçerse aşan kısım yarı sayılır.</p>
-   <p class="muted small">Değerlendirme notun aralığını belirler. Aralığın dışına taşan kısmın dörtte biri sayılır:</p>
+   <p class="muted small">Değerlendirme notun aralığını belirler. Aralığın dışına taşan kısmın dörtte biri (2. Sezondan yarısı) sayılır:</p>
    <div class="rules">${[1,2,3,4].map(k=>{const[lo,hi]=n.bant[k];return row(n.perf[k][1],k===1?"en az "+fN(lo):k===4?"en fazla "+fN(hi):fN(lo)+" – "+fN(hi))}).join("")}</div></details>
   <details class="card rdet"><summary>${dIcon("kupa","cyan",28)}<h2>Sonuç</h2></summary><div class="scroll-x"><table class="tbl"><thead><tr><th>Gol farkı</th><th>Kazanan</th><th>Kaybeden</th></tr></thead><tbody>
-   ${n.fark.map((x,i)=>`<tr><td>${["0 · beraberlik","1–2 · çekişmeli","3–5 · net","6+ · farklı"][i]}</td><td>${f(x[1])}</td><td>${f(x[2])}</td></tr>`).join("")}</tbody></table></div></details>
+   ${n.fark.map((x,i)=>`<tr><td>${["0 · beraberlik","1–2 · çekişmeli","3–5 · net","6+ · farklı"][i]}</td><td>${f(x[1])}</td><td>${f(x[2])}</td></tr>`).join("")}</tbody></table></div><p class="muted small">2. Sezondan sonuç puanları ×${fN(S2P.res)} (not dengesi: oylama ≈%30, gol-asist ≈%30, sonuç ≈%20, Akıllı Saha ≈%15).</p></details>
   <details class="card rdet"><summary>${dIcon("top","pink",28)}<h2>Gol ve asist</h2></summary><p class="muted small">Oyuncu o maç sahada hangi mevkide oynadıysa ona göre sayılır. Bölgesinden uzak katkı daha değerli.</p>
    <div class="scroll-x"><table class="tbl"><thead><tr><th>Mevki</th><th>Gol</th><th>Asist</th><th>Katkı yok</th></tr></thead><tbody>
    ${RL.map(([k,l])=>`<tr><td>${l}</td><td>${f(n.gol[k])}</td><td>${f(n.asist[k])}</td><td>${n.bos[k]?f(n.bos[k]):"–"}</td></tr>`).join("")}</tbody></table></div>
-   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat Forvet satırı, sol/sağ orta saha Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,75'i. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
+   <p class="muted small">İlk 3 gol tam, 4. ve 5. gol ×0,6, 6. golden sonrası ×0,3 sayılır. 2. Sezondan itibaren satır, o maç sahada durulan yere göre seçilir: ön libero DOS satırı, sol/sağ kanat Forvet satırı, sol/sağ orta saha Orta saha satırı. Ayrıca gol ve asistin artısı ve eksisi (katkı yok, penaltı kaçırma dahil) tablodakinin ×0,9'u. Penaltı golü normal golün yarısıdır. Bol gollü maçta orta saha ve forvetin gol ve asist değeri düşer: maçta 12 gol varsa ×1, 16 gol ×0,75 (en az ×0,7), 10 gol ×1,15 (en fazla).</p></details>
   <details class="card rdet"><summary>${dIcon("eldiven","cyan",28)}<h2>Yenilen gol</h2></summary><p class="muted small">Grubun maç başı gol ortalamasına göre bakılır (şu an <b>${fN(gyOrt())}</b>). Ortalamanın altında gol yiyen savunma artı alır, üstünde yiyen eksi.</p><div class="scroll-x"><table class="tbl"><thead><tr><th>Ortalamaya göre</th><th>Kaleci</th><th>Defans</th><th>Def. orta saha</th></tr></thead><tbody>
    ${n.savunma.map(([lim,v],i)=>`<tr><td>${i===0?Math.abs(lim)+"+ az":i===n.savunma.length-1?(n.savunma[i-1][0]+1)+"+ fazla":(()=>{const a=n.savunma[i-1][0]+1,b=lim;const t=x=>x<0?Math.abs(x)+" az":x>0?x+" fazla":"aynı";return a===b?t(a):t(a)+" – "+t(b)})()}</td><td>${f(v.KL)}</td><td>${f(v.DF)}</td><td>${f(v.DOS)}</td></tr>`).join("")}</tbody></table></div><p class="muted small">Kalecinin yediği penaltı golleri yarım gol sayılır.</p></details>
   <details class="card rdet"><summary>${dIcon("grafik","lila",28)}<h2>Maç değerlendirmesi</h2></summary><p class="muted small">Yönetici maç skorunu girince oylama açılır. Oynayan herkes kendisi hariç tüm oyuncuları çok iyi, iyi, orta veya kötü diye oylar (en fazla 3 kişiye çok iyi, 3 kişiye kötü denebilir; iyi ve orta sınırsız); sonunda "çok iyi" dediklerinden birini maçın adamı, "kötü" dediklerinden birini fiyasko seçer. En çok seçilen oyuncular maçın adamı ve fiyasko olur; eşitlikte maç notu yüksek olan maçın adamı, düşük olan fiyasko olur, yine eşitse çıkmaz. Yönetici oylamayı kapatınca oyuncular aldıkları oyların ortalamasına göre sıralanır: 14 kişilik maçta ilk 3 çok iyi, sonraki 4 iyi, sonraki 4 orta, son 3 kötü olur. 6'dan az kişi oy verirse oylama sayılmaz: değerlendirme notu etkilemez, maçın adamı ve fiyasko çıkmaz. Kimin kime ne oy verdiğini sadece yönetici görür. Kurtarış sayısı tutulmadığı için kalecide değerlendirme daha ağır sayılır.</p>
