@@ -5610,7 +5610,7 @@ html.dk #meBtn>svg{display:block!important}
 #zGeri{display:none}
 body.zgeri #zGeri{display:inline-flex;width:44px;height:44px;border-radius:50%;border:0;background:var(--z-gri);color:var(--z-ink);align-items:center;justify-content:center;flex:0 0 auto;margin-right:10px;cursor:pointer}
 body.zgeri #brT{font-size:26px!important}
-body.zgeri #meBtn,body.zgeri #pmBtn{display:none!important}
+body.zgeri #meBtn{display:none!important}
 #phd h1,#phd .phd-t{display:none!important}
 /* ---- 3B alt menü: yüzen beyaz şerit ---- */
 :root{--nav:66px}
@@ -6810,3 +6810,6 @@ html .yp-kx .yp-kcp img{position:static!important;width:auto!important;height:10
 html .yp-kx .yp-kci{transform:none!important;border-radius:50%!important;width:70%;height:auto;aspect-ratio:1;background:rgba(255,255,255,.18);font-size:16cqh}
 html .yp-kx .yp-kca{top:58%;border-bottom:0!important;padding-bottom:0;text-transform:uppercase}
 html .yp-kx .yp-kce{top:71%}
+
+/* 3B · Paylaş düğmesi her zaman sağ üstte (17 Aralık) */
+html.dk body:not(.gated):not(.fol) #pmBtn:not([hidden]){display:inline-flex!important}

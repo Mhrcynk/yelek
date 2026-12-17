@@ -319,7 +319,7 @@ function sheetPlayer(pid){
   const p=P(pid||S.sheet.id);if(!p)return"";const s=S.stats[p.id]||{};const st=stOf(p);const canSt=S.admin&&p.id!==myPid();const ben=p.id===myPid();
   const sf=S.f.st||(S.f.st={type:st,until:p.status?.until||"",note:p.status?.note||""});
   const tab={genel:"ozet",kar:"ozet",ist:"perf"}[S.f.ptab]||S.f.ptab||"ozet";const tn=(S.settings&&S.settings.group_name)||"";
-  let h=zSfBas(ben?"Kartım":esc(shortName(p.name)),ben?"":esc([CG_AD[cardGrp(p)],tn].filter(Boolean).join(" · ")),ben?zPayDug(` data-t="oyuncu" data-v="kart" data-p="${esc(p.id)}"`):"");
+  let h=zSfBas(ben?"Kartım":esc(shortName(p.name)),ben?"":esc([CG_AD[cardGrp(p)],tn].filter(Boolean).join(" · ")),"");
   const sekme=zHap([["ozet","Özet"],["perf","Performans"],["mac","Maçlar"]],tab,"ptab");
   if(tab!=="ozet"){h+=`<div class="zkh">${fcKartP(p.id,"k",null)}<span><b>${esc(p.name)}</b><small>${esc([eposOf(p),altOf(p),`Değer ${fN1(mvOf(p.id))} M€`].filter(Boolean).join(" · "))}</small>${s.lastD?zEtiket(`Son maç ${s.lastD>0?"▲":"▼"}${fA(s.lastD)}`,"sari"):""}</span></div>`+sekme;
     if(tab==="perf")return h+zPerf(p)+`<div class="zpf2">${istNote(p)}${istTrk(p)}</div>`;
@@ -396,7 +396,7 @@ function zUstRender(){const top=document.querySelector(".top");if(!top)return;co
   // 3B · Lig: üst satırda sezon seçici (HTML); diğer sayfalarda düz yazı
   if(bs){if(b.ustH&&!b.geri){const hh=b.ustH+(ofl?" · "+esc(ofl):"");if(bs.dataset.h!==hh){bs.innerHTML=hh;bs.dataset.h=hh}}else{if(bs.dataset.h){bs.dataset.h="";bs.textContent=""}if(bs.textContent!==ust)bs.textContent=ust}}
   document.body.classList.toggle("zgeri",!!b.geri);document.body.classList.toggle("zalts",!!(b.geri&&b.alt));document.body.classList.toggle("zpay",S.tab==="gecmis"&&!!S.view);
-  const pb=$("#pmBtn");if(pb)pb.hidden=!(zPayIzin()&&typeof canPM==="function"&&canPM());
+  const pb=$("#pmBtn");if(pb)pb.hidden=!(typeof canPM==="function"&&canPM());
   const zs=$("#zSag");if(zs){const h=b.sag||"";if(zs._h!==h){zs._h=h;zs.innerHTML=h}zs.hidden=!h}
   const mb=$("#meBtn");if(mb){mb.classList.toggle("zdot",!S.fol&&zYeniBildirim()>0)}}
 // Ben avatarındaki yeşil nokta: okunmamış bilgi (düello ve tahmin bildirimleri)
