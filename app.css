@@ -6696,3 +6696,23 @@ html.dk .form-pick button{border-radius:999px!important;background:#FFFFFF!impor
 html.dk .form-pick button.on{background:#0E1A12!important;color:#FFFFFF!important}
 html.dk .field.zed .zn{border-color:rgba(255,255,255,.45)!important;background:rgba(255,255,255,.06)!important;color:#FFFFFF!important}
 html.dk .field.zed .zn span,html.dk .field.zed .zn b,html.dk .field.zed .zn small{color:#FFFFFF!important}
+/* 3B · Oyna (17 Aralık): kısa oyun kartları, sayılar ve sıra kartın içinde */
+.zoy{display:flex;flex-direction:column;gap:14px;padding:20px!important;min-height:0!important}
+.zoy .zbb-t{margin:0!important}
+.zoy-u{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zoy-l{border:0;background:rgba(255,255,255,.55);color:inherit;border-radius:999px;min-height:40px;padding:0 14px;font:700 .875rem/1 var(--z-metin);cursor:pointer}
+.zoy-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.zoy-s span{background:rgba(255,255,255,.5);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.zoy-s small{font:700 .75rem/1.2 var(--z-metin);opacity:.8}
+.zoy-s b{font:800 1.375rem/1 var(--z-baslik)}
+.zoy-a{display:flex;gap:8px}
+.zoy-a .zd{flex:1}
+.zoy-a .zd-saydam{background:rgba(255,255,255,.55)!important;color:inherit!important;border:0!important}
+.zoy-n{margin:0;font:600 .75rem/1.3 var(--z-metin);opacity:.8;text-align:center}
+.zb-turuncu .zoy-s span,.zb-turuncu .zoy-l{background:rgba(255,255,255,.35)}
+html.dk .zb.zoy{display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;justify-content:flex-start!important}
+html.dk .zb.zoy>*{width:auto!important;margin-left:0!important;margin-right:0!important}
+html.dk .zb.zoy .zoy-u{flex-direction:row!important}
+html.dk .zb.zoy .zoy-s{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
+html.dk .zb.zoy .zoy-a{display:flex!important;flex-direction:row!important}
+html.dk .zb.zoy .zoy-n{text-align:left!important}

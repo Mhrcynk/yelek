@@ -372,7 +372,7 @@ function zBaslik(){const t=S.tab,tn=(S.settings&&S.settings.group_name)||"Yelek"
   if(t==="lig"||t==="gecmis"||t==="sezon"||t==="saha"||t==="kupa")return S.loaded?{ustH:zLigUst(),t:"Lig"}:{ust:tn,t:"Lig"};
   if(t==="kartlar")return S.loaded?{ust:S.players.filter(p=>!p.guest&&!p.archived).length+" oyuncu"+(curYr()>1?" · "+curYr()+". Sezon":""),t:"Kartlar"}:{ust:tn,t:"Kartlar"};
   if(t==="yonet")return yBaslik();
-  if(t==="oyna")return{ust:tahminYok()?tn:"Para yok, bahis değil · sikke temsili",t:"Oyna"};
+  if(t==="oyna"){const om=openMatch();return{ust:om&&!isExt(om)?esc(nmOf(om,"A"))+" – "+esc(nmOf(om,"B"))+" · "+fmtShort(om.date)+(om.time?" "+String(om.time).slice(0,5):""):tn,t:"Oyna"}}
   if(t==="iddia")return bjUst();
   if(t==="oyun"){const sh=S.pg;const m=sh&&S.matches.find(x=>x.id===sh.mid);const yeni=sh&&sh.nw&&m&&duOpen(m);return{t:yeni?"Meydan oku":sh&&sh.rtab==="red"?"Reddedilenler":"Düello",alt:typeof duBaslikAlt==="function"?duBaslikAlt():"",geri:1}}
   if(t==="ben"&&S.f.setp)return{t:SUBT[S.f.setp]||"Ben",geri:1};
@@ -464,11 +464,18 @@ function zKurKart(){if(!(S.f.kurZorla||(!isStandalone()&&kurMobil())))return"";c
 
 /* ---- Oyna: Tahmin ve Düello girişleri (içerik Tahmin ve Düello sohbetlerinden) ---- */
 function viewOyna(){const me=myPid();let o="";
-  if(isMember()&&!tahminYok()){betLoad("tbl");const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;const W=row?row.bal:null;o+=zBlok("mavi",`<h2 class="zbb-t">Tahmin</h2><div class="zbb-a"><span>${W!=null?`<small>Sikken</small><b class="num">${fJ(W)}</b>`:""}</span>${zDug("Tahmin yap","bjGit",' data-v="oyna"',"mavi")}</div>`,"zk-oyna")}
-  {const gel=me?(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length:0;duLoad();
-    o+=zBlok("turuncu",`<h2 class="zbb-t">Düello</h2><div class="zbb-a"><span>${gel?`<small>Bekleyen</small><b class="num">${gel} teklif</b>`:""}</span>${zDug(gel?"Cevapla":"Düelloya gir","zDuello","","koyu")}</div>`,"zk-oyna")}
-  // Sıralamalar: satırları oyunlar verir (Tahmin: bjSiraSatir, Düello: duOynaSatir)
-  {const sr=bjSiraSatir()+(typeof duOynaSatir==="function"?duOynaSatir():"");if(sr)o+=zKart(`<h2 class="zk-st">Sıralamalar</h2><div class="zliste">${sr}</div>`,"zk-sira")}
+  const st=L=>`<div class="zoy-s">${L.filter(Boolean).map(([k,v])=>`<span><small>${k}</small><b class="num">${v}</b></span>`).join("")}</div>`;
+  if(isMember()&&!tahminYok()){betLoad("tbl");const T=BET.tbl;const row=T&&me?(T.wrows||[]).find(r=>r.p===me):null;const R=T?betRankW(T):[];const ri=me?R.findIndex(r=>r.p===me):-1;
+    o+=zBlok("mavi",`<div class="zoy-u"><h2 class="zbb-t">Tahmin</h2>${ri>=0?`<button class="zoy-l" data-act="bjGit" data-v="sira">${ri+1}. sıradasın ›</button>`:""}</div>
+      ${st([["Sikken",row?fJ(row.bal):"–"],row&&row.open>0?["Açıkta",fJ(row.open)]:null,row&&row.n?["Tuttu",row.won+"/"+row.n]:null])}
+      <div class="zoy-a">${zDug("Tahmin yap","bjGit",' data-v="oyna"',"mavi")}${zDug("Kuponlarım","bjGit",' data-v="kupon"',"saydam")}</div>
+      <p class="zoy-n">Para yok, bahis değil · sikke temsili</p>`,"zoy")}
+  if(me){duLoad();const m=openMatch();const inR=m&&!isExt(m)&&plAll(m).includes(me);const D=inR?duMine(m,me).filter(d=>d.s!=="red"&&d.s!=="iptal"):[];
+    const gel=D.filter(d=>d.s==="bekliyor"&&d.b===me).length;const hak=inR&&duOpen(m)?Math.max(0,DU_MAX-D.filter(d=>d.a===me).length):null;const rc=duRec(me);
+    const L=fin().filter(x=>inYr(x)&&!isExt(x));if(m&&!L.includes(m))L.push(m);const DR=DU.rows?duTally(L.flatMap(duOf)):[];const di=DR.findIndex(r=>r.p===me);
+    o+=zBlok("turuncu",`<div class="zoy-u"><h2 class="zbb-t">Düello</h2>${di>=0?`<button class="zoy-l" data-act="zDuello" data-v="sira">${di+1}. sıradasın ›</button>`:""}</div>
+      ${st([hak!=null?["Teklif",hak]:null,gel?["Bekleyen",gel]:null,["Galibiyet",rc.w],["Yenilgi",rc.l]])}
+      <div class="zoy-a">${zDug(gel?"Cevapla":"Düelloya gir","zDuello","","koyu")}</div>`,"zoy")}
   return o}
 
 /* ---- Ben (sağ üstteki avatardan) ---- */
