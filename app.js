@@ -1400,8 +1400,12 @@ function qkRender(){const old=$("#qk");if(old)old.innerHTML="";const el=$("#view
     else if(d)back(300)})})();
 // yatay kayan listeler yeniden çizilince yerinde kalsın
 function render(force){render0(force)}
-function render0(force){const _ks={};document.querySelectorAll("[data-ks]").forEach(e=>_ks[e.dataset.ks]=e.scrollLeft);_render(force);shHist();try{odaMenuDraw()}catch(_){}
-  document.querySelectorAll("[data-ks]").forEach(e=>{if(_ks[e.dataset.ks]!=null)e.scrollLeft=_ks[e.dataset.ks]})}
+// 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
+const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
+function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
+function hsGeri(o){if(!Object.keys(o).length)return;const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.scrollWidth<=e.clientWidth+1||e.dataset.ks)return;const c=e.className;const k=hsKey(e,n[c]=(n[c]??-1)+1);if(o[k]!=null)e.scrollLeft=o[k]})}
+function render0(force){const _ks={};document.querySelectorAll("[data-ks]").forEach(e=>_ks[e.dataset.ks]=e.scrollLeft);const _hs=hsTop();_render(force);shHist();try{odaMenuDraw()}catch(_){}
+  document.querySelectorAll("[data-ks]").forEach(e=>{if(_ks[e.dataset.ks]!=null)e.scrollLeft=_ks[e.dataset.ks]});try{hsGeri(_hs)}catch(_){}}
 
 // ---- bildirim linkleri: #sekme, #sekme/öğe, #m/<maç>, #iddia/<alt>/<tahmin>, #iddia/yorum/<tahmin>
 function routeTab(r,old){r=decodeURIComponent(r||"");const p=r.split("/");const t=(old&&old[p[0]])||p[0];
@@ -3092,7 +3096,7 @@ function editorPanel(m){
   const t=S.teams;const k=t.view||"A";const lk=k.toLowerCase();
   const benchIds=t[k].filter(x=>!t["l"+lk].includes(x)).sort(byPos);
   const benchBtns=benchIds.map(id=>{const s=t.sel&&t.sel.kind==="bench"&&t.sel.pid===id;return `<button class="tp${s?" sel":""}" data-act="bench" data-k="${k}" data-id="${esc(id)}"><span class="o num">${ovrOf(id)}</span><span class="n">${esc(nameOf(id))}</span><span class="small muted">${posOf(P(id))}</span></button>`}).join("")||'<span class="muted small">Yedek yok</span>';
-  const fp=`<div class="form-pick" role="group" aria-label="${TEAM[k]} dizilişi">${Object.keys(FORMS).map(f=>`<button data-act="form" data-k="${k}" data-f="${f}" class="${t["f"+lk]===f&&samePos(t["p"+lk],f)?"on":""}${FORMS[f].nf?" nf":""}" title="${FORMS[f].d}">${f}</button>`).join("")}</div><p class="small muted">Kesik çizgili düzenler forvetsiz: önde on numara oynar. Oyuncuyu sahada istediğin bölgeye sürükleyebilirsin.</p>`;
+  const fp=`<div class="form-pick" role="group" aria-label="${TEAM[k]} dizilişi">${Object.keys(FORMS).map(f=>`<button data-act="form" data-k="${k}" data-f="${f}" class="${t["f"+lk]===f&&samePos(t["p"+lk],f)?"on":""}${FORMS[f].nf?" nf":""}" title="${FORMS[f].d}">${f}</button>`).join("")}</div>`;
   const selName=t.sel?nameOf(t.sel.kind==="slot"?t["l"+t.sel.team.toLowerCase()][t.sel.idx]:t.sel.pid):"";
   const selHasPlayer=t.sel&&(t.sel.kind==="bench"||t["l"+t.sel.team.toLowerCase()][t.sel.idx]);
   const L=rsvpLists(S.matches.find(x=>x.id===t.mid)||{});const inT=id=>t.A.includes(id)||t.B.includes(id);
@@ -3103,7 +3107,7 @@ function editorPanel(m){
   const ks=yelekMuaf(m)||[];const kn=ks.filter(id=>P(id)).map(id=>esc(firstName(nameOf(id))));
   const kh=kn.length?`<p class="note kmuaf"><span>${kn.length>1?"Tahmin kralları "+kn.join(" ve ")+"'in takımları":"Tahmin kralı "+kn[0]+"'in takımı"} yelek giymiyor</span></p>`:"";
   return kh+`<details class="pool-box"${t.poolOpen!==false?" open":""} data-act-toggle-team="poolOpen"><summary>Oyuncu seç · ${t.A.length+t.B.length}/${CAP} kişi seçildi</summary><div class="list">
-     ${poolK.length?`<div class="grp">Oyuncular</div>${poolK.map(poolRow).join("")}`:`<p class="muted small" style="padding:8px 0">Bütün oyuncular takımlara dağıtıldı.</p>`}
+     ${poolK.length?`<div class="grp">Oyuncular</div>${poolK.map(poolRow).join("")}`:""}
      ${poolO.length?`<details><summary class="small">Sakat, hasta ya da izinde (${poolO.length})</summary>${poolO.map(poolRow).join("")}</details>`:""}
      ${poolG.length?`<div class="grp">Önceki misafirler</div>${poolG.map(poolRow).join("")}`:""}
      <div class="grp">Misafir ekle</div>
@@ -4977,7 +4981,7 @@ document.addEventListener("click",async e=>{
     case"pmRace":S.f.pm.race=el.dataset.v;render(true);break;
     case"betPick":{if(!BET.amt)BET.amt=betDefAmt();const k=el.dataset.k,v=el.dataset.v;const ix=BET.slip.findIndex(l=>l.k===k&&l.s===v);
       if(ix>=0)BET.slip.splice(ix,1);else{const n0=BET.slip.length;if(k==="skor")BET.slip=BET.slip.filter(l=>l.k.includes(":")||l.k==="skor");else if(!k.includes(":"))BET.slip=BET.slip.filter(l=>l.k!=="skor");if(BET.slip.length<n0)toast("Skor tahmini, diğer maç seçimleriyle aynı tahmine girmez");const g=betGrp(k);const j=BET.slip.findIndex(l=>betGrp(l.k)===g);const leg={k,s:v,l:el.dataset.l,odd:+el.dataset.o};
-        if(j>=0)BET.slip[j]=leg;else if(BET.slip.length>=4){toast(BET_ERR.legs);break}else BET.slip.push(leg)}
+        if(j>=0){if(BET.slip[j].k!==k)toast("Bu iki seçim aynı tahmine konamaz; öncekinin yerine geçti");BET.slip[j]=leg}else if(BET.slip.length>=4){toast(BET_ERR.legs);break}else BET.slip.push(leg)}
       render(true);break}
     case"betSk":{const m=betNext();const bd=m&&BET.board[m.id];if(!bd||!bd.skor)break;const c=betSk(bd);const t=el.dataset.t;c[t]=Math.max(0,Math.min(20,c[t]+(+el.dataset.d)));BET.sk=c;render(true);break}
     case"betClear":BET.slip=[];if(S.sheet&&S.sheet.type==="betSlip")S.sheet=null;render(true);break;
@@ -5069,7 +5073,7 @@ document.addEventListener("click",async e=>{
     case"betSlipOpen":S.sheet={type:"betSlip"};render(true);break;
     case"betAmt":BET.amt=el.dataset.v;{const i=$("#betAmt");if(i)i.value=el.dataset.v;const w=$("#betWin");if(w&&BET.slip.length)w.textContent=fJ(Math.round(+el.dataset.v*betOdd()))}if(!(S.sheet&&S.sheet.type==="betSlip"))render(true);break;
     case"bjGit":S.f.bt=el.dataset.v||"oyna";if(S.tab==="iddia")render(true);else goTab("iddia");break;
-    case"betPlace":{const amt=Math.floor(+BET.amt||+($("#betAmt")?.value)||0);if(!BET.slip.length||BET.busy)break;if(amt<10){toast(BET_ERR.min);break}BET.busy=1;render(true);
+    case"betPlace":{const amt=Math.floor(+BET.amt||+($("#betAmt")?.value)||0);if(!BET.slip.length||BET.busy)break;if(amt<10){toast("Ne kadar oynayacağını seç");const kp=document.querySelector(".tz-kp,.tz-mk");if(kp)kp.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});break}BET.busy=1;render(true);
       try{const r=await rpc("bet_place",{p_match:id,p_legs:BET.slip.map(l=>({k:l.k,s:l.s})),p_stake:amt});
         if(r&&r.ok){toast(`Tahmin yapıldı · olası kazanç ${fJ(Math.round(amt*r.odd))} sikke`);BET.slip=[];if(S.sheet&&S.sheet.type==="betSlip")S.sheet=null;BET.amt="";const me=myPid();BET.at={};betLoad("board",id,1);betLoad("tbl",0,1);if(me)betLoad("list",me,1)}
         else toast(BET_ERR[r&&r.error]||"Tahmin yapılamadı")}catch(_){toast("Bağlantı yok, tahmin yapılamadı")}
@@ -6042,7 +6046,7 @@ function bjOyna(m,bd,sum){
       ${BET.slip.map(l=>`<div class="tz-kl"><span>${esc(l.l)}</span><b class="num">${fO(l.odd)}</b>${kb?`<button class="tz-x" data-act="betPick" data-k="${esc(l.k)}" data-v="${esc(l.s)}" aria-label="Seçimi çıkar">${zIc("carpi",16)}</button>`:""}</div>`).join("")}
       <small class="tz-ne">Ne kadar?</small><div class="tz-mk">${Q.map(([v,l])=>`<button class="${a===v?"on":""}" data-act="betAmt" data-v="${v}" aria-pressed="${a===v}">${l}</button>`).join("")}${mx>0?`<button class="${hep?"on":""}" data-act="betAmt" data-v="${mx}" aria-pressed="${hep}">Tümü</button>`:""}<button class="${dg?"on":""}" data-act="betSlipOpen">${dg?fJ(a):"Diğer"}</button></div>
       <p class="tz-bd">Para yok, bahis değil · sikke temsili</p>`,"tz-kp");
-    h+=zAlt(`<div class="tz-alt"><span><small>Kazanırsan</small><b class="num">${a?"+"+fJ(Math.round(a*od)):"–"}</b></span>${zDug("Tahmin yap","betPlace",` data-id="${esc(m.id)}"${BET.busy||a<10?" disabled":""}`,"mavi")}</div>`)}
+    h+=zAlt(`<div class="tz-alt"><span><small>Kazanırsan</small><b class="num">${a?"+"+fJ(Math.round(a*od)):"–"}</b></span>${zDug("Tahmin yap","betPlace",` data-id="${esc(m.id)}"${BET.busy?" disabled":""}`,"mavi")}</div>`)}
   return h}
 // kupon kartı (Benim ve sıralamadaki açılan liste)
 function bjEt(b){const bk=betBekle(b);return bk?zEtiket("Bekliyor","gri"):b.z==="acik"?zEtiket("Açık","mavi"):b.z==="kazandi"?zEtiket("Kazandı · +"+fJ(b.py-b.st),"yesil"):b.z==="kaybetti"?zEtiket("Kaybetti","gri"):b.z==="iade"?zEtiket("İade","gri"):""}
