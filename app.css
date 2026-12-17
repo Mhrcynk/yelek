@@ -6112,8 +6112,10 @@ html.dk .tz-krl .krl-l em.neg{color:#B3261E}html.dk .tz-in input,html.dk .tz-in 
 #modal .oda .mzseg button,#modal .oda .oda-sd button{border-radius:99px!important;border:0!important;background:none!important;color:var(--z-ink)!important;min-height:40px;font:700 .875rem/1 var(--z-metin)!important}
 #modal .oda .mzseg button.on,#modal .oda .oda-sd button.on{background:var(--z-ink)!important;color:#FFFFFF!important}
 #modal .oda .oda-tip{display:none!important}
-#odaMenu{background:#FFFFFF!important;border:0!important;border-radius:24px!important;box-shadow:0 16px 40px rgba(14,26,18,.16)!important;color:var(--z-ink)!important}
+#odaMenu{background:none!important}
+#odaMenu .oda-mn{background:#FFFFFF!important;border:0!important;border-radius:24px!important;box-shadow:0 16px 40px rgba(14,26,18,.16)!important;color:var(--z-ink)!important}
 #odaMenu button{color:var(--z-ink)!important}
+#odaMenu .oda-mbg{background:rgba(14,26,18,.18)!important}
 .zpm-s{display:block;margin-top:4px;font:600 .8125rem/1.2 var(--z-metin);color:var(--z-mut)}
 /* 3B · İletişim · Bildirimler */
 .zs-ic-acik{background:var(--z-ayes);color:var(--z-ayesy)}.zs-ic-gri{background:var(--z-gri);color:var(--z-ink)}
@@ -6644,3 +6646,7 @@ html.dk .tsb .tsv{color:var(--z-ink)!important}html.dk .tsb .tsh{color:var(--z-i
 html.dk .sback{background:var(--z-gri)!important;color:var(--z-ink)!important;border:0!important;border-radius:999px!important;min-height:40px;padding:0 14px!important;font:700 14px/1 var(--z-metin)!important}
 html.dk .shsel{background:var(--z-gri)!important;border:0!important;border-radius:999px!important;color:var(--z-ink)!important}
 html.dk .zkert .btn,html.dk .zkert .btn.primary{background:var(--z-ink)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:44px;padding:0 18px!important;font:700 14px/1 var(--z-metin)!important}
+
+/* 3B · son düzeltme: Diziliş satırında eski sol ok */
+.mdx>summary::before{display:none!important}
+.mdx>summary{justify-content:space-between!important}
