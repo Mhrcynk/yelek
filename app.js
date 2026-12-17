@@ -5695,7 +5695,7 @@ const tahminYok=()=>!!(S.mem&&(S.mem.minor||S.mem.noage));
 // yaşı girilmemiş yetişkin mi (18 yaş altı değil): ekranda "yaşın girilmeli" yazar
 const tahminYasYok=()=>!!(S.mem&&S.mem.noage&&!S.mem.minor);
 const tahminYokMsg=()=>tahminYasYok()?"Tahmin için yaşın girilmeli; yöneticine söyle":"Tahmin 18 yaş ve üzeri için";
-// 3B · Tahmin (PRT 7): yalnız görünüm. Başlık: alt satır ve sağda zil + sikke
+// 3B · Tahmin (PRT 7): yalnız görünüm. Başlık: alt satır ve sağda sikke
 function bjKalan(ts){const ms=ts-Date.now();if(ms<=0)return"tahminler kapandı";const g=Math.floor(ms/864e5),s=Math.floor(ms%864e5/36e5),d=Math.floor(ms%36e5/6e4);return "kapanışa "+(g?g+"g "+s+"s":s?s+"s "+d+"dk":Math.max(1,d)+"dk")}
 function bjSum(){const me=myPid();const m=betNext();const bd=m&&BET.board[m.id];const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;return (bd&&bd.sum)||row}
 function bjUst(){if(!isMember()||tahminYok())return{t:"Tahmin",geri:1};
@@ -5755,7 +5755,7 @@ function viewIddia(){
   let h=zHap([["oyna","Oyna"],["kupon","Benim"],["herkes","Arkadaşlar"],["sira","Sıralama"]],tab,"tog1",' data-k="bt"');
   if(tab==="oyna")h+=bjOyna(m,bd,sum);
   else if(tab==="kupon"){const L=me&&BET.lists[me];const nb=betUnread();betLoad("notes");
-    h+=`<div class="zliste tz-bl">${zSatir({ic:`<span class="zs-ic zs-ic-mavi">${zIc("zil",20)}</span>`,t:"Bildirimler",alt:nb?nb+" yeni":"",sag:nb?`<em class="tz-nb num">${nb>9?"9+":nb}</em>`:"",act:"betNotes"})}</div>`;
+    h+=`<div class="zliste tz-zbl">${zSatir({ic:`<span class="zs-ic zs-ic-mavi">${zIc("zil",20)}</span>`,t:"Bildirimler",alt:nb?nb+" yeni":"",sag:nb?`<em class="tz-nb num">${nb>9?"9+":nb}</em>`:"",act:"betNotes"})}</div>`;
     if(!L)h+=zKart(`<p class="tz-not">Yükleniyor…</p>`);
     else if(!L.rows.length)h+=zBos(zIc("hedef",28),"Bu sezon henüz tahmin yapmadın",zDug("Tahmin yap","tog1",' data-k="bt" data-v="oyna"',"mavi"));
     else h+=L.rows.map(b=>bjKupon(b,true)).join("")}
@@ -5784,7 +5784,7 @@ function viewIddia(){
         if(nz&&R.length&&sz===cur)h+=`<p class="tz-not">${nz} kişi henüz tahmin yapmadı</p>`}}
     h+=zKart(`<p class="tz-bd">Para yok, bahis değil · sikke temsili</p>`,"tz-bdk")}
   return `<div class="tz3${tab==="oyna"&&bd&&bd.open&&BET.slip.length?" tz-pad":""}">${h}</div>`}
-// Sıralama › Bu hafta üstündeki tahmin kralı yeleği satırı (krGecen ile aynı veri)
+// Sıralama › Bu hafta üstündeki tahmin kralı yeleği satırı: geçen haftayı anlatır (kral yoksa neden çıkmadığını)
 function bjKral(wk){if(!wk)return"";const W=(BET.kwks||[]).filter(x=>x.wk<wk);const g=W[W.length-1];if(!g)return"";const K=BET.kral;
   if(g.st==="kral"){const r=K&&(K.wk===g.wk?K:(K.hist||[]).find(x=>x.wk===g.wk));const ks=krKs(r);if(!ks.length)return"";const co=ks.length>1;
     return `<button class="tz-kral" data-act="kralOpen"><span class="tz-kt">${KRL_TAC}</span><span class="tz-krt"><small>Geçen haftanın ${co?"ortak kralları":"kralı"} · ${co?"takımları":"takımı"} yelek giymiyor</small><b>${esc(krAd(r))}</b></span><em class="num">+${fJ(r.net)}</em></button>`}

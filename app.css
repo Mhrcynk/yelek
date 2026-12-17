@@ -5723,7 +5723,7 @@ html.dk .offl i{color:var(--z-sar)}
 .tz-kapali{text-align:center;padding:32px 20px;border-radius:var(--z-rb)}.tz-kapali h2{font:800 22px/1.2 var(--z-baslik);margin:12px 0 6px}.tz-kapali p{font:500 14px/1.4 var(--z-metin);margin:0}
 .tz-ki{display:inline-flex;width:64px;height:64px;border-radius:22px;background:rgba(255,255,255,.55);align-items:center;justify-content:center}
 .zk-sira{padding:16px 8px 6px}.zk-st{font:800 18px/1.2 var(--z-baslik);margin:0 8px 4px}
-.tz-bl{margin:0 0 10px}.tz-nb{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--z-maviy);color:#fff;font:800 12px/24px var(--z-metin);font-style:normal;text-align:center}
+.tz-zbl{margin:0 0 10px}.tz-nb{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--z-maviy);color:#fff;font:800 12px/24px var(--z-metin);font-style:normal;text-align:center}
 .tz-sl{display:block}.tz-in{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:18px;background:var(--z-gri);margin:12px 0 8px}
 .tz-in span{font:700 13px/1 var(--z-metin);color:var(--z-mut)}.tz-in input{flex:1;min-width:0;border:0;background:transparent;font:800 20px/1 var(--z-baslik);color:var(--z-ink);outline:none}
 .tz-alt-s{display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--z-mavi);color:var(--z-maviy);border-radius:30px;padding:8px 8px 8px 20px}.tz-alt-s .zd{min-height:52px;padding:0 24px}
@@ -5752,5 +5752,5 @@ html.dk .offl i{color:var(--z-sar)}
 .ymf{background:var(--z-mavi);color:var(--z-maviy);border-radius:22px;min-height:60px}.ymf small,.ymf i{color:var(--z-maviy)}
 html.dk .tz-krl .krl-o{color:var(--z-maviy)!important}html.dk .tz-krl .krl-o b{background:var(--z-maviy)!important;color:#fff!important}html.dk .tz-krl .krl-t,html.dk .tz-krl .krl-n{color:var(--z-maviy)}html.dk .tz-krl .krl-n{color:var(--z-ink)}html.dk .tz-krl .krl-l em{color:var(--z-ink)}
 .tz-in input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:44px}
-.tz-bl .zs,.tz-bl .zs-t{text-align:left}.tz-krl-av .krl-tac{left:50%;transform:translateX(-50%) rotate(-6deg)}
+.tz-zbl .zs,.tz-zbl .zs-t{text-align:left}.tz-krl-av .krl-tac{left:50%;transform:translateX(-50%) rotate(-6deg)}
 html.dk .tz-krl .krl-l em.neg{color:#B3261E}html.dk .tz-in input,html.dk .tz-in input:focus{background:transparent!important;border:0!important;box-shadow:none!important;outline:0}
