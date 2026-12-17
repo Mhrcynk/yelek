@@ -6791,3 +6791,14 @@ body.kb .zsf .zsfb{position:sticky;top:calc(-1 * max(10px,env(safe-area-inset-to
 .htw-k:nth-child(2n) .fx-sh{animation-delay:-1.2s}.htw-k:nth-child(3n) .fx-sh{animation-delay:-2.6s}
 @keyframes fxPar{0%{transform:translateX(-70%)}55%{transform:translateX(70%)}100%{transform:translateX(70%)}}
 @media (prefers-reduced-motion:reduce){.fc.fx,.fx .fx-sh{animation:none!important}}
+/* 3B · Instagram'a uygun paylaşım (17 Aralık): düello zemini düzeldi; hikâyede üst ve alt Instagram alanları boş kalır, içerik ortada büyür */
+html .yp.yp-z.yp-dz{background:var(--yb)!important}
+html .yp-story.st-dz,html .yp-story.st-t{background:var(--yb)!important}
+html .yp-story .yp.yp-z:not(.yp-x7){display:flex!important;flex-direction:column;padding:84px 32px 112px!important}
+html .yp-story .yp.yp-z>.yp-hero{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
+html .yp-story .yp.yp-z>.yp-pn{flex:none}
+html .yp-story .yp.yp-z>.yp-ft{flex:none;margin-top:18px}
+html .yp-story .yp-hero>.yp-kc{max-height:330px!important}
+html .yp-story .yp.yp-z>.yp-hd{order:0}html .yp-story .yp.yp-z>.yp-hero{order:1}html .yp-story .yp.yp-z>.yp-pn{order:2}html .yp-story .yp.yp-z>.yp-tem{order:3;position:static!important;margin-top:14px}html .yp-story .yp.yp-z>.yp-ft{order:4}
+html .yp-story .yp.yp-z>.yp-hero.yp-top{justify-content:center}
+html .yp-story .yp.yp-z.yp-x7{height:675px!important;position:relative!important;top:142px!important}
