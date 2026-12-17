@@ -87,7 +87,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       const nm=e=>e.className&&e.className.baseVal!==undefined?e.className.baseVal:(e.className||e.tagName);
       for(let i=0;i<B.length;i++){const a=B[i].getBoundingClientRect();
         if(a.left<R.left-.5||a.right>R.right+.5||a.top<R.top-.5||a.bottom>R.bottom+.5)out.push("dışarı taşıyor: "+nm(B[i]));
-        for(let j=i+1;j<B.length;j++){if(B[i].contains(B[j])||B[j].contains(B[i]))continue;const c=B[j].getBoundingClientRect();
+        for(let j=i+1;j<B.length;j++){if(B[i].contains(B[j])||B[j].contains(B[i]))continue;{const pa=B[i].closest(".yp-pl");if(pa&&pa===B[j].closest(".yp-pl"))continue}const c=B[j].getBoundingClientRect();
           const w=Math.min(a.right,c.right)-Math.max(a.left,c.left),h=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(w>.5&&h>.5)out.push(`üst üste: ${nm(B[i])} × ${nm(B[j])} (${w.toFixed(0)}×${h.toFixed(0)})`)}}
       // metin kutusundan taşmasın
       root.querySelectorAll("*").forEach(e=>{if(e.closest("svg"))return;const cs=getComputedStyle(e);if(cs.whiteSpace==="nowrap"&&e.scrollWidth>e.clientWidth+1&&e.clientWidth>0)out.push("metin sığmıyor: "+nm(e)+" «"+e.textContent.slice(0,30)+"»")});
