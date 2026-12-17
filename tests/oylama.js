@@ -60,22 +60,22 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   const shot=async n=>{if(shots)await pg.screenshot({path:path.join(shots,n+".png"),fullPage:true})};
   await run(i=>{S.admin=true;S.pin="x";S.mem={status:"onayli",role:"yonetici",player_id:i};S.me=i;S.tab="mac";render(true)},ids[2]);await pg.waitForTimeout(800);
   const t=await pg.textContent("#view");ok(/oyunu ver|Oylama sürüyor|Oyunu verdin/i.test(t),"oylama kartı yok");ok(!t.includes("Onun adına oy ver"),"yönetici paneli Bu hafta'da duruyor (Ö4)");
-  await run(()=>{S.tab="yonet";render(true)});await pg.waitForTimeout(300);{const y=await pg.textContent("#view");ok(y.includes("Onun adına oy ver"),"yönetici paneli Yönet'te yok");ok(await pg.locator('[data-act="vClose"]').count()===1,"Oylamayı kapat tek yerde değil")}
+  await run(()=>{S.tab="yonet";S.f.ysub="oy";render(true)});await pg.waitForTimeout(300);{const y=await pg.textContent("#view");ok(y.includes("Onun adına oy ver"),"yönetici paneli Yönet'te yok");ok(await pg.locator('[data-act="vClose"]').count()===1,"Oylamayı kapat tek yerde değil")}
   await run(()=>{S.tab="mac";render(true)});await pg.waitForTimeout(300);
   ok(await run(()=>!fin().some(m=>m.id===S.matches.find(x=>x.vote_on).id)),"oylama bitmeden maç sonuçlanmış sayılıyor");
   await shot("1_mac");
   await pg.click('#view .zoy [data-act="voteOpen"]');await pg.waitForTimeout(300);
   // oyuncular tek tek gelir: 3 çok iyi, 4 iyi, 4 orta, 2 kötü; 4. oyuncuda "çok iyi" kapalı olmalı
-  ok(await pg.locator(".vsg i").count()===13,"oylanacak oyuncu sayısı "+await pg.locator(".vsg i").count());
+  ok(await run(()=>+document.querySelector(".zdal").getAttribute("aria-valuemax"))===13,"oylanacak oyuncu sayısı yanlış");
   for(let i=0;i<13;i++){const k=i<3?1:i<7?2:i<11?3:4;
     if(i===5)ok(await run(()=>document.querySelector(".vg4 .p1").disabled&&!document.querySelector(".vg4 .p4").disabled&&!document.querySelector(".vg4 .p2").disabled),"3 çok iyiden sonra çok iyi hâlâ seçilebiliyor");
     const b0=await run(()=>S.f.vt.i);await pg.click(`.vg4 button:nth-child(${k})`);await pg.waitForTimeout(60);
-    if(i===0)ok(await run(()=>S.f.vt.i)===b0,"oy verince kendiliğinden sonraki oyuncuya geçiyor");
-    await pg.click('.vnav [data-act="vNext"]');await pg.waitForTimeout(60)}
+    if(i===0)ok(await run(()=>S.f.vt.i)===b0+1,"oy verince sıradaki oyuncu gelmiyor (PRT 3)")}
   await pg.waitForTimeout(200);await shot("2_oyla");
-  ok(await run(()=>document.querySelector(".vsend").disabled),"maçın adamı seçilmeden gönderilebiliyor");
+  ok(await run(()=>document.querySelector('[data-act="vSa"]').disabled),"maçın adamı seçilmeden ilerlenebiliyor");
   ok(await pg.locator('.vtl[data-act="vMotm"]').count()===3,"maçın adamı adayları çok iyi verilenler değil");
   await pg.click('.vtl[data-act="vMotm"]');await pg.waitForTimeout(100);
+  await pg.click('[data-act="vSa"]');await pg.waitForTimeout(100);
   ok(await pg.locator('.vtl[data-act="vFiy"]').count()===2,"fiyasko adayları kötü verilenler değil");ok(await run(()=>document.querySelector(".vsend").disabled),"fiyasko seçilmeden gönderilebiliyor");
   await pg.click('.vtl[data-act="vFiy"]');await pg.waitForTimeout(100);
   await pg.click(".vsend");await pg.waitForTimeout(600);
@@ -85,7 +85,7 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   for(let v=0;v<6;v++){const f=ids[(v+4)%14];const pl=ids.slice(0,14).filter(x=>x!==f);const sc=pl.map(t=>({t,s:ids.indexOf(t)*-.25+rnd()*4})).sort((x,y)=>y.s-x.s);
     sc.forEach((o,j)=>VOTES.push({f,t:o.t,v:j<3?1:j<7?2:j<10?3:4,a:v===5}))}
   await run(()=>{S.vst={};render(true)});await pg.waitForTimeout(600);await shot("3_takip");
-  ok(await pg.locator(".vhero .vbtn").count()===0,"oy verdikten sonra değiştirme düğmesi duruyor");await run(()=>{S.tab="yonet";render(true)});await pg.waitForTimeout(400);ok(await pg.locator('.vchips [data-act="voteOpen"]').count()===0,"oy verenlerin oyu yönetici panelinden değiştirilebiliyor");
+  ok(await pg.locator(".vhero .vbtn").count()===0,"oy verdikten sonra değiştirme düğmesi duruyor");await run(()=>{S.tab="yonet";S.f.ysub="oy";render(true)});await pg.waitForTimeout(400);ok(await pg.locator('.vchips [data-act="voteOpen"]').count()===0,"oy verenlerin oyu yönetici panelinden değiştirilebiliyor");
   {const n0=calls.filter(c=>c[0]==="vote_submit").length;await run(i=>{const b=document.createElement("button");b.dataset.act="voteOpen";b.dataset.id=S.matches.find(x=>x.vote_on).id;b.dataset.v=i;b.id="__vo";document.querySelector("#view").appendChild(b)},ids[2]);await pg.click("#__vo",{force:true});await pg.waitForTimeout(200);ok(await run(()=>!S.sheet||S.sheet.type!=="vote"),"oy veren biri için oylama yeniden açıldı");ok(calls.filter(c=>c[0]==="vote_submit").length===n0,"ikinci oy gönderildi");await run(()=>{const b=document.getElementById("__vo");if(b)b.remove()})}
   await pg.click('[data-act="vDet"]');await pg.waitForTimeout(900);if(shots)await pg.screenshot({path:path.join(shots,"4_detay.png")});await run(()=>{S.sheet=null;render(true)});
   const mid=await run(()=>S.matches.find(x=>x.vote_on).id);
