@@ -66,11 +66,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pg,`S.sheet={type:"me"};render(true)`);await pg.waitForTimeout(300);await click(pg,'#modal .grab');ok(!(await sheetOpen(pg)),"Tutamaca dokununca kapanmadı")});
 
   await T("Geri sayım",async()=>{await click(pg,'.nav [data-tab="mac"]');ok(!(await pg.evaluate(()=>!!document.querySelector(".mafcd"))),"Maç sekmesinde geri sayım olmamalı");
-    await click(pg,'.nav [data-tab="lig"]');await click(pg,'.oyt2 [data-tab="gecmis"]');const t=await pg.evaluate(()=>document.querySelector(".mzfx.nx .tkcd")?.textContent||"");
-    ok(/^\d\d:\d\d:\d\d$/.test(t),"24 saat içindeki maçta geri sayım yok ("+t+")");let t2=t;for(let i=0;i<8&&t2===t;i++){await pg.waitForTimeout(600);t2=await pg.evaluate(()=>document.querySelector(".mzfx.nx .tkcd")?.textContent||"")}
+    await click(pg,'.nav [data-tab="lig"]');await click(pg,'.oyt2 [data-tab="gecmis"]');const t=await pg.evaluate(()=>document.querySelector(".zfx.on .tkcd")?.textContent||"");
+    ok(/^\d\d:\d\d:\d\d$/.test(t),"24 saat içindeki maçta geri sayım yok ("+t+")");let t2=t;for(let i=0;i<8&&t2===t;i++){await pg.waitForTimeout(600);t2=await pg.evaluate(()=>document.querySelector(".zfx.on .tkcd")?.textContent||"")}
     ok(t2!==t,"geri sayım ilerlemiyor");await click(pg,'.nav [data-tab="mac"]')});
 
-  await T("Seçim menüsü uygulamanın kendi listesiyle açılıyor",async()=>{await E(pg,"window._t=S.tab;S.sheet=null;S.tab='lig';render(true)");await pg.waitForTimeout(300);await click(pg,'.yrsel select');ok(await pg.locator('.csel').count()===1,"menü açılmadı");const v0=await pg.evaluate(()=>document.querySelector('.yrsel select').value);await click(pg,'.csel button:not(.on)');ok(await pg.locator('.csel').count()===0,"menü kapanmadı");ok(await pg.evaluate(()=>document.querySelector('.yrsel select').value)!==v0,"seçim uygulanmadı");await E(pg,"S.yr='all';render(true)");await pg.evaluate(()=>{const s=document.querySelector('.yrsel select');s.value=s.options[0].value;s.dispatchEvent(new Event('change',{bubbles:true}))});await E(pg,"S.tab=window._t;render(true)");await pg.waitForTimeout(300)});
+  await T("Seçim menüsü uygulamanın kendi listesiyle açılıyor",async()=>{await E(pg,"window._t=S.tab;S.sheet=null;S.tab='lig';render(true)");await pg.waitForTimeout(300);await click(pg,'#brS .zyr select');ok(await pg.locator('.csel').count()===1,"menü açılmadı");const v0=await pg.evaluate(()=>document.querySelector('#brS .zyr select').value);await click(pg,'.csel button:not(.on)');ok(await pg.locator('.csel').count()===0,"menü kapanmadı");ok(await pg.evaluate(()=>document.querySelector('#brS .zyr select').value)!==v0,"seçim uygulanmadı");await E(pg,"S.yr='all';render(true)");await pg.evaluate(()=>{const s=document.querySelector('#brS .zyr select');s.value=s.options[0].value;s.dispatchEvent(new Event('change',{bubbles:true}))});await E(pg,"S.tab=window._t;render(true)");await pg.waitForTimeout(300)});
   await T("Kadro adımları iptal edilebiliyor",async()=>{await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';openMatch().state='takim';render(true)");await pg.waitForTimeout(300);
     ok(await pg.locator('[data-act="backRsvp"]').count()===0,"yönetici bölümü Bu hafta ekranında açık duruyor");ok(await pg.locator('#view .admc,#view .nxs').count()===0,"Bu hafta'da yönetici kartı kaldı (Ö4)");await click(pg,'.nav [data-tab="yonet"]');await E(pg,"S.f.ysub='mng';render(true)");await pg.waitForTimeout(200);
     const n0=calls.filter(c=>c[0]==="admin_set_state").length;await click(pg,'[data-act="backRsvp"]');ok(await pg.locator(".mg-ask").count()===1,"onay sorulmadı");ok(calls.filter(c=>c[0]==="admin_set_state").length===n0,"onaysız aşama değişti");
@@ -99,7 +99,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     n0=calls.length;await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(calls.slice(n0).some(c=>c[0]==="admin_move_match"),"erteleme sunucuya gitmedi");ok(!calls.slice(n0).some(c=>c[0]==="admin_set_when"),"eski tarih işlevi çağrıldı");
     // fikstür: iptal satırı dokunulamaz, "İptal" yazar
     await E(pg,"const m=openMatch();S.iptal=[{id:'ipt-1',date:m.date,time:m.time,name_a:'Aslanlar',name_b:'Kaplanlar',kind:'ic'}];S.tab='gecmis';S.view=null;render(true)");await pg.waitForTimeout(300);
-    ok(await pg.locator(".mzfx.ipt").count()===1,"fikstürde iptal satırı yok");ok((await pg.locator(".mzfx.ipt").innerText()).includes("İptal"),"iptal satırında \"İptal\" yazmıyor");ok(await pg.locator(".mzfx.ipt[data-act]").count()===0,"iptal satırı dokununca açılıyor");
+    ok(await pg.locator(".zfx.ipt").count()===1,"fikstürde iptal satırı yok");ok((await pg.locator(".zfx.ipt").innerText()).includes("İptal"),"iptal satırında \"İptal\" yazmıyor");ok(await pg.locator(".zfx.ipt[data-act]").count()===0,"iptal satırı dokununca açılıyor");
     await E(pg,"S.iptal=[];S.tab='mac';render(true)")});
   await T("Kondisyon yok",async()=>{ok(await pg.locator(".field .ptk-k").count()===0,"sahada kondisyon rozeti kalmış");
     await click(pg,'.nav [data-tab="kartlar"]');ok(await pg.locator(".mzpl .kchip").count()===0,"listede kondisyon kalmış");
@@ -128,8 +128,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await pg.fill("#tCode","yokboyle");await pg.locator(".hz-kod button").click();await pg.waitForTimeout(300);ok(calls.some(c=>c[0]==="team_by_code"&&/yokboyle/.test(c[1])),"takım kodu sorgulanmadı");await E(pg,`S.f.hkod=false;S.tab="mac";render(true)`)});
 
   await T("Dış maç: misafir ekleme",async()=>{await E(pg,`S.sheet=null;S.f.setp="";S.tab="gecmis";render(true)`);await pg.waitForTimeout(300);
-    ok(await pg.locator('.glist [data-act="extNew"]').count()===1,"fikstürde dış maç ekle satırı yok");ok(await pg.locator('.tbl').count()===0,"fikstürün üstünde tablo var");
-    await click(pg,'.glist [data-act="extNew"]');ok(await pg.locator('#extGuestName').count()===1,"dış maçta misafir alanı yok");
+    ok(await pg.locator('[data-act="extNew"]').count()===1,"fikstürde dış maç ekle satırı yok");ok(await pg.locator('.tbl').count()===0,"fikstürün üstünde tablo var");
+    await click(pg,'[data-act="extNew"]');ok(await pg.locator('#extGuestName').count()===1,"dış maçta misafir alanı yok");
     await pg.fill("#extGuestName","Misafir Hasan");await pg.locator('form[data-form="extGuest"] button[type=submit]').click();await pg.waitForTimeout(600);
     ok(calls.some(c=>c[0]==="admin_add_guest"&&/Misafir Hasan/.test(c[1])),"misafir sunucuya gitmedi");
     ok(await pg.evaluate(()=>window.__E("S.f.ext.team.includes('00000000-0000-4000-8000-000000000999')")),"misafir dış maç kadrosuna girmedi");await click(pg,'#modal [data-act="close"]')});
