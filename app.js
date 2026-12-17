@@ -227,12 +227,17 @@ function zAv(id,boy,renk){const p=typeof id==="object"?id:P(id);const s=boy||44;
 // FC tarzı oyuncu kartı (kalkan). o={r, ond, mev, tk, ad, ini, foto, ozl:[[ad,değer],...] (6), boy:"k"|"o"|"b"}
 const fcSev=r=>{r=Math.floor(+r||0);const c=tierCuts();return r>=c[0]?"alt":r>=c[1]?"yes":r>=c[2]?"gum":"bro"};// takımın kendi dağılımına göre dört dilim (eski sistem gibi)
 const FC_SEV_AD={alt:"Altın",yes:"Yeşil",gum:"Gümüş",bro:"Bronz"};
-function fcKart(o){const b=o.boy||"o";const sev=fcSev(o.r);const rv=o.ond?fN(o.r):String(Math.floor(+o.r||0));
-  const oz=b==="b"&&o.ozl&&o.ozl.length?`<span class="fc-oz">${o.ozl.slice(0,6).map(([k,v])=>`<span><b class="num">${esc(String(v))}</b>${esc(k)}</span>`).join("")}</span>`:"";
-  return `<span class="fc fc-${b} fc-${sev}" role="img" aria-label="${esc(o.ad||"")} · ${rv} · ${esc(o.mev||"")}"><svg class="fc-z" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M50 2 C66 6 82 6 96 10 L96 92 C96 106 74 118 50 128 C26 118 4 106 4 92 L4 10 C18 6 34 6 50 2Z"/><path class="fc-s" d="M4 64 L96 40 L96 52 L4 76Z"/></svg>
-    <span class="fc-r"><b class="num">${rv}</b><small>${esc(o.mev||"")}</small>${o.tk?`<small class="fc-tk">${esc(o.tk)}</small>`:""}</span>
-    <span class="fc-f">${o.foto?`<img src="${esc(o.foto)}" alt="">`:`<i>${esc(o.ini||"")}</i>`}</span>
-    <span class="fc-a">${esc(String(o.ad||"").toLocaleUpperCase("tr-TR"))}</span>${oz}</span>`}
+// 3B · koleksiyon kartı (17 Aralık, Mihraç onayı): metal çerçeve, folyo zemin, desen ve parıltı; dört dilim dört malzeme
+const FX_AD={alt:"SİYAH FOLYO",yes:"ZÜMRÜT",gum:"İNCİ",bro:"TAŞ"};
+const FX_M={alt:["#F6FFD0","#8FAE1C","#E9FF8A","#2E3B22","#1B2418","#0A0F09"],yes:["#FFFFFF","#7FD3A2","#E6FFF0","#16A05C","#0F7A45","#0A5A33"],gum:["#E9F7EE","#9CC9AE","#FFFFFF","#FFFFFF","#EAF6EE","#B9DCC6"],bro:["#E6ECE7","#A9B5AC","#FFFFFF","#F8FAF8","#EEF3EE","#C9D3CB"]};
+function fxDefs(){if(document.getElementById("fxDefs"))return;const g=Object.entries(FX_M).map(([k,c])=>`<linearGradient id="fxR-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient><linearGradient id="fxF-${k}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>`).join("");
+  document.body.insertAdjacentHTML("beforeend",`<svg id="fxDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${g}<clipPath id="fxClip" clipPathUnits="objectBoundingBox"><path d="M.5 .01 C.636 .036 .793 .031 .936 .005 L.986 .046 L.986 .796 C.986 .878 .764 .949 .5 .995 C.236 .949 .014 .878 .014 .796 L.014 .046 L.064 .005 C.207 .031 .364 .036 .5 .01Z"/></clipPath></defs></svg>`)}
+function fcKart(o){const b=o.boy||"o";const sev=fcSev(o.r);const rv=o.ond?fN(o.r):String(Math.floor(+o.r||0));try{fxDefs()}catch(_){}
+  const oz=b==="b"&&o.ozl&&o.ozl.length?`<span class="fx-oz"><span>${o.ozl.slice(0,3).map(([k,v])=>`<i><b class="num">${esc(String(v))}</b>${esc(k)}</i>`).join("")}</span><em></em><span>${o.ozl.slice(3,6).map(([k,v])=>`<i><b class="num">${esc(String(v))}</b>${esc(k)}</i>`).join("")}</span></span><span class="fx-rr">${FX_AD[sev]}</span>`:"";
+  return `<span class="fc fx fc-${b} fc-${sev}" role="img" aria-label="${esc(o.ad||"")} · ${rv} · ${esc(o.mev||"")}"><svg class="fx-fr" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><path d="M140 4 C178 14 222 12 262 2 L276 18 L276 312 C276 344 214 372 140 390 C66 372 4 344 4 312 L4 18 L18 2 C58 12 102 14 140 4Z" fill="url(#fxR-${sev})"/><path d="M140 13 C174 21 214 19 252 11 L261 22 L261 309 C261 336 206 360 140 378 C74 360 19 336 19 309 L19 22 L28 11 C66 19 106 21 140 13Z" fill="url(#fxF-${sev})"/><path d="M140 20 C172 27 210 25 246 18 L254 25 L254 306 C254 331 202 353 140 370 C78 353 26 331 26 306 L26 25 L34 18 C70 25 108 27 140 20Z" fill="none" stroke="url(#fxR-${sev})" stroke-width="1.6"/></svg>
+    <span class="fx-in" aria-hidden="true"><span class="fx-pt"></span><span class="fx-f">${o.foto?`<img src="${esc(o.foto)}" alt="">`:`<i>${esc(o.ini||"")}</i>`}</span><span class="fx-sh"></span></span>
+    <span class="fx-l"><b class="num">${rv}</b><small>${esc(o.mev||"")}</small></span>
+    <span class="fx-n">${esc(String(o.ad||"").toLocaleUpperCase("tr-TR"))}</span>${b==="b"?'<span class="fx-ln"></span>':""}${oz}</span>`}
 // oyuncudan kart: reyting ve kart mevkisi uygulamadan; özellik listesini çağıran verir (motor eşleşmesi Kart Motoru sohbetinde)
 function fcKartP(pid,boy,ozl,ond){const p=P(pid);if(!p)return"";if(boy==="b"&&ozl===undefined)ozl=fcOzl(pid);const tn=(S.settings&&S.settings.group_name)||"";
   return fcKart({r:ovrOf(pid),ond,mev:eposOf(p),tk:initials(tn),ad:firstName(p.name),ini:initials(p.name),foto:photoOf(pid),ozl,boy})}
@@ -1413,6 +1418,9 @@ function render(force){render0(force)}
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
 function hsGeri(o){if(!Object.keys(o).length)return;const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.scrollWidth<=e.clientWidth+1||e.dataset.ks)return;const c=e.className;const k=hsKey(e,n[c]=(n[c]??-1)+1);if(o[k]!=null)e.scrollLeft=o[k]})}
+// 3B · büyük kart parmağa göre hafifçe döner, parıltı kayar
+document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".fx.fc-b");if(!c)return;const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.setProperty("--rx",(-y*10).toFixed(2)+"deg");c.style.setProperty("--ry",(x*12).toFixed(2)+"deg");c.style.setProperty("--sx",(x*60).toFixed(1)+"%")},{passive:true});
+document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".fx.fc-b");if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty("--rx");c.style.removeProperty("--ry");c.style.removeProperty("--sx")}},{passive:true});
 function render0(force){const _ks={};document.querySelectorAll("[data-ks]").forEach(e=>_ks[e.dataset.ks]=e.scrollLeft);const _hs=hsTop();_render(force);shHist();try{odaMenuDraw()}catch(_){}
   document.querySelectorAll("[data-ks]").forEach(e=>{if(_ks[e.dataset.ks]!=null)e.scrollLeft=_ks[e.dataset.ks]});try{hsGeri(_hs)}catch(_){}try{phZemin()}catch(_){}}
 
@@ -3736,7 +3744,7 @@ function viewKartlar(){
   const sort=S.f.sort||"ovr";const flt=S.filter;
   const sq=S.f.sqMode?"all":(S.f.sq||"as");const nAs=S.players.filter(p=>!p.yedek).length,nYd=S.players.length-nAs;
   const fv=!flt||flt==="as"||flt==="yedek"?"all":flt;
-  let h=`<label class="zara">${zIc("ara",20)}<input id="kartQ" type="search" placeholder="Oyuncu ara" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Oyuncu ara" value="${esc(S.f.kq||"")}"></label>`;
+  let h="";S.f.kq="";// 3B: Kartlar'da arama yok (Mihraç, 17 Aralık)
   h+=zHap([["all","Hepsi"],["Kaleci","Kaleci"],["Defans","Savunma"],["Orta saha","Oyun kurucu"],["Forvet","Hücum"]],fv,"filter");
   const sn=sort==="son"||sort==="sona";
   h+=`<div class="zsr"><span class="zsr-l">Sırala</span><div class="zhap">${[["ovr","Reyting"],[sort==="son"?"sona":"son",`Son maç ${sort==="son"?"▼":sort==="sona"?"▲":"▲▼"}`],["isim","Ad"]].map(([k,l])=>{const on=k===sort||(sn&&(k==="son"||k==="sona"));return `<button class="${on?"on":""}" aria-pressed="${on}" data-act="ksort" data-v="${k}">${l}</button>`}).join("")}</div>

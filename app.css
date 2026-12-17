@@ -6733,3 +6733,46 @@ html.dk .zb.zoy .zoy-n{text-align:left!important}
 #modal .oda .oda-hd,html.dk #modal .oda .oda-hd{padding-top:calc(8px + var(--sat,env(safe-area-inset-top,0px)))!important}
 body.kb .top{transform:translateY(var(--vvt,0px))}
 body.kb .zsf .zsfb{position:sticky;top:calc(-1 * max(10px,env(safe-area-inset-top,0px)));z-index:6;background:var(--z-bg);padding-top:max(10px,env(safe-area-inset-top,0px));margin-top:calc(-1 * max(10px,env(safe-area-inset-top,0px)))}
+/* 3B · koleksiyon kartı (fx) */
+.fc.fx{--fb:#1B2418;--fi:#D9FF4A;--fs:#EFFFB0;--fp:rgba(217,255,74,.08);--fg:rgba(217,255,74,.5);container-type:inline-size;position:relative;display:inline-block;flex:0 0 auto;vertical-align:top;background:var(--fb)!important;color:var(--fi)!important;clip-path:url(#fxClip)!important;-webkit-clip-path:url(#fxClip)!important;aspect-ratio:280/392;height:auto!important;transition:transform .25s ease;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.fc.fx::before,.fc.fx::after{display:none!important}
+.fc.fx.fc-yes{--fb:#0F7A45;--fi:#FFFFFF;--fs:#E6FFF0;--fp:rgba(255,255,255,.08);--fg:rgba(205,255,230,.45)}
+.fc.fx.fc-gum{--fb:#EAF6EE;--fi:#0B5C33;--fs:#1E6B44;--fp:rgba(11,92,51,.06);--fg:rgba(255,255,255,.85)}
+.fc.fx.fc-bro{--fb:#EEF3EE;--fi:#33433A;--fs:#4A5A50;--fp:rgba(51,67,58,.06);--fg:rgba(255,255,255,.75)}
+.fc.fx.fc-k{width:60px}.fc.fx.fc-o{width:104px}.fc.fx.fc-b{width:240px}
+.htw-k .fc.fx.fc-o{width:84px}
+.fx .fx-fr{position:absolute;inset:0;width:100%;height:100%}
+.fx .fx-in{position:absolute;inset:5% 7% 6%;clip-path:url(#fxClip);overflow:hidden}
+.fx .fx-pt{position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--fp) 0 2px,transparent 2px 10px),radial-gradient(60% 45% at 72% 28%,var(--fg),transparent 70%)}
+.fx .fx-sh{position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 45%,rgba(255,255,255,0) 55%),linear-gradient(110deg,transparent 52%,rgba(190,240,255,.3) 58%,transparent 64%);mix-blend-mode:overlay;transform:translateX(var(--sx,0%));transition:transform .25s ease;pointer-events:none}
+.fx .fx-f{position:absolute;right:-2%;top:8%;width:68%;height:56%;display:flex;align-items:flex-end;justify-content:center}
+.fx .fx-f img{height:100%;width:auto;max-width:none;object-fit:contain;transform:none!important;border-radius:0!important}
+.fx .fx-f i{font:800 26cqw/1 var(--z-baslik);font-style:normal;color:var(--fi);opacity:.9;align-self:center}
+.fx .fx-l{position:absolute;left:12%;top:10%;display:flex;flex-direction:column;align-items:center;line-height:1;z-index:2}
+.fx .fx-l b{font:800 20cqw/.9 var(--z-baslik);letter-spacing:-.04em;color:var(--fi)}
+.fx .fx-l small{font:800 6.4cqw/1 var(--z-baslik);letter-spacing:.04em;margin-top:2cqw;color:var(--fs)}
+.fx .fx-n{position:absolute;left:8%;right:8%;top:60%;text-align:center;font:800 10.5cqw/1 var(--z-baslik);letter-spacing:.02em;color:var(--fi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.fx .fx-ln{position:absolute;left:16%;right:16%;top:70%;height:2px;background:linear-gradient(90deg,transparent,var(--fi),transparent);opacity:.6}
+.fx .fx-oz{position:absolute;left:18%;right:18%;top:72%;display:grid;grid-template-columns:1fr 2px 1fr;column-gap:5cqw;z-index:2}
+.fx .fx-oz>span{display:grid;gap:1cqw}
+.fx .fx-oz i{font:800 4.8cqw/1.15 var(--z-metin);font-style:normal;color:var(--fs);display:flex;gap:3cqw;align-items:baseline}
+.fx .fx-oz b{font:800 6.4cqw/1 var(--z-baslik);color:var(--fi);width:10cqw}
+.fx .fx-oz em{background:var(--fi);opacity:.35}
+.fx .fx-rr{position:absolute;left:0;right:0;bottom:7.5%;text-align:center;font:800 3.4cqw/1 var(--z-metin);letter-spacing:.22em;color:var(--fs);opacity:.85;z-index:2}
+.fc.fx.fc-k .fx-n{display:none}
+.fc.fx.fc-k .fx-l{left:10%;top:9%}.fc.fx.fc-k .fx-l b{font-size:30cqw}.fc.fx.fc-k .fx-l small{font-size:12cqw}
+.fc.fx.fc-k .fx-f{top:30%;right:4%;width:80%;height:60%}
+.fc.fx.fc-o .fx-n{top:66%;font-size:13cqw}
+.fc.fx.fc-o .fx-l b{font-size:24cqw}.fc.fx.fc-o .fx-l small{font-size:9cqw}
+.fc.fx.fc-o .fx-f{top:10%;height:58%;width:70%}
+.fx .fx-l small{font-size:max(11px,6.4cqw)}
+.fc.fx.fc-o .fx-l small{font-size:max(11px,9cqw)}
+.fc.fx.fc-o .fx-n{font-size:max(11px,13cqw)}
+.fc.fx.fc-k .fx-l small{display:none}
+.fx .fx-oz i{font-size:max(11px,4.8cqw)}
+.fx .fx-rr{font-size:max(11px,3.4cqw)}
+.fc.fx.fc-b .fx-f{top:6%;height:52%}
+.fc.fx.fc-b .fx-n{top:56.5%}
+.fc.fx.fc-b .fx-ln{top:65.5%}
+.fc.fx.fc-b .fx-oz{top:68%;left:20%;right:20%}
+.fc.fx.fc-b .fx-rr{bottom:9%;letter-spacing:.16em}
