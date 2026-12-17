@@ -6543,7 +6543,7 @@ div.zfx{cursor:default}
 .zfx.ipt .zfx-t b{color:var(--z-mut);text-decoration:line-through}
 .zfx.fin{box-shadow:inset 0 0 0 2px var(--z-yes)}
 /* Kupa */
-.zkh-k{cursor:pointer}.zkh{display:flex;align-items:center;gap:14px;margin-top:12px;position:relative}.zkh b{display:block;font:800 24px/1.15 var(--z-baslik);color:#fff}.zkh small{font:600 13px/1.3 var(--z-metin);color:#E8F5EC}
+.zkh-k{cursor:pointer}.zkh-k .zkh{display:flex;align-items:center;gap:14px;margin-top:12px;position:relative}.zkh-k .zkh b{display:block;font:800 24px/1.15 var(--z-baslik);color:#fff}.zkh-k .zkh small{font:600 13px/1.3 var(--z-metin);color:#E8F5EC}
 .zkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.zkg.f{grid-template-columns:1fr}
 .zkm{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:20px;background:var(--z-kart);min-width:0}
 .zkm.me{box-shadow:inset 0 0 0 2px var(--z-yes)}.zkm.bay{background:var(--z-gri)}
