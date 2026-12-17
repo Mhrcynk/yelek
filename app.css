@@ -6857,3 +6857,9 @@ html .yp-kduo{width:100%;display:flex;align-items:center;justify-content:center;
 html .yp-kkol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 html .yp-kkt{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
 html .yp-kduo>.yp-vs{flex:none;align-self:center;margin-top:-90px}
+/* paylaşım: yuvarlak foto zemini görselin zemini (17 Aralık); iki takımlı sahada takım rengi kalır */
+html .yp.yp-z .yp-avp{background:transparent!important}
+html .yp.yp-z .yp-av{color:var(--yi)!important}
+html .yp.yp-z .yp-iki .yp-av.yp-ta .yp-avp{background:#D9FF4A!important}html .yp.yp-z .yp-iki .yp-av.yp-ta{color:#0E1A12!important}
+html .yp.yp-z .yp-iki .yp-av.yp-tb .yp-avp{background:#BFE3FF!important}html .yp.yp-z .yp-iki .yp-av.yp-tb{color:#0B2E4A!important}
+html .yp.yp-z .yp-tile .yp-av{color:#0E1A12!important}
