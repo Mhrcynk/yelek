@@ -6716,3 +6716,16 @@ html.dk .zb.zoy .zoy-u{flex-direction:row!important}
 html.dk .zb.zoy .zoy-s{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
 html.dk .zb.zoy .zoy-a{display:flex!important;flex-direction:row!important}
 html.dk .zb.zoy .zoy-n{text-align:left!important}
+/* 3B · Kartlar listesi */
+.zkl{background:#FFFFFF;border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.zkl-r{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--z-ink);border-bottom:1px solid var(--z-gri);cursor:pointer;width:100%}
+.zkl-r:last-child{border-bottom:0}
+.zkl-r.me{background:#CDEBD6}
+.zkl-r.out{opacity:.6}
+.zkl-n{width:22px;flex:none;text-align:center;font:700 .875rem/1 var(--z-metin);color:var(--z-mut)}
+.zkl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.zkl-t b{font:800 1rem/1.2 var(--z-metin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zkl-t small{font:600 .8125rem/1.2 var(--z-metin);color:var(--z-mut)}
+.zkl-d{font:700 .8125rem/1 var(--z-metin)}
+.zkl-d.up{color:var(--z-yes)}.zkl-d.dn{color:#B3261E}
+.zkl-o{flex:none;min-width:48px;height:40px;border-radius:14px;display:grid;place-items:center;font:800 1.25rem/1 var(--z-baslik);background:var(--fcz);color:var(--fci)}

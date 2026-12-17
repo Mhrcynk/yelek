@@ -3723,7 +3723,10 @@ function kartListe(){const sort=S.f.sort||"ovr";const flt=S.filter;const sq=S.f.
   const ld=p=>S.stats[p.id]?.lastD||0;
   return [...ps].sort((a,b)=>sort==="mv"?mvOf(b.id)-mvOf(a.id)||genOf(b.id)-genOf(a.id):sort==="isim"?a.name.localeCompare(b.name,"tr"):sort==="son"?ld(b)-ld(a)||genOf(b.id)-genOf(a.id):sort==="sona"?ld(a)-ld(b)||genOf(b.id)-genOf(a.id):sort==="form"?(S.stats[b.id]?.form??-1)-(S.stats[a.id]?.form??-1)||genOf(b.id)-genOf(a.id):genOf(b.id)-genOf(a.id))}
 function kartGrid(){const ps=kartListe();if(!ps.length)return zBos(zIc("kart",28),S.players.length?(S.f.kq?"Oyuncu bulunamadı":"Bu grupta oyuncu yok"):"Kadro boş",S.admin&&!S.players.length?zDug("Oyuncu ekle","addSheet"):"");
-  return `<div class="zkr">${ps.map(p=>{const st=stOf(p);return `<button class="zkr-c${S.me===p.id?" me":""}${UNAVAIL.includes(st)?" out":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${Math.floor(ovrOf(p.id))}, ${esc(CG_AD[cardGrp(p)]||"")}${p.yedek?", yedek":""}">${fcKartP(p.id,"o")}${p.yedek?'<i class="zkr-y" title="Yedek">Y</i>':""}${st!=="hazir"&&STATUS[st]?`<i class="zkr-st">${STATUS[st].flag}</i>`:""}</button>`}).join("")}</div>`}
+  // 3B (17 Aralık, Mihraç): Kartlar liste olarak
+  return `<section class="zkl">${ps.map((p,i)=>{const st=stOf(p);const sx=S.stats[p.id]||{};const r=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const ds=sx.games?sx.lastD:null;const mv=typeof mvOf==="function"?mvOf(p.id):null;
+    const alt=[EPOS[e]?EPOS[e][1]:e,p.yedek?"Yedek":"",st!=="hazir"&&STATUS[st]?STATUS[st].label:""].filter(Boolean).join(" · ");
+    return `<button class="zkl-r${S.me===p.id?" me":""}${UNAVAIL.includes(st)?" out":""}" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, reyting ${r}"><span class="zkl-n num">${i+1}</span>${zAv(p,44)}<span class="zkl-t"><b>${esc(p.name)}</b><small>${esc(alt)}</small></span>${ds!=null&&ds!==0?`<span class="zkl-d num ${ds>0?"up":"dn"}">${ds>0?"▲":"▼"}${fA(ds)}</span>`:""}<span class="zkl-o num fc-${fcSev(r)}">${r}</span></button>`}).join("")}</section>`}
 function viewKartlar(){
   const sort=S.f.sort||"ovr";const flt=S.filter;
   const sq=S.f.sqMode?"all":(S.f.sq||"as");const nAs=S.players.filter(p=>!p.yedek).length,nYd=S.players.length-nAs;
