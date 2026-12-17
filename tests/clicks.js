@@ -81,8 +81,10 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pg,"S.yr=null;S.tab='mac';S.sheet=null;render(true)");
     ok(await pg.locator('.wkGames #thk').count()===1,"Tahmin doğrudan erişilemiyor");
     RPC.bet_board={ok:true,open:true,closes:new Date(Date.now()+7200000).toISOString(),sum:{bal:5000},markets:[]};
-    await E(pg,"betLoad('board',openMatch().id,true)");
-    ok(await pg.locator('#thk [data-v="oyna"]').count()===1,"Tahmin bilgisi geldiğinde kutu yenilenmedi");
+    // önceki yükleme sürüyorsa betLoad bekler; sayacı sıfırla ve kutunun gelmesini 3 sn'ye kadar bekle (kararlı)
+    await E(pg,"BET.at={};betLoad('board',openMatch().id,true)");
+    {let n=0;for(let i=0;i<30&&!n;i++){n=await pg.locator('#thk [data-v="oyna"]').count();if(!n)await pg.waitForTimeout(100)}
+    ok(n===1,"Tahmin bilgisi geldiğinde kutu yenilenmedi")}
     delete RPC.bet_board;
     await E(pg,"const m=openMatch();window._time=[m.date,m.time];m.date="+JSON.stringify(ymd(new Date()))+";m.time='23:59';render(true);tickMcd()");
     ok(await pg.locator('.mzgun [data-mcd]').count()===1,"günlük sayaç güncellenmedi");
