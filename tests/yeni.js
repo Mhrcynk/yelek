@@ -1,4 +1,4 @@
-// Yeni arayüz testi: anahtar açıkken Ana ve Her şey ekranları hatasız, taşmasız açılıyor mu; anahtar kapalıyken eski ekran mı geliyor?
+// Yeni arayüz testi: varsayılan (yeni) görünümde bütün ekranlar hatasız, taşmasız açılıyor mu; ?yeni=0 ile eski görünüm geliyor mu?
 // Çalıştır: node tests/yeni.js [--shots klasör]   (Playwright gerekli)
 // Gerçek veri kullanmaz; uydurma oyuncu ve maçlarla çalışır.
 const http=require("http"),fs=require("fs"),path=require("path");
@@ -37,7 +37,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       const k=Object.keys(DB).find(k=>u.includes("/rest/v1/"+k+"?"));return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(k?DB[k]:[])})});
     const pg=await ctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
     await pg.addInitScript(()=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
-    await pg.goto(`http://localhost:${port}/${on?"?yeni=1":"?yeni=0"}`);await pg.waitForTimeout(1500);
+    await pg.goto(`http://localhost:${port}/${on?"":"?yeni=0"}`);await pg.waitForTimeout(1500);
     const E=s=>pg.evaluate(s=>window.__E(s),s);
     await E(`AUTH.ready=true;S.session={access_token:"x",user:{id:"u1",email:"t@x"}};S.mem={status:"onayli",role:"yonetici",player_id:"${ids[4]}"};S.me="${ids[4]}";S.admin=true;S.tab="mac";render(true)`);
     await pg.waitForTimeout(400);
@@ -71,9 +71,9 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       // maç günü ve oylama hâlleri
       await E("S.sheet=null;history.replaceState(null,'');const m=openMatch();m.state='kayit';render(true)");await pg.waitForTimeout(300);r=await look("kadro");if(r.len<20)fails.push("Kadro kuruluyor: boş");
       await E("const m=S.matches.find(x=>x.state==='kayit');m.state='bitti';m.score_a=4;m.score_b=4;m.votes={};compute();render(true)");await pg.waitForTimeout(300);r=await look("oylama");if(r.len<20)fails.push("Oylama: boş");
-    }else{const r=await look("ana");if(r.ynv)fails.push("Anahtar kapalıyken yeni arayüz göründü");if(await pg.evaluate(()=>!document.querySelector(".nav button")))fails.push("Anahtar kapalıyken eski alt bar yok")}
+    }else{const r=await look("ana");if(r.ynv)fails.push("?yeni=0 iken yeni arayüz göründü");if(await pg.evaluate(()=>!document.querySelector(".nav button")))fails.push("?yeni=0 iken eski alt bar yok")}
     if(errs.length)fails.push((on?"açık":"kapalı")+" · JS hatası: "+errs.join(" | "));await ctx.close()};
   await run(true);await run(false);
   await b.close();srv.close();
-  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: yeni arayüz açılıyor, kapalıyken eski ekran duruyor.");
+  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: yeni arayüz bütün ekranlarda açılıyor; ?yeni=0 eski görünümü getiriyor.");
 })().catch(e=>{console.error(e);process.exit(1)});

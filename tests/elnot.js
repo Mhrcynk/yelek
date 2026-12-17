@@ -37,7 +37,7 @@ let saved=null;
     if(u.includes("/rpc/"))return r.fulfill({status:200,contentType:"application/json",body:u.includes("player_ages")?"[]":"{}"});
     const k=Object.keys(DB).find(k=>u.includes("/rest/v1/"+k+"?"));return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(k?DB[k]:[])})});
   const pg=await ctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
-  await pg.addInitScript(()=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
+  await pg.addInitScript(()=>{localStorage.setItem("y_yeni","0");localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
   await pg.goto(`http://localhost:${port}/`);await pg.waitForTimeout(1500);
   const fails=[];const M=uid(102),P8=ids[8],P5=ids[5];
   const r1=await pg.evaluate(([M,P8,P5])=>{const i=window.__E("S.mInfo")[M];return{p8:i.pts[P8].pts,a8:i.pts[P8].auto,el:i.pts[P8].el,p5:i.pts[P5].pts,e5:i.pts[P5].el}},[M,P8,P5]);

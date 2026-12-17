@@ -6289,10 +6289,11 @@ function betBenCard(){if(!isMember()||tahminYok())return"";const me=myPid();if(!
 
 /* ================= YENİ ARAYÜZ ================= */
 /* Yelek · yeni arayüz (Kurgu A · Hafta şeridi)
-   Anahtarla açılır: adres sonuna ?yeni=1 (kapatmak için ?yeni=0). Anahtar kapalıyken hiçbir şey değişmez.
+   Varsayılan görünüm. Adres sonuna ?yeni=0 eklenirse eski görünüm açılır, ?yeni=1 ile geri dönülür.
    Görünüşü yeni.css'te. */
-(function(){try{const q=new URLSearchParams(location.search).get("yeni");if(q==="1")localStorage.setItem("y_yeni","1");else if(q==="0")localStorage.removeItem("y_yeni")}catch(_){}})();
-var YN_ON=(()=>{try{return localStorage.getItem("y_yeni")==="1"}catch(_){return false}})();
+(function(){try{const q=new URLSearchParams(location.search).get("yeni");if(q==="0")localStorage.setItem("y_yeni","0");else if(q==="1")localStorage.removeItem("y_yeni")}catch(_){}})();
+// yeni arayüz varsayılan; ?yeni=0 eski görünüme döndürür (?yeni=1 geri alır)
+var YN_ON=(()=>{try{return localStorage.getItem("y_yeni")!=="0"}catch(_){return true}})();
 
 const ynE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 var YN_IC={
@@ -6305,23 +6306,24 @@ var YN_IC={
 
 // hangi sekmeler yeni arayüzle çizilir; ok() yanlışsa eski ekran gösterilir
 var YN_V={
-  mac:{ok:()=>{const h=zAnaHal();return h!=="takip"&&h!=="kartsiz"},v:()=>ynAna()},
-  hersey:{ok:()=>!S.fol,v:()=>ynHerSey()},
+  mac:{ok:()=>true,v:()=>{const h=zAnaHal();return h==="takip"||h==="kartsiz"?ynEski(viewMac):ynAna()}},
+  hersey:{ok:()=>true,v:()=>ynHerSey()},
   lig:{ok:()=>true,v:()=>ynSiralama()},
-  gecmis:{ok:()=>!S.view||!!ynMacVar(),v:()=>S.view?ynMacSayfa():ynFikstur()},
-  sezon:{ok:()=>S.f.sezV!=="saha",v:()=>ynIstatistik()},
+  gecmis:{ok:()=>true,v:()=>S.view?(ynMacVar()&&ynMacSayfa())||ynEski(viewGecmis):ynFikstur()},
+  sezon:{ok:()=>true,v:()=>S.f.sezV==="saha"?ynEski(viewSezon):ynIstatistik()},
   kupa:{ok:()=>true,v:()=>ynKupa()},
   kartlar:{ok:()=>true,v:()=>ynKartlar()},
   iddia:{ok:()=>true,v:()=>ynEski(viewIddia)},
   oyun:{ok:()=>true,v:()=>ynEski(viewOyun)},
   oyna:{ok:()=>true,v:()=>ynEski(viewOyna)},
-  yonet:{ok:()=>!!S.admin,v:()=>ynEski(viewYonet)},
+  yonet:{ok:()=>true,v:()=>ynEski(viewYonet)},
   ben:{ok:()=>true,v:()=>ynBen()},
   bildirim:{ok:()=>true,v:()=>ynEski(zBildirim)},
   bdurum:{ok:()=>true,v:()=>ynEski(zBDurum)},
   kurallar:{ok:()=>true,v:()=>ynEski(viewKurallar)},
   takimlar:{ok:()=>true,v:()=>ynEski(hzTakimlar)},
-  ayarlar:{ok:()=>true,v:()=>ynEski(viewAyarlar)}};
+  ayarlar:{ok:()=>true,v:()=>ynEski(viewAyarlar)},
+  saha:{ok:()=>true,v:()=>ynEski(viewSaha)}};
 function ynPick(){if(!YN_V)return null;if(YN_ON&&S.loaded&&gated()){document.body.classList.add("ynv");return()=>`<div class="yn yn-eski yn-giris"><div class="yn-ic">${viewVitrin()}</div></div>`}if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
   document.body.classList.toggle("ynv",ok);{const m=document.querySelector('meta[name="theme-color"]');if(m){if(!m.dataset.y0)m.dataset.y0=m.content;m.content=ok?"#0F1220":m.dataset.y0}}
   return ok?x.v:null}
