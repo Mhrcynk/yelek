@@ -121,10 +121,11 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   await T("Görünüm",async()=>{await E(pg,`S.f.setp="";S.tab="ayarlar";render(true)`);await pg.waitForTimeout(300);ok(await pg.evaluate(()=>document.documentElement.classList.contains("dk")),"mor (koyu) tema açık değil");ok(await pg.locator('[data-act="theme"]').count()===0,"tema seçici hâlâ duruyor")});
 
-  await T("Hesabımı sil",async()=>{await E(pg,`S.tab="ben";S.f.setp="hesapy";render(true)`);await click(pg,'[data-act="setp"][data-v="hesap"]');await pg.waitForTimeout(300);await click(pg,'[data-act="delAcc"]');await pg.waitForTimeout(400);ok(await pg.locator('#modal [data-act="delAccGo"]').count()===1,"hesap silme penceresi açılmadı");await click(pg,'#modal [data-act="close"]')});
+  await T("Hesabımı sil",async()=>{await E(pg,`S.tab="ben";S.f.setp="hesapy";render(true)`);await pg.waitForTimeout(300);await click(pg,'#view [data-act="delAcc"]');await pg.waitForTimeout(400);ok(await pg.locator('#modal [data-act="delAccGo"]').count()===1,"hesap silme penceresi açılmadı");await click(pg,'#modal [data-act="close"]')});
 
-  await T("Takımlar ekranı",async()=>{await click(pg,".top .brand");await pg.waitForTimeout(400);ok(await pg.locator("#tCode").count()===1,"Takımlar ekranı açılmadı");
-    await pg.fill("#tCode","yokboyle");await pg.locator(".tcf button[type=submit]").click();await pg.waitForTimeout(300);ok(calls.some(c=>c[0]==="team_by_code"&&/yokboyle/.test(c[1])),"takım kodu sorgulanmadı");await click(pg,'#modal [data-act="close"]')});
+  await T("Takımlar ekranı",async()=>{await E(pg,`S.sheet=null;S.f.setp="";S.tab="mac";render(true)`);await click(pg,".top .brand");await pg.waitForTimeout(400);ok(await E(pg,"S.tab")==="takimlar","Takımlarım açılmadı");
+    await click(pg,'[data-act="tog"][data-k="hkod"]');ok(await pg.locator("#tCode").count()===1,"takım kodu alanı açılmadı");
+    await pg.fill("#tCode","yokboyle");await pg.locator(".hz-kod button").click();await pg.waitForTimeout(300);ok(calls.some(c=>c[0]==="team_by_code"&&/yokboyle/.test(c[1])),"takım kodu sorgulanmadı");await E(pg,`S.f.hkod=false;S.tab="mac";render(true)`)});
 
   await T("Dış maç: misafir ekleme",async()=>{await E(pg,`S.sheet=null;S.f.setp="";S.tab="gecmis";render(true)`);await pg.waitForTimeout(300);
     ok(await pg.locator('.glist [data-act="extNew"]').count()===1,"fikstürde dış maç ekle satırı yok");ok(await pg.locator('.tbl').count()===0,"fikstürün üstünde tablo var");
@@ -171,8 +172,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Giriş ekranı",async()=>{await E(pg,`S.tab="ben";S.f.setp="hesap";render(true)`);await E(pg,`S.session=null;S.mem=null;S.admin=false;S.me="";S.fol=false;S.sheet=null;S.f.setp="";S.tab="mac";S.viaLink=false;render(true)`);await pg.waitForTimeout(300);
     const st=await pg.evaluate(()=>({nav:getComputedStyle(document.querySelector(".nav")).display,pm:getComputedStyle(document.querySelector("#pmBtn")).display,br:document.querySelector("#brT").textContent,txt:document.querySelector("#view").innerText}));
     ok(st.nav==="none","giriş ekranında alt bar görünüyor");ok(st.pm==="none","giriş ekranında paylaş düğmesi görünüyor");ok(st.br==="Yelek","giriş ekranında takım adı görünüyor: "+st.br);ok(!/Test FC/i.test(st.txt),"giriş ekranı içeriğinde takım adı geçiyor");
-    ok(await pg.locator('.onb-cta [data-act="oauth"]').count()===1,"giriş düğmesi yok");
-    await click(pg,'.onb-cta [data-act="loginSheet"]');ok(!/Test FC/i.test(await pg.locator("#modal").innerText()),"giriş penceresinde takım adı geçiyor");await click(pg,'#modal [data-act="close"]');
+    ok(await pg.locator('.hz-dug [data-act="oauth"]').count()===1,"giriş düğmesi yok");
+    await click(pg,'.hz-dug [data-act="loginSheet"]');ok(!/Test FC/i.test(await pg.locator("#modal").innerText()),"giriş penceresinde takım adı geçiyor");await click(pg,'#modal [data-act="close"]');
     await login(pg,OWNER,"yonetici")});
   await T("Hata kaydı",async()=>{await pg.evaluate(()=>setTimeout(()=>{window.__yokFonksiyon()},0));await pg.waitForTimeout(500);ok(calls.some(c=>c[0]==="log_error"),"hata kaydedilmedi");pg.errs=pg.errs.filter(x=>!/__yokFonksiyon/.test(x))});
 
@@ -192,23 +193,23 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   // --- takipçi ---
   const p3=await page(DB1);await E(p3,`AUTH.ready=true;S.session={access_token:"x",user:{id:"22222222-2222-2222-2222-222222222222",email:"f@x"}};S.mem={status:"yok"};S.fol=true;render(true)`);
   await T("Takip modu",async()=>{await p3.waitForTimeout(300);const n=await p3.evaluate(()=>document.querySelectorAll("#navIn button").length);ok(n===3,"takipçide "+n+" sekme var");
-    ok(await p3.locator('#view [data-act="folKatil"]').count()===1,"takipçi Ana'da katıl kartı yok");await click(p3,"#meBtn");ok(await p3.locator("#tCode").count()===1,"takipçide Takımlar açılmadı")});
-  await T("Takipçiden katılmaya geçiş",async()=>{await E(p3,"S.sheet=null;render(true)");await p3.waitForTimeout(200);ok(await p3.locator('[data-act="folKatil"]').count()===1,"katıl çağrısı yok");await click(p3,'[data-act="folKatil"]');await p3.waitForTimeout(600);
-    ok(await p3.locator('#view .zb [data-act="folKatil"]').count()===0,"katıl kartı hâlâ duruyor");ok(await p3.locator("section.fl").count()===1,"katılma ekranı açılmadı")});
+    ok(await p3.locator('#view [data-act="folKatil"]').count()===1,"takipçi Ana'da katıl kartı yok");await click(p3,"#meBtn");await p3.waitForTimeout(300);ok(await E(p3,"S.tab")==="takimlar"&&await p3.locator('[data-act="tog"][data-k="hkod"]').count()===1,"takipçide Takımlarım açılmadı")});
+  await T("Takipçiden katılmaya geçiş",async()=>{await E(p3,"S.sheet=null;S.tab='mac';render(true)");await p3.waitForTimeout(200);ok(await p3.locator('[data-act="folKatil"]').count()===1,"katıl çağrısı yok");await click(p3,'[data-act="folKatil"]');await p3.waitForTimeout(600);
+    ok(await p3.locator('#view .zb [data-act="folKatil"]').count()===0,"katıl kartı hâlâ duruyor");ok(await p3.locator(".hz-tb").count()===1,"katılma ekranı açılmadı")});
   if(p3.errs.length)fails.push("JS hatası (takipçi): "+p3.errs.join(" | "));await p3.ctx.close();
 
   // --- silinmiş takım hatırlanıyorsa tanıtıma dön ---
   const p5=await page({...DB1,settings:[],tid:"8"});
-  await T("Silinmiş takım",async()=>{await p5.waitForTimeout(800);ok(await p5.locator(".onb").count()===1,"tanıtım açılmadı");ok(await p5.evaluate(()=>localStorage.getItem("y_team"))==="0","takım unutulmadı")});
+  await T("Silinmiş takım",async()=>{await p5.waitForTimeout(800);ok(await p5.locator(".hz-sl").count()===1,"tanıtım açılmadı");ok(await p5.evaluate(()=>localStorage.getItem("y_team"))==="0","takım unutulmadı")});
   if(p5.errs.length)fails.push("JS hatası (silinmiş takım): "+p5.errs.join(" | "));await p5.ctx.close();
 
   // --- katılım: kart seç, istek gönder ---
   const p4=await page({...DB1,settings:[{...DB1.settings[0],gate:true}]});RPC.vitrin={players:players.map(p=>({id:p.id,n:p.name}))};RPC.request_join={ok:true};RPC.my_membership={status:"yok"};
   await E(p4,`LS.set("y_int","katil");AUTH.ready=true;S.session={access_token:"x",user:{id:"33333333-3333-3333-3333-333333333333",email:"k@x"}};S.mem={status:"yok"};S.vit=undefined;render(true)`);
-  await T("Katılım akışı",async()=>{await p4.waitForTimeout(500);ok(await p4.locator(".fst li").count()===4,"adım göstergesi yok");
+  await T("Katılım akışı",async()=>{await p4.waitForTimeout(500);ok(await p4.locator(".hz-tb").count()===1,"takım başlığı yok");
     ok(await p4.locator('[data-act="joinReq"]').isDisabled(),"kart seçmeden gönder açık");
-    await p4.fill("#clQ","Cem");await p4.waitForTimeout(150);ok(await p4.locator(".fpr").count()===1,"arama süzmedi");
-    await click(p4,".fpr");ok(await p4.locator(".fpr.on").count()===1,"kart seçilmedi");
+    await p4.fill("#clQ","Cem");await p4.waitForTimeout(150);ok(await p4.locator(".hz-cip .zcp").count()===1,"arama süzmedi");
+    await click(p4,".hz-cip .zcp");ok(await p4.locator(".hz-cip .zcp.on").count()===1,"kart seçilmedi");
     await click(p4,'[data-act="joinReq"]');ok(calls.some(c=>c[0]==="request_join"&&/p_player/.test(c[1])),"katılma isteği gitmedi");
     await click(p4,'[data-act="tog"][data-k="ncOpen"]');ok(await p4.locator("#ncName").count()===1,"yeni kart formu açılmadı")});
   if(p4.errs.length)fails.push("JS hatası (katılım): "+p4.errs.join(" | "));await p4.ctx.close();

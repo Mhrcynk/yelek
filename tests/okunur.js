@@ -94,6 +94,15 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
      ["z_oyna","S.tab='oyna'"],["z_bdurum","S.tab='bdurum'"],["z_bildirim","S.tab='bildirim'"],["z_kurallar","S.tab='kurallar'"],["z_sira",OY+"S.tab='mac';S.sheet={type:'zSira'}"],
      ["z_offline","S.offline=Date.now()-14*6e4;S.tab='mac'"],["z_kartsiz","S.offline=0;S.admin=false;S.mem={status:'onayli',role:'uye',player_id:null};S.me='';S.tab='mac'"],
      ["z_takip","S.fol=true;S.tab='mac'"])}
+  // 3B · Hesap (PRT 6): Takımlarım, Hesap, giriş ve katılım pencereleri, karşılama ve katılma ekranları; sonda giriş (tanıtım)
+  {const G="S.fol=false;S.viaLink=true;S.gate=true;S.settings.gate=true;S.admin=false;S.me='';";const V="S.vit={players:S.players.slice(0,6).map(p=>({id:p.id,n:p.name}))};";
+   const A="TID=1;S.session={access_token:'x',user:{id:'u1',email:'t@x',user_metadata:{full_name:'Ali Test'}}};S.mem={status:'onayli',role:'yonetici',player_id:S.players[4].id};S.me=S.players[4].id;S.admin=true;S.fol=false;S.viaLink=false;S.gate=true;S.settings.gate=true;localStorage.removeItem('y_int');";
+   L.push(["h_takimlar",A+"S.hub=null;S.f.hkod=true;S.tab='takimlar'"],["h_takiptl",A+"S.fol=true;S.hub=null;S.f.hkod=false;S.tab='takimlar'"],["h_hesap",A+"S.tab='ben';S.f.setp='hesapy'"],
+     ["h_login",A+"S.sheet={type:'login'}"],["h_takimkur",A+"S.f.tn=null;S.f.tnSent='';S.sheet={type:'teamNew'}"],["h_gonderildi",A+"S.f.tnSent='Çarşamba Gücü';S.sheet={type:'teamNew'}"],["h_sil",A+"S.f.dac=undefined;S.sheet={type:'delAcc'}"],
+     ["h_davet",A+"S.session=null;S.mem=null;"+G+"S.tcard={followable:true,name:'Test FC',field:'Test Saha',day:1,time:'21:00',players:14,season:2};S.tab='mac'"],
+     ["h_katil",A+G+"S.mem={status:'yok'};localStorage.setItem('y_int','katil');"+V+"S.f.ncOpen=false;S.tab='mac'"],["h_kartiste",A+G+"S.mem={status:'yok'};localStorage.setItem('y_int','katil');"+V+"S.f.ncOpen=true;S.tab='mac'"],
+     ["h_bekle",A+G+"S.mem={status:'bekliyor',claim:S.players[2].id};localStorage.setItem('y_int','katil');"+V+"S.tab='mac'"],["h_uyeyok",A+"S.gate=false;S.settings.gate=false;S.admin=false;S.me='';S.mem={status:'yok'};S.f.ncOpen=false;S.tab='ben'"],
+     ["h_giris","TID=0;S.session=null;S.mem=null;S.admin=false;S.me='';S.viaLink=false;S.tab='mac'"])}
   await E("window.__M0=JSON.stringify(S.matches)");
   for(const [n,c] of L){if(ONLY&&!ONLY.includes(n))continue;await E("S.matches=JSON.parse(window.__M0);compute();S.sheet=null;S.pg=null;S.view=null;S.f.setp='';S.f.ymid='';S.f.bg='';S.f.dsr='';"+c+";render(true)");await pg.waitForTimeout(500);if(OUT)await pg.screenshot({path:OUT+"/"+n+".png",fullPage:true});R[n]=await pg.evaluate(AUD)}
   let bad=0;for(const[n,v]of Object.entries(R)){const p=[];if(v.ox)p.push("yatay taşma");if(v.ezik&&v.ezik.length)p.push("ezik yüz "+JSON.stringify(v.ezik));if(v.tiny)p.push(v.tiny+" küçük yazı "+JSON.stringify(v.tinys));if(v.low)p.push(v.low+" düşük kontrast "+JSON.stringify(v.lows));if(v.small)p.push(v.small+" küçük dokunma alanı "+JSON.stringify(v.smallEx));
