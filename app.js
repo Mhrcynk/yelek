@@ -6311,8 +6311,18 @@ var YN_V={
   gecmis:{ok:()=>!S.view||!!ynMacVar(),v:()=>S.view?ynMacSayfa():ynFikstur()},
   sezon:{ok:()=>S.f.sezV!=="saha",v:()=>ynIstatistik()},
   kupa:{ok:()=>true,v:()=>ynKupa()},
-  kartlar:{ok:()=>true,v:()=>ynKartlar()}};
-function ynPick(){if(!YN_V)return null;if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
+  kartlar:{ok:()=>true,v:()=>ynKartlar()},
+  iddia:{ok:()=>true,v:()=>ynEski(viewIddia)},
+  oyun:{ok:()=>true,v:()=>ynEski(viewOyun)},
+  oyna:{ok:()=>true,v:()=>ynEski(viewOyna)},
+  yonet:{ok:()=>!!S.admin,v:()=>ynEski(viewYonet)},
+  ben:{ok:()=>true,v:()=>ynBen()},
+  bildirim:{ok:()=>true,v:()=>ynEski(zBildirim)},
+  bdurum:{ok:()=>true,v:()=>ynEski(zBDurum)},
+  kurallar:{ok:()=>true,v:()=>ynEski(viewKurallar)},
+  takimlar:{ok:()=>true,v:()=>ynEski(hzTakimlar)},
+  ayarlar:{ok:()=>true,v:()=>ynEski(viewAyarlar)}};
+function ynPick(){if(!YN_V)return null;if(YN_ON&&S.loaded&&gated()){document.body.classList.add("ynv");return()=>`<div class="yn yn-eski yn-giris"><div class="yn-ic">${viewVitrin()}</div></div>`}if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
   document.body.classList.toggle("ynv",ok);{const m=document.querySelector('meta[name="theme-color"]');if(m){if(!m.dataset.y0)m.dataset.y0=m.content;m.content=ok?"#0F1220":m.dataset.y0}}
   return ok?x.v:null}
 
@@ -6622,7 +6632,18 @@ function ynOySonuc(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!m)return"
     return `<div class="yn yn-pen">${h}</div>`})}
 
 var YN_SH={player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc};
-function ynSheet(){const f=YN_ON&&S.sheet&&YN_SH&&YN_SH[S.sheet.type];const h=f?f():"";const host=document.getElementById("modal");if(host)host.classList.toggle("ynsh",!!h);return h}
+function ynSheet(){const f=YN_ON&&S.sheet&&YN_SH&&YN_SH[S.sheet.type];const h=f?f():"";const host=document.getElementById("modal");if(host){host.classList.toggle("ynsh",!!h);host.classList.toggle("yneski",YN_ON&&!h)}return h}
+
+
+/* ---- eski içerik, yeni kabukta: başlık çubuğu + yeni renklerle eski bileşenler ---- */
+function ynEski(f){const b=zBaslik()||{};const t=b.t||"";const ust=b.geri?(b.alt||""):(b.ust||"");const ic=f();
+  const sag=b.sag?`<span class="yn-sag-e">${b.sag}</span>`:ynPayBtn();
+  return `<div class="yn yn-eski">${ynUstBar(typeof ust==="string"?ust:"",esc(t),sag,'data-act="zGeri"')}<div class="yn-ic">${ic}</div>${ynDock(false)}</div>`}
+
+
+function ynBen(){const p=P(S.me);if(!p||S.f.setp)return ynEski(viewBen);const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const sev=fcSev(o);
+  const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><em>KARTIMI AÇ</em></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
+  return `<div class="yn yn-eski">${ynUstBar(esc((S.settings&&S.settings.group_name)||""),"Ben",'<span class="yn-yuv-bos"></span>','data-act="zGeri"')}<div class="yn-ic">${h}${zBenListe(p)}</div>${ynDock(false)}</div>`}
 
 /* ---- Her şey ---- */
 const ynSat=(t,s,at,ek)=>`<button class="yn-her-s"${at}><span>${t}</span><small>${s||""}${ek||""}</small></button>`;
