@@ -136,9 +136,9 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pg,"S.sheet=null;S.teams=null;S.tab='mac';S.f.bht='';const m=openMatch();m.state='takim';render(true)");await pg.waitForTimeout(300);
     ok(await pg.locator('.bht [data-v="haber"]').count()===0,"Haberler alt sekmesi duruyor");ok(await pg.locator('.nav [data-tab="yonet"]').count()===1,"yöneticide Yönet sekmesi yok");
     ok(await pg.locator('#view [data-act="vClose"],#view .nxs,#view .admc').count()===0,"Bu hafta'da yönetici kartı var");
-    ok((await pg.locator('.hak').innerText()).includes("Tahmin"),"adım çubuğunda Tahmin yazmıyor");
+    ok(await pg.locator('.hak').count()===0,"haftalık adım çubuğu duruyor (3B)");
     await E(pg,"const m=openMatch();const d=new Date(Date.now()+2*36e5);m.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');m.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');render(true)");await pg.waitForTimeout(300);
-    const gun=await pg.evaluate(()=>new Date().getHours()<22);if(gun){ok(await pg.locator('.mzgun [data-mcd]').count()===1,"maç günü sayacı yok");const k=await pg.evaluate(()=>{const b=document.querySelector('.bhp');const f=b&&b.querySelector('.card,section');return f&&f.id});ok(k==="kadrolar","maç günü Kadrolar en üstte değil ("+k+")")}
+    const gun=await pg.evaluate(()=>new Date().getHours()<22);if(gun){ok(await pg.locator('.zh-gun [data-mcd]').count()===1,"maç günü sayacı yok");ok(await pg.locator('#view .zkols').count()===1,"maç günü kadrolar yok")}
     await E(pg,"S.admin=false;render(true)");await pg.waitForTimeout(200);ok(await pg.locator('.nav [data-tab="yonet"]').count()===0,"oyuncuda Yönet sekmesi görünüyor");
     await E(pg,"S.admin=true;S.tab='gecmis';S.view=lastFinM().id;render(true)");await pg.waitForTimeout(300);await click(pg,'[data-act="mngOpen"]');
     ok(await E(pg,"S.tab")==="yonet"&&await pg.locator('.ymng [data-act="delMatch"]').count()===1,"maç ayrıntısındaki Yönet, Yönet sekmesine gitmedi");
@@ -151,7 +151,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       S.matches.forEach(m=>{m.season=2;if(m.state==="bitti")m.track={_yok:true}});S.settings.season_closed=1;S.settings.season_len=13;delete S.settings.cup;compute();S.sheet=null;S.view=null;S.tab="mac";render(true);return true})()`);
     if(!ok0)return;await pg.waitForTimeout(200);
     await E(pg,`(()=>{const k=cupKura();const c=k.cup;const F=fin().sort((a,b)=>matchTs(a)-matchTs(b));const n=cupN(c,"r1-2");F[0].cap_a=n.a.p;F[0].cap_b=n.b.p;F[0].score_a=1;F[0].score_b=1;c.res["r1-2"]={mid:F[0].id,sa:"A",pen:"B"};S.settings.cup=c;compute();window.__kpen=F[0].id;window.__kp=n.b.p;render(true)})()`);await pg.waitForTimeout(300);
-    ok(await pg.locator('.nav [data-tab="kupa"]').count()===1,"kura çekilince Kupa sekmesi yenilemeden çıkmadı");
+    ok(await pg.locator('.nav [data-tab="kupa"]').count()===0,"Kupa alt menüde duruyor (3B: Lig içinde)");await E(pg,"S.tab='lig';render(true)");await pg.waitForTimeout(200);ok(await pg.locator('.oyt2 [data-tab="kupa"]').count()===1,"kura çekilince Lig'de Kupa sekmesi yenilemeden çıkmadı");await E(pg,"S.tab='mac';render(true)");
     await pg.setViewportSize({width:320,height:640});await pg.waitForTimeout(300);
     ok(await pg.evaluate(()=>document.getElementById("navIn").classList.contains("nvs")),"320 px'te alt menü sıkışık düzene geçmedi");
     ok(await pg.evaluate(()=>[...document.querySelectorAll('#navIn button[data-tab]')].filter(b=>getComputedStyle(b.querySelector('.tl')).display!=="none").length===1),"dar ekranda birden çok sekme adı görünüyor");
@@ -163,8 +163,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Kadro: hızlı seçim ve kopyala",async()=>{await E(pg,`S.sheet=null;S.tab="yonet";const m=openMatch();m.state="kayit";render(true)`);await pg.waitForTimeout(300);
     ok(await pg.locator('[data-act="copyTxt"][data-v="rsvp"]').count()===1,"kadro listesini kopyala yok");
     await click(pg,'[data-act="rosterSet"][data-v="ready"]');ok(calls.some(c=>c[0]==="admin_set_roster"),"hazır olanlar sunucuya gitmedi");await E(pg,`openMatch().state="takim";render(true)`)});
-  await T("Üye kendi durumunu günceller",async()=>{await E(pg,`S.admin=false;S.mem={status:"onayli",role:"uye",player_id:"${ids[4]}"};S.me="${ids[4]}";S.tab="ben";S.f.setp="";S.f.benSt=true;S.sheet=null;render(true)`);await pg.waitForTimeout(300);
-    await click(pg,'[data-act="myStatus"][data-v="sakat"]');await pg.waitForTimeout(200);ok(await pg.locator('[data-act="myStatusSave"]').count()===1,"üye durumunu Ben ekranında seçemiyor");ok(await pg.locator('#modal [data-act="stType"]').count()===0,"durum seçince kart açılıyor");
+  await T("Üye kendi durumunu günceller",async()=>{await E(pg,`S.admin=false;S.mem={status:"onayli",role:"uye",player_id:"${ids[4]}"};S.me="${ids[4]}";S.tab="bdurum";S.f.setp="";S.sheet=null;render(true)`);await pg.waitForTimeout(300);
+    await click(pg,'[data-act="myStatus"][data-v="sakat"]');await pg.waitForTimeout(200);ok(await pg.locator('[data-act="myStatusSave"]').count()===1,"üye durumunu Bu hafta durumum ekranında seçemiyor");ok(await pg.locator('#modal [data-act="stType"]').count()===0,"durum seçince kart açılıyor");
     await E(pg,`S.admin=true;S.mem={status:"onayli",role:"yonetici",player_id:"${ids[4]}"};render(true)`)});
   await T("Çıkarılan oyuncuyu geri al",async()=>{await E(pg,`S.all.find(p=>p.id==="${ids[13]}").archived=true;S.players=S.players.filter(p=>p.id!=="${ids[13]}");S.sheet={type:"arch"};render(true)`);await pg.waitForTimeout(300);
     await click(pg,'#modal [data-act="restoreP"]');ok(calls.some(c=>c[0]==="admin_restore_player"),"geri alma sunucuya gitmedi");await E(pg,`S.sheet=null;render(true)`)});
@@ -191,10 +191,10 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   // --- takipçi ---
   const p3=await page(DB1);await E(p3,`AUTH.ready=true;S.session={access_token:"x",user:{id:"22222222-2222-2222-2222-222222222222",email:"f@x"}};S.mem={status:"yok"};S.fol=true;render(true)`);
-  await T("Takip modu",async()=>{await p3.waitForTimeout(300);const n=await p3.evaluate(()=>document.querySelectorAll("#navIn button").length);ok(n===2,"takipçide "+n+" sekme var");
-    ok(await p3.locator(".folb").count()===1,"takip şeridi yok");await click(p3,"#meBtn");ok(await p3.locator("#tCode").count()===1,"takipçide Takımlar açılmadı")});
+  await T("Takip modu",async()=>{await p3.waitForTimeout(300);const n=await p3.evaluate(()=>document.querySelectorAll("#navIn button").length);ok(n===3,"takipçide "+n+" sekme var");
+    ok(await p3.locator('#view [data-act="folKatil"]').count()===1,"takipçi Ana'da katıl kartı yok");await click(p3,"#meBtn");ok(await p3.locator("#tCode").count()===1,"takipçide Takımlar açılmadı")});
   await T("Takipçiden katılmaya geçiş",async()=>{await E(p3,"S.sheet=null;render(true)");await p3.waitForTimeout(200);ok(await p3.locator('[data-act="folKatil"]').count()===1,"katıl çağrısı yok");await click(p3,'[data-act="folKatil"]');await p3.waitForTimeout(600);
-    ok(await p3.locator(".folb").count()===0,"takip şeridi hâlâ duruyor");ok(await p3.locator("section.fl").count()===1,"katılma ekranı açılmadı")});
+    ok(await p3.locator('#view .zb [data-act="folKatil"]').count()===0,"katıl kartı hâlâ duruyor");ok(await p3.locator("section.fl").count()===1,"katılma ekranı açılmadı")});
   if(p3.errs.length)fails.push("JS hatası (takipçi): "+p3.errs.join(" | "));await p3.ctx.close();
 
   // --- silinmiş takım hatırlanıyorsa tanıtıma dön ---

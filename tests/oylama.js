@@ -59,12 +59,12 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   await pg.goto(`http://localhost:${port}/`);await pg.waitForTimeout(1500);
   const shot=async n=>{if(shots)await pg.screenshot({path:path.join(shots,n+".png"),fullPage:true})};
   await run(i=>{S.admin=true;S.pin="x";S.mem={status:"onayli",role:"yonetici",player_id:i};S.me=i;S.tab="mac";render(true)},ids[2]);await pg.waitForTimeout(800);
-  const t=await pg.textContent("#view");ok(/maç bitti/i.test(t),"maç bitti görünmüyor");ok(/oyunu ver|Oylama sürüyor|Oyunu verdin/i.test(t),"oylama kartı yok");ok(!t.includes("Onun adına oy ver"),"yönetici paneli Bu hafta'da duruyor (Ö4)");
+  const t=await pg.textContent("#view");ok(/oyunu ver|Oylama sürüyor|Oyunu verdin/i.test(t),"oylama kartı yok");ok(!t.includes("Onun adına oy ver"),"yönetici paneli Bu hafta'da duruyor (Ö4)");
   await run(()=>{S.tab="yonet";render(true)});await pg.waitForTimeout(300);{const y=await pg.textContent("#view");ok(y.includes("Onun adına oy ver"),"yönetici paneli Yönet'te yok");ok(await pg.locator('[data-act="vClose"]').count()===1,"Oylamayı kapat tek yerde değil")}
   await run(()=>{S.tab="mac";render(true)});await pg.waitForTimeout(300);
   ok(await run(()=>!fin().some(m=>m.id===S.matches.find(x=>x.vote_on).id)),"oylama bitmeden maç sonuçlanmış sayılıyor");
   await shot("1_mac");
-  await pg.click(".vhero .vbtn");await pg.waitForTimeout(300);
+  await pg.click('#view .zoy [data-act="voteOpen"]');await pg.waitForTimeout(300);
   // oyuncular tek tek gelir: 3 çok iyi, 4 iyi, 4 orta, 2 kötü; 4. oyuncuda "çok iyi" kapalı olmalı
   ok(await pg.locator(".vsg i").count()===13,"oylanacak oyuncu sayısı "+await pg.locator(".vsg i").count());
   for(let i=0;i<13;i++){const k=i<3?1:i<7?2:i<11?3:4;
