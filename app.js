@@ -1549,7 +1549,7 @@ const YP_KS={alt:["#E4FF7A","#B6E03A","#D9FF4A","#EFFFB0"],yes:["#1F9A5C","#0B5C
 // 3B · paylaşımda da koleksiyon kartı (17 Aralık): metal çerçeve, folyo zemin, desen ve parıltı. SVG içinde CSS değişkeni yok (html2canvas)
 function ypKart(id,st,ek){const p=P(id);const r=p&&p.guest?null:ovrOf(id);const sv=r==null?"gum":fcSev(r);const [,,ink,mut]=YP_KS[sv];const c=FX_M[sv];const ph=id&&photoOf(id);
   const g="ypx"+sv+Math.random().toString(36).slice(2,7);const ad=TRU(p?firstName(p.name):"?");const pt=sv==="alt"?"#D9FF4A":sv==="yes"?"#FFFFFF":sv==="gum"?"#0B5C33":"#33433A";
-  return `<div class="yp-cut yp-kc yp-kx" style="color:${ink};${st||""}" data-b><svg class="yp-kcs" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><defs>
+  return `<div class="yp-cut yp-kc yp-kx" style="color:${ink};${st||""}" data-b data-zemin="${c[4]}"><svg class="yp-kcs" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><defs>
 <linearGradient id="${g}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>
 <linearGradient id="${g}f" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>
 <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2=".6"><stop offset=".3" stop-color="#ffffff" stop-opacity="0"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".28"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
