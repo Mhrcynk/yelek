@@ -6776,3 +6776,18 @@ body.kb .zsf .zsfb{position:sticky;top:calc(-1 * max(10px,env(safe-area-inset-to
 .fc.fx.fc-b .fx-ln{top:65.5%}
 .fc.fx.fc-b .fx-oz{top:68%;left:20%;right:20%}
 .fc.fx.fc-b .fx-rr{bottom:9%;letter-spacing:.16em}
+/* 3B · kartlar kendi kendine canlı (17 Aralık): parıltı geçer, kart hafifçe salınır */
+@property --ay{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --ax{syntax:"<angle>";inherits:false;initial-value:0deg}
+.fc.fx{transform:perspective(700px) rotateX(calc(var(--rx,0deg) + var(--ax))) rotateY(calc(var(--ry,0deg) + var(--ay)));transition:none}
+.fc.fx.fc-b{animation:fxSalB 7s ease-in-out infinite}
+.fc.fx.fc-o{animation:fxSalO 6s ease-in-out infinite}
+.fc.fx.fc-o:nth-child(2n){animation-delay:-2s}.fc.fx.fc-o:nth-child(3n){animation-delay:-4s}
+.htw-k:nth-child(2n) .fc.fx{animation-delay:-1.5s}.htw-k:nth-child(3n) .fc.fx{animation-delay:-3.5s}
+@keyframes fxSalB{0%,100%{--ay:-8deg;--ax:3deg}50%{--ay:8deg;--ax:-3deg}}
+@keyframes fxSalO{0%,100%{--ay:-5deg;--ax:2deg}50%{--ay:5deg;--ax:-2deg}}
+.fx .fx-sh{animation:fxPar 4.6s ease-in-out infinite}
+.fc.fx.fc-k .fx-sh{animation-duration:5.4s}
+.htw-k:nth-child(2n) .fx-sh{animation-delay:-1.2s}.htw-k:nth-child(3n) .fx-sh{animation-delay:-2.6s}
+@keyframes fxPar{0%{transform:translateX(-70%)}55%{transform:translateX(70%)}100%{transform:translateX(70%)}}
+@media (prefers-reduced-motion:reduce){.fc.fx,.fx .fx-sh{animation:none!important}}
