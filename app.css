@@ -6729,3 +6729,7 @@ html.dk .zb.zoy .zoy-n{text-align:left!important}
 .zkl-d{font:700 .8125rem/1 var(--z-metin)}
 .zkl-d.up{color:var(--z-yes)}.zkl-d.dn{color:#B3261E}
 .zkl-o{flex:none;min-width:48px;height:40px;border-radius:14px;display:grid;place-items:center;font:800 1.25rem/1 var(--z-baslik);background:var(--fcz);color:var(--fci)}
+/* 3B · klavye açıkken üst kısım kaybolmasın (17 Aralık) */
+#modal .oda .oda-hd,html.dk #modal .oda .oda-hd{padding-top:calc(8px + var(--sat,env(safe-area-inset-top,0px)))!important}
+body.kb .top{transform:translateY(var(--vvt,0px))}
+body.kb .zsf .zsfb{position:sticky;top:calc(-1 * max(10px,env(safe-area-inset-top,0px)));z-index:6;background:var(--z-bg);padding-top:max(10px,env(safe-area-inset-top,0px));margin-top:calc(-1 * max(10px,env(safe-area-inset-top,0px)))}
