@@ -6332,3 +6332,50 @@ html.dk .mzseg.dsg button.on{background:#2A0F04!important;color:#FFFFFF!importan
 .dz3-rz{display:flex;justify-content:center}
 .dz3s .zd-acik{background:var(--z-gri);color:var(--z-ink)}.dz3s .zd-koyu{background:var(--z-tury);color:#fff}
 html.dk .sheet .dz3s .zd.zd-koyu[data-act="close"]{background:var(--z-tury);color:#fff;border:0}html.dk .sheet .dz3s .zd.zd-acik[data-act="close"]{background:var(--z-gri);color:var(--z-ink);border:0}
+/* 3B · Ekranlar 1b: eski iz temizliği (avatar, seviye renkleri, pencere çerçevesi, Kurallar, Uygulama gibi kullan) */
+/* eğik hap avatar: avatar() artık .av.zav2 üretir; boy eski .av boy sınıflarından gelir */
+html.dk .zav2,html.dk body .zav2,html.dk #modal .zav2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;color:inherit!important;animation:none!important;font-family:var(--z-metin)!important}
+html.dk .zav2::before,html.dk .zav2::after{display:none!important}
+.zav2{display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+.zav2 .zav-p{width:92%;height:64%}
+.zav2 .zav-p i{font-weight:800}
+html.dk .zav2 .zav-p img,html.dk .zav2.hasph .zav-p img{position:static;inset:auto;width:100%;height:100%;border-radius:0;object-fit:cover;object-position:center 20%}
+.kdf .av.zav2{margin-right:-6px}
+/* seviye renkleri = FC kartı seviyeleri (fcSev): t1 altın · t5 yeşil · t2 gümüş · t3 bronz */
+:root{--zs-alt:#C6E83A;--zs-alti:#0E1A12;--zs-yes:#0F7A45;--zs-yesi:#FFFFFF;--zs-gum:#D3DCD5;--zs-gumi:#0E1A12;--zs-bro:#C98A5E;--zs-broi:#1E0E04}
+html.dk :is(.tsp,.igav,.fut,.mzpl-p,.mzc,.lth,.mer,.mecp,.pv-c,.pe-c).t1.t1.t1.t1,html.dk .fut.t1.t1.t1 .face{--c1:var(--zs-alt);--c2:var(--zs-alt);--tx:var(--zs-alti);--rim:transparent;background:var(--zs-alt)!important;color:var(--zs-alti)!important;animation:none!important;filter:none!important}
+html.dk :is(.tsp,.igav,.fut,.mzpl-p,.mzc,.lth,.mer,.mecp,.pv-c,.pe-c).t5.t5.t5.t5,html.dk .fut.t5.t5.t5 .face{--c1:var(--zs-yes);--c2:var(--zs-yes);--tx:var(--zs-yesi);--rim:transparent;background:var(--zs-yes)!important;color:var(--zs-yesi)!important;animation:none!important;filter:none!important}
+html.dk :is(.tsp,.igav,.fut,.mzpl-p,.mzc,.lth,.mer,.mecp,.pv-c,.pe-c).t2.t2.t2.t2,html.dk .fut.t2.t2.t2 .face{--c1:var(--zs-gum);--c2:var(--zs-gum);--tx:var(--zs-gumi);--rim:transparent;background:var(--zs-gum)!important;color:var(--zs-gumi)!important;animation:none!important;filter:none!important}
+html.dk :is(.tsp,.igav,.fut,.mzpl-p,.mzc,.lth,.mer,.mecp,.pv-c,.pe-c).t3.t3.t3.t3,html.dk .fut.t3.t3.t3 .face{--c1:var(--zs-bro);--c2:var(--zs-bro);--tx:var(--zs-broi);--rim:transparent;background:var(--zs-bro)!important;color:var(--zs-broi)!important;animation:none!important;filter:none!important}
+html.dk :is(.tsp,.igav,.fut,.mzpl-p,.mzc,.lth,.mer,.mecp,.pv-c,.pe-c):is(.t1,.t2,.t3,.t5) :is(b,small,i,span,em){color:inherit}
+html.dk b.num:is(.t1,.t2,.t3,.t5){color:var(--z-ink)!important;background:none!important}
+/* alttan açılan pencere çerçevesi (zPencere): zemin, köşe, tutamak, başlık, Kapat */
+html.dk #modal .sheet{background:var(--z-bg)!important;border:0!important;border-radius:28px 28px 0 0!important;box-shadow:0 -12px 40px rgba(14,26,18,.18)!important;color:var(--z-ink)}
+@media (min-width:720px){html.dk #modal .sheet{border-radius:28px!important}}
+html.dk #modal .sheet-bg{background:rgba(14,26,18,.42)!important;backdrop-filter:none!important}
+html.dk #modal .sheet .grab{background:#C9D8C6!important;width:44px!important;height:5px!important;border-radius:999px!important}
+html.dk #modal .sheet .ch{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px!important;padding:0!important;border:0!important;background:none!important}
+html.dk #modal .sheet .ch h2,html.dk #modal .sheet .ch h3{font:800 24px/1.15 var(--z-baslik)!important;color:var(--z-ink)!important;text-transform:none!important;letter-spacing:-.01em!important;margin:0!important}
+html.dk #modal .sheet .ch>.btn.sm,html.dk #modal .sheet .ch>button[data-act="close"]:not(.mzic),html.dk #modal .sheet .ch>button[data-act="cancelTeams"]{min-height:40px!important;height:40px;padding:0 16px!important;border-radius:999px!important;border:0!important;background:var(--z-gri)!important;color:var(--z-ink)!important;font:700 14px/1 var(--z-metin)!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+html.dk #modal .sheet .mzic[data-act="close"],html.dk #modal .sheet button[aria-label="Kapat"]:not(.grab):not(.btn){width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;border:0!important;background:var(--z-gri)!important;color:var(--z-ink)!important;display:inline-flex!important;align-items:center;justify-content:center;box-shadow:none!important}
+/* Kurallar: beyaz kart akordeon, tek renk simge kutusu, sağda ok */
+html.dk .rdet{background:var(--z-kart)!important;border:0!important;border-radius:24px!important;padding:8px 16px!important;margin:0 0 10px!important;box-shadow:none!important;color:var(--z-ink)}
+html.dk .rdet>summary{min-height:56px;gap:12px}
+html.dk .rdet>summary::before{display:none!important}
+html.dk .rdet>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--z-mut);border-bottom:2px solid var(--z-mut);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
+html.dk .rdet[open]>summary::after{transform:rotate(45deg)}
+html.dk .rdet>summary h2{font:800 17px/1.25 var(--z-metin)!important;text-transform:none!important;letter-spacing:0!important;color:var(--z-ink)!important}
+.zr-ic{background:var(--z-ayes);color:var(--z-ayesy)}
+html.dk .rdet .rules>div{border-color:var(--z-cizgi)!important}
+html.dk .rdet .tbl th{font:700 12px/1.3 var(--z-metin)!important;text-transform:none!important;letter-spacing:0!important;color:var(--z-mut)!important}
+/* pencere başlığı (zPenBas) */
+#modal .sheet .ch.zpb .zpb-k{min-height:40px}
+/* Uygulama gibi kullan penceresi */
+.zkur .zkur-a{min-height:64px}
+.zkur-n{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--z-sar);color:var(--z-ink);font:800 15px/1 var(--z-metin)}
+.zkur-n.ok{background:var(--z-ayes);color:var(--z-ayesy)}
+.zkur .zs-t small{white-space:normal}
+.zkur .zs-t small b{font-weight:700;color:var(--z-ink)}
+.zkur .zd{min-height:40px;padding:0 16px}
+.zs-t small b{display:inline!important;font:inherit!important;font-weight:700!important}
+html.dk .zav-p>i{color:var(--zf)!important;font-style:normal!important;background:none!important;width:auto!important;height:auto!important;border:0!important;position:static!important}
