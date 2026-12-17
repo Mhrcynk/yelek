@@ -218,7 +218,9 @@ const zAlt=ic=>`<div class="za">${ic}</div>`;
 const zBos=(ic,t,dug)=>`<section class="zbos">${ic?`<span class="zbos-i">${ic}</span>`:""}<b>${t}</b>${dug||""}</section>`;
 // eğik hap avatar: fotoğraf varsa hap içinde kırpılır; yoksa baş harfler
 const ZAVR=[["#FF8A5C","#2A0F04"],["#BFE3FF","#0B2E4A"],["#CDEBD6","#0B5C33"],["#D9FF4A","#0E1A12"],["#E3EEE2","#0E1A12"]];
-function zAvRenk(p,renk){const k=renk!=null?renk:Math.abs([...String(p&&p.id||(p&&p.name)||"?")].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%4;return ZAVR[k]||ZAVR[0]}
+// 3B (17 Aralık, Mihraç): oyuncu arka planı her yerde kart rengine göre (takımın kendi sıralamasındaki dört dilim)
+const ZAV_SEV={alt:["#0E1A12","#D9FF4A"],yes:["#0F7A45","#FFFFFF"],gum:["#CDEBD6","#0B5C33"],bro:["#E3EEE2","#33433A"]};
+function zAvRenk(p,renk){if(p&&p.id&&!p.guest&&S.players&&S.players.some(x=>x.id===p.id)){try{return ZAV_SEV[fcSev(ovrOf(p.id))]}catch(_){}}return ZAV_SEV.bro}
 function zAv(id,boy,renk){const p=typeof id==="object"?id:P(id);const s=boy||44;const nm=p?p.name:"?";const ph=p&&p.id?photoOf(p.id):"";
   const [bg,fg]=zAvRenk(p,renk);
   return `<span class="zav" style="width:${s}px;height:${s}px;--zb:${bg};--zf:${fg};font-size:${Math.max(11,Math.round(s*.32))}px"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${esc(initials(nm))}</i>`}</span></span>`}
@@ -1412,7 +1414,7 @@ const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
 function hsGeri(o){if(!Object.keys(o).length)return;const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.scrollWidth<=e.clientWidth+1||e.dataset.ks)return;const c=e.className;const k=hsKey(e,n[c]=(n[c]??-1)+1);if(o[k]!=null)e.scrollLeft=o[k]})}
 function render0(force){const _ks={};document.querySelectorAll("[data-ks]").forEach(e=>_ks[e.dataset.ks]=e.scrollLeft);const _hs=hsTop();_render(force);shHist();try{odaMenuDraw()}catch(_){}
-  document.querySelectorAll("[data-ks]").forEach(e=>{if(_ks[e.dataset.ks]!=null)e.scrollLeft=_ks[e.dataset.ks]});try{hsGeri(_hs)}catch(_){}}
+  document.querySelectorAll("[data-ks]").forEach(e=>{if(_ks[e.dataset.ks]!=null)e.scrollLeft=_ks[e.dataset.ks]});try{hsGeri(_hs)}catch(_){}try{phZemin()}catch(_){}}
 
 // ---- bildirim linkleri: #sekme, #sekme/öğe, #m/<maç>, #iddia/<alt>/<tahmin>, #iddia/yorum/<tahmin>
 function routeTab(r,old){r=decodeURIComponent(r||"");const p=r.split("/");const t=(old&&old[p[0]])||p[0];
@@ -2121,7 +2123,10 @@ async function photoNormAll(){if(photoNormAll.b)return;photoNormAll.b=1;const sw
   if(ch||nc)idbSet("phn",{v:1,m:PHN});if(ch)swap()}catch(_){}finally{photoNormAll.b=0}}
 // fotoğraflar sayfaya kısa blob adresiyle girer: her çizimde megabaytlarca base64 metin işlenmez, çözülmüş görsel tekrar kullanılır
 const BU=new Map();function blobU(d){if(!d)return"";let u=BU.get(d);if(u)return u;try{const i=d.indexOf(","),m=d.slice(5,d.indexOf(";")),b=atob(d.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);u=URL.createObjectURL(new Blob([a],{type:m}))}catch(_){u=d}BU.set(d,u);return u}
-const photoOf=id=>{const d=S.photos[id];if(!d||!/^data:image\//.test(d))return"";const n=PHN[id];if(n&&n.k===phKey(d))return blobU(n.u||d);if(!photoNormAll.q){photoNormAll.q=1;setTimeout(()=>{photoNormAll.q=0;photoNormAll()},300)}return blobU(d)};
+const PHID={};
+const photoOf=id=>{const d=S.photos[id];if(!d||!/^data:image\//.test(d))return"";const n=PHN[id];let u;if(n&&n.k===phKey(d))u=blobU(n.u||d);else{if(!photoNormAll.q){photoNormAll.q=1;setTimeout(()=>{photoNormAll.q=0;photoNormAll()},300)}u=blobU(d)}u+="#p"+id;PHID[u]=id;return u};
+// 3B: fotoğrafın arkası her yerde kartın rengi (FC kartının içi hariç; o zaten kart renginde)
+function phZemin(root){(root||document).querySelectorAll("img").forEach(im=>{const id=PHID[im.getAttribute("src")];if(!id)return;const k=im.parentElement;if(!k||k.closest(".fc,.yp-kc,.zkh")||k.dataset.zbg===id)return;const c=zAvRenk(P(id)||{id});k.style.setProperty("background",c[0],"important");k.style.setProperty("color",c[1],"important");k.dataset.zbg=id})}
 // 3B: eski seviye renkli yuvarlak yerine eğik hap (zAv ile aynı renkler); boy eski .av sınıflarından gelir
 // eski yerleşim sınıfını koruyan eğik hap avatar (boy o sınıftan gelir)
 function zAvC(p,cls){const ph=p&&p.id?photoOf(p.id):"";const [bg,fg]=zAvRenk(p);return `<span class="${cls} zav2${ph?" hasph":""}" style="--zb:${bg};--zf:${fg}"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:`<i>${esc(initials((p&&p.name)||"?"))}</i>`}</span></span>`}
@@ -3043,7 +3048,7 @@ function cardTok(T,mode,caps,notes,editable,sel){const id=T.id,kc=T.k.toLowerCas
   const badge=`<b class="tov num">${ov}</b>`+nt;
   const kc2=p&&!p.guest?kondOf(id):null;const kd=kc2?`<i class="tk" aria-hidden="true">${ICON_BOLT}<b>${kc2.k}</b></i>`:"";
   const kd2=kc2?`<i class="ptk-k k${kc2.lv}" aria-hidden="true">${ICON_BOLT}${kc2.k}</i>`:"";
-  return `<button class="tcard ptk ${mode==="both"?"sm":"lg"} ${kc}${xc}" style="${st}" ${act} ${lab}><span class="ptk-c"><span class="ptk-p">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span>${cap?'<i class="ptk-cap" aria-label="Kaptan">C</i>':""}<b class="ptk-o num">${ov}</b>${nt}</span><span class="ptk-n">${esc(shortName(nameOf(id)))}</span><span class="ptk-m"><i>${T.ep}</i>${kd2}</span></button>`}
+  return `<button class="tcard ptk ${mode==="both"?"sm":"lg"} ${kc}${xc}" style="${st}" ${act} ${lab}><span class="ptk-c"><span class="ptk-p" style="background:${zAvRenk(p)[0]}!important;color:${zAvRenk(p)[1]}!important">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span>${cap?'<i class="ptk-cap" aria-label="Kaptan">C</i>':""}<b class="ptk-o num">${ov}</b>${nt}</span><span class="ptk-n">${esc(shortName(nameOf(id)))}</span><span class="ptk-m"><i>${T.ep}</i>${kd2}</span></button>`}
 // düzenlemede (tek takım) eşit kutulu bölgeli saha: zeminde mevki adları, her kutuda bir oyuncu; renk mevki yarışındaki grubu gösterir
 function zoneFieldHtml(k,PS,L,sel,caps){const GC={KL:"kl",DF:"df",OS:"os",FV:"fv"};const K=boxesOf(PS);
   const zs=ZBOX.map(b=>{const r=zbRect(b);return `<div class="zn ${GC[YP_GRP[b[0]]]}" style="left:${r.l}%;width:${r.w}%;top:${r.t.toFixed(1)}%;height:${r.h}%"><b>${b[0]}</b><span>${ZAD[b[0]]}</span></div>`}).join("");
@@ -5537,7 +5542,7 @@ function cCard(x,X,Y,w,h,r,fill,stroke){x.save();x.shadowColor="rgba(0,0,0,.35)"
 function storyFoot(x,W,H){x.textAlign="center";x.fillStyle="#8C7FC0";x.font=`600 26px ${SF}`;x.fillText(location.host+location.pathname,W/2,H-46)}
 function noteBadge(x,v,cx,cy,fs,motm){x.font=`900 ${fs}px ${SD}`;const t=(motm?"★":"")+fN(v);const w=Math.max(fs*2.2,x.measureText(t).width+fs*.9),h=fs*1.5;x.save();x.shadowColor=NOTE_COL(v);x.shadowBlur=fs*.7;rr(x,cx-w/2,cy-h/2,w,h,h*.28);x.fillStyle=NOTE_COL(v);x.fill();x.restore();if(motm){rr(x,cx-w/2,cy-h/2,w,h,h*.28);x.lineWidth=Math.max(3,fs*.09);x.strokeStyle="#fff";x.stroke()}x.fillStyle=NOTE_TX(v);x.textAlign="center";x.textBaseline="middle";x.fillText(t,cx,cy+fs*.04);x.textBaseline="alphabetic";return w}
 function drawAv(x,id,cx,cy,R,team,im){x.save();x.shadowColor=team==="B"?"rgba(95,227,245,.6)":team==="A"?"rgba(255,62,165,.6)":"rgba(0,0,0,.45)";x.shadowBlur=R*.6;x.beginPath();x.arc(cx,cy,R+Math.max(3,R*.07),0,Math.PI*2);x.fillStyle=team==="B"?C_TB:team==="A"?C_TA:"rgba(255,255,255,.9)";x.fill();x.restore();
-  x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);const ag=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);ag.addColorStop(0,"#0B5C33");ag.addColorStop(1,"#0E1A12");x.fillStyle=ag;x.fill();
+  x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fillStyle=zAvRenk(P(id)||{id})[0];x.fill();
   x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();
   if(im){const pS=R*2,sc=Math.max(pS/im.width,pS/im.height);x.drawImage(im,cx-R+(pS-im.width*sc)/2,cy-R-(im.height*sc-pS)*.2,im.width*sc,im.height*sc)}
   else{x.fillStyle="#fff";x.font=`900 ${Math.round(R*.7)}px ${SD}`;x.textAlign="center";x.textBaseline="middle";x.fillText(initials(nameOf(id)),cx,cy+2)}
