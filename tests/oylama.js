@@ -66,16 +66,16 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   await shot("1_mac");
   await pg.click('#view .zoy [data-act="voteOpen"]');await pg.waitForTimeout(300);
   // oyuncular tek tek gelir: 3 çok iyi, 4 iyi, 4 orta, 2 kötü; 4. oyuncuda "çok iyi" kapalı olmalı
-  ok(await pg.locator(".vsg i").count()===13,"oylanacak oyuncu sayısı "+await pg.locator(".vsg i").count());
+  ok(await run(()=>+document.querySelector(".zdal").getAttribute("aria-valuemax"))===13,"oylanacak oyuncu sayısı yanlış");
   for(let i=0;i<13;i++){const k=i<3?1:i<7?2:i<11?3:4;
     if(i===5)ok(await run(()=>document.querySelector(".vg4 .p1").disabled&&!document.querySelector(".vg4 .p4").disabled&&!document.querySelector(".vg4 .p2").disabled),"3 çok iyiden sonra çok iyi hâlâ seçilebiliyor");
     const b0=await run(()=>S.f.vt.i);await pg.click(`.vg4 button:nth-child(${k})`);await pg.waitForTimeout(60);
-    if(i===0)ok(await run(()=>S.f.vt.i)===b0,"oy verince kendiliğinden sonraki oyuncuya geçiyor");
-    await pg.click('.vnav [data-act="vNext"]');await pg.waitForTimeout(60)}
+    if(i===0)ok(await run(()=>S.f.vt.i)===b0+1,"oy verince sıradaki oyuncu gelmiyor (PRT 3)")}
   await pg.waitForTimeout(200);await shot("2_oyla");
-  ok(await run(()=>document.querySelector(".vsend").disabled),"maçın adamı seçilmeden gönderilebiliyor");
+  ok(await run(()=>document.querySelector('[data-act="vSa"]').disabled),"maçın adamı seçilmeden ilerlenebiliyor");
   ok(await pg.locator('.vtl[data-act="vMotm"]').count()===3,"maçın adamı adayları çok iyi verilenler değil");
   await pg.click('.vtl[data-act="vMotm"]');await pg.waitForTimeout(100);
+  await pg.click('[data-act="vSa"]');await pg.waitForTimeout(100);
   ok(await pg.locator('.vtl[data-act="vFiy"]').count()===2,"fiyasko adayları kötü verilenler değil");ok(await run(()=>document.querySelector(".vsend").disabled),"fiyasko seçilmeden gönderilebiliyor");
   await pg.click('.vtl[data-act="vFiy"]');await pg.waitForTimeout(100);
   await pg.click(".vsend");await pg.waitForTimeout(600);
