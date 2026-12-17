@@ -1545,12 +1545,22 @@ const ypSilBig=(st)=>`<svg class="yp-cut" viewBox="0 0 256 320" width="256" heig
 const ypAv=(id,cls,st)=>{const ph=id&&photoOf(id);cls=String(cls||"").split(" ").filter(Boolean).map(c=>"yp-"+c).join(" ");const p=id&&P(id);
   return `<div class="yp-av ${cls}"${st?` style="${st}"`:""} data-b><span class="yp-avp">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${esc(initials(p?p.name:"?"))}</i>`}</span></div>`};
 // 3B: FC tarzı kalkan kart (paylaşım görselleri). Boyutu kutusundan alır (cqh); kalkan SVG, yazılar HTML (html2canvas clip-path çizmez)
-const YP_KS={alt:["#E4FF7A","#B6E03A","#0E1A12","#3E5A10"],yes:["#1F9A5C","#0B5C33","#FFFFFF","#D9FF4A"],gum:["#F4F7F4","#C3CDC6","#0E1A12","#3D4D43"],bro:["#E6AE84","#B4703F","#2A0F04","#4A2208"]};
-function ypKart(id,st,ek){const p=P(id);const r=p&&p.guest?null:ovrOf(id);const sv=r==null?"gum":fcSev(r);const [c1,c2,ink,mut]=YP_KS[sv];const ph=id&&photoOf(id);const tn=(S.settings&&S.settings.group_name)||"";
-  const g="ypks"+sv;const ad=TRU(p?firstName(p.name):"?");
-  return `<div class="yp-cut yp-kc" style="color:${ink};${st||""}" data-b><svg class="yp-kcs" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M50 1 C66 5 82 5 99 9 L99 92 C99 107 75 119 50 129 C25 119 1 107 1 92 L1 9 C18 5 34 5 50 1Z" fill="url(#${g})"/><path d="M1 66 L99 40 L99 53 L1 79Z" fill="#ffffff" fill-opacity=".16"/></svg>
-<div class="yp-kcr"><b>${r==null?"MİS":r}</b><small style="color:${mut}">${esc(p?eposOf(p)||"":"")}</small>${tn?`<small style="color:${mut}">${esc(initials(tn))}</small>`:""}</div>
-<div class="yp-kcf">${ph?`<span class="yp-kcp"><img src="${esc(ph)}" alt=""></span>`:`<span class="yp-kci" style="background:${sv==="yes"?"rgba(255,255,255,.16)":"rgba(255,255,255,.55)"}">${esc(initials(p?p.name:"?"))}</span>`}</div>
+const YP_KS={alt:["#E4FF7A","#B6E03A","#D9FF4A","#EFFFB0"],yes:["#1F9A5C","#0B5C33","#FFFFFF","#E6FFF0"],gum:["#F4F7F4","#C3CDC6","#0B5C33","#1E6B44"],bro:["#E6AE84","#B4703F","#33433A","#4A5A50"]};
+// 3B · paylaşımda da koleksiyon kartı (17 Aralık): metal çerçeve, folyo zemin, desen ve parıltı. SVG içinde CSS değişkeni yok (html2canvas)
+function ypKart(id,st,ek){const p=P(id);const r=p&&p.guest?null:ovrOf(id);const sv=r==null?"gum":fcSev(r);const [,,ink,mut]=YP_KS[sv];const c=FX_M[sv];const ph=id&&photoOf(id);
+  const g="ypx"+sv+Math.random().toString(36).slice(2,7);const ad=TRU(p?firstName(p.name):"?");const pt=sv==="alt"?"#D9FF4A":sv==="yes"?"#FFFFFF":sv==="gum"?"#0B5C33":"#33433A";
+  return `<div class="yp-cut yp-kc yp-kx" style="color:${ink};${st||""}" data-b><svg class="yp-kcs" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="${g}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>
+<linearGradient id="${g}f" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>
+<linearGradient id="${g}s" x1="0" y1="0" x2="1" y2=".6"><stop offset=".3" stop-color="#ffffff" stop-opacity="0"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".28"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<pattern id="${g}p" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V12" stroke="${pt}" stroke-opacity=".08" stroke-width="3"/></pattern></defs>
+<path d="M140 4 C178 14 222 12 262 2 L276 18 L276 312 C276 344 214 372 140 390 C66 372 4 344 4 312 L4 18 L18 2 C58 12 102 14 140 4Z" fill="url(#${g}r)"/>
+<path d="M140 13 C174 21 214 19 252 11 L261 22 L261 309 C261 336 206 360 140 378 C74 360 19 336 19 309 L19 22 L28 11 C66 19 106 21 140 13Z" fill="url(#${g}f)"/>
+<path d="M140 13 C174 21 214 19 252 11 L261 22 L261 309 C261 336 206 360 140 378 C74 360 19 336 19 309 L19 22 L28 11 C66 19 106 21 140 13Z" fill="url(#${g}p)"/>
+<path d="M140 13 C174 21 214 19 252 11 L261 22 L261 309 C261 336 206 360 140 378 C74 360 19 336 19 309 L19 22 L28 11 C66 19 106 21 140 13Z" fill="url(#${g}s)"/>
+<path d="M140 20 C172 27 210 25 246 18 L254 25 L254 306 C254 331 202 353 140 370 C78 353 26 331 26 306 L26 25 L34 18 C70 25 108 27 140 20Z" fill="none" stroke="url(#${g}r)" stroke-width="1.6"/></svg>
+<div class="yp-kcr"><b>${r==null?"MİS":Math.floor(+r)}</b><small style="color:${mut}">${esc(p?eposOf(p)||"":"")}</small></div>
+<div class="yp-kcf">${ph?`<span class="yp-kcp"><img src="${esc(ph)}" alt=""></span>`:`<span class="yp-kci">${esc(initials(p?p.name:"?"))}</span>`}</div>
 <div class="yp-kca" style="border-color:${ink};font-size:${Math.min(8.4,4900/Math.max(1,ypW(ad,100,800,BC,.02))).toFixed(2)}cqh">${esc(ad)}</div>${ek?`<div class="yp-kce">${ek}</div>`:""}</div>`}
 const ypCut=(id,st)=>ypKart(id,st);
 const YP_RAYS='<div class="yp-rays"><i></i><i></i><i></i><i></i></div>';
