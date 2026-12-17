@@ -91,6 +91,12 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
           const w=Math.min(a.right,c.right)-Math.max(a.left,c.left),h=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(w>.5&&h>.5)out.push(`üst üste: ${nm(B[i])} × ${nm(B[j])} (${w.toFixed(0)}×${h.toFixed(0)})`)}}
       // metin kutusundan taşmasın
       root.querySelectorAll("*").forEach(e=>{if(e.closest("svg"))return;const cs=getComputedStyle(e);if(cs.whiteSpace==="nowrap"&&e.scrollWidth>e.clientWidth+1&&e.clientWidth>0)out.push("metin sığmıyor: "+nm(e)+" «"+e.textContent.slice(0,30)+"»")});
+      // 3B: okunurluk: yazı ile zemini arasındaki kontrast (düz zeminlerde; fotoğraf ve gradyan üstündekiler sayılmaz)
+      {const lum=c=>{const m=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return{l:.2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]),a:m[3]===undefined?1:m[3]}};
+        const bgOf=e=>{for(let x=e;x;x=x.parentElement){const cs=getComputedStyle(x);if(cs.backgroundImage!=="none"||x.tagName==="svg")return null;const b=lum(cs.backgroundColor);if(b.a>.9)return b.l;if(b.a>.05)return null}return null};
+        const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode;if(!t.nodeValue.trim())continue;const e=t.parentElement;if(e.closest("svg,.yp-kc,.yp-av"))continue;/* kart ve avatar zemini kendi içinde */const cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility==="hidden")continue;
+          let op=1;for(let x=e;x&&x!==root.parentElement;x=x.parentElement)op*=+getComputedStyle(x).opacity;const fg=lum(cs.color);if(fg.a*op<.9)continue;const bg=bgOf(e);if(bg==null)continue;
+          const cr=(Math.max(fg.l,bg)+.05)/(Math.min(fg.l,bg)+.05);const fs=parseFloat(cs.fontSize);const need=(fs>=18.66||(fs>=14&&+cs.fontWeight>=700))?3:4.5;if(cr<need)out.push("düşük kontrast "+cr.toFixed(1)+": "+nm(e)+" «"+t.nodeValue.trim().slice(0,16)+"»")}}
       // hero içeriği hero'dan taşmasın
       const hero=root.querySelector(".yp-hero");if(hero){const H=hero.getBoundingClientRect();hero.querySelectorAll("[data-b]").forEach(e=>{const a=e.getBoundingClientRect();if(a.top<H.top-.5||a.bottom>H.bottom+.5||a.left<H.left-.5||a.right>H.right+.5)out.push("alan dışında: "+nm(e))})}
       return{name:x.name,out:[...new Set(out)]}},{f,fmt});
