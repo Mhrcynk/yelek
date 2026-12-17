@@ -5747,3 +5747,15 @@ html.dk .hzf input[type=text],html.dk .hzf input[type=email],html.dk .hzf input[
 .hz-mc .zoy b{font-size:17px}
 .hz-tam{width:100%;min-height:52px}
 .hzf .otpf{display:grid;gap:10px}.hzf .otpf .f{margin:0}
+/* 3B · Hesap · Ayarlar, Yardım, Destek, Sen kimsin? */
+.hz-grp{padding:6px 0 4px}
+.hz-gb{display:block;padding:10px 16px 2px;font:700 13px/1.2 var(--z-metin);color:var(--z-mut);letter-spacing:0;text-transform:none}
+.hz-grp .zs{min-height:52px}.hz-grp .zs-t b{font-weight:600}
+.hz-grp .zs-s{color:var(--z-mut);font-weight:600;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-grp .zs-s .sw,.hz-grp .zs-s .zd{color:inherit}
+.hz-grp .zs.hz-alt{padding-left:28px;min-height:48px}.hz-grp .zs.hz-alt .zs-t b{font-weight:500}
+.hz-grp .zs.hz-ac.on .zs-o{transform:rotate(90deg)}
+.hz-grp .zs-s .zd,.zliste .zs-s .zd{min-height:40px;padding:0 14px;font-size:14px}
+.hz-me{padding:12px 14px 6px}.hz-me .mes+.mes{margin-top:6px}.hz-me .hz-gb{padding:4px 2px 8px}
+.hz-me .zcip{margin:0 0 8px}.zcp.mer.on{background:var(--z-ink);color:#fff}
+.mepos .zhap{margin:10px 0 12px}

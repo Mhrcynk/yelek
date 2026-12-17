@@ -3498,19 +3498,19 @@ const trq=t=>String(t||"").toLocaleLowerCase("tr").replace(/[çğıöşü]/g,c=>
 function sheetMe(){
   const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,"tr"));
   const head=`<div class="ch"><h2>Sen kimsin?</h2><button class="mzic" data-act="close" aria-label="Kapat">${ICON.x}</button></div>`;
-  if(!ps.length)return head+`<div class="empty emp2">${empIc("kisi","lila")}<h3>Henüz oyuncu yok</h3><p>Yönetici oyuncuları ekleyince burada kendi kartını seçersin.</p></div>`;
+  if(!ps.length)return head+zBlok("gri",`<b class="zk-b">Henüz oyuncu yok</b>`);
   const om=openMatch(),rs=om?.rsvp||{};const lastId=S.me||LS.get("y_me_last")||"";const used=new Set();const pg=S.f.mePos||"";
-  const row=p=>{used.add(p.id);const o=ovrOf(p.id);const ph=photoOf(p.id);const g=cardGrp(p);
-    return `<button class="mer met ${tierOf(o)}${p.id===S.me?" on":""}" data-act="pickMe" data-id="${esc(p.id)}" data-q="${esc(trq(p.name))}" data-g="${g}"${pg&&pg!==g?" hidden":""}><b class="num">${o}</b><small>${esc(CG_K[g])}</small><span class="metp">${ph?`<img src="${esc(ph)}" alt="">`:SILH}</span><span class="metn">${esc(shortName(p.name))}</span></button>`};
-  const sec=(l,arr)=>arr.length?`<div class="mes">${l?`<div class="mel">${l}</div>`:""}<div class="meg">${arr.map(row).join("")}</div></div>`:"";
+  const row=p=>{used.add(p.id);const g=cardGrp(p);
+    return `<button class="zcp mer${p.id===S.me?" on":""}" data-act="pickMe" data-id="${esc(p.id)}" data-q="${esc(trq(p.name))}" data-g="${g}"${pg&&pg!==g?" hidden":""}>${zAv(p,28)}<span>${esc(shortName(p.name))}</span></button>`};
+  const sec=(l,arr)=>arr.length?`<div class="mes">${l?`<b class="hz-gb">${l}</b>`:""}<div class="zcip hz-cip">${arr.map(row).join("")}</div></div>`:"";
   let h=head;const lp=lastId&&P(lastId);
-  if(S.me&&lp){used.add(lp.id);const ph=photoOf(lp.id);h+=`<div class="mecur"><span class="mecp ${tierOf(ovrOf(lp.id))}">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials(lp.name))}</span><span><small>Şu an sen</small><b>${esc(lp.name)}</b></span><button class="btn sm" data-act="pickMe" data-id="">Çıkış</button></div>`}
-  h+=`<label class="mesr">${ICON_SRCH}<input id="meQ" type="search" placeholder="İsmini yaz" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="İsmini ara"></label>
-    <div class="mzseg mepos">${[["","Tümü"],["KL","KL"],["DF","SAV"],["OS","OYN"],["FV","HÜC"]].map(([k,l])=>`<button data-act="mePos" data-v="${k}" class="${pg===k?"on":""}">${l}</button>`).join("")}</div><div id="meL">`;
+  if(S.me&&lp){used.add(lp.id);h+=`<section class="zliste">${zSatir({ic:zAv(lp,40),t:esc(lp.name),alt:"Şu an sen",sag:zDug("Çıkış","pickMe",' data-id=""',"gri")})}</section>`}
+  h+=`<input id="meQ" class="hz-ara" type="search" placeholder="İsmini yaz" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="İsmini ara">
+    <div class="mepos">${zHap([["","Tümü"],["KL","Kaleci"],["DF","Savunma"],["OS","Orta saha"],["FV","Hücum"]],pg,"mePos")}</div><div id="meL" class="zk hz-me">`;
   if(!(S.me&&lp)&&lp)h+=sec("Bu cihazda son",[lp]);
   if(om)h+=sec("Bu hafta gelenler",ps.filter(p=>rs[p.id]==="g"&&!used.has(p.id)));
   const rest=ps.filter(p=>!used.has(p.id));h+=sec(om?"Diğerleri":"",rest);
-  h+=`<p class="muted small mee" hidden>Bu isimde oyuncu yok.</p></div>`;
+  h+=`<p class="hz-p mee" hidden>Bu isimde oyuncu yok.</p></div>`;
   return h}
 function meFilter(q){q=trq((q||"").trim());const L=$("#meL");if(!L)return;{const sh=document.querySelector("#modal .sheet");if(sh&&!sh.style.minHeight)sh.style.minHeight=sh.offsetHeight+"px"}let any=0;const pg=S.f.mePos||"";
   L.querySelectorAll(".mes").forEach(sc=>{let n=0;sc.querySelectorAll(".mer").forEach(b=>{const ok=(!q||b.dataset.q.includes(q)||b.dataset.q.split(" ").some(w=>w.startsWith(q)))&&(!pg||b.dataset.g===pg);b.hidden=!ok;if(ok)n++});sc.hidden=!n;any+=n});
@@ -4402,9 +4402,7 @@ function setSub(k){const url=teamLink();
   else if(k==="kullanim")h+=usageView();
   else if(k==="hesap")h+=xinfo("Giriş hesabın, takım üyeliklerin, takip ettiğin ligler ve bildirim kayıtların kalıcı olarak silinir; geri alınamaz. Oyuncu kartın takımda kalır, yönetici isterse siler.")+`<button class="btn danger block xbtn" data-act="delAcc">Hesabımı kalıcı olarak sil</button>`;
   else if(k==="gecmis")h+=adminAudit();
-  else if(k==="destek"){const B=(S.mem&&S.mem.blocks)||[];h+=sgrp("Bize ulaş",[xrow('data-act="gizlilik"',XI.mail,XC.k,"Bize yaz","Gizlilik sayfasındaki adrese yaz")])+
-    `<section class="sgrp"><h3>Bir içeriği şikâyet et</h3>${xinfo("Sohbet mesajına ya da yoruma dokun, Şikâyet et'i seç. Bir oyuncuyu ya da fotoğrafını şikâyet etmek için kartını aç; Şikâyet et kartın altındadır. Şikâyetler takım yöneticisine gider. Yöneticiyle ilgili bir şikâyetin varsa yukarıdaki bağlantıdan bize yaz.")}</section>`+
-    `<section class="sgrp"><h3>Engellediklerin · ${B.length}</h3>${B.length?`<div class="sbox">${B.map(i=>`<div class="setr nolink"><span class="setx"><b>${esc(nameOf(i))}</b><small>Mesajları ve yorumları sana görünmüyor</small></span><button class="btn sm ghost" data-act="blkSet" data-id="${esc(i)}" data-v="0">Engeli kaldır</button></div>`).join("")}</div>`:xinfo("Kimseyi engellemedin. Engellemek için mesaja, yoruma ya da oyuncu kartına dokun.")}</section>`}
+  else if(k==="destek")h+=hzDestek();
   else if(k==="sikayet"&&S.admin){if(!S.reps||S._repsT!==TID){S._repsT=TID;S.reps=null;rpc("report_list",{}).then(r=>{S.reps=(r&&r.rows)||[];if(S.mem)S.mem.reports=S.reps.length;render(true)}).catch(()=>{S.reps=[];render(true)});h+=`<div class="vskl"><i style="height:200px"></i></div>`}
     else h+=xinfo("Üyelerin şikâyet ettiği içerikler. Mesajı sohbetten, yorumu tahminin altından silebilir; fotoğrafı oyuncu kartından kaldırabilirsin. İşin bitince şikâyeti kapat.")+(S.reps.length?S.reps.map(x=>`<section class="card szx repc"><b>${({mesaj:"Sohbet mesajı",yorum:"Yorum",oyuncu:"Oyuncu ya da fotoğraf"})[x.k]||"İçerik"}${x.p?" · "+esc(nameOf(x.p)):""}</b>${x.snap&&x.k!=="oyuncu"?`<q>${esc(x.snap)}</q>`:""}<p class="snote" style="margin:0">Neden: ${esc(x.why)} · Şikâyet eden: ${x.by?esc(nameOf(x.by)):"üye"} · ${new Date(x.at).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}</p><button class="btn sm ghost" data-act="repClose" data-v="${x.id}">Şikâyeti kapat</button></section>`).join(""):`<section class="sgrp">${trow(XI.flag,XC.g,"Açık şikâyet yok","Yeni şikâyet gelince burada görünür")}</section>`)}
   else if(k==="sil"&&S.admin&&TID!==1)h+=xinfo("Oyuncular, maçlar, kartlar, fotoğraflar ve üyelikler kalıcı olarak silinir; geri alınamaz.")+`<section class="sgrp"><h3>Onay</h3><div class="sbox xfm"><label class="f">Onaylamak için takımın adını aynen yaz<input type="text" data-bind="tdel" value="${esc(S.f.tdel||"")}" placeholder="${esc(S.settings.group_name)}" autocomplete="off"></label></div></section><button class="btn danger block xbtn" data-act="teamDel">Takımı kalıcı olarak sil</button>`;
@@ -4494,21 +4492,32 @@ function takimSayfa(){if(!S.admin)return"";const yon=S.mem?.role==="yonetici";if
     xrow('data-act="setp" data-v="sikayet"',XI.flag,XC.l,"Şikâyetler","",rep?`<span class="sbadge">${rep}</span>`:xsv("Yok"))]);
   if(yon&&TID!==1)h+=sgrp("Tehlikeli",[xrow('data-act="setp" data-v="sil"',XI.trash,XC.r,"Takımı sil","Bütün veriler kalıcı olarak silinir","","danger")]);
   return h}
-/* Ben › Ayarlar */
+/* Ben › Ayarlar (3B · Hesap) */
+const hzGrup=(t,rows)=>{const R=rows.filter(Boolean);return R.length?`<section class="zliste hz-grp">${t?`<b class="hz-gb">${t}</b>`:""}${R.join("")}</section>`:""};
+const hzAc=(t,on,act,at)=>zSatir({t,sag:swb(on,act,t,at)});
+function hzBildirim(){if(!S.session||!isMember())return"";const on=PUSH.st==="acik",can=on||PUSH.st==="kapali"||PUSH.st==="ios";
+  const R=[zSatir({t:"Bildirimler",alt:on||PUSH.st==="kapali"?"":pushSub(),sag:can?`<button class="sw ${on?"on":""}" data-act="${on?"pushOff":"pushOn"}" role="switch" aria-checked="${on}" aria-label="Bildirimler" ${PUSH.busy?"disabled":""}><i></i></button>`:null})];
+  if(on){const n=pushTurSay();R.push(zSatir({t:"Bildirim türleri",sag:`${n.n}/${n.t}`,act:"tog",at:` data-k="pnOpen" aria-expanded="${!!S.f.pnOpen}"`,cls:"hz-ac"+(S.f.pnOpen?" on":"")}));
+    if(S.f.pnOpen)PUSH_CATS.forEach(([k,t])=>R.push(hzAc(t,!(PUSH.off||[]).includes(k),"pushCat",` data-k="${k}"`).replace('class="zs"','class="zs hz-alt"')));
+    R.push(hzAc("Sessiz saatler · 23:00–08:00",!!PUSH.quiet,"pushQuiet"))}
+  return hzGrup("Bildirim",R)}
 function ayarSayfa(){let h="";const gn=S.settings.group_name||"Takım";
-  if(S.session){if(!S.myTeams)teamsLoad();const MT=Array.isArray(S.myTeams)?S.myTeams:[];const nM=MT.filter(t=>t.status==="onayli").length,nF=(S.follows||[]).length;
-    h+=sgrp("Takım",[xrow('data-act="hub"',XI.shield,XC.p,"Aktif takım",`${esc(gn)} · ${S.admin?"Yönetici":isMember()?"Üye":"Misafir"}${nM>1||nF?` · ${nM} takım${nF?", "+nF+" takip":""}`:""}`,xsv("Değiştir"))])}
+  if(S.session)h+=hzGrup("Takım",[zSatir({t:"Takım değiştir",sag:esc(gn),act:"hub"}),isMember()?zSatir({t:"Arkadaş davet et",sag:"bağlantı",act:"setp",at:' data-v="pay"'}):""]);
+  h+=hzBildirim();
   if(S.session&&isMember()){const B=(S.mem&&S.mem.blocks)||[];
-    h+=sgrp("Bildirim",[pushRow()]);
-    h+=sgrp("Sohbet",[trow(XI.chat,XC.c,"Sohbet filtresi",`Uygunsuz kelime ${kfrOn()?"yıldızlanır":"görünür"}${B.length?" · "+B.length+" engelli":""}`,swb(kfrOn(),"kfrT","Sohbet filtresi"))])}
-  {const vv=/^\d{12}$/.test(APP_V)?"Sürüm "+APP_V.slice(4,6)+"."+APP_V.slice(2,4):"Uygulama";const u=S.session&&(S.session.user||{});const md=(u&&u.user_metadata)||{};const p=S.me&&P(S.me);
-    h+=sgrp("Diğer",[xrow('data-act="setp" data-v="yardim"',XI.help,XC.g,"Yardım ve kurallar","Puanlama, destek · "+vv),
-      S.session?xrow('data-act="setp" data-v="hesapy"',XI.user,XC.k,"Hesap",`${esc(firstName(md.full_name||md.name||u.email||"–"))} · ${p?esc(shortName(p.name))+" kartına bağlı":"kart bağlı değil"}`):"",
-      isOwner()?xrow('data-act="setp" data-v="platform"',SI.platform,XC.l,"Platform","Bütün takımlar"):""])}
+    h+=hzGrup("Sohbet",[hzAc("Uygunsuz kelimeleri gizle",kfrOn(),"kfrT"),B.length?zSatir({t:"Engellediklerin",sag:String(B.length),act:"setp",at:' data-v="destek"'}):""])}
+  {const vv=/^\d{12}$/.test(APP_V)?APP_V.slice(4,6)+"."+APP_V.slice(2,4):"";const u=S.session&&(S.session.user||{});const md=(u&&u.user_metadata)||{};
+    h+=hzGrup("Diğer",[zSatir({t:"Yardım ve kurallar",sag:vv?"Sürüm "+vv:null,act:"setp",at:' data-v="yardim"'}),
+      S.session?zSatir({t:"Hesap",sag:esc(firstName(md.full_name||md.name||u.email||"")),act:"setp",at:' data-v="hesapy"'}):"",
+      isOwner()?zSatir({t:"Platform",act:"setp",at:' data-v="platform"'}):""])}
   return h}
-function yardimSayfa(){return sgrp("Yardım",[xrow('data-act="rulesSheet"',SI.kural,XC.y,"Puanlama kuralları","Not, reyting ve yelek puanı nasıl hesaplanır"),xrow('data-act="setp" data-v="tel"',SI.tel,XC.c,"Telefona ekle","Uygulama gibi ana ekrandan aç"),
-    xrow('data-act="setp" data-v="pay"',XI.link,XC.k,"Davet linki","Takımın linki ve kodu"),xrow('data-act="gizlilik"',XI.gizli,XC.g,"Gizlilik","Hangi bilgiler tutulur, kim görür")])+
-  sgrp("Bize ulaş",[xrow('data-act="gizlilik"',XI.mail,XC.k,"Bize yaz","Gizlilik sayfasındaki adrese yaz")])}
+function yardimSayfa(){return hzGrup("Yardım",[zSatir({t:"Puanlama kuralları",act:"rulesSheet"}),zSatir({t:"Telefona ekle",act:"setp",at:' data-v="tel"'}),
+    zSatir({t:"Davet linki",act:"setp",at:' data-v="pay"'}),zSatir({t:"Gizlilik",act:"gizlilik"})])+
+  hzGrup("Bize ulaş",[zSatir({t:"Bize yaz",sag:"e-posta",act:"gizlilik"}),zSatir({t:"Destek ve şikâyet",act:"setp",at:' data-v="destek"'})])}
+function hzDestek(){const B=(S.mem&&S.mem.blocks)||[];
+  return hzGrup("Bize ulaş",[zSatir({t:"Bize yaz",sag:"e-posta",act:"gizlilik"})])+
+    hzGrup("Şikâyet et",[zSatir({t:"Mesaj ya da yorum",sag:"mesaja dokun"}),zSatir({t:"Oyuncu ya da fotoğraf",sag:"kartın altında"}),zSatir({t:"Yönetici hakkında",sag:"bize yaz",act:"gizlilik"})])+
+    hzGrup(`Engellediklerin · ${B.length}`,B.length?B.map(i=>zSatir({ic:zAv(i,40),t:esc(nameOf(i)),sag:zDug("Engeli kaldır","blkSet",` data-id="${esc(i)}" data-v="0"`,"gri")})):[zSatir({t:"Kimseyi engellemedin"})])}
 const SETP_N={ayar:"Ayarlar",takimy:"Takım",yardim:"Yardım",hesapy:"Hesap"};
 
 /* ================= Olaylar ================= */
@@ -4961,7 +4970,7 @@ document.addEventListener("click",async e=>{
     case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
     case"pback":S.sheet={type:"player",id:S.sheet.id};render(true);break;
     case"edSq":S.f.ed.yedek=el.dataset.v;render(true);break;
-    case"mePos":S.f.mePos=el.dataset.v;document.querySelectorAll(".mepos button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.f.mePos));meFilter($("#meQ")?.value||"");break;
+    case"mePos":S.f.mePos=el.dataset.v;document.querySelectorAll(".mepos button").forEach(b=>{b.classList.toggle("on",b.dataset.v===S.f.mePos);b.setAttribute("aria-selected",b.dataset.v===S.f.mePos)});meFilter($("#meQ")?.value||"");break;
     case"prOpen":S.f.prOpen=el.dataset.v;render(true);break;
     case"iaG":S.f.iaG=el.dataset.v;render(true);break;
     case"agTab":S.f.agT=el.dataset.v;render(true);break;
