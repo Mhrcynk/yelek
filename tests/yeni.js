@@ -52,6 +52,10 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
         if(!ok){if(t!=="kupa")fails.push("Her şey: "+t+" satırı yok");continue}const tab=await E("S.tab");if(tab!==t)fails.push("Her şey: "+t+" açılmadı ("+tab+")");
         const r=await look("s_"+t);if(r.ynv){if(r.ov)fails.push(t+": yatay taşma");if(r.small.length)fails.push(t+": küçük düğme "+r.small.join(", "));if(r.len<20)fails.push(t+": boş")}}
       for(const v of ["gol","asist","yelek","mevki"]){await E(`S.tab='sezon';S.f.ynSz='${v}';render(true)`);await pg.waitForTimeout(300);const r=await look("ist_"+v);if(!r.ynv||r.len<20)fails.push("İstatistik "+v+": açılmadı");if(r.ov)fails.push("İstatistik "+v+": taşma");if(r.small.length)fails.push("İstatistik "+v+": küçük düğme "+r.small.join(", "))}
+      await E("S.tab='kartlar';S.f.ynKf='1';render(true)");await pg.waitForTimeout(300);{const r=await look("kart_filtre");if(r.ov)fails.push("Kart filtresi: taşma")}
+      await E("S.f.ynKf='';S.sheet={type:'player',id:S.players[3].id};render(true)");await pg.waitForTimeout(400);{const r=await look("kart_oyuncu");const ok=await pg.evaluate(()=>!!document.querySelector("#modal.ynsh .yn-oyk"));if(!ok)fails.push("Oyuncu kartı yeni değil")}
+      await E("S.sheet={type:'cmp',a:S.players[3].id,b:S.players[5].id};render(true)");await pg.waitForTimeout(400);{const r=await look("kart_karsilastir");const ok=await pg.evaluate(()=>!!document.querySelector("#modal.ynsh .yn-kvg"));if(!ok)fails.push("Karşılaştır yeni değil")}
+      await E("S.sheet=null;render(true)");await pg.waitForTimeout(300);
       await E("S.tab='hersey';S.f.ynSz='';render(true)");await pg.waitForTimeout(200);
       await pg.evaluate(()=>document.querySelector('.yn-dock [data-tab="mac"]').click());await pg.waitForTimeout(400);if(await E("S.tab")!=="mac")fails.push("Kapat Ana'ya dönmedi");
       await pg.evaluate(()=>document.querySelector('.yn-dock [data-act="open"]').click());await pg.waitForTimeout(500);if(!(await pg.evaluate(()=>!!document.querySelector("#modal .sheet"))))fails.push("Kartım açılmadı");
