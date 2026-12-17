@@ -1,0 +1,63 @@
+// Yeni arayüz testi: anahtar açıkken Ana ve Her şey ekranları hatasız, taşmasız açılıyor mu; anahtar kapalıyken eski ekran mı geliyor?
+// Çalıştır: node tests/yeni.js [--shots klasör]   (Playwright gerekli)
+// Gerçek veri kullanmaz; uydurma oyuncu ve maçlarla çalışır.
+const http=require("http"),fs=require("fs"),path=require("path");
+const {chromium}=require("playwright");
+const root=path.join(__dirname,"..");
+const T=["text/html","text/css","application/javascript","application/json","image/png","image/svg+xml"];
+const typ=f=>({".html":T[0],".css":T[1],".js":T[2],".webmanifest":T[3],".png":T[4],".svg":T[5]})[path.extname(f)]||"application/octet-stream";
+const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split("?")[0]);if(f.endsWith("/"))f+="index.html";const p=path.join(root,f);
+  if(!p.startsWith(root)||!fs.existsSync(p)){r.writeHead(404);return r.end()}
+  if(f==="/app.js"){r.writeHead(200,{"Content-Type":typ(p)});return r.end(fs.readFileSync(p,"utf8").replace("function compute(){","window.__E=s=>eval(s);function compute(){"))}
+  r.writeHead(200,{"Content-Type":typ(p)});fs.createReadStream(p).pipe(r)});
+
+// uydurma veri
+const uid=i=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0");
+const AD=["Ali","Veli","Can","Cem","Efe","Ege","Mert","Kaan","Onur","Umut","Emre","Arda","Deniz","Burak"];
+const POS=["KL","DF","DF","OS","OS","FV","DF","OS","FV","KL","DF","OS","FV","OS"];
+const attrs=()=>({hiz:70,sut:70,pas:70,dri:70,def:70,fiz:70});
+const players=AD.map((n,i)=>({id:uid(i+1),name:n+" Test"+i,pos:POS[i],epos:null,alt_pos:null,no:String(i+1),attrs:attrs(),status:"aktif",status_log:[],created_at:"2026-01-01T00:00:00Z",archived:false,photo_v:0,guest:false,yedek:false}));
+const ids=players.map(p=>p.id);
+const mk=(k,date,state,sa,sb)=>({id:uid(100+k),date,time:"21:00",state,kind:"ic",archived:false,season:1,rsvp:Object.fromEntries(ids.map(i=>[i,"g"])),rsvp_at:{},late:{},
+  team_a:ids.slice(0,7),team_b:ids.slice(7),form_a:"2-3-1",form_b:"3-2-1",lineup_a:ids.slice(0,7),lineup_b:ids.slice(7),pos_a:null,pos_b:null,
+  score_a:sa,score_b:sb,stats:state==="bitti"?{[ids[5]]:{g:2,a:0,k:0,og:0},[ids[8]]:{g:1,a:1,k:0,og:0}}:{},votes:{},motm:state==="bitti"?ids[5]:null,cap_a:ids[0],cap_b:ids[7],preds:{},links:null,gol_id:null,fiy_id:null,
+  tac_a:null,tac_b:null,opponent:null,name_a:"Kırmızılar",name_b:"Mavililer",created_at:date+"T10:00:00Z",finished_at:state==="bitti"?date+"T22:00:00Z":null,notes:null});
+const matches=[mk(3,"2026-11-16","takim",null,null),mk(2,"2026-11-09","bitti",3,2),mk(1,"2026-11-02","bitti",1,1)];
+const settings=[{id:1,group_name:"Test FC",field_name:"Test Saha",day:1,time:"21:00",team_a_name:"Kırmızılar",team_b_name:"Mavililer",season_len:8,season_closed:0,gate:false}];
+const DB={settings,players,matches,season_votes:[],player_photos:[]};
+
+(async()=>{
+  const SH=(()=>{const i=process.argv.indexOf("--shots");return i>0?process.argv[i+1]:null})();if(SH)fs.mkdirSync(SH,{recursive:true});
+  await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
+  const b=await chromium.launch();const fails=[];
+  const run=async(on)=>{const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
+    await ctx.route(/\/rest\/v1\//,r=>{const u=r.request().url();
+      if(u.includes("/rpc/"))return r.fulfill({status:200,contentType:"application/json",body:u.includes("player_ages")?"[]":"{}"});
+      const k=Object.keys(DB).find(k=>u.includes("/rest/v1/"+k+"?"));return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(k?DB[k]:[])})});
+    const pg=await ctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
+    await pg.addInitScript(()=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
+    await pg.goto(`http://localhost:${port}/${on?"?yeni=1":"?yeni=0"}`);await pg.waitForTimeout(1500);
+    const E=s=>pg.evaluate(s=>window.__E(s),s);
+    await E(`AUTH.ready=true;S.session={access_token:"x",user:{id:"u1",email:"t@x"}};S.mem={status:"onayli",role:"yonetici",player_id:"${ids[4]}"};S.me="${ids[4]}";S.admin=true;S.tab="mac";render(true)`);
+    await pg.waitForTimeout(400);
+    const look=async(name)=>{const r=await pg.evaluate(()=>({ynv:document.body.classList.contains("ynv"),len:(document.getElementById("view").innerText||"").trim().length,ov:document.documentElement.scrollWidth>innerWidth+1,
+        small:[...document.querySelectorAll(".yn button")].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.height<40||q.width<40)}).map(e=>e.innerText.trim()||e.getAttribute("aria-label")).slice(0,5)}));
+      if(SH)await pg.screenshot({path:path.join(SH,(on?"yeni_":"eski_")+name+".png"),fullPage:true});return r};
+    if(on){let r=await look("ana");if(!r.ynv)fails.push("Ana: yeni arayüz açılmadı");if(r.len<20)fails.push("Ana: boş");if(r.ov)fails.push("Ana: yatay taşma");if(r.small.length)fails.push("Ana: küçük düğme "+r.small.join(", "));
+      await pg.click('.yn-dock [data-tab="hersey"]');await pg.waitForTimeout(500);r=await look("hersey");if(!r.ynv)fails.push("Her şey açılmadı");if(r.ov)fails.push("Her şey: yatay taşma");if(r.small.length)fails.push("Her şey: küçük düğme "+r.small.join(", "));
+      for(const t of ["lig","gecmis","sezon","kartlar","iddia","yonet","ben","bildirim"]){await pg.click('.yn-her [data-tab="hersey"],.yn-dock [data-tab="hersey"]').catch(()=>{});await pg.waitForTimeout(250);
+        const ok=await pg.evaluate(t=>{const e=document.querySelector(`.yn-her [data-tab="${t}"]`);if(!e)return false;e.click();return true},t);await pg.waitForTimeout(400);
+        if(!ok)fails.push("Her şey: "+t+" satırı yok");else{const tab=await E("S.tab");if(tab!==t)fails.push("Her şey: "+t+" açılmadı ("+tab+")");if(await pg.evaluate(()=>document.body.classList.contains("ynv")))fails.push(t+": eski ekranda yeni kabuk kaldı")}
+        await E("S.tab='hersey';render(true)");await pg.waitForTimeout(200)}
+      await pg.evaluate(()=>document.querySelector('.yn-dock [data-tab="mac"]').click());await pg.waitForTimeout(400);if(await E("S.tab")!=="mac")fails.push("Kapat Ana'ya dönmedi");
+      await pg.evaluate(()=>document.querySelector('.yn-dock [data-act="open"]').click());await pg.waitForTimeout(500);if(!(await pg.evaluate(()=>!!document.querySelector("#modal .sheet"))))fails.push("Kartım açılmadı");
+      // maç günü ve oylama hâlleri
+      await E("S.sheet=null;history.replaceState(null,'');const m=openMatch();m.state='kayit';render(true)");await pg.waitForTimeout(300);r=await look("kadro");if(r.len<20)fails.push("Kadro kuruluyor: boş");
+      await E("const m=S.matches.find(x=>x.state==='kayit');m.state='bitti';m.score_a=4;m.score_b=4;m.votes={};compute();render(true)");await pg.waitForTimeout(300);r=await look("oylama");if(r.len<20)fails.push("Oylama: boş");
+    }else{const r=await look("ana");if(r.ynv)fails.push("Anahtar kapalıyken yeni arayüz göründü");if(await pg.evaluate(()=>!document.querySelector(".nav button")))fails.push("Anahtar kapalıyken eski alt bar yok")}
+    if(errs.length)fails.push((on?"açık":"kapalı")+" · JS hatası: "+errs.join(" | "));await ctx.close()};
+  await run(true);await run(false);
+  await b.close();srv.close();
+  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: yeni arayüz açılıyor, kapalıyken eski ekran duruyor.");
+})().catch(e=>{console.error(e);process.exit(1)});
