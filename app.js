@@ -255,7 +255,7 @@ function zBaslik(){const t=S.tab,tn=(S.settings&&S.settings.group_name)||"Yelek"
   if(t==="yonet")return yBaslik();
   if(t==="oyna")return{ust:tahminYok()?tn:"Para yok, bahis değil · sikke temsili",t:"Oyna"};
   if(t==="iddia")return bjUst();
-  if(t==="oyun")return{t:"Düello",geri:1};
+  if(t==="oyun"){const sh=S.pg;const m=sh&&S.matches.find(x=>x.id===sh.mid);const yeni=sh&&sh.nw&&m&&duOpen(m);return{t:yeni?"Meydan oku":sh&&sh.rtab==="red"?"Reddedilenler":"Düello",alt:typeof duBaslikAlt==="function"?duBaslikAlt():"",geri:1}}
   if(t==="ben"&&S.f.setp)return{t:SUBT[S.f.setp]||"Ben",geri:1};
   if(t==="ben")return{t:"Ben",geri:1};
   if(t==="bdurum"){const om=openMatch();return{t:"Bu hafta durumum",alt:om?[cupOfM(om)?"Kupa "+CUP_RN[cupOfM(om).n.r]:"",hkWhen(om)].filter(Boolean).join(" · "):"",geri:1}}
@@ -344,7 +344,8 @@ function viewOyna(){const me=myPid();let o="";
   if(isMember()&&!tahminYok()){betLoad("tbl");const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;const W=row?row.bal:null;o+=zBlok("mavi",`<h2 class="zbb-t">Tahmin</h2><div class="zbb-a"><span>${W!=null?`<small>Sikken</small><b class="num">${fJ(W)}</b>`:""}</span>${zDug("Tahmin yap","bjGit",' data-v="oyna"',"mavi")}</div>`,"zk-oyna")}
   {const gel=me?(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length:0;duLoad();
     o+=zBlok("turuncu",`<h2 class="zbb-t">Düello</h2><div class="zbb-a"><span>${gel?`<small>Bekleyen</small><b class="num">${gel} teklif</b>`:""}</span>${zDug(gel?"Cevapla":"Düelloya gir","zDuello","","koyu")}</div>`,"zk-oyna")}
-  {const sr=bjSiraSatir()+(typeof duSiraSatir==="function"?duSiraSatir():"");if(sr)o+=zKart(`<h2 class="zk-st">Sıralamalar</h2><div class="zliste">${sr}</div>`,"zk-sira")}
+  // Sıralamalar: satırları oyunlar verir (Tahmin: bjSiraSatir, Düello: duOynaSatir)
+  {const sr=bjSiraSatir()+(typeof duOynaSatir==="function"?duOynaSatir():"");if(sr)o+=zKart(`<h2 class="zk-st">Sıralamalar</h2><div class="zliste">${sr}</div>`,"zk-sira")}
   return o}
 
 /* ---- Ben (sağ üstteki avatardan) ---- */
@@ -1303,7 +1304,7 @@ function gameNavEski(){if(S.tab==="iddia"&&!S.fol&&!tahminYok()){const on=S.f.bt
   if(S.tab!=="oyun"||!S.pg)return null;const t=S.pg.type,X=["pgBack","","Çık",GNI.x];
   if(t==="duello"){const on=S.pg.rtab||"duel";return{k:"d",on,L:[X,["duTab","","Düellolar",GNI.kilic],["duTab","red","Reddedilen",GNI.ret],["duTab","sira","Sıralama",GNI.sira]].map(r=>r[1]===""&&r[0]==="duTab"?[r[0],"",r[2],r[3]]:r)}}
   return null}
-function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeout(()=>{const nb=document.querySelector('#navIn button[data-tab="oyna"]');if(nb)nb.classList.toggle("bdot",!["oyna","iddia","oyun"].includes(S.tab)&&zSiraIsler().some(x=>x.k==="du"));{const yb=document.querySelector('#navIn button[data-tab="yonet"]');if(yb)yb.classList.toggle("bdot",S.tab!=="yonet"&&!!yStep())}odaFab();if(S.sheet&&(S.sheet.type==="oda"||S.sheet.type==="betCom")&&scrollY>1&&!document.body.classList.contains("kb"))window.scrollTo(0,0)},0);document.body.dataset.fs=S.f.fs||"";document.body.classList.toggle("gp",S.tab==="oyun");{const tc=document.querySelector('meta[name="theme-color"]');if(tc&&tc.content!=="#F2F7F1")tc.content="#F2F7F1"}
+function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeout(()=>{const nb=document.querySelector('#navIn button[data-tab="oyna"]');if(nb)nb.classList.toggle("bdot",!["oyna","iddia","oyun"].includes(S.tab)&&zSiraIsler().some(x=>x.k==="du"));{const yb=document.querySelector('#navIn button[data-tab="yonet"]');if(yb)yb.classList.toggle("bdot",S.tab!=="yonet"&&!!yStep())}odaFab();if(S.sheet&&(S.sheet.type==="oda"||S.sheet.type==="betCom")&&scrollY>1&&!document.body.classList.contains("kb"))window.scrollTo(0,0)},0);document.body.dataset.fs=S.f.fs||"";document.body.classList.toggle("gp",false);{const tc=document.querySelector('meta[name="theme-color"]');if(tc&&tc.content!=="#F2F7F1")tc.content="#F2F7F1"}
   if(S.tab==="ayarlar")S.tab="ben";if(S.tab==="saha"){S.tab="sezon";S.f.sezV="saha"}
   if(!force&&isEditing()){S.pending=true;return}
   S.pending=false;compute();
@@ -2094,19 +2095,19 @@ function duelCard(m){const me=myPid();if(!isMember()||S.fol||!me||isExt(m)||m.st
   const w=dn.filter(r=>r.r==="G").length,l=dn.filter(r=>r.r==="M").length;
   return th2Kart("thC",DU_IC,"Düello",dn.length<A.length?`${dn.length}/${A.length} sonuçlandı`:w>l?"Önde bitirdin":w<l?"Geride kaldın":"Berabere",[["Kazandın",w],["Kaybettin",l]],B("duList","Sonuçlar"))}
 /* Ben › Sezonum › Detaylar: sezondaki maçlar tek tek */
-const duPl=(me,id,val,cls)=>{const p=P(id);return `<div class="dv-p ${cls||""}">${p?avatar(p):""}<b>${id===me?"Sen":esc(shortName(nameOf(id)))}</b>${val!==""&&val!=null?`<em class="num">${val}</em>`:""}</div>`};
-// cevapsız teklif 1 saat sonra iptal olur: kalan süre
+const duPl=(me,id,val,cls)=>`<div class="dz3-p ${cls||""}">${zAv(id,56)}<b>${id===me?"Sen":esc(shortName(nameOf(id)))}</b>${val!==""&&val!=null?`<em class="num">${val}</em>`:""}</div>`;
 function duKal(d,inb){if(!d.e)return"";const dk=Math.ceil((d.e-Date.now())/6e4);if(dk<=0)return"";return inb?` Yanıt için ${dk} dk kaldı.`:` ${dk} dk içinde yanıt gelmezse iptal olur, hakkın geri gelir.`}
 function duCard(m,d,me,open,soz,dolu,shr){const ot=d.a===me?d.b:d.a;const on=esc(firstName(nameOf(ot)));const r=d.s==="kabul"?duRes(m,d,me):null;const iA=d.a===me;let st,sc="",q=`“${duK(d.k)}.”`,ft="",bt="",va="",vb="",ca="",cb="";
-    if(d.s==="bekliyor"&&!iA){st="Yanıt bekliyor";ft=dolu?`${on} sana meydan okudu. 3 kabul hakkın doldu.`:`${on} sana meydan okudu. Var mısın?${duKal(d,true)}`;bt=open?`<div class="dv-b"><button class="dv-no" data-act="duNo" data-v="${d.id}">Yokum</button><button class="dv-yes" data-act="duYes" data-v="${d.id}"${dolu?" disabled":""}>Varım</button></div>`:""}
-    else if(d.s==="bekliyor"){st="Yanıt bekliyor";ft=`${on} henüz yanıt vermedi.${duKal(d)}`;bt=open?`<div class="dv-b one"><button class="dv-no" data-act="duCancel" data-v="${d.id}">Geri çek</button></div>`:""}
+    if(d.s==="bekliyor"&&!iA){st="Yanıt bekliyor";ft=dolu?`${on} sana meydan okudu. 3 kabul hakkın doldu.`:`${on} sana meydan okudu. Var mısın?${duKal(d,true)}`;bt=open?`<div class="dz3-b">${zDug("Yokum","duNo",` data-v="${d.id}"`,"acik")}${zDug("Varım","duYes",` data-v="${d.id}"${dolu?" disabled":""}`,"koyu")}</div>`:""}
+    else if(d.s==="bekliyor"){st="Yanıt bekliyor";ft=`${on} henüz yanıt vermedi.${duKal(d)}`;bt=open?`<div class="dz3-b">${zDug("Geri çek","duCancel",` data-v="${d.id}"`,"acik")}</div>`:""}
     else if(d.s==="gecersiz"){st="Sayılmadı";const pl=plAll(m);const eks=DU_TR[d.k]&&pl.includes(d.a)&&pl.includes(d.b)?[d.a,d.b].filter(id=>!trkOf(m,id)):[];ft=duGcs(m,d,eks.length===1?(eks[0]===me?"Senin":esc(firstName(nameOf(eks[0])))):"")}
     else if(d.s==="kabul"&&duBz(m,d)){st=m.state==="bitti"?"Sayılmadı":"Sayılmayacak";ft=DU_BZ[duBz(m,d)]+"; bu düello sayılmaz."}
     else if(!r){st=m.state==="bitti"?duBek(d):"Maçta belli olur";ft=m.state==="bitti"?"Sonuç veri girilince belli olur.":"Söz verildi. Gerisini saha söyler."}
     else{const mx=duNum(d,r.x),ox=duNum(d,r.y);va=iA?mx:ox;vb=iA?ox:mx;const w=r.r==="G",l=r.r==="M";st=w?"Haklı çıktın":l?"Bu sefer olmadı":"Berabere";sc=w?"w":l?"l":"";
       const mine=w?"win":l?"lose":"",their=w?"lose":l?"win":"";ca=iA?mine:their;cb=iA?their:mine;
       q=`${duT(d.k)} ${w?"senin":l?"rakibinde":"ortada kaldı"}`;ft=w?`${on} çok konuştu, sen yaptın.`:l?`Bu sefer ${on} haklı çıktı.`:"Kimse haklı çıkmadı."}
-    return `<div class="dv"><div class="dv-t"><span class="dv-g">Düello</span><span class="dv-s ${sc}">${st}</span></div><div class="dv-v">${duPl(me,d.a,va,ca)}<i>VS</i>${duPl(me,d.b,vb,cb)}</div><p class="dv-q">${q}</p>${ft?`<p class="dv-f">${ft}</p>`:""}${soz&&r?`<p class="dv-f">“${duK(d.k)}” ${iA?"demiştin":"demişti"}.</p>`:""}${bt}${shr&&d.s==="kabul"&&(r||m.state!=="bitti")?`<button class="dv-shr" data-act="duShare" data-v="${d.id}">${mnI("fw")}<span>Paylaş</span></button>`:""}</div>`}
+    const etr=sc==="w"?"yesil":sc==="l"?"kirmizi":st==="Sayılmadı"||st==="Sayılmayacak"||st==="Berabere"?"gri":"turuncu";
+    return zKart(`<div class="dz3-ct">${zEtiket(st,etr)}</div><div class="dz3-v">${duPl(me,d.a,va,ca)}<span class="dz3-k">${esc(duKisa(d.k))}</span>${duPl(me,d.b,vb,cb)}</div><b class="dz3-q">${q}</b>${ft?`<p class="dz3-f">${ft}</p>`:""}${soz&&r?`<p class="dz3-f">“${duK(d.k)}” ${iA?"demiştin":"demişti"}</p>`:""}${bt}${shr&&d.s==="kabul"&&(r||m.state!=="bitti")?`<div class="dz3-b">${zDug(zIc("pay",18)+" Paylaş","duShare",` data-v="${d.id}"`,"acik")}</div>`:""}`,"dz3-c")}
 
 /* sonuç ekranları: uygulama açılınca bir kez. Düello tek tek, oylama afiş. */
 const AF_C={n8:"#3DF2A6",n7:"#8BE04E",n65:"#E3C33C",n6:"#EE8A2A",n5:"#FF7A93"};
@@ -2157,7 +2158,7 @@ function sheetGmInfo(){
     `En çok <b>${DU_MAX} teklif</b> gönderebilir, en çok <b>${DU_MAX} teklif</b> kabul edebilirsin. Reddedilen teklifin hakkı geri gelir; 1 saat cevapsız kalan teklif iptal olur.`,
     "Kazanan maç kaydı ve saha verileriyle belli olur. Saha verisi girilmeyen ya da kadrodan çıkan oyuncunun düellosu sayılmaz; kadro değişip ikiniz aynı takıma düşerseniz ya da kaleci değişirse takım ve kaleci düellosu da sayılmaz. Takım düellosunda berabere maç berabere biter, kupa penaltıları sayılmaz.",
     "Haftanın en çok düello kazananı <b>düello kralı</b> olur. Eşitlikte az kaybeden, sonra çok düello yapan öne geçer; yine eşitse krallar ortak olur.","Düello kralı bir unvandır ve <b>Düello Kralı</b> rozeti kazandırır. Kaptanı yönetici belirler."]);}
-function viewOyun(){const t=S.pg&&S.pg.type;const h=t==="duello"?sheetDuello():"";if(!h){S.pg=null;S.tab="mac";return viewMac()}return `<div class="gpg gpg-${t}">${h}</div>`}
+function viewOyun(){const t=S.pg&&S.pg.type;const h=t==="duello"?sheetDuello():"";if(!h){S.pg=null;S.tab="mac";return viewMac()}return h}
 function rztList(pid){const L=((S.stats[pid]||{}).rzt||[]).slice();
   const kn=(DU.kings||[]).filter(k=>duKs(k).includes(pid)).length;L.push({e:"⚔️",t:"Düello Kralı",d:kn?kn+" kez haftanın düello kralı":"Haftanın düello kralı ol",on:!!kn});
   // Yelek Kupası rozetleri (16 Aralık, kullanıcı kararı): kupa varsa görünür; kazanan takımda olmak yeter
@@ -2246,21 +2247,11 @@ function rztPop(me){if(!S.stats[me])return false;const on=rztList(me).filter(b=>
 function sheetRztYeni(){const sh=S.sheet,L=rztList(myPid());const T=(sh.ts||[]).map(t=>L.find(b=>b.t===t)).filter(Boolean);const b=T[sh.i]||T[0];if(!b)return"";const last=sh.i>=T.length-1;const n=rztCnt()[b.t]||1;
   return `<div class="af af-o"><p class="af-e">Yeni rozet${T.length>1?` · ${sh.i+1} / ${T.length}`:""}</p><div class="rzt-e">${rzMed(b.t,"big")}</div><h2 class="rzt-t">${esc(b.t)}</h2>
     <p class="af-s">${esc(b.d)}. ${n<=1?"Takımda bu rozet sadece sende.":"Takımda "+n+" kişide var."}</p><div class="af-b one"><button class="af-p" data-act="${last?"kurOk":"rztNext"}">${last?"Tamam":"Sıradaki rozet"}</button></div></div>`}
-function sheetDuKral(){const m=S.matches.find(x=>x.id===S.sheet.mid);const k=m&&duKingRec(m.id);const ks=duKs(k);if(!ks.length)return"";const T=(k.top||[]).filter(r=>P(r.p));const w=T.find(r=>r.p===ks[0])||{p:ks[0],w:0,l:0,n:0};const ph=photoOf(ks[0]);const me=ks.includes(myPid());const o=ks.length>1;const rest=T.filter(r=>!ks.includes(r.p)).slice(0,2);
-  return `<div class="krl krl-du"><div class="eyebrow">Haftalık düello yarışı</div>
-  <div class="krl-av">${KRL_TAC}${ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(initials(nameOf(ks[0])))}</span>`}</div>
-  <h2>${esc(o?duKAd(k,x=>shortName(nameOf(x))):nameOf(ks[0]))}</h2><p class="krl-t">${me?(o?"Bu hafta ortak düello kralısın!":"Bu haftanın düello kralı sensin!"):(o?"Haftanın ortak düello kralları":"Haftanın düello kralı")}</p>
-  <div class="krl-n num">${w.w} – ${w.l}<small>kazandı · kaybetti</small></div><p class="krl-o"><b>Rozet</b>Düello Kralı</p><p class="muted small">${esc(fmtShort(m.date))} maçında ${w.n} düellonun ${w.w} tanesinde ${o?"haklı çıktılar":"haklı çıktı"}</p>
-  ${rest.length?`<ol class="krl-l">${rest.map((r,i)=>`<li><b>${i+1+ks.length}</b><span>${esc(shortName(nameOf(r.p)))}</span><em class="num">${r.w} – ${r.l}</em></li>`).join("")}</ol>`:""}
-  <div class="krl-b"><button class="btn" data-act="duKralShare" data-id="${esc(m.id)}">${ICON.share||""} Paylaş</button><button class="btn primary" data-act="close">Tamam</button></div></div>`}
-function duSiraHtml(m,me){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>inYr(x)&&!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
-  const kr=m.state==="bitti"?(duKs(duKingRec(m.id)).length?{k:duKingRec(m.id),pm:m,t:"Bu haftanın kralı"}:null):(()=>{const pm=duPrevM(m);const k=pm&&duKingRec(pm.id);return duKs(k).length?{k,pm,t:"Geçen haftanın kralı"}:null})();
-  const kw=kr&&(kr.k.top||[]).find(r=>r.p===duKs(kr.k)[0]);if(kr&&duKs(kr.k).length>1)kr.t=kr.t.replace("kralı","kralları");
-  let h=`<div class="mzseg dsg" role="group" aria-label="Sıralama dönemi">${[["hafta","Bu hafta"],["sezon","Sezon"]].map(([k,l])=>`<button data-act="tog1" data-k="dsr" data-v="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}">${l}</button>`).join("")}</div>`;
-  if(md==="hafta"&&kr)h+=`<button class="krb krb-du" data-act="duKralOpen" data-id="${esc(kr.pm.id)}">${KRL_TAC}<span><small>${kr.t}</small><b>${esc(duKAd(kr.k,x=>shortName(nameOf(x))))}</b></span><em class="num">${kw?kw.w+" – "+kw.l:""}</em><i aria-hidden="true">›</i></button>`;
-  if(md==="hafta")h+=`<p class="kro kro-du">${KRL_TAC}<span><b>Düello kralı</b>Haftanın en çok kazananı. Eşitlikte krallar ortak.</span></p>`;
-  h+=R.length?`<ol class="dsr">${R.map((r,i)=>{const p=P(r.p);return `<li class="${r.p===me?"me":""}"><button data-act="open" data-id="${esc(r.p)}"><i class="num">${i+1}</i>${avatar(p,"sm")}<span><b>${r.p===me?"Sen":esc(p.name)}</b><small>${r.n?`${r.w} kazandı · ${r.l} kaybetti`:"Henüz sonuç yok"}${r.o?` · ${r.o} sürüyor`:""}</small></span><em class="num${r.w?"":" z"}">${r.w}</em></button></li>`}).join("")}</ol>`:`<p class="muted" style="text-align:center;margin:18px 0">${md==="hafta"?"Bu maçta kabul edilmiş düello yok.":"Bu sezon henüz düello yok."}</p>`;
-  return h}
+function sheetDuKral(){const m=S.matches.find(x=>x.id===S.sheet.mid);const k=m&&duKingRec(m.id);const ks=duKs(k);if(!ks.length)return"";const T=(k.top||[]).filter(r=>P(r.p));const w=T.find(r=>r.p===ks[0])||{p:ks[0],w:0,l:0,n:0};const me=ks.includes(myPid());const o=ks.length>1;const rest=T.filter(r=>!ks.includes(r.p)).slice(0,2);
+  return `<div class="dz3s"><div class="zb zb-turuncu dz3-kral dz3-kb">${zAv(ks[0],88)}<span><small>${me?(o?"Ortak düello kralısın":"Düello kralı sensin"):(o?"Haftanın düello kralları":"Haftanın düello kralı")}</small><b>${esc(o?duKAd(k,x=>shortName(nameOf(x))):shortName(nameOf(ks[0])))}</b><small>${w.w} galibiyet · ${w.l} yenilgi · ${esc(fmtShort(m.date))}</small></span></div>
+  <div class="dz3-rz">${zEtiket("Rozet · Düello Kralı","turuncu")}</div>
+  ${rest.length?`<ol class="zliste dz3-sira">${rest.map((r,i)=>`<li><div class="zs"><i class="num dz3-no">${i+1+ks.length}</i><span class="zs-t"><b>${esc(shortName(nameOf(r.p)))}</b></span><span class="zs-s num">${r.w} – ${r.l}</span></div></li>`).join("")}</ol>`:""}
+  <div class="dz3-b">${zDug(zIc("pay",18)+" Paylaş","duKralShare",` data-id="${esc(m.id)}"`,"acik")}${zDug("Tamam","close","","koyu")}</div></div>`}
 function ypDuKral(m){if(!isMember()||typeof DU==="undefined")return null;duLoad();const k=duKingRec(m.id);const ks=duKs(k);if(!ks.length)return null;const L=(k.top||[]).filter(r=>P(r.p)).slice(0,3);if(!L.length)return null;const o=ks.length>1;
   const html=ypPost({c:"dz",ey:hkMatchFt(m)+" · Düello",ti:o?"Haftanın düello kralları":"Haftanın düello kralı",hero:ypPod(L.map(r=>({id:r.p,v:String(r.w),l:"Galibiyet"}))),pn:`<div class="yp-odl"><b>${o?"Krallar":"Kral"}</b><span>${esc(duKAd(k,x=>firstName(nameOf(x))))}</span></div>`,ft:"Saha konuştu"});
   return{html,cap:`${o?"Haftanın düello kralları":"Haftanın düello kralı"}: ${duKAd(k)} 👑\n${L.map((r,i)=>(i+1)+". "+nameOf(r.p)+" "+r.w+"–"+r.l).join("\n")}\n${HT()} #düello #halısaha`,name:"haftanin-duello-krali-"+m.date}}
@@ -2285,9 +2276,8 @@ function sonucPop(){if(S.sheet||S._route||S.story||S.view||!S.session||!isMember
   // yeni rozet penceresi kaldırıldı: rozetler Bu hafta › Haberler sekmesinde görünüyor
   kurPop()}
 function sheetDuAfis(){const sh=S.sheet,me=myPid();const L=(sh.ids||[]).map(id=>(DU.rows||[]).find(d=>d.id===id)).filter(Boolean);const d=L[sh.i]||L[0];if(!d)return"";const m=S.matches.find(x=>x.id===d.m);if(!m)return"";const last=sh.i>=L.length-1;
-  return inM(m,()=>`<div class="af af-d"><p class="af-e">Düello${L.length>1?` · ${sh.i+1} / ${L.length}`:" sonucu"}</p>${L.length>1?`<div class="af-dots" aria-hidden="true">${L.map((_,k)=>`<i class="${k===sh.i?"on":""}"></i>`).join("")}</div>`:""}
-    <p class="af-s">${esc(fmtShort(m.date))} maçı · saha konuştu</p>${duCard(m,d,me,false,true,false,true)}
-    <div class="af-b${last?" one":""}">${last?"":`<button class="af-g" data-act="close">Kapat</button>`}<button class="af-p" data-act="${last?"close":"duAfN"}">${last?"Tamam":"Sıradaki düello"}</button></div></div>`)}
+  return inM(m,()=>`<div class="dz3s"><div class="dz3s-u"><b>Düello sonucu</b><small>${esc(fmtShort(m.date))} maçı${L.length>1?` · ${sh.i+1} / ${L.length}`:""}</small></div>${duCard(m,d,me,false,true,false,true)}
+    <div class="dz3-b">${last?"":zDug("Kapat","close","","acik")}${zDug(last?"Tamam":"Sıradaki düello",last?"close":"duAfN","","koyu")}</div></div>`)}
 function sheetOyAfis(){const m=S.matches.find(x=>x.id===S.sheet.mid);const me=myPid();const p=P(me);if(!m||!p)return"";return inM(m,()=>{const inf=S.mInfo[m.id]||{pts:{}};const r=inf.pts[me];if(!r)return"";const vs=m.vsum||{};
   const L=Object.entries(inf.pts).filter(([id,x])=>x&&realP(id)&&isFinite(x.pts)).sort((a,b)=>Math.round(b[1].pts*10)-Math.round(a[1].pts*10)||(a[1].pk||9)-(b[1].pk||9)||b[1].pts-a[1].pts);const rk=L.findIndex(x=>x[0]===me)+1;
   const col=AF_C[noteCls(r.pts)]||"#fff";const pct=Math.max(8,Math.min(100,Math.round(r.pts*10)));const ph=photoOf(me);const mc=Array.isArray(vs[me])?vs[me]:null;const COL=["#00E58A","#8BE04E","#FFD400","#FF7A93"];
@@ -2297,25 +2287,70 @@ function sheetOyAfis(){const m=S.matches.find(x=>x.id===S.sheet.mid);const me=my
     ${mc?`<div class="osrf">${mc.map((n,i)=>`<span><b class="num">${n}</b><small style="color:${COL[i]}">${VL[i]}</small></span>`).join("")}</div>`:""}
     ${mo||fy?`<div class="af-2${mo&&fy?"":" one"}">${mo?bx("g","Maçın adamı",mo):""}${fy?bx("r","Fiyasko",fy):""}</div>`:""}
     <div class="af-b"><button class="af-g" data-act="oySonuc" data-id="${esc(m.id)}">Sıralama</button><button class="af-p" data-act="close">Tamam</button></div></div>`})}
-function sheetDuello(){const sh=S.pg,m=S.matches.find(x=>x.id===sh.mid);const me=myPid();if(!m||!me)return"";return inM(m,()=>{const X=`<button class="mzic" data-act="pgBack" aria-label="Geri">${PG_BK}</button>`;const open=duOpen(m);const D0=duMine(m,me);const D=D0.filter(d=>d.s!=="red"&&d.s!=="iptal");const RD=D0.filter(d=>d.s==="red"||d.s==="iptal");const out=D.filter(d=>d.a===me).length,acc=D.filter(d=>d.b===me&&d.s==="kabul").length;const left=DU_MAX-out;
-  if(sh.nw&&open&&left>0){const cnt=id=>(DU.rows||[]).filter(x=>x.m===m.id&&x.b===id&&x.s==="kabul").length;const L=plAll(m).filter(id=>id!==me&&realP(id));const rv=sh.rival&&L.includes(sh.rival)&&cnt(sh.rival)<DU_MAX?sh.rival:null;
-    const hd=`<div class="mzvh"><button class="mzic" data-act="duBack" aria-label="Geri">${PG_BK}</button><div><h2>Ne iddia ediyorsun?</h2><small>${left} teklif hakkın kaldı · kabul ederse maçta belli olur</small></div></div>`;
-    if(!rv||sh.pick)return hd+`<div class="vsec"><h3>Rakibini seç</h3><div class="vtg">${L.map(id=>{const p=P(id);const full=cnt(id)>=DU_MAX;return `<button class="vtl${rv===id?" on":""}" data-act="duPick" data-p="${esc(id)}" aria-pressed="${rv===id}"${full?" disabled":""}>${p?avatar(p):""}<b>${esc(shortName(nameOf(id)))}</b>${full?`<small>Yeri doldu</small>`:""}</button>`}).join("")}</div></div>`;
-    const K=duKinds(m,me,rv);const has=k=>D0.some(d=>d.k===k&&(d.a===rv||d.b===rv));const kind=K.includes(sh.kind)&&!has(sh.kind)?sh.kind:null;const p=P(rv);
-    return hd+`<button class="dvr" data-act="duRv">${p?avatar(p,"sm"):""}<span><small>Rakibin</small><b>${esc(nameOf(rv))}</b></span><i>Değiştir</i></button>
-      <div class="dvo">${K.map(k=>`<button class="${kind===k?"on":""}" data-act="duKind" data-v="${k}" aria-pressed="${kind===k}"${has(k)?" disabled":""}><i aria-hidden="true"></i>${DU_K[k]}${has(k)?" · var":""}</button>`).join("")}</div>
-      <button class="btn primary block vsend" data-act="duSend"${kind?"":" disabled"}>${kind?"Meydan oku":"İddianı seç"}</button>`}
-  const card=d=>duCard(m,d,me,open,false,acc>=DU_MAX,true);
-  const red=d=>{const ot=d.a===me?d.b:d.a;const p=P(ot);return `<div class="dvx">${p?avatar(p,"sm"):""}<span><b>${esc(shortName(nameOf(ot)))}</b><small>“${duK(d.k)}”</small></span><em>${d.s==="iptal"?"Cevapsız kaldı":d.a===me?"Yokum dedi":"Yokum dedin"}</em></div>`};
-  const act=D.filter(d=>d.s==="kabul"||d.s==="gecersiz"||open);if(sh.nw)sh.nw=false;const rt=sh.rtab==="red",sr=sh.rtab==="sira";
-  return `${gmHead("du",X,"Düello",open?[left,"Teklif hakkı"]:[D.length,"Düello"])}<p class="gph-s">${open?`Teklif ${out}/${DU_MAX} · kabul ${acc}/${DU_MAX}`:m.state==="bitti"?"Maç bitti":"Maç başladı, yeni düello açılamaz"}</p>${(()=>{const n=open?D.filter(d=>d.b===me&&d.s==="bekliyor").length:0;return n&&(sh.rtab||"")!==""?gStrip(n>1?`${n} düello yanıt bekliyor`:"1 düello yanıt bekliyor","duTab","","Gör"):""})()}
-    <div class="mzseg dvtb gtabs" role="tablist">${[["","Düellolar",act.length],["red","Reddedilen",RD.length],["sira","Sıralama",0]].map(([v,l,n])=>`<button role="tab" data-act="duTab" data-v="${v}" class="${(sh.rtab||"")===v?"on":""}" aria-selected="${(sh.rtab||"")===v}">${l}${n?` · ${n}`:""}</button>`).join("")}</div>
-    ${sr?duSiraHtml(m,me):""}
-    ${sr?"":rt?(RD.length?`<p class="dvnote">Reddedilen ya da 1 saat içinde cevaplanmayan teklifler. Senin gönderdiklerinin hakkı sana geri döner.</p><div class="dvxl">${RD.map(red).join("")}</div>`:`<p class="muted" style="text-align:center;margin:18px 0">Reddedilen ya da cevapsız kalan teklif yok.</p>`)
-    :`${act.length?`<div class="dvl">${act.map(card).join("")}</div>`:`<p class="muted" style="text-align:center;margin:18px 0">Bu maçta düellon yok.</p>`}
-    ${open?(left>0?`<button class="btn primary block" data-act="duNew" data-id="${esc(m.id)}">Meydan oku · ${left} teklif hakkı</button>`:`<p class="muted small" style="text-align:center">${DU_MAX} teklif hakkını kullandın. Reddedilen olursa hakkın geri gelir.</p>`):""}
-    ${duPmL(m,m.state==="bitti").length?`<button class="dv-all" data-act="duAll" data-id="${esc(m.id)}">${mnI("fw")}<span>${m.state==="bitti"?"Tüm sonuçları paylaş":"Haftanın düellolarını paylaş"}</span></button>`:""}
-    <p class="muted small" style="text-align:center;margin:10px 0 0">En çok ${DU_MAX} teklif yapar, ${DU_MAX} teklif kabul edersin. 1 saat cevapsız kalan teklif iptal olur. Haftanın en çok kazananı düello kralı olur.</p>`}`})}
+/* ---- 3B · Düello (PRT 8): Düellolar · Sıralama, Meydan oku. Yalnız görünüm; kurallar ve sunucu değişmez ---- */
+// konu hapı için kısa ad (konular uygulamadaki gerçek liste: duKinds)
+const DU_KISA={gol:"Gol",asist:"Asist",ga:"Skor katkısı",km:"Koşu",pa:"Pas arası",tk:"Top kapma",pas:"Pas",isa:"Pas isabeti",tm:"Maç sonucu",kl2:"2 gol",kl0:"Gol yemem"};
+const duKisa=k=>DU_KISA[k]||duT(k);
+// başlığın üst satırı: teklif hakkı
+function duBaslikAlt(){const sh=S.pg;const m=sh&&S.matches.find(x=>x.id===sh.mid);const me=myPid();if(!m||!me)return"";
+  if(!duOpen(m))return m.state==="bitti"?"Maç bitti":"Düellolar kapandı";
+  const left=DU_MAX-duMine(m,me).filter(d=>d.a===me&&(d.s==="bekliyor"||d.s==="kabul")).length;return left>0?left+" teklif hakkın var":"Teklif hakkın kalmadı"}
+// sonuç etiketi (benim gözümden)
+function duDurum(m,d,me){if(d.s==="gecersiz")return zEtiket("Sayılmadı","gri");if(d.s==="kabul"&&duBz(m,d))return zEtiket(m.state==="bitti"?"Sayılmadı":"Sayılmayacak","gri");
+  const r=d.s==="kabul"?duRes(m,d,me):null;if(!r)return zEtiket(m.state==="bitti"?(DU_TR[d.k]?"Saha verisi bekleniyor":"Skor bekleniyor"):"Sürüyor","turuncu");
+  return r.r==="G"?zEtiket("Kazandın","yesil"):r.r==="M"?zEtiket("Kaybettin","kirmizi"):zEtiket("Berabere","gri")}
+const duAdK=id=>esc(firstName(nameOf(id)));
+// gelen teklif kartı: Varım / Yokum
+function duGelenKart(m,d,me,open,dolu){const ot=d.a;const kal=d.e?Math.ceil((d.e-Date.now())/6e4):0;
+  return zKart(`<div class="dz3-ust">${zAv(ot,48)}<span><b>${duAdK(ot)} meydan okudu</b><small>“${esc(duK(d.k))}”${kal>0?` · ${kal} dk`:""}</small></span></div>
+    <div class="dz3-vs"><b>Sen</b><span class="dz3-k">${esc(duKisa(d.k))}</span><b>${duAdK(ot)}</b></div>
+    ${open?`<div class="dz3-b">${zDug("Yokum","duNo",` data-v="${d.id}"`,"acik")}${zDug(dolu?"3 kabul hakkın doldu":"Varım","duYes",` data-v="${d.id}"${dolu?" disabled":""}`,"koyu")}</div>`:""}`,"dz3-gel")}
+// Düellolar sekmesi
+function duListeHtml(m,me){const open=duOpen(m);const D0=duMine(m,me);const RD=D0.filter(d=>d.s==="red"||d.s==="iptal");
+  const acc=D0.filter(d=>d.b===me&&d.s==="kabul").length;const gel=D0.filter(d=>d.s==="bekliyor"&&d.b===me);const ben=D0.filter(d=>d.s==="bekliyor"&&d.a===me);
+  const akt=D0.filter(d=>d.s==="kabul"||d.s==="gecersiz");let h="";
+  h+=gel.map(d=>duGelenKart(m,d,me,open,acc>=DU_MAX)).join("");
+  if(ben.length)h+=zKart(`<b class="zk-b dz3-h">Senin teklifin</b>${ben.map(d=>`<div class="dz3-sr">${zAv(d.b,40)}<span><b>${duAdK(d.b)}</b> cevap bekliyor · ${esc(duKisa(d.k).toLocaleLowerCase("tr"))}</span>${open?zDug("Geri çek","duCancel",` data-v="${d.id}"`,"acik"):""}</div>`).join("")}`,"dz3-ben");
+  if(akt.length)h+=zKart(`<b class="zk-b dz3-h">${m.state==="bitti"?"Sonuçlar":"Bu hafta"}</b><div class="dz3-l">${akt.map(d=>{const ot=d.a===me?d.b:d.a;const r=d.s==="kabul"&&!duBz(m,d)?duRes(m,d,me):null;
+      return zSatir({ic:zAv(ot,36),t:`Sen – ${duAdK(ot)}`,alt:esc(duKisa(d.k))+(r?` · ${duNum(d,r.x)} – ${duNum(d,r.y)}`:""),sag:duDurum(m,d,me),act:r?"duShare":"",at:r?` data-v="${d.id}" aria-label="Paylaş"`:""})}).join("")}</div>`,"dz3-akt");
+  const pm=m.state!=="bitti"?duPrevM(m):null;const ge=pm?duMine(pm,me).filter(d=>d.s==="kabul"&&!duBz(pm,d)).map(d=>[d,duRes(pm,d,me)]).filter(x=>x[1]):[];
+  if(ge.length)h+=zKart(`<b class="zk-b dz3-h">Geçen hafta</b><div class="dz3-l">${ge.map(([d,r])=>zSatir({t:`Sen – ${duAdK(d.a===me?d.b:d.a)}`,alt:esc(duKisa(d.k)),sag:r.r==="G"?zEtiket("Kazandın","yesil"):r.r==="M"?zEtiket("Kaybettin","kirmizi"):zEtiket("Berabere","gri")})).join("")}</div>`,"dz3-gec");
+  if(!gel.length&&!ben.length&&!akt.length)h+=zBos(zIc("kilic",28),m.state==="bitti"?"Bu maçta düello yok":"Bu hafta düello yok");
+  if(RD.length)h+=`<button class="zlnk dz3-red" data-act="duTab" data-v="red">Reddedilenler (${RD.length}) ›</button>`;
+  if(m.state==="bitti"&&duPmL(m,true).length)h+=`<div class="zliste dz3-pay">${zSatir({ic:`<span class="zs-ic zs-ic-turuncu">${zIc("pay",20)}</span>`,t:"Sonuçları paylaş",act:"duAll",at:` data-id="${esc(m.id)}"`})}</div>`;
+  const left=DU_MAX-D0.filter(d=>d.a===me&&(d.s==="bekliyor"||d.s==="kabul")).length;
+  if(open&&left>0)DZ_ALT=zAlt(zDug("Meydan oku","duNew",` data-id="${esc(m.id)}"`,"turuncu"));
+  return h}
+// Reddedilenler (Düellolar sekmesinin altındaki bağlantıdan)
+function duRedHtml(m,me){const RD=duMine(m,me).filter(d=>d.s==="red"||d.s==="iptal");
+  return RD.length?zKart(`<b class="zk-b dz3-h">Reddedilenler</b><div class="dz3-l">${RD.map(d=>{const ot=d.a===me?d.b:d.a;return zSatir({ic:zAv(ot,36),t:duAdK(ot),alt:"“"+esc(duK(d.k))+"”",sag:zEtiket(d.s==="iptal"?"Cevapsız kaldı":d.a===me?"Yokum dedi":"Yokum dedin","gri")})}).join("")}</div>`):zBos(zIc("kilic",28),"Reddedilen teklif yok")}
+// Sıralama: düello kralı kartı + galibiyet–yenilgi listesi
+function duSiraHtml(m,me){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>inYr(x)&&!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
+  const kr=m.state==="bitti"?(duKs(duKingRec(m.id)).length?{k:duKingRec(m.id),pm:m,t:"Düello kralı"}:null):(()=>{const pm=duPrevM(m);const k=pm&&duKingRec(pm.id);return duKs(k).length?{k,pm,t:"Geçen haftanın düello kralı"}:null})();
+  const kw=kr&&(kr.k.top||[]).find(r=>r.p===duKs(kr.k)[0]);const ko=kr&&duKs(kr.k).length>1;if(ko)kr.t=kr.t.replace("kralı","kralları");
+  let h=`<div class="dz3-dsr">${zHap([["hafta","Bu hafta"],["sezon","Sezon"]],md,"tog1",' data-k="dsr"')}</div>`;
+  if(md==="hafta"&&kr)h+=`<button class="zb zb-turuncu dz3-kral" data-act="duKralOpen" data-id="${esc(kr.pm.id)}">${zAv(duKs(kr.k)[0],64)}<span><small>${kr.t}</small><b>${esc(duKAd(kr.k,x=>shortName(nameOf(x))))}</b>${kw?`<small>${kw.w} galibiyet · ${kw.l} yenilgi</small>`:""}</span></button>`;
+  h+=R.length?`<ol class="zliste dz3-sira">${R.map((r,i)=>{const p=P(r.p);return `<li class="${r.p===me?"me":""}"><button class="zs" data-act="open" data-id="${esc(r.p)}"><i class="num dz3-no">${i+1}</i><span class="zs-t"><b>${r.p===me?"Sen":esc(shortName(p.name))}</b>${r.o?`<small>${r.o} sürüyor</small>`:""}</span><span class="zs-s num">${r.w} – ${r.l}</span></button></li>`}).join("")}</ol>`
+    :zBos(zIc("kilic",28),md==="hafta"?"Bu hafta sonuç yok":"Bu sezon düello yok");
+  return h}
+// Oyna sayfasındaki Düello sıralama satırı: sezon sırası ve galibiyet
+function duOynaSatir(){const me=myPid();if(!me||!DU.rows)return"";const L=fin().filter(x=>inYr(x)&&!isExt(x));const om=openMatch();if(om&&!L.includes(om))L.push(om);
+  const R=duTally(L.flatMap(duOf));const i=R.findIndex(r=>r.p===me);if(i<0)return"";
+  return zSatir({t:"Düello",sag:`${i+1}. · ${R[i].w} galibiyet`,act:"zDuello",at:' data-v="sira"'})}
+// Meydan oku: rakip, konu, iddia, Teklifi gönder
+function duYeniHtml(m,me,sh){const D0=duMine(m,me);const cnt=id=>(DU.rows||[]).filter(x=>x.m===m.id&&x.b===id&&x.s==="kabul").length;
+  const L=plAll(m).filter(id=>id!==me&&realP(id));const rv=sh.rival&&L.includes(sh.rival)&&cnt(sh.rival)<DU_MAX?sh.rival:null;
+  const K=rv?duKinds(m,me,rv):[];const has=k=>D0.some(d=>d.k===k&&(d.a===rv||d.b===rv));const kind=rv&&K.includes(sh.kind)&&!has(sh.kind)?sh.kind:null;
+  return zKart(`<b class="zk-b dz3-h">Rakibin</b><div class="dz3-rk" role="group" aria-label="Rakibin">${L.map(id=>{const full=cnt(id)>=DU_MAX;return `<button class="dz3-ri${rv===id?" on":""}" data-act="duPick" data-p="${esc(id)}" aria-pressed="${rv===id}"${full?" disabled":""}>${zAv(id,52)}<b>${duAdK(id)}</b>${full?`<small>Yeri doldu</small>`:""}</button>`}).join("")}</div>`,"dz3-rak")
+    +zKart(`<b class="zk-b dz3-h">Konu</b>${rv?`<div class="dz3-kn" role="group" aria-label="Konu">${K.map(k=>`<button class="${kind===k?"on":""}" data-act="duKind" data-v="${k}" aria-pressed="${kind===k}"${has(k)?" disabled":""}>${esc(duKisa(k))}${has(k)?" · var":""}</button>`).join("")}</div>`:`<p class="dz3-yok">Önce rakibini seç</p>`}`,"dz3-kon")
+    +(kind?zKart(`<b class="zk-b dz3-h">İddian</b><p class="dz3-id">“${esc(duK(kind))}”</p>`,"dz3-idk"):"")
+    +((DZ_ALT=zAlt(zDug("Teklifi gönder","duSend",kind?"":" disabled","turuncu"))),"")}
+let DZ_ALT="";// sabit alt düğme kapsayıcının dışında kalsın (açılış kaymasında yerinden oynamasın)
+function sheetDuello(){DZ_ALT="";const sh=S.pg,m=S.matches.find(x=>x.id===sh.mid);const me=myPid();if(!m||!me)return"";return inM(m,()=>{const open=duOpen(m);
+  const left=DU_MAX-duMine(m,me).filter(d=>d.a===me&&(d.s==="bekliyor"||d.s==="kabul")).length;
+  if(sh.nw&&open&&left>0){const h=duYeniHtml(m,me,sh);return `<div class="dz3">${h}</div>`+DZ_ALT}if(sh.nw)sh.nw=false;
+  const t=sh.rtab==="sira"?"sira":"";
+  return `<div class="dz3">${zHap([["","Düellolar"],["sira","Sıralama"]],t,"duTab")}${t==="sira"?duSiraHtml(m,me):sh.rtab==="red"?duRedHtml(m,me):duListeHtml(m,me)}</div>`+DZ_ALT})}
 async function duDo(fn,args,okMsg){try{const r=await rpc(fn,args);if(r&&r.ok){DU.rows=r.rows||[];DU.kings=r.kings||DU.kings||[];DU.at=Date.now();if(okMsg)toast(okMsg);return true}toast(DU_ERR[r&&r.error]||"Yapılamadı")}catch(_){toast("Bağlantı yok")}duLoad(true);return false}
 function th1Kart(cls,ic,t,pill,B,btn,sub){return `<div class="thk th2 th1 ${cls}"><div class="thk-b"><span class="thk-i">${ic}</span><span class="thk-x"><b>${t}</b><small>${sub||B.map(x=>x[1]).join(" · ")}</small></span>${btn}</div></div>`}
 function th2Kart(cls,ic,t,pill,B,btn){return `<div class="thk th2 ${cls}"><div class="thk-b"><span class="thk-i">${ic}</span><span class="thk-x"><b>${t}</b></span><span class="th2-p">${pill}</span></div><div class="th2-r"><div class="th2-g">${B.map(([l,v])=>`<div><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div>${btn}</div></div>`}
@@ -3791,7 +3826,7 @@ function pHead(p,inline){const s=S.stats[p.id]||{};const o=ovrOf(p.id);const ph=
 const USE_L={"tab:mac":"Maç","tab:gecmis":"Fikstür","tab:lig":"Lig · Puan durumu","tab:sezon":"Lig · İstatistikler","tab:kartlar":"Oyuncular","tab:ben":"Ben","sheet:player":"Oyuncu kartı","sheet:cmp":"Karşılaştır","sheet:pm":"Paylaşım merkezi","sheet:share":"Paylaş","sheet:vote":"Oylama","sheet:trk":"Saha verisi girişi","sheet:pedit":"Kartı düzenle","act:sezV_yelek":"İstatistik · Yelek","act:sezV_kral":"İstatistik · Krallar","act:sezV_mevki":"İstatistik · Mevkiler","act:sezV_saha":"İstatistik · Saha","act:statSheet":"Skor girişi","act:autoKadro":"Otomatik kadro","act:shareImg":"Görsel paylaşma","act:voteOpen":"Oy verme","act:cmpOpen":"Karşılaştır düğmesi","act:viewm":"Maç detayı","act:story":"Hikâye"};
 const USE_A=[["mac","Bu hafta","#FF3EA5",/^(tab:mac|tab:oyun|act:(bhTab|hbOpen|viewm|bg_|kurOk|iaG|finish|reopen|g[A-Z]|evDel|phCancel)|sheet:(haber|kur|vote|oyafis|share|stats|trk))/],
   ["tahmin","Tahmin","#00E58A",/^(tab:iddia|act:(bet|bt_|bpl_|kral|skral|tkYaris|thkGo|brs_)|sheet:(bet|kral|skral))/],
-  ["duello","Düello","#5FE3F5",/^(act:(du|dsr_|ezl|gm|pgBack)|sheet:(duello|dukral|duafis|gm))/],
+  ["duello","Düello","#FF8A5C",/^(act:(du|dsr_|ezl|gm|pgBack)|sheet:(duello|dukral|duafis|gm))/],
   ["oda","Soyunma odası","#B9A8FF",/^(act:oda|sheet:oda)/],
   ["kart","Oyuncular ve kartlar","#FFD400",/^(tab:kartlar|sheet:(player|cmp|pedit|rztyeni)|act:(open|ptab|cmp|rz|pedit|saveCard|fv|filter|prOpen|kmenu|kfrT|sahaG_))/],
   ["lig","Lig ve istatistik","#7C3AED",/^(tab:(lig|gecmis|sezon)|act:(sezV_|mtab))/],
@@ -4735,8 +4770,8 @@ document.addEventListener("click",async e=>{
     case"duKralOpen":{const m=S.matches.find(x=>x.id===id);if(m&&duKingRec(m.id)){S.sheet={type:"dukral",mid:m.id};render(true)}break}
     case"duKralShare":S.f.pm={tab:"duello",item:"dkral",mid:id,fmt:(S.f.pm&&S.f.pm.fmt)||"post"};S.sheet={type:"pm"};render(true);ypFonts().then(()=>{if(S.sheet&&S.sheet.type==="pm")render(true)});break;
     case"pgBack":pgBack();break;
-    case"zGeri":{const g=zGeriHedef();if(g==="yGeri"||g==="mGeri"){g==="yGeri"?yGeri():mGeri();render(true);window.scrollTo(0,0);break}if(g==="setBack"){const st=S.f.setpS||[];const k=S.f.setp;const par=st[st.length-1]===k?(st[st.length-2]||""):"";st.pop();S.f.setp=par;render(true);window.scrollTo(0,0)}else if(S.tab==="oyun")pgBack();else{if(S.tab==="ben")S.f.setp="";goTab(g||"mac");if(g==="ben")render(true)}break}
-    case"zDuello":{const me=myPid();const d=(DU.rows||[]).find(x=>x.s==="bekliyor"&&x.b===me);const m=(d&&S.matches.find(x=>x.id===d.m))||openMatch()||lastFinM();S.sheet=null;if(m){pgOpen({type:"duello",mid:m.id});render(true)}else toast("Sıradaki maç bekleniyor");break}
+    case"zGeri":{if(S.tab==="oyun"&&S.pg&&S.pg.type==="duello"&&(S.pg.nw||S.pg.rtab==="red")){if(S.pg.nw){S.pg.nw=false;S.pg.rival=null;S.pg.kind=null}else S.pg.rtab="";render(true);window.scrollTo(0,0);break}const g=zGeriHedef();if(g==="yGeri"||g==="mGeri"){g==="yGeri"?yGeri():mGeri();render(true);window.scrollTo(0,0);break}if(g==="setBack"){const st=S.f.setpS||[];const k=S.f.setp;const par=st[st.length-1]===k?(st[st.length-2]||""):"";st.pop();S.f.setp=par;render(true);window.scrollTo(0,0)}else if(S.tab==="oyun")pgBack();else{if(S.tab==="ben")S.f.setp="";goTab(g||"mac");if(g==="ben")render(true)}break}
+    case"zDuello":{const me=myPid();const d=(DU.rows||[]).find(x=>x.s==="bekliyor"&&x.b===me);const m=(d&&S.matches.find(x=>x.id===d.m))||openMatch()||lastFinM();S.sheet=null;if(m){pgOpen({type:"duello",mid:m.id,rtab:el.dataset.v==="sira"?"sira":""});render(true)}else toast("Sıradaki maç bekleniyor");break}
     case"zSiraListe":S.sheet={type:"zSira"};render(true);break;
     case"kurOpen":S.sheet={type:"kur"};render(true);break;
     case"zOkundu":{const mx=Math.max(0,...(DU.rows||[]).map(d=>+d.id||0));LS.set("y_bno_"+TID,String(mx));LS.set("y_bnk_"+TID,JSON.stringify([...new Set([...zBnSeen(),...zBnVeri().map(x=>x.key).filter(Boolean)])].slice(-40)));if(!tahminYok())betMarkSeen();render(true);break}
