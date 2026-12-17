@@ -86,6 +86,14 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
   {const KS="S.matches.forEach(m=>{m.season=2;if(m.state==='bitti')m.track={_yok:true}});S.settings.season_closed=1;S.settings.season_len=13;compute();const k=cupKura();const c=k.cup;const F=fin().sort((a,b)=>matchTs(a)-matchTs(b));const link=(id,m)=>{const n=cupN(c,id);m.cap_a=n.a.p;m.cap_b=n.b.p;m.name_a=cupTakim(n.a.p);m.name_b=cupTakim(n.b.p);c.res[id]={mid:m.id,sa:'A'}};link('r1-2',F[0]);c.res['r1-2'].pen='B';link('r1-3',F[1]);c.res['r1-4']={hk:'a'};S.settings.cup=c;compute();window.__kpen=F[0].id;window.__kp=c.nodes.find(n=>n.id==='r1-2').b.p;";
     L.push(["kupamd",KS+"S.tab='gecmis';S.view=window.__kpen"],["kupaprof",KS+"S.tab='kartlar';S.sheet={type:'player',id:window.__kp};S.f.ptab='ozet';setTimeout(()=>{const e=document.querySelector('.cyol');if(e)e.scrollIntoView()},60)"],["kupasek",KS+"S.tab='kupa'"],
       ["kupaosz",KS+"S.sheet=null;delete S.settings.cup;S.tab='lig'"])}
+  // 3B (17 Aralık): Ana hâlleri, Oyna, Ben alt sayfaları, Sıra sende listesi, bağlantı yok, kartsız üye ve takipçi
+  {const D3="const d=new Date(Date.now()+3*864e5);openMatch().date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');";
+   const OY="S.matches=S.matches.filter(m=>m.state==='bitti');compute();const lm=lastFinM();lm.vote_on=true;lm.vote_closed_at=null;lm.vsum=null;";
+   L.push(["z_ana_once",D3+"S.tab='mac'"],["z_ana_kadro",D3+"openMatch().state='kayit';S.tab='mac'"],["z_ana_gun","S.tab='mac'"],["z_ana_oylama",OY+"S.tab='mac'"],
+     ["z_ana_sonra","S.matches=S.matches.filter(m=>m.state==='bitti');compute();S.tab='mac'"],["z_ana_macsiz","S.matches=S.matches.filter(m=>m.state==='bitti').slice(-1);S.matches[0].date='2026-01-05';compute();S.tab='mac'"],
+     ["z_oyna","S.tab='oyna'"],["z_bdurum","S.tab='bdurum'"],["z_bildirim","S.tab='bildirim'"],["z_kurallar","S.tab='kurallar'"],["z_sira",OY+"S.tab='mac';S.sheet={type:'zSira'}"],
+     ["z_offline","S.offline=Date.now()-14*6e4;S.tab='mac'"],["z_kartsiz","S.offline=0;S.admin=false;S.mem={status:'onayli',role:'uye',player_id:null};S.me='';S.tab='mac'"],
+     ["z_takip","S.fol=true;S.tab='mac'"])}
   await E("window.__M0=JSON.stringify(S.matches)");
   for(const [n,c] of L){if(ONLY&&!ONLY.includes(n))continue;await E("S.matches=JSON.parse(window.__M0);compute();S.sheet=null;S.pg=null;S.view=null;S.f.setp='';S.f.ymid='';S.f.bg='';S.f.dsr='';"+c+";render(true)");await pg.waitForTimeout(500);if(OUT)await pg.screenshot({path:OUT+"/"+n+".png",fullPage:true});R[n]=await pg.evaluate(AUD)}
   let bad=0;for(const[n,v]of Object.entries(R)){const p=[];if(v.ox)p.push("yatay taşma");if(v.ezik&&v.ezik.length)p.push("ezik yüz "+JSON.stringify(v.ezik));if(v.tiny)p.push(v.tiny+" küçük yazı "+JSON.stringify(v.tinys));if(v.low)p.push(v.low+" düşük kontrast "+JSON.stringify(v.lows));if(v.small)p.push(v.small+" küçük dokunma alanı "+JSON.stringify(v.smallEx));
