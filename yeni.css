@@ -1100,3 +1100,8 @@ html.ynon,html.ynon body,html.ynon body.kb,html.ynon body.kb #modal .sheet-bg,ht
 html.ynon #odaMenu .oda-mbg{background:transparent!important}
 html.ynon #odaMenu .oda-mhl{box-shadow:0 0 0 200vmax rgba(8,10,20,.72)!important;border-radius:20px}
 html.ynon .oda-m li.sel .oda-b{outline:2px solid #8F8BFF!important;outline-offset:2px}
+/* sayfa başlıkları büyük harf (Türkçe kurallarıyla: lang=tr) */
+.yn-ub h1,.yn-bas h1,html body #modal.yneski .oda-hd>div>b,html body #modal.yneski .ch h2{text-transform:uppercase;letter-spacing:.02em}
+html body .yn-ub h1,html body .yn-bas h1,html body #modal .yn-ub h1,html body #modal.yneski .oda-hd>div>b,html body #modal.yneski .ch h2{text-transform:uppercase!important;letter-spacing:.02em!important}
+html body .yn-ub h1,html body #modal .yn-ub h1{letter-spacing:0!important}
+html body .yn-ub:has(.yn-pilk) h1{font-size:15px!important}
