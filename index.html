@@ -7,7 +7,7 @@
 <meta name="description" content="Yelek: halı saha ligi. Kadro kur, skoru gir; oyuncu reyting kartları, puan durumu ve maç sonu paylaşım görselleri.">
 <meta name="theme-color" content="#F2F7F1">
 <script>document.documentElement.classList.add("dk")</script>
-<script>try{if(localStorage.getItem("y_yeni")!=="0"){document.documentElement.classList.add("ynon");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0F1220"}}catch(_){}</script>
+<script>try{if(!(localStorage.getItem("y_yeni")==="0"&&localStorage.getItem("y_test")==="1")){document.documentElement.classList.add("ynon");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0F1220"}}catch(_){}</script>
 <style>#acilis{position:fixed;inset:0;z-index:9999;background:#0F1220;display:none;align-items:center;justify-content:center;transition:opacity .45s ease}
 html.ynon #acilis{display:flex}
 #acilis svg{width:76px;height:76px;opacity:0;transform:scale(.85);animation:acNefes 1.1s ease forwards}

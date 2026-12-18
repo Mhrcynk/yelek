@@ -71,9 +71,9 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       // maç günü ve oylama hâlleri
       await E("S.sheet=null;history.replaceState(null,'');const m=openMatch();m.state='kayit';render(true)");await pg.waitForTimeout(300);r=await look("kadro");if(r.len<20)fails.push("Kadro kuruluyor: boş");
       await E("const m=S.matches.find(x=>x.state==='kayit');m.state='bitti';m.score_a=4;m.score_b=4;m.votes={};compute();render(true)");await pg.waitForTimeout(300);r=await look("oylama");if(r.len<20)fails.push("Oylama: boş");
-    }else{const r=await look("ana");if(r.ynv)fails.push("?yeni=0 iken yeni arayüz göründü");if(await pg.evaluate(()=>!document.querySelector(".nav button")))fails.push("?yeni=0 iken eski alt bar yok")}
+    }else{const r=await look("ana");if(!r.ynv)fails.push("?yeni=0 ile eski görünüm açıldı (kullanıcıya kapalı olmalı)")}
     if(errs.length)fails.push((on?"açık":"kapalı")+" · JS hatası: "+errs.join(" | "));await ctx.close()};
   await run(true);await run(false);
   await b.close();srv.close();
-  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: yeni arayüz bütün ekranlarda açılıyor; ?yeni=0 eski görünümü getiriyor.");
+  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: yeni arayüz bütün ekranlarda açılıyor; ?yeni=0 eski görünümü açmıyor.");
 })().catch(e=>{console.error(e);process.exit(1)});
