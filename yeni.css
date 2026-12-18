@@ -1068,3 +1068,6 @@ html body .yn .yn-foto.ben .yn-sil{fill:#6E7391}
 .yn-tr .yn-trn b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yn-tr .yn-foto.yn-trf{width:28px;height:28px}
 .yn-kl .yn-os-mv .yn-os-v{min-width:92px;text-align:right}
+/* sıralama: iki basamaklı puan sütundan taşmasın */
+.yn-th,.yn-tr{grid-template-columns:22px minmax(0,1fr) 20px 20px 20px 20px 30px 30px 36px!important}
+.yn-tr>b.num{text-align:center;white-space:nowrap}
