@@ -1071,3 +1071,13 @@ html body .yn .yn-foto.ben .yn-sil{fill:#6E7391}
 /* sıralama: iki basamaklı puan sütundan taşmasın */
 .yn-th,.yn-tr{grid-template-columns:22px minmax(0,1fr) 20px 20px 20px 20px 30px 30px 36px!important}
 .yn-tr>b.num{text-align:center;white-space:nowrap}
+/* başlıklar: üstte açıklama yok, başlık tam ortada */
+.yn-ub{grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr)!important}
+.yn-ub>:first-child{justify-self:start}.yn-ub>:last-child{justify-self:end}
+.yn-ub small,.yn-bas small{display:none!important}
+.yn-bas{display:grid!important;grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);align-items:center!important}
+.yn-bas>div{text-align:center;min-width:0}
+.yn-bas>:last-child{justify-self:end}
+.yn-bas h1{font-size:24px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #modal.yneski .oda-hd>div>small,html body #modal.yneski .ch .eyebrow{display:none!important}
+.yn-ub:has(.yn-pilk){grid-template-columns:44px minmax(0,1fr) auto!important}
