@@ -1481,7 +1481,7 @@ function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeou
   if(S.offline&&S.loaded)h+=`<button class="offl" data-act="retry">${SI.bulut}<span><b>Bağlantı yok</b> · son görülen veriler</span><i>Yenile</i></button>`;
   if(!S.loaded&&!S.err)h+=`<div class="skl"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div><div class="skl"><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
   else if(S.loaded&&gated()&&!AUTH.ready&&LS.get("y_auth"))h+=`<div class="skl"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
-  else if(S.loaded&&gated())h+=viewVitrin();
+  else if(S.loaded&&gated())h+=YN_ON?(document.body.classList.add("ynv"),ynVitrin()):viewVitrin();
   else if(S.loaded)h+=(ynPick()||{mac:viewMac,oyna:viewOyna,bdurum:zBDurum,bildirim:zBildirim,takimlar:hzTakimlar,gecmis:viewGecmis,ben:viewBen,iddia:viewIddia,oyun:viewOyun,kartlar:viewKartlar,lig:viewLig,kupa:viewKupa,sezon:viewSezon,saha:viewSaha,kurallar:viewKurallar,ayarlar:viewAyarlar,yonet:viewYonet}[S.tab]||viewMac)();
   const v=$("#view");const tabI=t=>navL().findIndex(x=>x[0]===navOf(t));const chg=S._tab!==undefined&&S._tab!==S.tab;if(S._tab!==S.tab)useHit("tab:"+S.tab);{const sk=S.sheet&&S.sheet.type;if(sk&&sk!==S._shk)useHit("sheet:"+sk);S._shk=sk||null}const dir=tabI(S.tab)>=tabI(S._tab)?"r":"l";S._tab=S.tab;
   {const vk=S.tab+"|"+(S.view||"");const same=v.dataset.vk===vk;const need=same?Math.round(innerHeight-v.getBoundingClientRect().top):0;v.dataset.vk=vk;v.style.paddingBottom="";v.style.minHeight="";keepX(v,()=>keepOpen(v,()=>{v.innerHTML=h}));if(same&&need>0){const hh=v.offsetHeight;if(need>hh){const pb=parseFloat(getComputedStyle(v).paddingBottom)||0;v.dataset.pb0=pb;v.style.paddingBottom=Math.round(pb+need-hh)+"px"}}}v.removeAttribute("aria-busy");phdRender();qkRender();onbBind();ldBind();
@@ -6321,12 +6321,12 @@ var YN_V={
   yonet:{ok:()=>true,v:()=>ynEski(viewYonet)},
   ben:{ok:()=>true,v:()=>ynBen()},
   bildirim:{ok:()=>true,v:()=>ynEski(zBildirim)},
-  bdurum:{ok:()=>true,v:()=>ynEski(zBDurum)},
+  bdurum:{ok:()=>true,v:()=>ynDurum()},
   kurallar:{ok:()=>true,v:()=>ynEski(viewKurallar)},
   takimlar:{ok:()=>true,v:()=>ynEski(hzTakimlar)},
   ayarlar:{ok:()=>true,v:()=>ynEski(viewAyarlar)},
   saha:{ok:()=>true,v:()=>ynEski(viewSaha)}};
-function ynPick(){if(!YN_V)return null;if(YN_ON&&S.loaded&&gated()){document.body.classList.add("ynv");return()=>`<div class="yn yn-eski yn-giris"><div class="yn-ic">${viewVitrin()}</div></div>`}if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
+function ynPick(){if(!YN_V)return null;if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
   document.body.classList.toggle("ynv",ok);{const m=document.querySelector('meta[name="theme-color"]');if(m){if(!m.dataset.y0)m.dataset.y0=m.content;m.content=ok?"#0F1220":m.dataset.y0}}
   return ok?x.v:null}
 
@@ -6648,6 +6648,24 @@ function ynEski(f){const b=zBaslik()||{};const t=b.t||"";const ust=b.geri?(b.alt
 function ynBen(){const p=P(S.me);if(!p||S.f.setp)return ynEski(viewBen);const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const sev=fcSev(o);
   const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><em>KARTIMI AÇ</em></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
   return `<div class="yn yn-eski">${ynUstBar(esc((S.settings&&S.settings.group_name)||""),"Ben",'<span class="yn-yuv-bos"></span>','data-act="zGeri"')}<div class="yn-ic">${h}${zBenListe(p)}</div>${ynDock(false)}</div>`}
+
+
+function ynDurum(){const p=P(S.me);if(!p||!(S.session&&isMember()))return ynEski(zBDurum);const om=openMatch();const stK=stOf(p);
+  const bs=S.f.bst&&S.f.bst.type?S.f.bst:(S.f.bst={type:stK,until:(p.status&&p.status.until)||"",note:(p.status&&p.status.note)||""});const pk=bs.type;
+  let ust="";if(om){const d=parseYmd(om.date);ust=GUNLER[d.getDay()].slice(0,3)+" "+String(om.time||"21:00").slice(0,5)+" · "+(fin().filter(m=>(+m.season||1)===curYr()).length+1)+". hafta"}
+  let h=ynUstBar(esc(ust),"Bu hafta durumum",'<span class="yn-yuv-bos"></span>','data-act="zGeri"');
+  if(om){const sd=sideOf(om,p.id);const kad=om.state==="kayit"?(om.rsvp||{})[p.id]==="g":plAll(om).includes(p.id);const e=sd?(epIn(om,p.id)||eposOf(p)):eposOf(p);
+    h+=`<div class="yn-sat yn-sat-k yn-mt"><span><small>${om.state==="kayit"?"Kadro kuruluyor":kad?"Kadrodasın":"Kadroda yoksun"}</small><b>${sd?esc(nmOf(om,sd))+" · "+esc(EPOS[e]?EPOS[e][1]:e):esc(S.settings.field_name||"")}</b></span></div>`}
+  h+=`<h2 class="yn-soru">Bu hafta nasılsın?</h2><div class="yn-dur" role="radiogroup" aria-label="Durum">${[["hazir","Hazır"],["sakat","Sakat"],["hasta","Hasta"],["izinli","İzinde"]].map(([k,l])=>`<button role="radio" aria-checked="${pk===k}" class="${pk===k?"on":""}" data-act="myStatus" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if(pk!=="hazir")h+=`<div class="yn-iki"><label class="yn-alan"><span>Tahmini dönüş</span><input type="date" data-bind="bst.until" value="${esc(bs.until||"")}"></label><label class="yn-alan"><span>Not</span><input type="text" maxlength="60" data-bind="bst.note" value="${esc(bs.note||"")}" placeholder="Örn. ayak bileği"></label></div><button class="yn-buyuk" data-act="myStatusSave">Kaydet</button>`;
+  return `<div class="yn">${h}${ynDock(false)}</div>`}
+
+
+function ynVitrin(){
+  const hero=`<div class="yn-gh" aria-hidden="true"><span class="yn-gh-1"></span><span class="yn-gh-2"></span><span class="yn-gh-s1">${YN_SIL}</span><span class="yn-gh-s2">${YN_SIL}</span><b class="yn-gh-r1">78</b><b class="yn-gh-r2">81</b></div><h1 class="yn-gt">Takımının kendi ligi</h1><p class="yn-gp">Her maçtan sonra oyla, notunu gör, kartın büyüsün.</p>`;
+  // tanıtım slaytları ve eski logo yerine yeni karşılama; işlevler geçici olarak değiştirilip geri alınır
+  const o1=hzSlaytlar,o2=hzLogo;let v;hzSlaytlar=()=>hero;hzLogo=()=>"";try{v=viewVitrin()}finally{hzSlaytlar=o1;hzLogo=o2}
+  return `<div class="yn yn-eski yn-giris"><div class="yn-gw">Yelek</div><div class="yn-ic">${v}</div></div>`}
 
 /* ---- Her şey ---- */
 const ynSat=(t,s,at,ek)=>`<button class="yn-her-s"${at}><span>${t}</span><small>${s||""}${ek||""}</small></button>`;
