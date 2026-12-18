@@ -1343,3 +1343,46 @@ html body #modal.yneski .pfs button.on{background:#F3F4FA!important;border-color
 .yn-da button{border:0!important;box-shadow:none!important}
 .yn-da-al input{background:transparent!important;border:0!important;padding:0!important;height:auto!important;box-shadow:none!important;color-scheme:dark;font-family:inherit}
 html body .yn-da .yn-da-al input{background:transparent!important;border:0!important;box-shadow:none!important;color:#F3F4FA!important;padding:0!important;margin:0!important;height:auto!important;min-height:20px!important;font:inherit;font-size:14px!important;font-weight:600!important;outline:none;color-scheme:dark}
+/* Tahmin · T2 Vitrin (19 Aralık) */
+.yn-t2c{display:flex;justify-content:space-between;align-items:flex-end;width:100%;padding:0 4px;margin:2px 0 0;background:none;border:0;color:var(--yn-yazi);text-align:left}
+.yn-t2c small{display:block;font-size:12px;color:var(--yn-soluk);font-weight:500}.yn-t2c>span>b{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.yn-t2cs{display:flex;gap:16px;text-align:right}.yn-t2cs b{display:block;font-size:16px;font-weight:700}
+.yn-t2h{margin-top:14px;border-radius:22px;padding:16px;background:linear-gradient(160deg,#2b2a6e,var(--yn-kart) 70%)}
+.yn-t2e{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk)}
+.yn-t2t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;font-weight:700;margin:12px 0 14px}.yn-t2t span{display:flex;align-items:center;gap:8px;min-width:0}.yn-t2t em{font-style:normal;color:var(--yn-soluk);font-size:15px}
+.yn-t2d{width:10px;height:10px;border-radius:50%;background:var(--yn-simdi);flex:none}.yn-t2db{background:var(--yn-ana)}
+.yn-t2o{display:grid;gap:6px}.yn-t2o3{grid-template-columns:repeat(3,1fr)}.yn-t2o2{grid-template-columns:1fr 1fr}.yn-t2o1{grid-template-columns:1fr}
+html body .yn-od{height:52px;border-radius:12px;background:var(--yn-cizgi)!important;border:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 6px;min-width:0;color:var(--yn-ana2)}
+.yn-od small{font-size:11px;color:var(--yn-soluk);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-od b{font-size:15px;font-weight:700;color:var(--yn-ana2)}
+html body .yn-od.on{background:var(--yn-ana)!important}.yn-od.on small,.yn-od.on b{color:var(--yn-zemin)}.yn-od:disabled{opacity:.45}
+.yn-t2et{display:flex;align-items:center;gap:6px;margin:18px 4px 10px}
+.yn-t2hs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .yn-t2k{background:var(--yn-kart)!important;border:0!important;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;color:var(--yn-yazi);min-width:0}
+.yn-t2k small{font-size:11px;color:var(--yn-soluk);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-t2k b{font-size:15px;margin:4px 0 10px}.yn-t2k em{font-style:normal;background:var(--yn-cizgi);color:var(--yn-ana2);font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px}
+html body .yn-t2k.on{outline:2px solid var(--yn-ana)}.yn-t2k.on em{background:var(--yn-ana);color:var(--yn-zemin)}
+.yn-t2tum{margin-top:10px}.yn-t2tum .yn-sag{display:flex;align-items:center;gap:4px}
+.yn-t2m{background:var(--yn-kart);border-radius:16px;padding:12px;margin-top:8px}.yn-t2m h3{font-size:14px;margin:0 0 10px}.yn-t2alt{display:block;font-size:12px;color:var(--yn-soluk);margin:10px 0 6px}.yn-t2m .yn-sk2{margin-bottom:8px}
+.yn-t2p{padding:4px 12px}.yn-t2r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--yn-cizgi)}.yn-t2r:last-child{border:0}
+.yn-t2f{width:32px;height:32px;border-radius:50%;flex:none;overflow:hidden}.yn-t2rn{flex:1;min-width:0}.yn-t2rn b{display:block;font-size:14px}.yn-t2rn small{font-size:11px;color:var(--yn-soluk)}
+.yn-t2ro{display:flex;gap:6px;flex:none}html body .yn-od-k{width:58px;height:46px}
+.yn-t2u{margin:18px 0 8px;text-align:center}
+html body .yn-tbar.yn-t2bar{background:var(--yn-yazi)!important;color:var(--yn-zemin)}
+.yn-t2bar .yn-tbt{color:var(--yn-zemin)!important}.yn-t2bar .yn-tbt small{color:#4b506b!important;letter-spacing:.06em}.yn-t2bar .yn-tbt b{color:var(--yn-zemin)!important}
+html body .yn-t2bar .yn-t2n{width:34px!important;height:34px!important;border-radius:50%!important;background:var(--yn-ana)!important;color:var(--yn-zemin)!important;font-weight:800;font-size:14px}
+html body .yn-t2bar .yn-tbg{background:var(--yn-zemin)!important;color:var(--yn-yazi)!important}html body .yn-t2bar .yn-tbx{color:var(--yn-zemin)!important}
+html body .yn-t2bar .yn-tbq button{background:#E2E4EE!important;color:var(--yn-zemin)!important}html body .yn-t2bar .yn-tbq button.on{background:var(--yn-zemin)!important;color:var(--yn-yazi)!important}
+.yn-t2r{flex-wrap:wrap}.yn-t2ro{width:100%;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}html body .yn-od-k{width:auto;height:48px}
+.yn-t2c{margin-top:8px}
+.yn-t2bar .yn-tbt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Düello · D2 reyting kartı (19 Aralık) */
+.yn-du2h{display:grid;grid-template-columns:repeat(3,1fr);background:var(--yn-kart);border-radius:18px;padding:12px 0}
+.yn-du2h>span{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--yn-cizgi)}.yn-du2h>span:first-child{border:0}
+.yn-du2h small{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk)}.yn-du2h b{font-size:14px;font-weight:700}.yn-du2s{margin-top:9px}
+.yn-du2n{display:flex;gap:5px}.yn-du2n i{width:8px;height:8px;border-radius:50%;background:var(--yn-cizgi2)}
+html body .yn-dk.yn-du2{background:linear-gradient(180deg,#3b38a8,#232458 55%,var(--yn-kart))!important;border-radius:26px;padding:16px;display:flex;flex-direction:column}
+.yn-du2u{display:flex;justify-content:space-between;align-items:flex-start}.yn-du2u b{display:block;font-size:44px;font-weight:800;line-height:1}.yn-du2u span small{display:block;font-weight:700;letter-spacing:.08em;font-size:13px;margin-top:4px}.yn-du2u>small{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--yn-ana2);opacity:.8}
+.yn-du2f{width:140px;height:140px;margin:-24px auto 0;border-radius:50%;overflow:hidden;flex:none}
+.yn-du2 h2{text-align:center;font-size:20px;letter-spacing:.04em;margin:8px 0 12px}
+.yn-du2c{display:flex;flex-direction:column;gap:6px}
+html body .yn-du2c button{min-height:44px;border-radius:12px;background:rgba(15,18,32,.55)!important;border:0!important;padding:10px 14px!important;text-align:left;font-size:14px;font-weight:600;color:var(--yn-yazi)}
+html body .yn-du2c button.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)}.yn-du2c button:disabled{opacity:.4}
