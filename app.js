@@ -1266,6 +1266,8 @@ function mvInfo(id){const p=P(id);if(!p)return null;const s=S.stats[id]||{};cons
   const now=mvParts(p,ovrOf(id),H,cups);const ser=H.map((h,i)=>mvParts(p,h.ovr,H.slice(0,i+1),0).v);const prev=ser.length>1?ser[ser.length-2]:null;
   const val={...now,ser,prev,age:ageOf(p)};_mvC.set(id,{key,val});return val}
 const mvOf=id=>mvInfo(id)?.v||0;
+// yalnız son maçın değere etkisi (kupa primi ve birikmiş fark katılmaz)
+const mvSon=id=>{const m=mvInfo(id);const S2=m&&m.ser||[];return S2.length>1?Math.round((S2[S2.length-1]-S2[S2.length-2])*10)/10:0};
 const fM=v=>fN1(v)+" M €";const fN1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",").replace(",0","");
 function mvCard(p){const m=mvInfo(p.id);if(!m)return"";const d=m.prev!=null?Math.round((m.v-m.prev)*10)/10:0;
   const S2=m.ser.length>1?(()=>{const a=m.ser,mx=Math.max(...a),mn=Math.min(...a),W=220,H=44,X=i=>4+i*(W-8)/(a.length-1),Y=v=>H-4-(mx===mn?.5:(v-mn)/(mx-mn))*(H-8);return `<svg class="mvsp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="#0B5C33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(a.length-1).toFixed(1)}" cy="${Y(a[a.length-1]).toFixed(1)}" r="3.5" fill="#0B5C33"/></svg>`})():"";
@@ -6535,7 +6537,7 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
     return h+ynDock(false)+`</div>`}
   h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
-    const mi=mvInfo(p.id)||{v:0};const dd=mi.prev!=null?Math.round((mi.v-mi.prev)*10)/10:0;
+    const mi=mvInfo(p.id)||{v:0};const dd=mvSon(p.id);
     const ek=`<span class="yn-kd num">${fN1(mi.v)} M€</span><span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fN1(Math.abs(dd)):"–"}</span>`;
     return ynSatirO(i+1,p.id,esc(alt),o,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b",ek)}).join("")}</div>`;
   h+=ynSecim("kmv","Mevki",MVL,fv,"filter")+ynSecim("ksr","Sırala",SRL,so,"sort");
@@ -6546,7 +6548,7 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
 /* ---- Oyuncu kartı (pencere, tam ekran) ---- */
 const YN_FX={alt:"yn-fx-alt",yes:"yn-fx-yes",gum:"yn-fx-gum",bro:"yn-fx-bro"};
 function ynKart(){const p=P(S.sheet.id);if(!p)return"";const s=S.stats[p.id]||{};const ben=p.id===myPid();const o=ovrOf(p.id);const sev=fcSev(o);const st=stOf(p);const x=STATUS[st];
-  const m=mvInfo(p.id)||{v:0};const d=m.prev!=null?Math.round((m.v-m.prev)*10)/10:0;
+  const m=mvInfo(p.id)||{v:0};const d=mvSon(p.id);
   const H=(s.hist||[]).filter(h=>h.kind==="oynadi"&&h.r);const y=curYr();const Hs=H.filter(h=>yrOf(h.m)===y);const kar=S.f.kSz==="kariyer";const L=kar?H:Hs;const N=L.filter(h=>h.r.pts!=null);
   const g=L.reduce((t,h)=>t+(h.r.g||0),0),a=L.reduce((t,h)=>t+(h.r.a||0),0);
   let h=ynUstBar(esc([EPOS[eposOf(p)]?EPOS[eposOf(p)][1]:"",(S.settings&&S.settings.group_name)||""].filter(Boolean).join(" · ")),ben?"Kartım":esc(shortName(p.name)),ynPayBtn(),'data-act="close"');
