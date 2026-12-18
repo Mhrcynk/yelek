@@ -4951,7 +4951,7 @@ function kurPop(){if(isStandalone()||!kurMobil()||!LS.get("y_hos"))return false;
 // 3B: "Uygulama gibi kullan" penceresi (zPenBas + adım listesi); açıklama paragrafı yok
 function sheetKur(){const ios=isIOS(),st=PUSH.st;
   const adim=(n,t,alt,dn,dug)=>`<div class="zs zkur-a${dn?" dn":""}"><span class="zkur-n${dn?" ok":""}" aria-hidden="true">${dn?zIc("tik",18):n}</span><span class="zs-t"><b>${t}</b>${alt?`<small>${alt}</small>`:""}</span>${dug||""}</div>`;
-  return `${zPenBas("Uygulama gibi kullan","Sonra","kurOk")}<section class="zliste zkur">
+  return `${zPenBas("Uygulamayı kur","Sonra","kurOk")}<section class="zliste zkur">
     ${adim(1,"Giriş yaptın",esc(S.settings.group_name||"Takım"),true)}
     ${adim(2,"Ana ekrana ekle",BIP?"":(ios?"Safari › <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>":"Chrome › <b>⋮</b> › <b>Ana ekrana ekle</b>"),false,BIP?zDug("Ekle","kurEkle","","koyu"):"")}
     ${adim(3,"Bildirimleri aç",st==="acik"?"Açık":st==="kapali"?"":"Ana ekrandan aç › Ben › Ayarlar",st==="acik",st==="kapali"?zDug("Aç","pushOn",PUSH.busy?" disabled":"","koyu"):"")}
@@ -6622,14 +6622,14 @@ var YN_V={
   oyun:{ok:()=>true,v:()=>{if(S.pg&&S.pg.type==='duello')return ynDuello();S.tab="mac";return ynAna()}},
   oyna:{ok:()=>true,v:()=>{S.tab="mac";return YN_V.mac.v()}},
   yonet:{ok:()=>true,v:()=>{if(S.admin&&S.teams){const m=S.matches.find(x=>x.id===S.teams.mid);if(m)return inM(m,()=>ywEdit(m))}if(!S.admin){S.tab="mac";return ynAna()}if(S.teams)S.teams=null;const h=ywAlt();if(h)return h;S.f.ysub="";S.f.ymid="";return ywKok()}},
-  ben:{ok:()=>true,v:()=>S.f.setp?(ykAlt()||ynEski(viewBen)):(ykBen()||ynBen())},
+  ben:{ok:()=>true,v:()=>{if(S.f.setp){const h=ykAlt();if(h)return h;S.f.setp=""}return ykBen()||ynBen()}},
   bildirim:{ok:()=>true,v:()=>ynBildirim()},
   bdurum:{ok:()=>true,v:()=>ynDurum()},
   kurallar:{ok:()=>true,v:()=>ykKurallar()},
   takimlar:{ok:()=>true,v:()=>ygTakimlar()},
   ayarlar:{ok:()=>true,v:()=>ynEski(viewAyarlar)},
   saha:{ok:()=>true,v:()=>{S.tab="sezon";S.f.sezV="";return ynIstatistik()}}};
-function ynPick(){if(!YN_V)return null;if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
+function ynPick(){if(!YN_V)return null;if(YN_ON&&S.loaded&&!gated()&&!YN_V[S.tab])S.tab="mac";if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=="kartlar")S.f.ynKf="";if(S.tab!=="gecmis"||!S.view)S.f.ynMt="";const x=YN_ON&&S.loaded&&!gated()&&YN_V[S.tab];const ok=!!(x&&x.ok());
   document.body.classList.toggle("ynv",ok);{const m=document.querySelector('meta[name="theme-color"]');if(m){if(!m.dataset.y0)m.dataset.y0=m.content;m.content=ok?"#0F1220":m.dataset.y0}}
   return ok?x.v:null}
 
