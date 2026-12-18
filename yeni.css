@@ -434,7 +434,6 @@ html body :is(.yn-eski,#modal.yneski) details.rdet>summary h2{font:600 16px/1.3 
 html body :is(.yn-eski,#modal.yneski) details.rdet>*:not(summary){color:#C5C9DE}
 html body :is(.yn-eski,#modal.yneski) .yad-y{background:#FF8A5C!important;color:#1A0E08!important;font-family:Sora,system-ui,sans-serif!important}
 html body :is(.yn-eski,#modal.yneski) .yad{font-family:Sora,system-ui,sans-serif}
-html body :is(.yn-eski,#modal.yneski) .yad-sira{background:#171B2E!important;box-shadow:inset 0 0 0 2px #FF8A5C!important;border-radius:22px!important}
 .yn-dur{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .yn-dur button{height:64px;border-radius:22px;background:var(--yn-kart2)!important;font-size:16px;font-weight:600}
 .yn-dur button.on{background:var(--yn-ana)!important;color:var(--yn-zemin)!important}
@@ -463,3 +462,108 @@ html.ynon #story .zst-sari{color:#1A0E08}
 html.ynon #story .zst-yesil{color:#0F1220}
 html.ynon #story .zst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
 html.ynon #story .zst-ad,html.ynon #story .zst-u,html.ynon #story .zst-n,html.ynon #story .zst-alt{font-family:Sora,system-ui,sans-serif!important}
+
+/* ---- tahmin ---- */
+.yn-pilk{height:40px;min-width:44px;padding:0 14px!important;border-radius:99px;background:var(--yn-kart2)!important;font-size:13px;font-weight:600;white-space:nowrap}
+.yn-ub:has(.yn-pilk){grid-template-columns:44px minmax(0,1fr) auto}
+.yn-tz3{width:100%;margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px;background:var(--yn-kart)!important;padding:14px 0!important;text-align:center}
+.yn-tz3 span+span{border-left:1px solid var(--yn-cizgi2)}
+.yn-tz3 b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}.yn-tz3 small{display:block;font-size:12px;color:var(--yn-soluk)}
+.yn-tzbd{margin:10px 0 0;text-align:center;font-size:12px;font-weight:600;color:var(--yn-soluk)}
+.yn-tg{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--yn-cizgi)!important;text-align:left}
+.yn-tg>b{font-size:16px;font-weight:600}.yn-tg>span{display:flex;align-items:center;gap:8px;color:var(--yn-soluk)}
+.yn-tga{padding-bottom:8px;border-bottom:1px solid var(--yn-cizgi)}
+.yn-tga .yn-et{margin-top:16px}
+.yn-tmt{display:block;margin:10px 0 6px;font-size:12px;color:var(--yn-soluk)}
+.yn-tog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yn-tog-3{grid-template-columns:repeat(3,minmax(0,1fr))}.yn-tog-1{grid-template-columns:1fr;margin-top:10px}
+.yn-to{min-height:72px;border-radius:20px;background:var(--yn-kart2)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px!important;text-align:center}
+.yn-to small{font-size:12px;font-weight:600;line-height:1.25;color:var(--yn-yazi)}
+.yn-to b{font-size:18px;font-weight:700}
+.yn-to em{font-style:normal;font-size:10px;color:var(--yn-soluk)}
+.yn-to.on{background:var(--yn-ana)!important;color:var(--yn-zemin)!important}.yn-to.on small,.yn-to.on em{color:var(--yn-zemin)}
+.yn-to:disabled{opacity:.5}
+.yn-sk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yn-skt{border-radius:20px;background:var(--yn-kart2);padding:12px;text-align:center}
+.yn-skt small{display:block;font-size:12px;color:var(--yn-soluk)}
+.yn-skt div{margin-top:6px;display:flex;align-items:center;justify-content:space-between}
+.yn-skt button{width:44px;height:44px;border-radius:50%;background:var(--yn-cizgi2)!important;font-size:20px;font-weight:600}
+.yn-skt b{font-size:30px;font-weight:700}
+.yn-hap-o{margin-top:0;margin-bottom:10px}
+.yn-gun{margin-top:12px;border-radius:22px;background:var(--yn-kart);padding:14px 16px}
+.yn-gun>div{display:flex;justify-content:space-between;font-size:15px}.yn-gun em{font-style:normal;font-weight:700;color:var(--yn-ana2)}
+.yn-gun p{margin:6px 0 0;display:flex;justify-content:space-between;font-size:13px;color:#C5C9DE}
+.yn-gun .yn-d{margin-top:10px}
+.yn-tl{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--yn-cizgi);font-size:14px}
+.yn-tl b{font-weight:700}.yn-tl button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--yn-soluk)!important}
+.yn-tq button{min-width:64px}
+.yn-tz-bar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)}
+.yn-tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:min(480px,calc(100% - 40px));min-height:68px;box-sizing:border-box;border-radius:26px;background:var(--yn-simdi);color:var(--yn-simdi-y);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;z-index:40}
+.yn-tbar>span{flex:1;min-width:0}.yn-tbar small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em}.yn-tbar b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yn-tbar button{height:48px;padding:0 18px!important;border-radius:99px;background:var(--yn-simdi-y)!important;color:#fff!important;font-size:14px;font-weight:600;flex:none}
+.yn-tbar button:disabled{opacity:.5}
+.yn-tbar .yn-tbx{width:44px;padding:0!important;background:transparent!important;color:var(--yn-simdi-y)!important;display:flex;align-items:center;justify-content:center}
+.yn-sek-2{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:var(--yn-kart)}
+.yn-kral{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:99px;background:#FFB48F;color:#1A0E08;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;vertical-align:middle}
+/* kupon kartları ve sıralama satırları */
+html body .yn-tz .tz-ku{background:#171B2E!important;border:0!important;border-radius:22px!important;box-shadow:none!important;padding:14px 16px!important;margin-top:10px!important}
+html body .yn-tz .tz-ku-t{font:600 15px/1.35 Sora,system-ui,sans-serif!important;color:#F3F4FA!important}
+html body .yn-tz .tz-ku-a,html body .yn-tz .tz-ku-u small{color:#A9AEC6!important;font-family:Sora,system-ui,sans-serif!important}
+html body .yn-tz .tz-ku-l li{color:#C5C9DE!important}
+html body .yn-tz .tz-rk{background:transparent!important;padding:0!important}
+html body .yn-tz .tz-rk li{border-bottom:1px solid #232841!important;background:transparent!important}
+html body .yn-tz .tz-rk li.me .tz-r{background:rgba(143,139,255,.14)!important;border-radius:16px}
+html body .yn-tz .tz-r{min-height:60px;gap:12px!important;display:flex!important;align-items:center}
+html body .yn-tz .tz-r .yn-foto{width:36px;height:36px}
+html body .yn-tz .tz-rt b{font:600 15px Sora,system-ui,sans-serif!important;color:#F3F4FA!important}
+html body .yn-tz .tz-rv{font:700 18px Sora,system-ui,sans-serif!important;color:#F3F4FA!important}
+html body .yn-tz .tz-rn{color:#A9AEC6!important;font-weight:700!important;width:18px}
+html body .yn-tz .tz-zbl{display:none}
+html body .yn-tz .tz-kral{background:#171B2E!important;border-radius:22px!important;color:#F3F4FA!important}
+html body .yn-tz .tz-kral em{color:#FFB48F!important}
+.yn-tz4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.yn-turuncu{color:var(--yn-simdi)}
+.yn-kime{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.yn-kime button{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.yn-kime .yn-foto{width:52px;height:52px}
+.yn-kime button.on .yn-foto{box-shadow:0 0 0 3px var(--yn-ana)}
+.yn-kime small{font-size:11px;color:var(--yn-soluk);white-space:nowrap}
+.yn-kime button.on small{color:var(--yn-yazi);font-weight:600}
+.yn-kime button:disabled{opacity:.35}
+.yn-iddia{margin:18px 0 0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.yn-sat-k>span:first-child small{display:block;font-size:12px;color:var(--yn-soluk)}
+.yn-du-s{margin-top:8px}
+.yn-d:disabled{opacity:.5}
+
+/* büyük fotoğraf siluetleri: "ben" olsa da yarı saydam */
+html body .yn :is(.yn-kart-f,.yn-hero-f,.yn-ma-f,.yn-sec-f,.yn-benh-f,.yn-kt-f,.yn-kv-f).ben{background:transparent!important}
+html body .yn :is(.yn-kart-f,.yn-hero-f,.yn-sec-f,.yn-benh-f,.yn-kt-f,.yn-kv-f).ben .yn-sil{fill:rgba(15,18,32,.62)}
+html body .yn .yn-ma-f.ben .yn-sil{fill:rgba(26,14,8,.65)}
+
+/* eski pencereler tam ekran, başlık ortada, düğmeler hap */
+html body #modal.yneski .sheet-bg{background:#0F1220!important;align-items:stretch!important}
+html body #modal.yneski .sheet{position:fixed!important;inset:0!important;margin:0 auto!important;width:100%!important;max-width:520px!important;height:100%!important;max-height:none!important;border-radius:0!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)!important;overflow-y:auto!important;box-shadow:none!important;transform:none!important;font-family:Sora,system-ui,sans-serif}
+html body #modal.yneski .grab{display:none!important}
+html body #modal.yneski .ch{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;margin-bottom:8px}
+html body #modal.yneski .ch h2{font:600 22px/1.2 Sora,system-ui,sans-serif!important;letter-spacing:-.02em;color:#F3F4FA!important;margin:0}
+html body #modal.yneski .ch .eyebrow{font:700 11px Sora,system-ui,sans-serif!important;letter-spacing:.12em;color:#8F8BFF!important}
+html body #modal.yneski .btn,html body .yn-eski .btn{min-height:44px;border-radius:99px!important;border:0!important;box-shadow:none!important;background:#1C2036!important;color:#F3F4FA!important;font:600 14px Sora,system-ui,sans-serif!important;padding:0 18px!important}
+html body #modal.yneski .btn.primary,html body .yn-eski .btn.primary{background:#8F8BFF!important;color:#0F1220!important}
+html body #modal.yneski .btn.danger,html body .yn-eski .btn.danger,html body #modal.yneski .btn.red,html body .yn-eski .btn.red{background:transparent!important;color:#FFB48F!important;box-shadow:inset 0 0 0 2px #FF8A5C!important}
+html body #modal.yneski .btn.block,html body #modal.yneski .btn.wide{min-height:56px}
+html body #modal.yneski label.f,html body .yn-eski label.f{font:500 12px Sora,system-ui,sans-serif;color:#A9AEC6}
+html body #modal.yneski input,html body #modal.yneski select,html body #modal.yneski textarea{min-height:52px;border-radius:16px!important;border:0!important;font:600 16px Sora,system-ui,sans-serif!important;padding:0 14px!important}
+html body #modal.yneski textarea{padding:12px 14px!important}
+
+/* yönet adımları: zaman çizgisi */
+html body .yn-eski .yad{position:relative;border:0!important;background:transparent!important;box-shadow:none!important;min-height:56px}
+html body .yn-eski .yad-ok .yad-t b,html body .yn-eski .yad-bek .yad-t b{font-weight:600}
+html body .yn-eski .yad-bek{opacity:.6}
+html body .yn-eski .yad-sira{background:#FF8A5C!important;box-shadow:none!important;color:#1A0E08!important;border-radius:22px!important}
+html body .yn-eski .yad-sira *{color:#1A0E08!important}
+html body .yn-eski .yad-sira .yad-y{background:#1A0E08!important;color:#fff!important}
+html body .yn-eski button.yad.yad-sira .yad-t b,html body .yn-eski button.yad.yad-sira .yad-t small,html body .yn-eski button.yad.yad-sira .yad-n{color:#1A0E08!important;opacity:1!important}
+html body .yn-eski button.yad.yad-sira .yad-n{background:rgba(26,14,8,.15)!important}
+html body #modal.yneski .btn.xbtn,html body #modal.yneski .btn.danger.block{background:transparent!important;color:#FFB48F!important;box-shadow:inset 0 0 0 2px #FF8A5C!important}
+html body #modal.yneski .oda .oda-m li.cap .oda-b,html body #modal.yneski .oda .oda-m li.at .oda-b{box-shadow:none!important}
+html body #modal.yneski .oda-hd{font-family:Sora,system-ui,sans-serif}
