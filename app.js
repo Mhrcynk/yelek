@@ -6665,14 +6665,14 @@ function ynHafta(){const L=sLen();const F=ynSezon();const om=openMatch();const c
 const ynAdim=(nok,ic)=>`<div class="yn-adim"><span class="yn-nok ${nok}" aria-hidden="true"></span>${ic}</div>`;
 function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMatch(),lm=lastFinM();const T=[];
   // maç sonrası: sıradaki maç açılana kadar biten maç büyük kutuda, altında oylama ve tahmin sonuçları
-  const pm=om&&om.state==="bitti"?om:(!om?lm:null);const son=pm&&!pm.archived&&(+pm.season||1)===curYr();
-  if(son){const vo=vOpen(pm);let sag="";if(vo){const vs=S.vst[pm.id];vsLoad(pm.id);const pl=plAll(pm).filter(id=>P(id)&&!P(id).guest);sag=`oylama ${vs&&vs.n||0} / ${pl.length}`}
+  const pm=om&&om.state==="bitti"?om:(!om?lm:null);const son=pm&&!pm.archived&&yrOf(pm)===curYr();
+  if(son){const vo=vOpen(pm);let sag="";if(vo){const vs=S.vst[pm.id];vsLoad(pm.id);const pl=plAll(pm).filter(id=>P(id)&&!P(id).guest);sag=`oylama ${vs&&vs.n||0} / ${pl.length}`}else if(trkWait(pm))sag="notlar bekleniyor";
     T.push(ynAdim("",ynMacKutu(pm,sag)));
     const inf=S.mInfo[pm.id];const r=me&&inf&&inf.pts&&inf.pts[me];
     if(!vo&&inf&&(inf.motm||r))T.push(ynAdim("",`<button class="yn-sat" data-act="oySonuc" data-id="${ynE(pm.id)}"><span><small>oylama sonucu</small><b>${inf.motm&&P(inf.motm)?"Maçın adamı "+ynE(shortName(nameOf(inf.motm))):"Notlar çıktı"}</b></span>${r&&isFinite(r.pts)?`<span class="yn-sag">notun <b class="num">${fN(r.pts)}</b></span>`:""}</button>`));
     if(me&&!S.fol&&!tahminYok()){const C=betMine(pm.id).filter(c=>c.status!=="iptal");if(C.length){const bit=C.filter(c=>c.status==="kazandi"||c.status==="kaybetti");const w=C.filter(c=>c.status==="kazandi").length;const net=bit.reduce((t,c)=>t+(+c.payout||0)-(+c.stake||0),0);
       T.push(ynAdim("",`<button class="yn-sat" data-act="tab" data-tab="iddia"><span><small>tahminlerin</small><b>${w} / ${C.length} tuttu</b></span>${bit.length?`<span class="yn-sag num"><b>${net>0?"+":""}${fJ(net)}</b> sikke</span>`:`<span class="yn-sag">sonuç bekleniyor</span>`}</button>`))}}}
-  else if(lm&&!lm.archived&&(+lm.season||1)===curYr()){const sa=+lm.score_a||0,sb=+lm.score_b||0;const r=me&&S.mInfo[lm.id]&&S.mInfo[lm.id].pts[me];
+  else if(lm&&!lm.archived&&yrOf(lm)===curYr()){const sa=+lm.score_a||0,sb=+lm.score_b||0;const r=me&&S.mInfo[lm.id]&&S.mInfo[lm.id].pts[me];
     T.push(ynAdim("",`<button class="yn-sat" data-act="viewm" data-id="${ynE(lm.id)}"><span><small>${ynE(ynGun(lm))} · bitti</small><b>${ynE(nmOf(lm,"A"))} ${sa} – ${sb} ${ynE(nmOf(lm,"B"))}</b></span>${r&&isFinite(r.pts)?`<span class="yn-sag">notun <b class="num">${fN(r.pts)}</b></span>`:""}</button>`))}
   // puan durumu
   const sr=ynSira();if(sr){let sag;if(sr.r)sag=`${sr.r.p} puan · <b>${sr.i===0?"lidersin":(sr.i+1)+". sıradasın"}</b>`;else{const t=sr.L[0];sag=`lider <b>${ynE(shortName(nameOf(t.id)))}</b> · ${t.p} puan`}
