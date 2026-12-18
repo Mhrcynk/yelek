@@ -1269,3 +1269,20 @@ html.ynon::view-transition-new(ynher){animation:none!important}
 .yn .yn-ot:disabled{opacity:.4}
 .yn-dbt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}.yn-dbt b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body .yn .yn-pst{text-transform:uppercase!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important;color:#A9AEC6!important;margin:14px 0 4px!important}
+/* Tahmin ve Düello: kart destesi (A) */
+.yn-deste{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -20px 0;padding:4px 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:flex-start}
+.yn-deste::-webkit-scrollbar{display:none}
+.yn-dk{flex:none;width:calc(100% - 44px);scroll-snap-align:center;box-sizing:border-box;border-radius:28px;background:linear-gradient(170deg,#2A2470,#1C2036 55%);padding:18px 16px 16px;display:flex;flex-direction:column;align-items:stretch}
+.yn-dk-mac{background:linear-gradient(170deg,#3A2550,#1C2036 55%)}
+.yn-dk .yn-dkf{width:120px;height:120px;margin:4px auto 0;background:#2A2F4A}
+.yn-dk .yn-dkf:has(img){background:#2A2F4A!important}
+.yn-dkb{text-align:center;margin:12px 0 14px}.yn-dkb small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#C9CCFF;text-transform:uppercase}
+html body .yn .yn-dkb h2{margin:4px 0 0;font-size:24px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.yn-dkalt{display:block;margin:10px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--yn-soluk);text-transform:uppercase}
+.yn-ot2.yn-ot3{grid-template-columns:repeat(3,1fr)}.yn-ot2.yn-ot1{grid-template-columns:1fr;margin-top:10px}
+.yn-dk .yn-ot{background:rgba(15,18,32,.55)!important}.yn-dk .yn-ot.on{background:var(--yn-ana)!important}
+.yn-ot em{font-style:normal;font-size:10px;font-weight:600;color:var(--yn-soluk)}.yn-ot.on em{color:#2A1F8F}
+.yn-dk .yn-gun{margin-top:12px}
+.yn-dk.dolu{opacity:.5}.yn-dkn{text-align:center;font-size:13px;color:var(--yn-soluk);margin:0}
+.yn-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}.yn-dots i{width:6px;height:6px;border-radius:3px;background:#2A2F4A;transition:width .2s}.yn-dots i.on{width:18px;background:var(--yn-ana)}
+.yn-sek .yn-say{margin-left:6px}
