@@ -6296,6 +6296,7 @@ function betBenCard(){if(!isMember()||tahminYok())return"";const me=myPid();if(!
 (function(){try{const q=new URLSearchParams(location.search).get("yeni");if(q==="0")localStorage.setItem("y_yeni","0");else if(q==="1")localStorage.removeItem("y_yeni")}catch(_){}})();
 // yeni arayüz varsayılan; ?yeni=0 eski görünüme döndürür (?yeni=1 geri alır)
 var YN_ON=(()=>{try{return localStorage.getItem("y_yeni")!=="0"}catch(_){return true}})();
+try{document.documentElement.classList.toggle("ynon",YN_ON)}catch(_){}
 
 const ynE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 var YN_IC={

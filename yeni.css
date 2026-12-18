@@ -361,7 +361,7 @@ html body #modal.ynsh .yn h1{font-size:17px;font-weight:600;letter-spacing:0}
 html body .yn select{-webkit-appearance:none;appearance:none;background:#171B2E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23A9AEC6' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center!important;color:#F3F4FA!important;border:0!important;box-shadow:none!important;padding-right:36px!important}
 
 /* ---- eski bileşenler yeni renklerle (yeni kabuk içinde ve pencerelerde) ---- */
-html body .yn-eski,html body #modal.yneski{
+html body .yn-eski,html body #modal.yneski,html.ynon #story,html.ynon #toast{
   --z-bg:#0F1220;--z-ink:#F3F4FA;--z-mut:#A9AEC6;--z-yes:#8F8BFF;--z-sar:#FF8A5C;--z-mavi:#1C2036;--z-maviy:#C9CCFF;--z-tur:#FF8A5C;--z-tury:#1A0E08;--z-ayes:#1C2036;--z-ayesy:#7BE0B0;--z-gri:#232841;--z-kart:#171B2E;
   --z-nav:#1C2036;--z-cizgi:#2A2F4A;--z-baslik:Sora,system-ui,sans-serif;--z-metin:Sora,system-ui,sans-serif;
   --bg:#0F1220;--bg2:#171B2E;--card:#171B2E;--card2:#171B2E;--card3:#232841;--line:#2A2F4A;--line2:#2A2F4A;--ink:#F3F4FA;--muted:#A9AEC6;--dim:#8388A6;--acc:#8F8BFF;--accInk:#0F1220;--pl:#F3F4FA;--plb:#8F8BFF;
@@ -455,3 +455,11 @@ html body .yn-giris .hz-sss summary{min-height:52px;display:flex;align-items:cen
 html body .yn-giris .hz-sss details{border-bottom:1px solid #232841}
 html body .yn-giris .hz-sss p{color:#C5C9DE;font-size:14px;line-height:1.5}
 html body .yn-giris .vfoot{color:#A9AEC6}html body .yn-giris .vfoot a{color:#C9CCFF}
+html body :is(.yn-eski,#modal.yneski) .zav:not(:has(img)){background:#232841!important;color:#C9CCFF!important;box-shadow:none!important;border:0!important}
+
+/* sezon töreni */
+html.ynon #story .zst{font-family:Sora,system-ui,sans-serif}
+html.ynon #story .zst-sari{color:#1A0E08}
+html.ynon #story .zst-yesil{color:#0F1220}
+html.ynon #story .zst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
+html.ynon #story .zst-ad,html.ynon #story .zst-u,html.ynon #story .zst-n,html.ynon #story .zst-alt{font-family:Sora,system-ui,sans-serif!important}
