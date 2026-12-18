@@ -2137,6 +2137,9 @@ const pvSay=(v,tl,ond,gec)=>{const e=pvE((tl-(gec==null?.2:gec))/1.1);const x=v*
 /* ---- çizim: üst etiket, ışıklar, ortalanmış bloklar, alt imza ---- */
 // d = {ey, eyR, br, isik:[{x,y,r,rgb,al}], sus(c,t), bloklar:[{h|dol, mt, ciz(c,x,y,w,tl)}]}
 function pvCiz(c,d,t,o){o=o||{};const S3=o.olcek||3;c.setTransform(S3,0,0,S3,0,0);c.globalAlpha=1;c.fillStyle=PVR.z;c.fillRect(0,0,PV_W,PV_H);
+  // arka plan: süzülen iki yumuşak ışık (10 sn boyunca hiç durmaz; metin okunur kalsın diye düşük parlaklık)
+  {const vr=(d.isik&&d.isik[0]&&d.isik[0].rgb)||"255,138,92";const r2=vr==="143,139,255"?"123,224,176":vr;const u=t/PV_T*Math.PI*2,g=pvE(t/1.2);
+   c.save();c.globalAlpha=g;pvIsikCiz(c,180+95*Math.cos(u),210+120*Math.sin(u),250,"143,139,255",.34);pvIsikCiz(c,180-95*Math.cos(u*.8+1),450-110*Math.sin(u*.8+1),240,r2,.3);c.restore()}
   for(const L of d.isik||[]){const e=pvE(t/1.4);const p=t>1.4?1+.06*Math.sin((t-1.4)/4*Math.PI*2):1;c.save();c.globalAlpha=e;pvIsikCiz(c,L.x,L.y,L.r*(.7+.3*e)*p,L.rgb,L.al);c.restore()}
   if(d.sus){c.save();d.sus(c,t);c.restore()}
   const a0=pvE(t/.7);c.globalAlpha=a0;
