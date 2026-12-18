@@ -1267,7 +1267,10 @@ function mvInfo(id){const p=P(id);if(!p)return null;const s=S.stats[id]||{};cons
   const val={...now,ser,prev,age:ageOf(p)};_mvC.set(id,{key,val});return val}
 const mvOf=id=>mvInfo(id)?.v||0;
 // yalnız son maçın değere etkisi (kupa primi ve birikmiş fark katılmaz)
-const mvSon=id=>{const m=mvInfo(id);const S2=m&&m.ser||[];return S2.length>1?Math.round((S2[S2.length-1]-S2[S2.length-2])*10)/10:0};
+const mvSon=id=>{const p=P(id),m=mvInfo(id);const H=(S.stats[id]||{}).hist||[];if(!p||!m||H.length<2)return 0;
+  // gösterilen değerle aynı hesap (yaş, kupa dahil); fark yalnız son maçtan: o maçtan önceki reyting ve geçmiş
+  let cups=0;try{const T=trophiesOf(id);const last=Math.max(0,...T.map(t=>t[2]));T.filter(t=>t[1]!==CUP_MAD).forEach(t=>cups+=t[2]===last?MV.cup:MV.cupOld)}catch(_){}
+  const once=mvParts(p,H[H.length-2].ovr,H.slice(0,-1),cups).v;return Math.round((m.v-once)*10)/10};
 const fM=v=>fN1(v)+" M €";const fN1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",").replace(",0","");
 function mvCard(p){const m=mvInfo(p.id);if(!m)return"";const d=m.prev!=null?Math.round((m.v-m.prev)*10)/10:0;
   const S2=m.ser.length>1?(()=>{const a=m.ser,mx=Math.max(...a),mn=Math.min(...a),W=220,H=44,X=i=>4+i*(W-8)/(a.length-1),Y=v=>H-4-(mx===mn?.5:(v-mn)/(mx-mn))*(H-8);return `<svg class="mvsp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="#0B5C33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(a.length-1).toFixed(1)}" cy="${Y(a[a.length-1]).toFixed(1)}" r="3.5" fill="#0B5C33"/></svg>`})():"";
