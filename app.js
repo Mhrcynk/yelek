@@ -2440,7 +2440,7 @@ function phZemin(root){if(YN_ON)return;// yeni arayüz: fotoğraf arkası boyanm
 // 3B: eski seviye renkli yuvarlak yerine eğik hap (zAv ile aynı renkler); boy eski .av sınıflarından gelir
 // eski yerleşim sınıfını koruyan eğik hap avatar (boy o sınıftan gelir)
 function zAvC(p,cls){const ph=p&&p.id?photoOf(p.id):"";const [bg,fg]=zAvRenk(p);return `<span class="${cls} zav2${ph?" hasph":""}" style="--zb:${bg};--zf:${fg}"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:`<i>${esc(initials((p&&p.name)||"?"))}</i>`}</span></span>`}
-function avatar(p,size){const ph=photoOf(p.id);const [bg,fg]=zAvRenk(p);return `<span class="av zav2${size?" "+size:""}${ph?" hasph":""}" style="--zb:${bg};--zf:${fg}"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${esc(initials(p.name))}</i>`}</span></span>`}
+function avatar(p,size){const ph=photoOf(p.id);const [bg,fg]=zAvRenk(p);return `<span class="av zav2${size?" "+size:""}${ph?" hasph":""}${YN_ON&&!ph?" ynsil":""}" style="--zb:${bg};--zf:${fg}"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="">`:YN_ON?String(YN_SIL):`<i>${esc(initials(p.name))}</i>`}</span></span>`}
 function avatarO(p){return `<span class="avw">${avatar(p)}<b class="ab num">${ovrOf(p.id)}</b></span>`}
 const ANIM=new Set();const anim=k=>ANIM.has(k)?"":(ANIM.add(k)," anim");
 const lastFinM=()=>S.matches.filter(x=>mDone(x)&&!isExt(x)).sort((a,b)=>matchTs(b)-matchTs(a))[0];
@@ -2737,15 +2737,9 @@ const oyunSayfa=()=>S.tab==="oyun"?((S.pg&&S.pg.type)||"oyun"):S.tab==="iddia"?"
 const popIzin=k=>{const o=oyunSayfa();return !o||o===k};
 function sonucPop(){if(S.sheet||S._route||S.story||S.view||!S.session||!isMember()||S.fol)return;const me=myPid();if(!me)return;const yeni=m=>matchTs(m)>Date.now()-7*864e5&&!isExt(m)&&!m.archived;
   if(torenAc())return;
-  if(rztPop(me))return;// yeni rozet bir kez alttan açılır (PRT 3, 17 Aralık)
-  return;// 3B (17 Aralık): düello afişi, düello kralı, oylama afişi ve "Uygulama gibi kullan" kendiliğinden açılmaz; bilgiler Bildirimler'de, iş varsa Ana'da "Sıra sende"
-  const dz=popIzin("duello"),ana=popIzin("ana");
-  if(dz&&DU.rows){let seen=[];try{seen=JSON.parse(LS.get("y_dus_"+TID)||"[]")}catch(_){}const ids=DU.rows.filter(d=>d.s==="kabul"&&(d.a===me||d.b===me)&&!seen.includes(d.id)).filter(d=>{const m=S.matches.find(x=>x.id===d.m);return m&&yeni(m)&&duRes(m,d,me)}).map(d=>d.id);
-    if(ids.length){try{LS.set("y_dus_"+TID,JSON.stringify([...seen,...ids].slice(-60)))}catch(_){}S.sheet={type:"duafis",ids,i:0};render(true);return}}
-  {const km=lastFinM();const kk=km&&duKingRec(km.id);if(dz&&km&&yeni(km)&&duKs(kk).length&&LS.get("y_duk_"+TID)!==km.id){LS.set("y_duk_"+TID,km.id);S.sheet={type:"dukral",mid:km.id};render(true);return}}
-  const lm=lastFinM();if(ana&&lm&&yeni(lm)&&vOn(lm)&&lm.vsum&&S.mInfo[lm.id]&&S.mInfo[lm.id].pts[me]&&LS.get("y_oya_"+TID)!==lm.id){LS.set("y_oya_"+TID,lm.id);S.sheet={type:"oyafis",mid:lm.id};render(true);return}
-  // yeni rozet penceresi kaldırıldı: rozetler Bu hafta › Haberler sekmesinde görünüyor
-  kurPop()}
+  if(!YN_ON&&rztPop(me))return;// yeni rozet (yeni arayüzde rozet yok) bir kez alttan açılır (PRT 3, 17 Aralık)
+  // 3B (17 Aralık): düello afişi, düello kralı, oylama afişi ve "Uygulama gibi kullan" kendiliğinden açılmaz; bilgiler Bildirimler'de, iş varsa Ana'da "Sıra sende"
+}
 function sheetDuAfis(){const sh=S.sheet,me=myPid();const L=(sh.ids||[]).map(id=>(DU.rows||[]).find(d=>d.id===id)).filter(Boolean);const d=L[sh.i]||L[0];if(!d)return"";const m=S.matches.find(x=>x.id===d.m);if(!m)return"";const last=sh.i>=L.length-1;
   return inM(m,()=>`<div class="dz3s"><div class="dz3s-u"><b>Düello sonucu</b><small>${esc(fmtShort(m.date))} maçı${L.length>1?` · ${sh.i+1} / ${L.length}`:""}</small></div>${duCard(m,d,me,false,true,false,true)}
     <div class="dz3-b">${last?"":zDug("Kapat","close","","acik")}${zDug(last?"Tamam":"Sıradaki düello",last?"close":"duAfN","","koyu")}</div></div>`)}
@@ -6641,10 +6635,10 @@ function ynPick(){if(!YN_V)return null;if(S.tab!=="sezon")S.f.ynSz="";if(S.tab!=
 /* ---- ortak parçalar ---- */
 const ynGun=m=>{const d=parseYmd(m.date);return GUNLER[d.getDay()].slice(0,3)+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
 // sıradaki maç kutusu (Ana ve Fikstür): iki kaptan, ortada VS, tek düğme
-function ynMacKutu(m){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
-  const kur=m.state==="kayit";const inf=S.mInfo[m.id];const g=k=>{if(kur)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?`<small class="num">güç ${fN(v)}</small>`:""};
+function ynMacKutu(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
+  const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?`<small class="num">güç ${fN(v)}</small>`:""};
   const t=k=>{const c=kp(k);return `<div class="yn-mk-t">${ynFoto(c,"yn-mk-f yn-mk-"+k.toLowerCase())}<b>${ynE(nmOf(m,k))}</b>${g(k)}</div>`};
-  return `<section class="yn-mk"><div class="yn-mk-u"><span>${ynE(GUNLER[d.getDay()].slice(0,3)+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" · "+String(m.time||"21:00").slice(0,5))}</span><span>${ynKalan(matchTs(m))}</span></div><div class="yn-mk-vs">${t("A")}<span class="yn-mk-o">VS</span>${t("B")}</div>${kur?`<div class="yn-mk-bos">Kadro kuruluyor</div>`:`<button class="yn-mk-dg" data-act="viewm" data-id="${ynE(m.id)}">Kadroları gör</button>`}</section>`}
+  return `<section class="yn-mk"><div class="yn-mk-u"><span>${ynE(GUNLER[d.getDay()].slice(0,3)+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" · "+String(m.time||"21:00").slice(0,5))}</span><span>${bt?ynE(sag2||"bitti"):ynKalan(matchTs(m))}</span></div><div class="yn-mk-vs">${t("A")}<span class="yn-mk-o${bt?" num yn-mk-sk":""}">${bt?(+m.score_a||0)+" – "+(+m.score_b||0):"VS"}</span>${t("B")}</div>${kur?`<div class="yn-mk-bos">Kadro kuruluyor</div>`:`<button class="yn-mk-dg" data-act="viewm" data-id="${ynE(m.id)}">${bt?"Maçı aç":"Kadroları gör"}</button>`}</section>`}
 function ynKalan(ts){const ms=ts-Date.now();if(ms<=0)return"başladı";const g=Math.floor(ms/864e5);if(g>=1)return g+" gün kaldı";const s=Math.floor(ms/36e5);if(s>=1)return s+" saat kaldı";return Math.max(1,Math.floor(ms/6e4))+" dk kaldı"}
 const ynUst=()=>ynE((S.settings&&S.settings.group_name)||"Yelek")+" · "+curYr()+". sezon";
 function ynBas(ust,t,sag){return `<header class="yn-bas"><span class="yn-yuv-bos"></span><div><h1>${t}</h1></div>${sag||'<span class="yn-yuv-bos"></span>'}</header>`}
@@ -6670,12 +6664,16 @@ function ynHafta(){const L=sLen();const F=ynSezon();const om=openMatch();const c
   return{cur,h:`<div class="yn-hafta" style="--n:${L}">${b.join("")}</div>`}}
 const ynAdim=(nok,ic)=>`<div class="yn-adim"><span class="yn-nok ${nok}" aria-hidden="true"></span>${ic}</div>`;
 function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMatch(),lm=lastFinM();const T=[];
-  // geçen maç (bitti ve notlar çıktı)
-  if(lm&&!lm.archived&&(+lm.season||1)===curYr()){const sa=+lm.score_a||0,sb=+lm.score_b||0;const r=me&&S.mInfo[lm.id]&&S.mInfo[lm.id].pts[me];
+  // maç sonrası: sıradaki maç açılana kadar biten maç büyük kutuda, altında oylama ve tahmin sonuçları
+  const pm=om&&om.state==="bitti"?om:(!om?lm:null);const son=pm&&!pm.archived&&(+pm.season||1)===curYr();
+  if(son){const vo=vOpen(pm);let sag="";if(vo){const vs=S.vst[pm.id];vsLoad(pm.id);const pl=plAll(pm).filter(id=>P(id)&&!P(id).guest);sag=`oylama ${vs&&vs.n||0} / ${pl.length}`}
+    T.push(ynAdim("",ynMacKutu(pm,sag)));
+    const inf=S.mInfo[pm.id];const r=me&&inf&&inf.pts&&inf.pts[me];
+    if(!vo&&inf&&(inf.motm||r))T.push(ynAdim("",`<button class="yn-sat" data-act="oySonuc" data-id="${ynE(pm.id)}"><span><small>oylama sonucu</small><b>${inf.motm&&P(inf.motm)?"Maçın adamı "+ynE(shortName(nameOf(inf.motm))):"Notlar çıktı"}</b></span>${r&&isFinite(r.pts)?`<span class="yn-sag">notun <b class="num">${fN(r.pts)}</b></span>`:""}</button>`));
+    if(me&&!S.fol&&!tahminYok()){const C=betMine(pm.id).filter(c=>c.status!=="iptal");if(C.length){const bit=C.filter(c=>c.status==="kazandi"||c.status==="kaybetti");const w=C.filter(c=>c.status==="kazandi").length;const net=bit.reduce((t,c)=>t+(+c.payout||0)-(+c.stake||0),0);
+      T.push(ynAdim("",`<button class="yn-sat" data-act="tab" data-tab="iddia"><span><small>tahminlerin</small><b>${w} / ${C.length} tuttu</b></span>${bit.length?`<span class="yn-sag num"><b>${net>0?"+":""}${fJ(net)}</b> sikke</span>`:`<span class="yn-sag">sonuç bekleniyor</span>`}</button>`))}}}
+  else if(lm&&!lm.archived&&(+lm.season||1)===curYr()){const sa=+lm.score_a||0,sb=+lm.score_b||0;const r=me&&S.mInfo[lm.id]&&S.mInfo[lm.id].pts[me];
     T.push(ynAdim("",`<button class="yn-sat" data-act="viewm" data-id="${ynE(lm.id)}"><span><small>${ynE(ynGun(lm))} · bitti</small><b>${ynE(nmOf(lm,"A"))} ${sa} – ${sb} ${ynE(nmOf(lm,"B"))}</b></span>${r&&isFinite(r.pts)?`<span class="yn-sag">notun <b class="num">${fN(r.pts)}</b></span>`:""}</button>`))}
-  // oylaması süren ya da notları beklenen maç
-  if(om&&om.state==="bitti"){const sa=+om.score_a||0,sb=+om.score_b||0;const vs=S.vst[om.id];vsLoad(om.id);const pl=plAll(om).filter(id=>P(id)&&!P(id).guest);const n=vs&&vs.n||0;
-    T.push(ynAdim("",`<button class="yn-sat" data-act="viewm" data-id="${ynE(om.id)}"><span><small>${ynE(ynGun(om))} · ${vOpen(om)?"oylama sürüyor":"notlar bekleniyor"}</small><b>${ynE(nmOf(om,"A"))} ${sa} – ${sb} ${ynE(nmOf(om,"B"))}</b></span>${vOpen(om)?`<span class="yn-sag num">${n} / ${pl.length}</span>`:""}</button>`))}
   // puan durumu
   const sr=ynSira();if(sr){let sag;if(sr.r)sag=`${sr.r.p} puan · <b>${sr.i===0?"lidersin":(sr.i+1)+". sıradasın"}</b>`;else{const t=sr.L[0];sag=`lider <b>${ynE(shortName(nameOf(t.id)))}</b> · ${t.p} puan`}
     T.push(ynAdim("",`<button class="yn-sat yn-sat-k" data-act="tab" data-tab="lig"><b>Puan durumu</b><span class="yn-sag">${sag}</span></button>`))}

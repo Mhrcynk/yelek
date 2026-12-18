@@ -1312,3 +1312,5 @@ html body .yn .yn-dkb h2{margin:4px 0 0;font-size:24px;font-weight:700;letter-sp
 .yn-cikr .yn-psf{width:44px;height:44px;flex:none;background:var(--yn-cizgi2);opacity:.75}
 .yn-cikr .yn-psf:has(img){background:var(--yn-cizgi2)!important}
 .yn-cikr .yn-pilk{flex:none}
+html.ynon .zav2.ynsil,html.ynon .zav2.ynsil .zav-p{background:#2A2F4A!important;color:#6E7391!important}html.ynon .zav2.ynsil .zav-p{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:50%}html.ynon .zav2.ynsil svg{width:82%;height:82%}
+.yn .yn-mk-o.yn-mk-sk{font-size:30px;letter-spacing:-.02em;white-space:nowrap}
