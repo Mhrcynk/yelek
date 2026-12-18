@@ -6374,7 +6374,7 @@ function ynDock(her){if(!her&&S.tab!=="mac")return"";// çizimde alt bar yalnız
   else oda=`<span class="yn-pil-bos"></span>`;
   const mid=her?`<button class="yn-mid yn-mid-on" data-act="tab" data-tab="mac" aria-label="Kapat">${YN_IC.x}</button>`
                :`<button class="yn-mid" data-act="tab" data-tab="hersey" aria-label="Her şey">${YN_IC.her}</button>`;
-  const kart=`<button class="yn-pil yn-dk yn-ben" data-act="tab" data-tab="ben">${ynFoto(me||"","yn-dkf")}Ben</button>`;
+  const kart=`<button class="yn-pil yn-dk yn-ben" data-act="tab" data-tab="ben">Ben${ynFoto(me||"","yn-dkf")}</button>`;
   return `<nav class="yn-dock" aria-label="Ana menü">${oda}${mid}${kart}</nav>`}
 
 /* ---- Ana: hafta şeridi ---- */

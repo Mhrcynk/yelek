@@ -998,3 +998,17 @@ html.ynon body .zav-p:has(img),html.ynon body .yn-foto:has(img),html.ynon body #
 .yn-dock .yn-dk{justify-content:flex-start;padding:0 18px 0 8px!important}
 .yn-dock .yn-dki{width:36px;height:36px;border-radius:50%;background:var(--yn-cizgi2);display:flex;align-items:center;justify-content:center;flex:none}
 .yn-dock .yn-say{margin-left:auto}
+/* bitişik kutular: aralık her yerde */
+html body .yn .yn-mv+.yn-mv,html body .yn .yn-mv{margin-top:8px!important}
+html body .yn .yn-skor{margin-top:12px!important}
+html body .yn .yn-sec{margin-top:10px!important}
+html body .yn .yn-sec:first-child{margin-top:0!important}
+/* vurgulu satırlarda yazı kenara yapışmasın */
+html body .yn .yn-os.ben{margin:0 -12px!important;width:calc(100% + 24px);padding:0 12px!important;box-sizing:border-box}
+html body .yn .yn-tr.ben{padding:0 10px!important}
+html body .yn .yn-skor+.yn-ma{margin-top:10px!important}
+/* alt bar: Oda ve Ben içeriğe göre, eşit genişlik */
+.yn-dock .yn-dk{width:108px!important;gap:10px!important;justify-content:space-between!important}
+.yn-dock .yn-dk:not(.yn-ben){padding:0 16px 0 8px!important}
+.yn-dock .yn-ben{padding:0 8px 0 18px!important}
+.yn-dock .yn-pil-bos{width:108px}
