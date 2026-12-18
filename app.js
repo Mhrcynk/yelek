@@ -6451,7 +6451,7 @@ function ynSiralama(){const F=fin().filter(inYr);const Z=bosSez(F);const L=Z?asL
   if(!L.length){h+=`<div class="yn-bos">Henüz biten maç yok</div></div>`;return h}
   const R=L.filter(o=>!o.yd&&!o.dis),D=L.filter(o=>o.dis&&!o.yd),Y=L.filter(o=>o.yd);
   const fr=f=>`<span class="yn-form" aria-hidden="true">${[0,1,2].map(i=>{const r=f.slice(-3)[i];return `<i class="${r||""}"></i>`}).join("")}</span>`;
-  const row=(o,i,yd)=>{const p=P(o.id);if(!p)return"";return `<button class="yn-tr${o.id===myPid()?" ben":""}${yd?" yd":""}" data-act="open" data-id="${esc(o.id)}" aria-label="${esc(p.name)}: ${yd?"sıralama dışı":(i+1)+". sıra"}, ${o.n} maç, ${o.G} galibiyet, ${o.B} beraberlik, ${o.M} mağlubiyet, averaj ${o.av}, ${o.p} puan"><span class="num">${yd||o.z?"":i+1}</span><b>${esc(shortName(p.name))}</b><span class="num">${o.n}</span><span class="num">${o.G}</span><span class="num">${o.B}</span><span class="num">${o.M}</span><span class="num">${o.av>0?"+":""}${o.av}</span><b class="num">${o.p}</b>${fr(o.f||[])}</button>`};
+  const row=(o,i,yd)=>{const p=P(o.id);if(!p)return"";return `<button class="yn-tr${o.id===myPid()?" ben":""}${yd?" yd":""}" data-act="open" data-id="${esc(o.id)}" aria-label="${esc(p.name)}: ${yd?"sıralama dışı":(i+1)+". sıra"}, ${o.n} maç, ${o.G} galibiyet, ${o.B} beraberlik, ${o.M} mağlubiyet, averaj ${o.av}, ${o.p} puan"><span class="num">${yd||o.z?"":i+1}</span><span class="yn-trn">${ynFoto(o.id,"yn-trf")}<b>${esc(shortName(p.name))}</b></span><span class="num">${o.n}</span><span class="num">${o.G}</span><span class="num">${o.B}</span><span class="num">${o.M}</span><span class="num">${o.av>0?"+":""}${o.av}</span><b class="num">${o.p}</b>${fr(o.f||[])}</button>`};
   h+=`<section class="yn-tablo"><div class="yn-th"><span>#</span><span>OYUNCU</span><span>O</span><span>G</span><span>B</span><span>M</span><span>AV</span><span>P</span><span>FORM</span></div>${R.map((o,i)=>row(o,i)).join("")}`;
   if(D.length)h+=`<div class="yn-tsep">Sıralama dışı · en az ${REG_MIN} maç</div>`+D.map(o=>row(o,0,1)).join("");
   return h+`</section>${ynDock(false)}</div>`}
@@ -6566,7 +6566,7 @@ function ynKart(){const p=P(S.sheet.id);if(!p)return"";const s=S.stats[p.id]||{}
   const SM=L.slice(-5).reverse();
   if(SM.length)h+=ynEtiket("SON MAÇLAR")+SM.map(x=>{const mm=x.m;const A=plOf(mm,"A").includes(p.id);const us=A?mm.score_a:mm.score_b,th=A?mm.score_b:mm.score_a;const res={G:"Galibiyet",B:"Beraberlik",M:"Mağlubiyet"}[x.r.res]||"";
     return `<button class="yn-sm" data-act="viewm" data-id="${esc(mm.id)}"><small>${esc(ynGun(mm).replace(/^\S+ /,""))}</small><b>${us!=null?us+"–"+th+" ":""}${res}</b><em class="num">${x.r.pts!=null?fN(x.r.pts):"–"}</em></button>`}).join("");
-  h+=`<div class="yn-alt">${!ben&&isMember()&&(()=>{const om=openMatch();return om&&plAll(om).includes(p.id)&&plAll(om).includes(myPid())&&typeof duOpen==="function"&&duOpen(om)?`<button class="yn-buyuk yn-buyuk-tur" data-act="ezlRev" data-id="${esc(om.id)}" data-v="${esc(p.id)}">Düelloya çağır</button>`:""})()||""}<button class="yn-buyuk" data-act="cmpOpen" data-id="${esc(p.id)}">Karşılaştır</button>${S.admin?`<button class="yn-link" data-act="peditOpen">Kartı düzenle</button>`:""}</div>`;
+  h+=`<div class="yn-alt"><button class="yn-buyuk" data-act="cmpOpen" data-id="${esc(p.id)}">Karşılaştır</button>${S.admin?`<button class="yn-link" data-act="peditOpen">Kartı düzenle</button>`:""}</div>`;
   return `<div class="yn yn-pen">${h}</div>`}
 
 /* ---- Karşılaştır ---- */
