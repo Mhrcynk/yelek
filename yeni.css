@@ -1175,3 +1175,20 @@ html.ynon #odaMenu .oda-nf ul.no .yn-nff{opacity:.55}
 .yn-tac{display:inline-flex;vertical-align:-1px;margin-left:5px;color:#FFD66B}.yn-tac svg{width:14px;height:14px}
 .yn .yw-pf>b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;font-size:13px}
 .yn-benad{color:#8F8BFF}
+html.ynon::view-transition-old(yndock){display:none!important}
+html body #modal.yneski .oda-hd>div{justify-content:center}
+.yn-mk{position:relative;overflow:hidden;border-radius:26px;background:var(--yn-kart2);padding:18px}
+.yn-mk::before{content:"";position:absolute;left:50%;top:-80px;width:260px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(143,139,255,.45),rgba(143,139,255,0) 70%);pointer-events:none}
+.yn-mk>*{position:relative}
+.yn-mk-u{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;color:var(--yn-ana2)}
+.yn-mk-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin:18px 0 18px;text-align:center}
+.yn-mk-t{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.yn-mk-t b{font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.yn-mk-t small{font-size:12px;font-weight:600;color:var(--yn-soluk)}
+.yn-mk .yn-mk-f{width:64px;height:64px;background:var(--yn-cizgi2);box-shadow:0 0 0 3px var(--yn-ana)}
+.yn-mk .yn-mk-f.yn-mk-b{box-shadow:0 0 0 3px var(--yn-simdi)}
+.yn-mk .yn-mk-f:has(img){background:var(--yn-cizgi2)}
+.yn .yn-mk-o{align-self:center;margin-top:-26px;font-size:22px;font-weight:800;letter-spacing:.04em;color:var(--yn-yazi)}
+.yn .yn-mk-dg{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:99px;background:var(--yn-ana)!important;color:var(--yn-zemin)!important;font-size:15px;font-weight:600}
+.yn-mk-bos{height:52px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:var(--yn-cizgi);font-size:14px;font-weight:600;color:var(--yn-soluk)}
+.yn-mk{width:100%;box-sizing:border-box;align-self:stretch}
