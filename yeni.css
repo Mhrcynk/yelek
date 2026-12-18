@@ -1018,3 +1018,8 @@ html body .yn .yn-skor+.yn-ma{margin-top:10px!important}
 .yn-dock .yn-dk .yn-foto.yn-dkf{width:48px;height:48px}
 .yn-dock .yn-dk .yn-say{position:absolute;top:-2px;right:-2px;margin:0}
 .yn-dock .yn-pil-bos{width:60px}
+/* soyunma odası / yorumlar: tam ekran kural dışı; pencere klavyeyle birlikte kısalsın, üstte ve altta çift boşluk olmasın */
+html body #modal.yneski .sheet:has(.oda){position:relative!important;inset:auto!important;height:100%!important;max-height:100%!important;padding:0!important;overflow:hidden!important;margin:0 auto!important}
+html body #modal.yneski .sheet:has(.oda) #sheetBody{height:100%}
+html body #modal.yneski .oda .oda-m{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
+html body #modal.yneski .oda .oda-cmp{background:#0F1220!important;border-top:0!important}
