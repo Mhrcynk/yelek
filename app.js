@@ -6429,12 +6429,18 @@ function viewIddia(){
         return `<div class="tz-fr${o?" on":""}"><button class="tz-frb" data-act="tog1" data-k="bko" data-v="${o?"":esc(b.id)}" aria-expanded="${o}">${zAv(b.p,38)}<span class="tz-frt"><b>${esc(shortName(nameOf(b.p)))}</b><small>${kb?`Kombine · ${L.length} seçim`:esc((L[0]||{}).l||"")} · <span class="num">${fO(b.odd)}</span>${b.nc?` · ${b.nc} yorum`:""}</small></span><em class="num">${fJ(b.st)}</em></button>
           ${o?`<div class="tz-frd"><div class="tz-ku-u"><small>${fmtShort(b.d)}</small>${bjEt(b)}</div>${kb?`<ul class="tz-ku-l">${L.map(l=>`<li class="${l.z==="kaybetti"?"bad":l.z==="kazandi"?"ok":""}">${esc(l.l)}</li>`).join("")}</ul>`:""}${bjEylem(b,false,true)}</div>`:""}</div>`}).join("")}</section>`:zBos(zIc("takim",28),"Henüz görünen arkadaş tahmini yok")}}
   else{const T=BET.tbl;betLoad("feed");const rs=S.f.brs==="sezon"?"sezon":"hafta";
-    h+=`<div class="tz-tur">${zHap([["hafta","Bu hafta"],["sezon","Sezon"]],rs,"tog1",' data-k="brs"')}</div>`;
+    h+=`<div class="tz-tur">${zHap([["hafta","Bu hafta"],["sezon",YN_ON?"Hepsi":"Sezon"]],rs,"tog1",' data-k="brs"')}</div>`;
     if(rs==="hafta"){const nm0=betNext();h+=bjKral(T&&T.wk?String(T.wk).slice(0,10):nm0?betMon(nm0.date):"")}
     if(!T)h+=zKart(`<p class="tz-not">Yükleniyor…</p>`);
     else if(rs==="hafta"){const R=betRankW(T);const nz=(T.wrows||[]).filter(r=>P(r.p)&&!(r.n>0||r.open>0)).length;
       h+=R.length?betRankHtml(R,me,r=>`${fJ(r.bal)} sikke · ${r.won}/${r.n} tuttu${r.open?` · ${fJ(r.open)} açıkta`:""}`,T.wk):zBos(zIc("kupa",28),"Bu haftanın yarışı ilk tahminle başlar",zDug("Tahmin yap","tog1",' data-k="bt" data-v="oyna"',"mavi"));
       if(nz&&R.length)h+=`<p class="tz-not">${nz} kişi bu hafta henüz tahmin yapmadı</p>`}
+    else if(YN_ON){const cur=+T.cur||+T.season||1;const K=skralSon();if(K)h+=`<button class="tz-kral" data-act="skralOpen" data-v="${K.s}"><span class="tz-kt">${KRL_TAC}</span><span class="tz-krt"><small>${K.s}. Sezonun ${krKs(K).length>1?"ortak tahmin kralları":"tahmin kralı"}</small><b>${esc(krAd(K))}</b></span><em class="num">+${fJ(K.net)}</em></button>`;
+      // tüm zamanlar: bütün sezonların tabloları tek listede toplanır
+      const TS=[];let eks=false;for(let z=1;z<=cur;z++){const t=z===cur?T:(BET.tbls&&BET.tbls[z]);if(t)TS.push(t);else{eks=true;betLoad("tbls",z)}}
+      if(eks)h+=zKart(`<p class="tz-not">Yükleniyor…</p>`);
+      else{const A={};TS.forEach((t,i)=>(t.rows||[]).forEach(r=>{const x=A[r.p]||(A[r.p]={p:r.p,net:0,won:0,n:0,open:0,best:0});x.net+=+r.net||0;x.won+=+r.won||0;x.n+=+r.n||0;if(t===T)x.open+=+r.open||0;x.best=Math.max(x.best,+r.best||0)}));
+        const RR=betRank({rows:Object.values(A)});h+=RR.length?betRankHtml(RR,me,r=>`${r.won}/${r.n} tuttu${r.open?` · ${fJ(r.open)} açıkta`:""}`,null,null):zBos(zIc("kupa",28),"Henüz tahmin yok")}}
     else{const cur=+T.cur||+T.season||1;const sz=Math.max(1,Math.min(+S.f.bsz||cur,cur));const TT=sz===cur?T:(BET.tbls&&BET.tbls[sz]);if(sz!==cur)betLoad("tbls",sz);
       const K=skralSon();if(K)h+=`<button class="tz-kral" data-act="skralOpen" data-v="${K.s}"><span class="tz-kt">${KRL_TAC}</span><span class="tz-krt"><small>${K.s}. Sezonun ${krKs(K).length>1?"ortak tahmin kralları":"tahmin kralı"}</small><b>${esc(krAd(K))}</b></span><em class="num">+${fJ(K.net)}</em></button>`;
       if(cur>1&&!YN_ON)h+=`<div class="tz-tur">${zHap(Array.from({length:Math.min(cur,4)},(_,i)=>cur-i).map(x=>[String(x),x+". Sezon"]),String(sz),"tog1",' data-k="bsz"')}</div>`;
@@ -6996,11 +7002,12 @@ function ynTahmin(){if(!isMember()||tahminYok())return ynEski(viewIddia);const m
     const sira=tab==="sira";const ust=sum?fJ(sum.bal)+" sikke"+(sum.open?" · "+fJ(sum.open)+" açıkta":""):"";
     const sag=sira?`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="kupon">Kuponlarım</button>`:`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="sira">Sıralama</button>`;
     const seg=sira?"":`<nav class="yn-sek yn-sek-2" aria-label="Kuponlar"><button data-act="tog1" data-k="bt" data-v="kupon" class="${tab==="kupon"?"on":""}" ${tab==="kupon"?'aria-current="page"':""}>Benim</button><button data-act="tog1" data-k="bt" data-v="herkes" class="${tab==="herkes"?"on":""}" ${tab==="herkes"?'aria-current="page"':""}>Arkadaşlar</button></nav>`;
-    if(sira)body=body.replace(/<div class="tz-tur"><div class="zhap[^"]*"[^>]*>/,'<div class="tz-tur yn-sek2"><div class="zhap">');
-    let su="sikkeye göre",ssec="";if(sira&&S.f.brs==="sezon"&&BET.tbl){const T=BET.tbl;const cur=+T.cur||+T.season||1;const sz=Math.max(1,Math.min(+S.f.bsz||cur,cur));
+    let segS="";if(sira){const rs=S.f.brs==="sezon"?"sezon":"hafta";body=body.replace(/<div class="tz-tur"><div class="zhap[^"]*"[^>]*>[\s\S]*?<\/div><\/div>/,"");
+      segS=`<nav class="yn-sek yn-sek-2" aria-label="Dönem"><button class="${rs==="hafta"?"on":""}" data-act="tog1" data-k="brs" data-v="hafta">Bu hafta</button><button class="${rs==="sezon"?"on":""}" data-act="tog1" data-k="brs" data-v="sezon">Hepsi</button></nav>`}
+    let su="sikkeye göre",ssec="";if(false&&sira&&S.f.brs==="sezon"&&BET.tbl){const T=BET.tbl;const cur=+T.cur||+T.season||1;const sz=Math.max(1,Math.min(+S.f.bsz||cur,cur));
       if(cur>1){su=ynSecBtn("bsz",sz+". sezon");ssec=ynSecim("bsz","Sezon",Array.from({length:Math.min(cur,4)},(_,i)=>cur-i).map(x=>[String(x),x+". sezon",x===cur?"bu sezon":""]),String(sz),"bsz")}}
     if(sira&&su!=="sikkeye göre")body=body.replace(/(<div class="tz-tur yn-sek2"><div class="zhap">[\s\S]*?<\/div><\/div>)/,`$1<div class="yn-secs">${su}</div>`);
-    return `<div class="yn yn-eski yn-tz">${ynUstBar("",sira?"Tahmin sıralaması":"Kuponlarım",sag,'data-act="tog1" data-k="bt" data-v="oyna"')}${seg}<div class="yn-ic">${body}</div>${ssec}${ynDock(false)}</div>`}
+    return `<div class="yn yn-eski yn-tz">${ynUstBar("",sira?"Tahmin sıralaması":"Kuponlarım",sag,'data-act="tog1" data-k="bt" data-v="oyna"')}${seg}${segS}<div class="yn-ic">${body}</div>${ssec}${ynDock(false)}</div>`}
   let ust="";if(m){const d=parseYmd(m.date);ust=GUNLER[d.getDay()].slice(0,3)+" "+String(m.time||"21:00").slice(0,5)+" · "+nmOf(m,"A")+" – "+nmOf(m,"B")}
   let h=ynUstBar(esc(ust),"Tahmin",`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="kupon">Kuponlarım</button>`,'data-act="zGeri"');
   if(sum)h+=`<button class="yn-tz3" data-act="betInfo" aria-label="Sikke ve kurallar"><span><b class="num">${fJ(sum.bal)}</b><small>Sikken</small></span><span><b class="num">${fJ(sum.open||0)}</b><small>Açıkta</small></span><span><b class="num">${fJ(sum.won||0)}</b><small>Tuttu</small></span></button>`;
@@ -7052,16 +7059,16 @@ function ynDuello(){const sh=S.pg,m=sh&&S.matches.find(x=>x.id===sh.mid);const m
   return inM(m,()=>{const open=duOpen(m);const D0=duMine(m,me);const sira=sh.rtab==="sira";const red=sh.rtab==="red";
     const d=parseYmd(m.date);const wk=(()=>{const L=fin().filter(x=>yrOf(x)===yrOf(m));const i=L.findIndex(x=>x.id===m.id);return(i>=0?i+1:L.length+1)+". hafta"})();
     const ust=esc(GUNLER[d.getDay()]+" "+String(m.time||"21:00").slice(0,5)+" · "+wk);
-    const sag=sira?`<button class="yn-pilk" data-act="duTab" data-v="">Düellolar</button>`:`<button class="yn-pilk" data-act="duTab" data-v="sira">Sıralama</button>`;
+    const sag=sira?"":`<button class="yn-pilk" data-act="duTab" data-v="sira">Sıralama</button>`;
     const geri=sira||red?'data-act="duTab" data-v=""':'data-act="pgBack"';
     if(red)return `<div class="yn yn-eski">${ynUstBar(ust,"Reddedilenler",sag,geri)}<div class="yn-ic">${duRedHtml(m,me)}</div>${ynDock(false)}</div>`;
-    if(sira){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>inYr(x)&&!isExt(x)).concat(m.state==="bitti"||!inYr(m)?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
+    if(sira){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
       const pm=m.state==="bitti"?m:duPrevM(m);const kr=pm&&duKingRec(pm.id);const ks=kr?duKs(kr):[];
       const SZ=[...new Set([...seasonsAll(),curYr()])].sort((a,b)=>b-a);const yy=selYr();let su="galibiyete göre",ssec="";
-      if(md==="sezon"&&SZ.length>1){su=ynSecBtn("yr",yy==="all"?"Tüm zamanlar":yy+". sezon");ssec=ynSecim("yr","Sezon",[...SZ.map(n=>[String(n),n+". sezon",n===curYr()?"bu sezon":""]),["all","Tüm zamanlar"]],String(yy),"yr")}
-      let h=ssec+ynUstBar("","Düello sıralaması",sag,geri)+`<nav class="yn-sek yn-sek-2" aria-label="Dönem"><button class="${md==="hafta"?"on":""}" data-act="tog1" data-k="dsr" data-v="hafta">Bu hafta</button><button class="${md==="sezon"?"on":""}" data-act="tog1" data-k="dsr" data-v="sezon">Sezon</button></nav>`+(su!=="galibiyete göre"?`<div class="yn-secs">${su}</div>`:"");
+      if(false&&md==="sezon"&&SZ.length>1){su=ynSecBtn("yr",yy==="all"?"Tüm zamanlar":yy+". sezon");ssec=ynSecim("yr","Sezon",[...SZ.map(n=>[String(n),n+". sezon",n===curYr()?"bu sezon":""]),["all","Tüm zamanlar"]],String(yy),"yr")}
+      let h=ssec+ynUstBar("","Düello sıralaması",sag,geri)+`<nav class="yn-sek yn-sek-2" aria-label="Dönem"><button class="${md==="hafta"?"on":""}" data-act="tog1" data-k="dsr" data-v="hafta">Bu hafta</button><button class="${md==="sezon"?"on":""}" data-act="tog1" data-k="dsr" data-v="sezon">Hepsi</button></nav>`+(su!=="galibiyete göre"?`<div class="yn-secs">${su}</div>`:"");
       if(R.length)h+=`<div class="yn-nth"><span></span><span></span><span>GALİBİYET</span></div>`+R.map((r,i)=>`<button class="yn-os${r.p===me?" ben":""}" data-act="open" data-id="${esc(r.p)}"><span class="yn-os-k num">${i+1}</span>${ynFoto(r.p)}<span class="yn-os-n"><b>${esc(shortName(nameOf(r.p)))}${md==="hafta"&&ks.includes(r.p)?'<em class="yn-kral">KRAL</em>':""}</b><small>${r.w+r.l+(r.b||0)} düello · ${r.l} yenilgi${r.o?" · "+r.o+" sürüyor":""}</small></span><b class="yn-os-v num">${r.w}</b></button>`).join("");
-      else h+=`<div class="yn-bos">${md==="hafta"?"Bu hafta sonuç yok":"Bu sezon düello yok"}</div>`;
+      else h+=`<div class="yn-bos">${md==="hafta"?"Bu hafta sonuç yok":"Henüz düello yok"}</div>`;
       const akt=duOf(m).filter(x=>x.s==="kabul"&&!duBz(m,x));if(akt.length)h+=ynEtiket("SON DÜELLOLAR")+akt.slice(0,6).map(x=>{const r=duRes(m,x,x.a);const w=r&&r.r==="G"?x.a:r&&r.r==="M"?x.b:null;const ad=id=>id===me?`<span class="yn-benad">${esc(shortName(nameOf(id)))}</span>`:esc(shortName(nameOf(id)));
         return `<div class="yn-sat yn-sat-k yn-du-s"><b>${ad(x.a)} – ${ad(x.b)}</b><span class="yn-sag">${esc(duKisa(x.k))}${r?" · "+(w?(w===me?"sen kazandın":ad(w)+" kazandı"):"berabere"):""}</span></div>`}).join("");
       return `<div class="yn">${h}${ynDock(false)}</div>`}
