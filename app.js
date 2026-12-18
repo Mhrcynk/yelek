@@ -6846,10 +6846,9 @@ function ynMacOnce(m){const me=myPid();const inf=S.mInfo[m.id];const gA=inf&&inf
   const cap=k=>{const id=k==="A"?m.cap_a:m.cap_b;return id&&P(id)?"Kaptan "+esc(shortName(nameOf(id))):""};
   h+=`<section class="yn-guc"><div class="yn-guc-u"><span><b>${esc(nmOf(m,"A"))}</b><small>${cap("A")}</small></span><span><b>${esc(nmOf(m,"B"))}</b><small>${cap("B")}</small></span></div>${gA||gB?`<div class="yn-guc-b"><b class="num">${fN(gA)}</b><span><i style="width:${(+gA||0)/t*100}%"></i><i style="width:${(+gB||0)/t*100}%"></i></span><b class="num">${fN(gB)}</b></div><small class="yn-guc-e">GÜÇ KARŞILAŞTIRMASI</small>`:""}</section>`;
   const A=zKadroSirali(m,"A"),B=zKadroSirali(m,"B");const n=Math.max(A.length,B.length);let r="";
-  for(let i=0;i<n;i++){const a=A[i],b=B[i];const c=x=>x?`<button class="yn-ky${x.id===me?" ben":""}" data-act="open" data-id="${esc(x.id)}"><b>${esc(shortName(nameOf(x.id)))}${x.k?" (K)":""}</b><span class="num">${ovrOf(x.id)}</span></button>`:"<span></span>";
-    r+=`<div class="yn-kys">${c(a)}<em>${esc((a&&a.e)||(b&&b.e)||"")}</em>${c(b)}</div>`}
-  h+=`<div class="yn-kyl">${r}</div><button class="yn-link" data-act="yn" data-k="ynMt" data-v="kadro">Dizilişi sahada gör</button>`;
-  if(!S.fol&&!mEnded(m))h+=`<div class="yn-iki2">${tahminYok()?"":`<button class="yn-buyuk" data-act="thkGo" data-v="oyna">Tahmin yap</button>`}<button class="yn-buyuk yn-buyuk-koyu" data-act="zDuello">Düello aç</button></div>`;
+  for(let i=0;i<n;i++){const a=A[i],b=B[i];const c=x=>x?`<button class="yn-ky${x.id===me?" ben":""}" data-act="open" data-id="${esc(x.id)}"><b>${esc(shortName(nameOf(x.id)))}${x.k?" (K)":""}</b><span class="yn-ky-s"><em>${esc(x.e||"")}</em><span class="num">${ovrOf(x.id)}</span></span></button>`:"<span></span>";
+    r+=`<div class="yn-kys yn-kys2">${c(a)}${c(b)}</div>`}
+  h+=`<div class="yn-kyl">${r}</div><button class="yn-saha-b" data-act="yn" data-k="ynMt" data-v="kadro">${ynI("strategy",22)}<span>Dizilişi sahada gör</span>${ynI("caret-right",18)}</button>`;
   if(S.admin)h+=`<button class="yn-link" data-act="mngOpen" data-id="${esc(m.id)}">Maçı yönet</button>`;
   return h+ynDock(false)+`</div>`}
 function ynMacBitti(m,F){const inf=S.mInfo[m.id]||{pts:{},totw:[]};const stt=m.stats||{};const me=myPid();const sa=+m.score_a||0,sb=+m.score_b||0;
