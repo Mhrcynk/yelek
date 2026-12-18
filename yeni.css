@@ -1120,3 +1120,10 @@ html.ynon .rv,html.ynon .rvc{animation:ynGir .22s cubic-bezier(.2,.7,.2,1) backw
 .yn-pv .yn-pvk canvas{width:min(100%,calc((100dvh - 290px)*.5625));aspect-ratio:9/16;height:auto;border-radius:22px;background:#0F1220;box-shadow:0 0 0 1px #1C2036}
 .yn-pv .yn-pva{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
 .yn-pv .yn-pva .yn-buyuk[disabled]{opacity:.8}
+/* başlıklar her ekranda aynı: büyük harf, aynı boy, aynı yükseklikte ortada */
+html body .yn-ub h1 .yn-secb-bas,html body .yn-ub h1 button{text-transform:uppercase!important;font:inherit!important;letter-spacing:inherit!important;color:inherit!important}
+html body .yn-bas{min-height:56px!important;gap:10px!important;align-items:center!important}
+html body .yn-bas h1,html body .yn-ub h1,html body #modal .yn-ub h1{font-size:17px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:0!important;text-transform:uppercase!important}
+/* geçişte alt bar sayfayla birlikte kaymasın */
+.yn-dock{view-transition-name:yndock}
+::view-transition-group(yndock),::view-transition-old(yndock),::view-transition-new(yndock){animation:none!important}
