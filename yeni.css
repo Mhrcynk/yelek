@@ -1327,3 +1327,19 @@ html body #modal.yneski .ch>:last-child:not(:first-child){grid-column:3;grid-row
 html body #modal.yneski .ch h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* değerlendirme penceresi: seçili düğme belli olsun */
 html body #modal.yneski .pfs button.on{background:#F3F4FA!important;border-color:#F3F4FA!important;color:#0F1220!important}
+/* oyuncu kartı · Durum alt penceresi (C) */
+.yn-da-ort{position:fixed;inset:0;background:rgba(5,6,12,.6);z-index:80}.yn-da-ort.ilk{animation:ynDaO .2s ease}
+.yn-da{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:520px;margin:0 auto;background:var(--yn-kart);border-radius:28px 28px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom))}.yn-da.ilk{animation:ynDaY .26s cubic-bezier(.2,.8,.2,1)}
+.yn-da-tut{display:block;width:40px;height:5px;border-radius:9px;background:var(--yn-cizgi2);margin:0 auto 14px}
+.yn-da-t{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk);margin-bottom:12px}
+.yn-da-iz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn-da-iz button{height:56px;border-radius:14px;background:var(--yn-cizgi);color:var(--yn-yazi);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.yn-da-iz button svg{color:var(--c)}.yn-da-iz button.on{background:var(--yn-yazi);color:var(--yn-zemin)}
+.yn-da-iki{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.yn-da-al{background:var(--yn-zemin);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.yn-da-al span{font-size:11px;color:var(--yn-soluk)}.yn-da-al input{all:unset;font-size:14px;font-weight:600;color:var(--yn-yazi);width:100%;min-height:20px}.yn-da-al input::placeholder{color:#5d6283;font-weight:500}
+.yn-da-k{margin-top:16px;width:100%}
+@keyframes ynDaY{from{transform:translateY(100%)}}@keyframes ynDaO{from{opacity:0}}
+.yn-da button{border:0!important;box-shadow:none!important}
+.yn-da-al input{background:transparent!important;border:0!important;padding:0!important;height:auto!important;box-shadow:none!important;color-scheme:dark;font-family:inherit}
+html body .yn-da .yn-da-al input{background:transparent!important;border:0!important;box-shadow:none!important;color:#F3F4FA!important;padding:0!important;margin:0!important;height:auto!important;min-height:20px!important;font:inherit;font-size:14px!important;font-weight:600!important;outline:none;color-scheme:dark}
