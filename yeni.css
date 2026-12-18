@@ -1232,3 +1232,15 @@ html body .yn .yn-ky.ben .yn-ky-s em{color:#8F8BFF;opacity:.75}
 html.yn-herac,html.yn-herac body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.yn-her-dim,.yn .yn-her-k{animation:none}}
 html body .yn .yn-her-k b{color:#F3F4FA!important}html body .yn-her-u h2{text-transform:uppercase!important;color:#F3F4FA}
+.yn-sagg{display:flex;align-items:center;gap:8px;justify-self:end}
+.yn-zil{position:relative}
+.yn-her-u{display:block;margin-bottom:16px}
+/* menü: kapanış ve sayfa geçişinde üstte kalıp yumuşakça söner */
+#ynHerH .yn-herm{view-transition-name:ynher}
+html.ynon::view-transition-group(ynher){animation:none!important}
+html.ynon::view-transition-old(ynher){animation:ynHerCik .18s ease both!important}
+html.ynon::view-transition-new(ynher){animation:none!important}
+@keyframes ynHerCik{to{opacity:0}}
+#ynHerH .yn-herm.kap .yn-her-dim{animation:ynHerCik .17s ease both}
+#ynHerH .yn-herm.kap .yn-her-k{animation:ynHerKc .15s ease both}
+@keyframes ynHerKc{to{opacity:0;transform:translateY(10px) scale(.97)}}
