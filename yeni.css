@@ -1405,6 +1405,7 @@ html body .yn-eski .gmi li,html body #modal.yneski .gmi li{font-family:inherit!i
 html body .yn-eski .orsep,html body #modal.yneski .orsep{margin:22px 0 12px!important;color:#6E7391}
 html body .yn-eski .tz-h3,html body #modal.yneski .tz-h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F8BFF;font-weight:700;margin:6px 0 10px}
 html body .yn-eski .av,html body #modal.yneski .av{border-radius:50%!important;overflow:hidden}
-.yn-pen{margin:10px 0 14px;padding:16px;border-radius:22px;background:var(--yn-kart2)}
-.yn-pen h2{margin:4px 0 12px;font-size:17px;font-weight:600}
-.yn-pen .yn-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+section.yn-pen{margin:10px 0 14px;padding:16px;border-radius:22px;background:var(--yn-kart2)}
+section.yn-pen h2{margin:4px 0 12px;font-size:17px;font-weight:600}
+section.yn-pen .yn-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn-t2 .yn-t2tum{margin-top:12px!important}.yn-t2 .yn-t2hs+.yn-t2tum{margin-top:12px!important}.yn-t2>.yn-t2tum:last-of-type{margin-bottom:16px}
