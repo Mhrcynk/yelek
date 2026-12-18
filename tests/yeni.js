@@ -67,7 +67,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       await E("S.sheet=null;S.pg=null;S.tab='mac';render(true)");await pg.waitForTimeout(300);
       await E("S.tab='hersey';S.f.ynSz='';render(true)");await pg.waitForTimeout(200);
       await pg.evaluate(()=>document.querySelector('.yn-dock [data-tab="mac"]').click());await pg.waitForTimeout(400);if(await E("S.tab")!=="mac")fails.push("Kapat Ana'ya dönmedi");
-      await pg.evaluate(()=>document.querySelector('.yn-dock [data-act="open"]').click());await pg.waitForTimeout(500);if(!(await pg.evaluate(()=>!!document.querySelector("#modal .sheet"))))fails.push("Kartım açılmadı");
+      await pg.evaluate(()=>document.querySelector('.yn-dock .yn-ben').click());await pg.waitForTimeout(500);if(!(await pg.evaluate(()=>window.__E("S.tab")).then(t=>t==="ben")))fails.push("Ben açılmadı");await pg.evaluate(()=>window.__E("S.tab=\"mac\";render(true)"));await pg.waitForTimeout(300);
       // maç günü ve oylama hâlleri
       await E("S.sheet=null;history.replaceState(null,'');const m=openMatch();m.state='kayit';render(true)");await pg.waitForTimeout(300);r=await look("kadro");if(r.len<20)fails.push("Kadro kuruluyor: boş");
       await E("const m=S.matches.find(x=>x.state==='kayit');m.state='bitti';m.score_a=4;m.score_b=4;m.votes={};compute();render(true)");await pg.waitForTimeout(300);r=await look("oylama");if(r.len<20)fails.push("Oylama: boş");

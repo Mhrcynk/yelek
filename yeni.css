@@ -929,3 +929,72 @@ html body #modal.yneski .oda .oda-an{color:#C9CCFF}
 /* alt bar: orta düğme ekranın tam ortasında */
 .yn-dock .yn-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .yn .yw-saha .yw-tok{margin:0!important;transform:translate(-50%,-21px)}
+html.ynon .tz-ey:empty{display:none}
+/* sıralama: başlık sütunları satırlarla aynı hizada; form yuvarlak */
+.yn-th{padding:0 6px;box-sizing:border-box}
+.yn-th span:last-child{text-align:right}
+.yn-form i{width:9px!important;height:9px!important;border-radius:50%!important}
+/* oylama sonucu (A22) */
+.yn-dag{margin-bottom:12px}
+.yn-oys{width:100%;margin-top:8px;min-height:76px;border-radius:24px;background:#171B2E!important;display:flex;align-items:center;gap:12px;padding:0 16px!important;text-align:left;color:#F3F4FA!important}
+.yn-oys .yk-av{width:48px;height:48px}
+.yn-oys>span:nth-child(2){flex:1;min-width:0}
+.yn-oys small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#C5C9DE}
+.yn-oys small.mo{color:#FFB48F}
+.yn-oys b{display:block;font-size:16px;font-weight:600}
+.yn-oys .yn-sag{font-size:13px;color:#A9AEC6}
+.yn-kd b.num{color:#F3F4FA!important;font-weight:700;margin-left:8px}
+/* oy verme (A20) */
+.yn-oy .yn-ilr{margin-top:8px;gap:4px}
+.yn-oy .yn-ilr i{height:4px;border-radius:99px;background:#2A2F4A}
+.yn-oy .yn-ilr i.on{background:#8F8BFF}
+.yn .yn-oyk-oy{height:400px;margin-top:18px;border-radius:36px}
+.yn-oyk-oy .yn-kart-f{width:260px!important;height:260px!important;top:auto!important;bottom:0}
+.yn-oyk-oy .yn-sil{fill:#0F1220!important;opacity:1!important;width:100%;height:100%}
+.yn-oyk-oy .yn-oy-ad{font-size:30px!important;font-weight:600;letter-spacing:-.02em}
+.yn-oyk-oy .yn-oy-alt{font-size:13px;color:#D9DBF0}
+.yn-oy .yn-oyd{margin-top:14px;gap:10px}
+.yn-oy .yn-oyd button.yn-oyd-1{background:#8F8BFF!important;color:#0F1220!important}
+.yn-oy .yn-oyd button.yn-oyd-2{background:#2A2F4A!important;color:#F3F4FA!important}
+.yn-oy .yn-oyd button.yn-oyd-3{background:#1C2036!important;color:#F3F4FA!important}
+.yn-oy .yn-oyd button.yn-oyd-4{background:#FF8A5C!important;color:#1A0E08!important}
+.yn-oy .yn-oyd button.on{box-shadow:inset 0 0 0 3px #F3F4FA}
+.yn-oy .yn-oyn{position:fixed;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 40px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);margin:0;z-index:30}
+.yn-oy .yn-oyn button{height:48px;padding:0 18px!important}
+html.dk #modal .sheet .yn-yuv,html.dk #modal .sheet button.yn-yuv[aria-label="Kapat"]{background:#1C2036!important;color:#F3F4FA!important;border:0!important;box-shadow:none!important}
+html.dk #modal .sheet .yk-b,html.dk #modal .sheet button.yk-b[data-act="close"]{border:0!important}
+html.dk #modal .sheet .yk-b.tehlike{box-shadow:inset 0 0 0 2px #FF8A5C!important}
+html.dk #modal .sheet button.yn-yuv[aria-label="Kapat"]:not(.grab):not(.btn):not(.x){background:#1C2036!important;color:#F3F4FA!important;border:0!important}
+/* tahmin çubuğu: tutar seçimi yukarı açılır */
+.yn-tbar{flex-direction:column;align-items:stretch;gap:0;padding:10px 10px 10px 8px!important}
+.yn-tbr{display:flex;align-items:center;gap:6px;min-height:48px}
+.yn-tbar .yn-tbu{width:40px;height:40px;padding:0!important;border-radius:50%;background:rgba(26,14,8,.12)!important;color:#1A0E08!important;display:flex;align-items:center;justify-content:center;flex:none}
+.yn-tbar.ac .yn-tbu svg{transform:rotate(180deg)}
+.yn-tbar .yn-tbt{flex:1;min-width:0;height:auto;padding:0 4px!important;background:transparent!important;color:#1A0E08!important;text-align:left;border-radius:0}
+.yn-tbar .yn-tbt b{font-size:15px}
+.yn-tbp{padding:6px 4px 12px;border-bottom:1px solid rgba(26,14,8,.18);margin-bottom:8px}
+.yn-tbq{display:flex;gap:6px;flex-wrap:wrap}
+.yn-tbar .yn-tbq button{height:40px;padding:0 14px!important;background:rgba(26,14,8,.12)!important;color:#1A0E08!important;font-size:14px}
+.yn-tbar .yn-tbq button.on{background:#1A0E08!important;color:#FFD9C7!important}
+.yn-tbi{margin-top:8px;display:flex;align-items:center;gap:10px;height:44px;border-radius:99px;background:rgba(26,14,8,.12);padding:0 16px}
+.yn-tbi span{font-size:13px;font-weight:700}
+html body .yn-tbi input{flex:1;min-width:0;height:40px!important;border:0!important;background:transparent!important;color:#1A0E08!important;font:inherit;font-size:16px!important;font-weight:700!important;outline:none;box-shadow:none!important;padding:0!important}
+html body .yn-tbi input::placeholder{color:rgba(26,14,8,.5)}
+html.dk body .yn .yn-tbar .yn-tbi input[type="number"]{background:transparent!important;border:0!important;box-shadow:none!important;color:#1A0E08!important;height:40px!important;padding:0!important;font-size:16px!important;font-weight:700!important}
+/* fotoğraflı avatarların arkasında seviye rengi yok */
+html.ynon body .zav-p:has(img),html.ynon body .yn-foto:has(img),html.ynon body #modal.yneski .oda .zav-p:has(img){background:transparent!important}
+/* eski bileşenlerde kaybolan iç boşluklar (çerçeveye yapışan yazılar) */
+.yn .tz-r{padding:10px 14px!important;box-sizing:border-box}
+.yn .tz-kral{padding:14px 18px!important;box-sizing:border-box;gap:12px}
+
+.yn .yw-pf{padding:0 16px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* alt bar: Oda ve Ben eşit */
+.yn-dock .yn-dk{width:128px;justify-content:center;padding:0 14px!important;gap:10px;box-sizing:border-box}
+.yn-dock .yn-ben{justify-content:flex-start;padding:0 18px 0 8px!important}
+.yn-dock .yn-dk .yn-foto.yn-dkf{width:36px;height:36px;background:var(--yn-cizgi2)}
+.yn-dock .yn-dk .yn-foto.yn-dkf:has(img){background:transparent!important}
+.yn-dock .yn-dk svg{flex:none}
+.yn-dock .yn-pil-bos{width:128px}
+.yn-dock .yn-dk{justify-content:flex-start;padding:0 18px 0 8px!important}
+.yn-dock .yn-dki{width:36px;height:36px;border-radius:50%;background:var(--yn-cizgi2);display:flex;align-items:center;justify-content:center;flex:none}
+.yn-dock .yn-say{margin-left:auto}
