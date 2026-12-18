@@ -1253,7 +1253,7 @@ const ageOf=p=>p&&p.age!=null?p.age:null;
 const ageMul=a=>{if(a==null)return 1;const A=MV.age;if(a<=A[0][0])return A[0][1];if(a>=A[A.length-1][0])return A[A.length-1][1];for(let i=1;i<A.length;i++)if(a<=A[i][0]){const[x0,y0]=A[i-1],[x1,y1]=A[i];return y0+(y1-y0)*(a-x0)/(x1-x0)}return 1};
 // reyting tablosu: 65 → 5 M €, 80 → 30 M €, 100 → 90 M €; 80 altı her puan ~%12 artar, 80 üstü her puan +3,5 M'den +2,5 M'ye azalarak ekler
 const mvBase=r=>{const T=MV.tab;r=clamp(r,T[0][0],T[T.length-1][0]);for(let i=1;i<T.length;i++)if(r<=T[i][0]){const[a,x]=T[i-1],[b,y]=T[i];return x*Math.pow(y/x,(r-a)/(b-a))}return T[T.length-1][1]};
-function mvParts(p,ovr,H,cups){const pr=[];let v=mvBase(ovr);pr.push(["Reyting "+ovr,v]);
+function mvParts(p,ovr,H,cups){const pr=[];let v=mvBase(ovr);pr.push(["Reyting "+Math.round(ovr),v]);
   if(posOf(p)==="KL"&&MV.kl!==1){v*=MV.kl;pr.push(["Kaleci",MV.kl])}
   const am=ageMul(ageOf(p));if(am!==1){v*=am;pr.push([ageOf(p)+" yaş",am])}
   const pl=H.filter(h=>h.kind==="oynadi"&&h.r).slice(-5);if(pl.length>=3){const av=pl.reduce((a,h)=>a+h.r.pts,0)/pl.length;const f=1+clamp((av-NOTE.orta)*MV.formK,-MV.formMax,MV.formMax);v*=f;pr.push(["Form (son "+pl.length+" maç ort. "+fN(av)+")",f])}
@@ -1261,16 +1261,18 @@ function mvParts(p,ovr,H,cups){const pr=[];let v=mvBase(ovr);pr.push(["Reyting "
   if(cups){const f=1+cups;v*=f;pr.push(["Kupalar",f])}
   return{v:Math.max(MV.floor,Math.round(v*10)/10),parts:pr}}
 const _mvC=new Map();
-function mvInfo(id){const p=P(id);if(!p)return null;const s=S.stats[id]||{};const key=id+"|"+(s.hist||[]).length+"|"+ovrOf(id)+"|"+(p.age??"")+"|"+!!p.yedek;const c=_mvC.get(id);if(c&&c.key===key)return c.val;
+// piyasa değeri küsuratlı reytingten: her maçın etkisi reytingle orantılı
+const mvGx=id=>{const s=S.stats[id]||{};const H=s.hist||[];const L=H[H.length-1];return L&&L.gx!=null?L.gx:(s.genX??ovrOf(id))};
+function mvInfo(id){const p=P(id);if(!p)return null;const s=S.stats[id]||{};const gx=mvGx(id);const key=id+"|"+(s.hist||[]).length+"|"+gx+"|"+(p.age??"")+"|"+!!p.yedek;const c=_mvC.get(id);if(c&&c.key===key)return c.val;
   const H=s.hist||[];let cups=0;try{const T=trophiesOf(id);const last=Math.max(0,...T.map(t=>t[2]));T.filter(t=>t[1]!==CUP_MAD).forEach(t=>cups+=t[2]===last?MV.cup:MV.cupOld)}catch(_){}
-  const now=mvParts(p,ovrOf(id),H,cups);const ser=H.map((h,i)=>mvParts(p,h.ovr,H.slice(0,i+1),0).v);const prev=ser.length>1?ser[ser.length-2]:null;
+  const now=mvParts(p,gx,H,cups);const ser=H.map((h,i)=>mvParts(p,h.gx??h.ovr,H.slice(0,i+1),0).v);const prev=ser.length>1?ser[ser.length-2]:null;
   const val={...now,ser,prev,age:ageOf(p)};_mvC.set(id,{key,val});return val}
 const mvOf=id=>mvInfo(id)?.v||0;
 // yalnız son maçın değere etkisi (kupa primi ve birikmiş fark katılmaz)
 const mvSon=id=>{const p=P(id),m=mvInfo(id);const H=(S.stats[id]||{}).hist||[];if(!p||!m||H.length<2)return 0;
   // gösterilen değerle aynı hesap (yaş, kupa dahil); fark yalnız son maçtan: o maçtan önceki reyting ve geçmiş
   let cups=0;try{const T=trophiesOf(id);const last=Math.max(0,...T.map(t=>t[2]));T.filter(t=>t[1]!==CUP_MAD).forEach(t=>cups+=t[2]===last?MV.cup:MV.cupOld)}catch(_){}
-  const once=mvParts(p,H[H.length-2].ovr,H.slice(0,-1),cups).v;return Math.round((m.v-once)*10)/10};
+  const hb=H[H.length-2];const once=mvParts(p,hb.gx??hb.ovr,H.slice(0,-1),cups).v;return Math.round((m.v-once)*10)/10};
 const fM=v=>fN1(v)+" M €";const fN1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",").replace(",0","");
 function mvCard(p){const m=mvInfo(p.id);if(!m)return"";const d=m.prev!=null?Math.round((m.v-m.prev)*10)/10:0;
   const S2=m.ser.length>1?(()=>{const a=m.ser,mx=Math.max(...a),mn=Math.min(...a),W=220,H=44,X=i=>4+i*(W-8)/(a.length-1),Y=v=>H-4-(mx===mn?.5:(v-mn)/(mx-mn))*(H-8);return `<svg class="mvsp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="#0B5C33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(a.length-1).toFixed(1)}" cy="${Y(a[a.length-1]).toFixed(1)}" r="3.5" fill="#0B5C33"/></svg>`})():"";
