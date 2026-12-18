@@ -6369,12 +6369,12 @@ function ynSira(){const F=ynSezon();if(!F.length)return null;const L=ligTable(F,
 function ynDock(her){if(!her&&S.tab!=="mac")return"";// çizimde alt bar yalnız Ana ve Her şey ekranında
   const me=myPid();let oda="";
   if(me&&!S.fol){const mm=openMatch()||lastFinM();const d=mm&&ODA.d[mm.id];if(mm)odaLoad(mm.id);const ok=!!(d&&(d.open||d.after));const un=ok?odaUnread(mm.id):0;
-    oda=ok?`<button class="yn-pil yn-dk" data-act="odaOpen" data-id="${ynE(mm.id)}"><span class="yn-dki">${ynI("chats-circle",20)}</span>Oda${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
-          :`<button class="yn-pil yn-dk yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır"><span class="yn-dki">${ynI("chats-circle",20)}</span>Oda</button>`}
+    oda=ok?`<button class="yn-pil yn-dk" data-act="odaOpen" data-id="${ynE(mm.id)}" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span>${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
+          :`<button class="yn-pil yn-dk yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span></button>`}
   else oda=`<span class="yn-pil-bos"></span>`;
   const mid=her?`<button class="yn-mid yn-mid-on" data-act="tab" data-tab="mac" aria-label="Kapat">${YN_IC.x}</button>`
                :`<button class="yn-mid" data-act="tab" data-tab="hersey" aria-label="Her şey">${YN_IC.her}</button>`;
-  const kart=`<button class="yn-pil yn-dk yn-ben" data-act="tab" data-tab="ben">Ben${ynFoto(me||"","yn-dkf")}</button>`;
+  const kart=`<button class="yn-pil yn-dk yn-ben" data-act="tab" data-tab="ben" aria-label="Ben">${ynFoto(me||"","yn-dkf")}</button>`;
   return `<nav class="yn-dock" aria-label="Ana menü">${oda}${mid}${kart}</nav>`}
 
 /* ---- Ana: hafta şeridi ---- */

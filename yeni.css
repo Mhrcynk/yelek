@@ -1012,3 +1012,9 @@ html body .yn .yn-skor+.yn-ma{margin-top:10px!important}
 .yn-dock .yn-dk:not(.yn-ben){padding:0 16px 0 8px!important}
 .yn-dock .yn-ben{padding:0 8px 0 18px!important}
 .yn-dock .yn-pil-bos{width:108px}
+/* alt bar: Oda ve Ben yalnız ikon/foto, yuvarlak */
+.yn-dock .yn-dk,.yn-dock .yn-dk:not(.yn-ben),.yn-dock .yn-ben{position:relative;width:60px!important;height:60px;padding:0!important;border-radius:50%;justify-content:center!important;gap:0!important}
+.yn-dock .yn-dk .yn-dki{width:60px;height:60px;background:transparent}
+.yn-dock .yn-dk .yn-foto.yn-dkf{width:48px;height:48px}
+.yn-dock .yn-dk .yn-say{position:absolute;top:-2px;right:-2px;margin:0}
+.yn-dock .yn-pil-bos{width:60px}
