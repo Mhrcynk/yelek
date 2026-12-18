@@ -6537,8 +6537,8 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
     return h+ynDock(false)+`</div>`}
   h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
-    const mi=mvInfo(p.id)||{v:0};const dd=mvSon(p.id);
-    const ek=`<span class="yn-kd num">${fN1(mi.v)} M€</span><span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fN1(Math.abs(dd)):"–"}</span>`;
+    const mi=mvInfo(p.id)||{v:0};const dd=Math.round(((S.stats[p.id]||{}).lastD||0)*10)/10;// son maçın reytinge etkisi
+    const ek=`<span class="yn-kd num">${fN1(mi.v)} M€</span><span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fA(dd):"–"}</span>`;
     return ynSatirO(i+1,p.id,esc(alt),o,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b",ek)}).join("")}</div>`;
   h+=ynSecim("kmv","Mevki",MVL,fv,"filter")+ynSecim("ksr","Sırala",SRL,so,"sort");
   if(S.f.ynKf&&S.admin){h+=`<div class="yn-perde" data-act="yn" data-k="ynKf" data-v=""></div><section class="yn-panel" role="dialog" aria-label="Kadro işlemleri"><span class="yn-tut" aria-hidden="true"></span>
