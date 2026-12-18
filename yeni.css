@@ -1135,3 +1135,30 @@ html.ynon::view-transition-old(page),html.ynon[data-pdir="l"]::view-transition-o
 html.ynon::view-transition-new(page),html.ynon[data-pdir="l"]::view-transition-new(page){animation:ynDGir .3s cubic-bezier(.2,.8,.2,1) .05s both!important}
 html.ynon #modal .sheet{animation:ynDGir .3s cubic-bezier(.2,.8,.2,1) both!important}
 }
+/* fikstür (F3): sonuç renginde şerit, sağda not */
+.yn-fik{padding-left:0!important}.yn-fik::before,.yn-fik::after{display:none!important}
+.yn-fx{width:100%;display:flex;align-items:center;gap:12px;padding:12px 0!important;border-bottom:1px solid var(--yn-cizgi)!important;text-align:left;min-height:64px}
+.yn-fxs{width:4px;align-self:stretch;border-radius:4px;background:#6E7391;flex:none}
+.yn-fx.g .yn-fxs{background:#7BE0B0}.yn-fx.m .yn-fxs{background:#FF8A5C}.yn-fx.b .yn-fxs{background:#A9AEC6}.yn-fx.gel .yn-fxs{background:#232841}
+.yn-fxm{flex:1;min-width:0}
+.yn-fxm small{display:block;font-size:12px;color:var(--yn-soluk)}
+.yn-fxm b{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.3}
+.yn-fxm b strong{font-weight:800;white-space:nowrap}
+.yn-fx.gel .yn-fxm b{color:#6E7391;font-weight:500}
+.yn-fxn{flex:none;text-align:right;min-width:52px}
+.yn-fxn b{display:block;font-size:20px;font-weight:700}
+.yn-fx.yok .yn-fxn b,.yn-fxn b:only-of-type:empty{color:#6E7391}
+.yn-fxn small{display:block;font-size:11px;color:var(--yn-soluk)}
+.yn-fxsira{margin:8px 0}
+/* bildirimler (B1): güne göre gruplar, türe göre ikon */
+.yn-bnl{padding-bottom:100px}
+.yn-bng{margin:18px 0 6px!important}
+.yn-bn{width:100%;display:flex;align-items:center;gap:12px;padding:10px 0!important;border-bottom:1px solid var(--yn-cizgi)!important;text-align:left;min-height:60px}
+.yn-bni{width:40px;height:40px;border-radius:50%;background:#1C2036;display:grid;place-items:center;flex:none}
+.yn-bn .yn-foto.yn-bnf{width:40px;height:40px;flex:none}
+.yn-bnt{flex:1;min-width:0}
+.yn-bnt b{display:block;font-size:14px;font-weight:500;line-height:1.35}
+.yn-bnt b b{font-weight:700}
+.yn-bnt small{display:block;margin-top:2px;font-size:12px;color:var(--yn-soluk)}
+.yn-bnn{width:8px;height:8px;border-radius:50%;background:#FF8A5C;flex:none}
+.yn-bng{color:#8F8BFF!important}
