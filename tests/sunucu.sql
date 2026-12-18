@@ -13,7 +13,7 @@ where n.nspname in ('public','private')
   and p.prolang = (select oid from pg_language where lanname = 'plpgsql')
   and p.prorettype <> 'trigger'::regtype
   and c.level = 'error'
-  and p.proname !~ '^(ult|fz_|fantasy|fantezi|push_fantezi)'
+  and p.proname !~ '(^ult|^fz_|fantasy|fantezi)'
 order by 1;
 
 -- 2) Maç günü duman testi: düello kuralları, bildirim kategorileri ve metin yardımcıları.
