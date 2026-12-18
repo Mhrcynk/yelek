@@ -1105,3 +1105,13 @@ html.ynon .oda-m li.sel .oda-b{outline:2px solid #8F8BFF!important;outline-offse
 html body .yn-ub h1,html body .yn-bas h1,html body #modal .yn-ub h1,html body #modal.yneski .oda-hd>div>b,html body #modal.yneski .ch h2{text-transform:uppercase!important;letter-spacing:.02em!important}
 html body .yn-ub h1,html body #modal .yn-ub h1{letter-spacing:0!important}
 html body .yn-ub:has(.yn-pilk) h1{font-size:15px!important}
+/* sayfa geçişleri: sade, kısa, yönsüz bir süzülme (göz yormasın) */
+@keyframes ynGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ynCik{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+html.ynon::view-transition-old(page),html.ynon[data-pdir="l"]::view-transition-old(page){animation:ynCik .12s ease-out both!important}
+html.ynon::view-transition-new(page),html.ynon[data-pdir="l"]::view-transition-new(page){animation:ynGir .22s cubic-bezier(.2,.7,.2,1) both!important}
+html.ynon #modal .sheet{animation:ynGir .22s cubic-bezier(.2,.7,.2,1) both!important}
+html.ynon #modal .sheet-bg{animation:ynCik .01s reverse both!important}
+html.ynon .rv,html.ynon .rvc{animation:ynGir .22s cubic-bezier(.2,.7,.2,1) backwards!important;animation-delay:0s!important}
+}
