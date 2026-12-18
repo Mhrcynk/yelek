@@ -13,7 +13,7 @@ const html=()=>{let s=fs.readFileSync(path.join(root,"index.html"),"utf8");const
 const srv=http.createServer((q,r)=>{const f=decodeURIComponent(q.url.split("?")[0]);
   if(f==="/"||f==="/index.html"){r.writeHead(200,{"Content-Type":"text/html"});return r.end(html())}
   const p=path.join(root,f);if(!p.startsWith(root)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);return r.end()}
-  r.writeHead(200);fs.createReadStream(p).pipe(r)});
+  r.writeHead(200,p.endsWith(".js")?{"Content-Type":"text/javascript"}:p.endsWith(".css")?{"Content-Type":"text/css"}:{});fs.createReadStream(p).pipe(r)});
 
 // uydurma veri
 const uid=i=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0");
