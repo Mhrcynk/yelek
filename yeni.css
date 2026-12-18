@@ -1127,3 +1127,11 @@ html body .yn-bas h1,html body .yn-ub h1,html body #modal .yn-ub h1{font-size:17
 /* geçişte alt bar sayfayla birlikte kaymasın */
 .yn-dock{view-transition-name:yndock}
 ::view-transition-group(yndock),::view-transition-old(yndock),::view-transition-new(yndock){animation:none!important}
+/* sayfa geçişi: derinlik (eski sayfa hafifçe geri çekilir, yenisi öne gelir) */
+@keyframes ynDCik{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
+@keyframes ynDGir{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+html.ynon::view-transition-old(page),html.ynon[data-pdir="l"]::view-transition-old(page){animation:ynDCik .24s ease both!important}
+html.ynon::view-transition-new(page),html.ynon[data-pdir="l"]::view-transition-new(page){animation:ynDGir .3s cubic-bezier(.2,.8,.2,1) .05s both!important}
+html.ynon #modal .sheet{animation:ynDGir .3s cubic-bezier(.2,.8,.2,1) both!important}
+}
