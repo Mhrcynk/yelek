@@ -1081,3 +1081,22 @@ html body .yn .yn-foto.ben .yn-sil{fill:#6E7391}
 .yn-bas h1{font-size:24px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #modal.yneski .oda-hd>div>small,html body #modal.yneski .ch .eyebrow{display:none!important}
 .yn-ub:has(.yn-pilk){grid-template-columns:44px minmax(0,1fr) auto!important}
+/* sohbet: mesaj menüsü yeni tasarımda (koyu kart, mor ikonlar) */
+html.ynon #odaMenu .oda-mbg{background:rgba(8,10,20,.72)!important}
+html.ynon #odaMenu .oda-mhl{box-shadow:none!important;border-radius:20px}
+html.ynon #odaMenu .oda-mn{background:#1C2036!important;border:0!important;border-radius:24px!important;box-shadow:none!important;padding:8px!important;color:#F3F4FA!important;font-family:Sora,system-ui,sans-serif}
+html.ynon #odaMenu .oda-mn>button,html.ynon #odaMenu .oda-mrp button{color:#F3F4FA!important;font:600 16px/1.2 Sora,system-ui,sans-serif!important;min-height:52px;border-radius:16px}
+html.ynon #odaMenu .oda-mn>button svg{color:#C9CCFF!important}
+html.ynon #odaMenu .oda-mn>button.dng,html.ynon #odaMenu .oda-mn>button.dng svg{color:#FFB48F!important}
+html.ynon #odaMenu .oda-mn>button.dng{border-top:1px solid #2A2F4A!important;border-radius:0 0 16px 16px}
+html.ynon #odaMenu .oda-mrx{border-bottom:1px solid #2A2F4A!important}
+html.ynon #odaMenu .oda-mrx button{background:#2A2F4A!important;color:#F3F4FA!important;border-radius:16px}
+html.ynon #odaMenu .oda-mrx button.on{background:#8F8BFF!important;color:#0F1220!important}
+html.ynon #odaMenu .oda-mrx button.on.dn{background:#FF8A5C!important;color:#1A0E08!important}
+html.ynon #odaMenu .oda-mrp .rpq,html.ynon #odaMenu .oda-nf>b,html.ynon #odaMenu .oda-nf li{color:#F3F4FA!important}
+html.ynon #odaMenu .oda-nf small,html.ynon #odaMenu .oda-nf ul.no li{color:#A9AEC6!important}
+/* klavye açıkken üstte açık renk alan kalmasın */
+html.ynon,html.ynon body,html.ynon body.kb,html.ynon body.kb #modal .sheet-bg,html.ynon.dk body.kb.tg #modal .sheet-bg,html.ynon body #modal.yneski .sheet-bg:has(.oda){background:#0F1220!important}
+html.ynon #odaMenu .oda-mbg{background:transparent!important}
+html.ynon #odaMenu .oda-mhl{box-shadow:0 0 0 200vmax rgba(8,10,20,.72)!important;border-radius:20px}
+html.ynon .oda-m li.sel .oda-b{outline:2px solid #8F8BFF!important;outline-offset:2px}
