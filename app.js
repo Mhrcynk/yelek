@@ -2187,6 +2187,11 @@ function pvMotm(m){const inf=S.mInfo[m.id]||{pts:{}};const id=inf.motm;if(!id||!
     {h:86,mt:0,ciz:(c,x,y,w,tl)=>pvYaz(c,r?pvSay(r.pts,tl,1):"–",x+w/2,y+78,{px:92,w:800,hiza:"center"})},
     {h:20,mt:6,ciz:(c,x,y,w)=>{const s=[...st.map(([n,l])=>n+" "+l),oy].filter(Boolean).join("   ·   ");pvYaz(c,s,x+w/2,y+15,{px:14,w:600,renk:PVR.m2,hiza:"center",maxW:w})}}]}}
 // sahada diziliş: role göre satırlar; KL altta, FV üstte
+// iki takımlı saha (kadrolar): her yarıda en çok 3 satır; kaleci ayrı satır, kalanlar mevki sırasıyla iki satıra dengeli
+function pvYari(ids,rol,y0,y1,ters){const sira={KL:0,DF:1,OS:2,FV:3};const L=[...ids].sort((a,b)=>sira[rol(a)]-sira[rol(b)]);const kl=L.filter(id=>rol(id)==="KL");const geri=L.filter(id=>rol(id)!=="KL");
+  const satir=[];if(kl.length&&kl.length<=2)satir.push(kl);else geri.unshift(...kl);const n=Math.min(2,Math.max(1,Math.ceil(geri.length/4)))+(satir.length?0:1);const k=Math.max(1,Math.min(n,geri.length));
+  const taban=Math.floor(geri.length/k),fazla=geri.length%k;let i=0;for(let r=0;r<k;r++){const b=taban+(r<fazla?1:0);if(b)satir.push(geri.slice(i,i+b));i+=b}
+  if(!ters)satir.reverse();const out=[];satir.forEach((S2,ri)=>{const yy=satir.length>1?y0+(y1-y0)*ri/(satir.length-1):(y0+y1)/2;S2.forEach((id,j)=>out.push({id,fx:(j+1)/(S2.length+1),fy:yy}))});return out}
 function pvDizilis(ids,rol,y0,y1,ters){const R={KL:[],DF:[],OS:[],FV:[]};ids.forEach(id=>(R[rol(id)]||R.OS).push(id));
   const sira=ters?["KL","DF","OS","FV"]:["FV","OS","DF","KL"];const satir=[];
   // bir satırda en çok 3 oyuncu: kalabalık mevki birkaç satıra dengeli bölünür (isimler üst üste binmesin)
@@ -2210,7 +2215,7 @@ function pvFiy(m){const inf=S.mInfo[m.id]||{pts:{}};const id=inf.fiy;if(!id||!P(
     pvB.yazi("Haftaya rövanş var.",{px:12,renk:PVR.gr,mt:12})]}}
 function pvKadro(m){if(!m||!(m.team_a||[]).length||!(m.team_b||[]).length)return null;const d=parseYmd(m.date);const ga=pvTakimGuc(m,"A"),gb=pvTakimGuc(m,"B");
   const rol=id=>{const p=P(id);return p?(YP_GRP[eposOf(p)]||posOf(p)||"OS"):"OS"};const kA=m.cap_a,kB=m.cap_b;
-  const A=pvDizilis(plOf(m,"A"),rol,.08,.4,true).map(t=>({...t,halka:PVR.t,k:t.id===kA}));const B=pvDizilis(plOf(m,"B"),rol,.6,.92,false).map(t=>({...t,halka:PVR.a,k:t.id===kB}));
+  const A=pvYari(plOf(m,"A"),rol,.08,.4,true).map(t=>({...t,halka:PVR.t,k:t.id===kA}));const B=pvYari(plOf(m,"B"),rol,.6,.92,false).map(t=>({...t,halka:PVR.a,k:t.id===kB}));
   // A üst yarıda: KL en üstte (ters dizilim y0→y1 KL→FV)
   const ust=pvUp(GUNLER[d.getDay()]+" "+String(m.time||"21:00").slice(0,5));
   return{ey:"Kadrolar açıklandı · "+ust,br:pvHafta(m)+". hafta",ids:[...plOf(m,"A"),...plOf(m,"B")],bloklar:[
