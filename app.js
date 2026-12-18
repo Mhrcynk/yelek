@@ -5249,9 +5249,9 @@ document.addEventListener("click",async e=>{
     case"ynSecAc":S.f.ynAc=el.dataset.v||"";render(true);break;
     case"pvKaydet":pvKaydet();render(true);break;
     case"pvPaylas":pvPaylas();break;
-    case"ynSec":{const k=el.dataset.k,v=el.dataset.v;S.f.ynAc="";if(k&&k.startsWith("pv_")){const f=S.f.pv||(S.f.pv={});f[k.slice(3)]=v;PVS.vid=null;render(true);break}if(k==="yr"){S.yr=v==="all"?"all":+v;S.view=null}else if(k==="filter")S.filter=v;else if(k)S.f[k]=v;render(true);if(k)window.scrollTo(0,0);break}
+    case"ynSec":{const k=el.dataset.k,v=el.dataset.v;S.f.ynAc="";if(k&&k.startsWith("ap.")&&S.f.ap){S.f.ap[k.slice(3)]=v;render(true);break}if(k&&k.startsWith("pv_")){const f=S.f.pv||(S.f.pv={});f[k.slice(3)]=v;PVS.vid=null;render(true);break}if(k==="yr"){S.yr=v==="all"?"all":+v;S.view=null}else if(k==="filter")S.filter=v;else if(k)S.f[k]=v;render(true);if(k)window.scrollTo(0,0);break}
     case"yn":S.f[el.dataset.k]=el.dataset.v||"";if(el.dataset.k2)S.f[el.dataset.k2]=el.dataset.v2||"";render(true);window.scrollTo(0,0);break;
-case"tog1":S.f[el.dataset.k]=el.dataset.v;render(true);if(el.dataset.k==="sezV"){listKapat();render(true);window.scrollTo(0,0)}break;
+case"tog1":S.f[el.dataset.k]=el.dataset.v;if(el.dataset.k==="bdk"||el.dataset.k==="ddk")S._dst={};render(true);if(el.dataset.k==="sezV"){listKapat();render(true);window.scrollTo(0,0)}break;
     case"setNames":{const m=S.matches.find(x=>x.id===id);const w=S.f["nm_"+id]||{};const a=cleanName(w.a??m.name_a??""),b=cleanName(w.b??m.name_b??"");if(!a||!b){toast("İki takımın adını da yaz");break}
       const r=await A("admin_set_names",{p_id:id,p_a:a,p_b:b},"Takım isimleri kaydedildi");if(r){delete S.f["nm_"+id];await load(true)}break}
     case"shareMenu":S.sheet={type:"share",mid:id};render(true);break;
@@ -5648,6 +5648,9 @@ case"tog1":S.f[el.dataset.k]=el.dataset.v;render(true);if(el.dataset.k==="sezV")
     case"prOpen":S.f.prOpen=el.dataset.v;render(true);break;
     case"iaG":S.f.iaG=el.dataset.v;render(true);break;
     case"agTab":S.f.agT=el.dataset.v;render(true);break;
+    case"apAna":{const ap=S.f.ap;if(!ap)break;const k=el.dataset.k,d=+el.dataset.d;const A=attrSet(ap.pos).find(x=>x[0]===k);if(!A)break;A[3].forEach(([sk])=>{ap.attrs[k+"_"+sk]=clamp(subVal(ap.attrs,k,sk)+d,30,95)});render(true);break}
+    case"apMevki":{const ap=S.f.ap;if(!ap)break;const v=el.dataset.v;if(GROUP_POS[v]){if(EPOS[ap.epos]&&EPOS[ap.epos][0]===v)break;ap.epos=DEF_EPOS[GROUP_POS[v]]}else if(EPOS[v])ap.epos=v;const np=GROUP_POS[EPOS[ap.epos][0]];if(np!==ap.pos){ap.pos=np;ap.attrs={}}if(ap.alt===ap.epos)ap.alt="";render(true);break}
+    case"apKadro":if(S.f.ap){S.f.ap.yedek=el.dataset.v;render(true)}break;
     case"atStep":{const inp=document.querySelector(`input[data-attr="${el.dataset.p}"][data-k="${el.dataset.k}"]`);if(inp){inp.value=clamp((+inp.value||30)+(+el.dataset.d),30,95);inp.dispatchEvent(new Event("input",{bubbles:true}))}break}
     case"saveStatus":{const p=P(S.sheet.id);const sf=S.f.st;await act("set_status",{p_player:p.id,p_type:sf.type,p_until:sf.type==="hazir"?null:(sf.until||null),p_note:sf.type==="hazir"?"":(sf.note||"")},"Durum güncellendi");S.f.st=null;S.f.stOpen=false;render(true);break}
     case"saveCard":{const p=P(S.sheet.id);const a2=S.f.ed;if(!String(a2.name||"").trim()){toast("Ad boş olamaz");break}
@@ -6966,7 +6969,24 @@ function ynOySonuc(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!m)return"
     h+=`<div class="yk-alt">${ykB(S.view===m.id?"Kapat":"Notlara git",S.view===m.id?'data-act="close"':`data-act="viewm" data-id="${esc(m.id)}"`,"ana")}</div>`;
     return `<div class="yn yn-pen yk" style="--yk-alt:60px">${h}</div>`})}
 
-var YN_SH={pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),ligs:()=>ygTakimlar('data-act="close"')};
+// Oyuncu ekle (Ö3 · tek sayfa sade)
+function ynEkle(){if(!S.admin)return"";const f=S.f.ap||(S.f.ap={name:"",pos:"Orta saha",epos:"MO",alt:"",yedek:"",attrs:{}});const g=EPOS[f.epos][0];
+  const o=baseOf({pos:f.pos,epos:f.epos,attrs:f.attrs});
+  const alts=[["","Yok"],...EPOS_KEYS.filter(k=>k!==f.epos).map(k=>[k,EPOS[k][1]])];
+  let h=ynUstBar("","Oyuncu ekle","",'data-act="close"')+`<form data-form="addPlayer" class="yk-ekle">`;
+  h+=`<div class="yk-ekk"><div class="yk-ekm"><b class="num" id="ap_ovr">${o}</b><small>${esc(f.epos)}</small></div><div class="yk-ekf"><label class="yw-pf"><small>Ad soyad</small><input id="apName" type="text" data-bind="ap.name" value="${esc(f.name)}" required maxlength="40" autocomplete="off" placeholder="Örn. Arda Yılmaz"></label><label class="yw-pf"><small>Yaş</small><input id="apAge" type="number" inputmode="numeric" min="13" max="80" data-bind="ap.age" value="${esc(f.age||"")}" placeholder="Örn. 24"></label></div></div>`;
+  h+=ynEtiket("MEVKİ")+`<div class="yk-ch4">${Object.keys(GROUP_POS).map(k=>`<button type="button" class="${g===k?"on":""}" data-act="apMevki" data-v="${k}" aria-pressed="${g===k}">${k}</button>`).join("")}</div>`;
+  const alt=EPOS_KEYS.filter(k=>EPOS[k][0]===g);if(alt.length>1)h+=`<div class="yk-chs">${alt.map(k=>`<button type="button" class="${f.epos===k?"on":""}" data-act="apMevki" data-v="${k}" aria-pressed="${f.epos===k}">${esc(EPOS[k][1])}</button>`).join("")}</div>`;
+  h+=`<div class="yk-eki"><span class="yk-ekl"><small>Alternatif</small>${ynSecBtn("apAlt",esc(f.alt?EPOS[f.alt][1]:"Yok"))}</span><span class="yk-ekl"><small>Kadro</small><span class="yk-ch2"><button type="button" class="${!f.yedek?"on":""}" data-act="apKadro" data-v="">As</button><button type="button" class="${f.yedek?"on":""}" data-act="apKadro" data-v="1">Yedek</button></span></span></div>`;
+  h+=ynEtiket("GÜÇ")+`<div class="yk-att">${attrSet(f.pos).map(([k,l])=>{const v=mainVal(f.attrs,k,f.pos);return `<div class="yk-at"><span>${l}</span><div><button type="button" data-act="apAna" data-k="${k}" data-d="-1" aria-label="${l} azalt"${v<=30?" disabled":""}>−</button><b class="num">${v}</b><button type="button" data-act="apAna" data-k="${k}" data-d="1" aria-label="${l} artır"${v>=95?" disabled":""}>+</button></div></div>`}).join("")}</div>`;
+  h+=`<div class="yk-alt"><button class="yk-b ana" type="submit">Kadroya ekle</button></div></form>`;
+  h+=ynSecim("apAlt","Alternatif mevki",alts.map(([k,l])=>[k,l,""]),f.alt||"","ap.alt");
+  return `<div class="yn yk" style="--yk-alt:60px">${h}</div>`}
+function ynCikan(){if(!S.admin)return"";const L=S.all.filter(p=>p.archived&&!p.guest).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  let h=ynUstBar("","Çıkarılan oyuncular","",'data-act="close"');
+  h+=L.length?`<div class="yn-cik">${L.map(p=>`<div class="yn-cikr">${ynFoto(p.id,"yn-psf")}<span class="yn-psn"><b>${esc(shortName(p.name))}</b><em>${esc((EPOS[eposOf(p)]||[])[1]||posOf(p))} · ${ovrOf(p.id)}</em></span><button class="yn-pilk" data-act="restoreP" data-id="${esc(p.id)}">Geri al</button></div>`).join("")}</div>`:`<div class="yn-bos">Çıkarılan oyuncu yok</div>`;
+  return `<div class="yn">${h}</div>`}
+var YN_SH={add:ynEkle,arch:ynCikan,pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),ligs:()=>ygTakimlar('data-act="close"')};
 function ynSheet(){const f=YN_ON&&S.sheet&&YN_SH&&YN_SH[S.sheet.type];const h=f?f():"";const host=document.getElementById("modal");if(host){host.classList.toggle("ynsh",!!h);host.classList.toggle("yneski",YN_ON&&!h)}return h}
 
 
