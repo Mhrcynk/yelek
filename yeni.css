@@ -1158,7 +1158,7 @@ html.ynon #modal .sheet{animation:ynDGir .3s cubic-bezier(.2,.8,.2,1) both!impor
 .yn-bn .yn-foto.yn-bnf{width:40px;height:40px;flex:none}
 .yn-bnt{flex:1;min-width:0}
 .yn-bnt b{display:block;font-size:14px;font-weight:500;line-height:1.35}
-.yn-bnt b b{font-weight:700}
+.yn-bnt b b{display:inline;font-weight:700}
 .yn-bnt small{display:block;margin-top:2px;font-size:12px;color:var(--yn-soluk)}
 .yn-bnn{width:8px;height:8px;border-radius:50%;background:#FF8A5C;flex:none}
 .yn-bng{color:#8F8BFF!important}
@@ -1315,3 +1315,15 @@ html body .yn .yn-dkb h2{margin:4px 0 0;font-size:24px;font-weight:700;letter-sp
 html.ynon .zav2.ynsil,html.ynon .zav2.ynsil .zav-p{background:#2A2F4A!important;color:#6E7391!important}html.ynon .zav2.ynsil .zav-p{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:50%}html.ynon .zav2.ynsil svg{width:82%;height:82%}
 .yn .yn-mk-o.yn-mk-sk{font-size:30px;letter-spacing:-.02em;white-space:nowrap}
 html.ynon .zav .zav-p,html.ynon .zav2 .zav-p{background:#2A2F4A;color:#6E7391}html.ynon .zav .zav-p:has(img),html.ynon .zav2.hasph .zav-p{background:transparent}html.ynon .zav .zav-p svg,html.ynon .rkf svg{width:82%;height:82%;align-self:flex-end}html.ynon .rkf:not(:has(img)){background:#2A2F4A!important;color:#6E7391!important;display:inline-flex;justify-content:center;overflow:hidden}
+/* maç öncesi kontrol (19 Aralık): eski içerikli pencerelerde okunurluk */
+html body #modal.yneski .oda-sd button.on,html body .yn-eski .oda-sd button.on{background:#F3F4FA!important;color:#0F1220!important}
+html body #modal.yneski .oda .oda-b p time,html body .yn-eski .oda .oda-b p time{color:inherit!important;opacity:.7}
+/* başlık her zaman ortada: sağda yazılı düğme olsa da sol ve sağ yuva aynı genişlikte */
+html body .yn-ub:has(.yn-pilk){grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr)!important}
+/* eski kalıptan gelen pencerelerde başlık ortada, Kapat sağda */
+html body #modal.yneski .ch{grid-template-columns:minmax(64px,1fr) minmax(0,auto) minmax(64px,1fr)!important;margin-top:0!important}
+html body #modal.yneski .ch>:first-child{grid-column:2;grid-row:1;text-align:center;min-width:0}
+html body #modal.yneski .ch>:last-child:not(:first-child){grid-column:3;grid-row:1;justify-self:end}
+html body #modal.yneski .ch h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* değerlendirme penceresi: seçili düğme belli olsun */
+html body #modal.yneski .pfs button.on{background:#F3F4FA!important;border-color:#F3F4FA!important;color:#0F1220!important}

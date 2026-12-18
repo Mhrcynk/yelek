@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Yelek · Halı Saha Ligi</title>
 <meta name="description" content="Yelek: halı saha ligi. Kadro kur, skoru gir; oyuncu reyting kartları, puan durumu ve maç sonu paylaşım görselleri.">
-<meta name="theme-color" content="#F2F7F1">
+<meta name="theme-color" content="#0F1220">
 <script>document.documentElement.classList.add("dk")</script>
 <script>try{if(!(localStorage.getItem("y_yeni")==="0"&&localStorage.getItem("y_test")==="1")){document.documentElement.classList.add("ynon");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0F1220"}}catch(_){}</script>
 <style>#acilis{position:fixed;inset:0;z-index:9999;background:#0F1220;display:none;align-items:center;justify-content:center;transition:opacity .45s ease}
@@ -40,9 +40,9 @@ html.acYuk #view{animation:acYuk .55s cubic-bezier(.2,.8,.2,1) both}
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="acilis/640x1136.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=261218181128">
-<link rel="stylesheet" href="yeni-koyu.css?v=261218181128">
-<link rel="stylesheet" href="yeni.css?v=261218181128">
+<link rel="stylesheet" href="app.css?v=261218211719">
+<link rel="stylesheet" href="yeni-koyu.css?v=261218211719">
+<link rel="stylesheet" href="yeni.css?v=261218211719">
 </head>
 <body>
 <div id="acilis" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z" fill="#8F8BFF"/><path d="M186 176l70 92 70-92M256 268v96" fill="none" stroke="#0F1220" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="16" fill="#0F1220"/></svg></div>
@@ -73,7 +73,7 @@ html.acYuk #view{animation:acYuk .55s cubic-bezier(.2,.8,.2,1) both}
 <div id="story"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>const APP_V="261218181128";</script>
+<script>const APP_V="261218211719";</script>
 <script>
 // yeni sürüm yayınlanırken dosya birkaç saniye gecikebilir: uygulama dosyası gelmezse kısa süre sonra yeniden dene
 function yelekRetry(){var n=0;try{n=+sessionStorage.getItem("y_rt")||0;sessionStorage.setItem("y_rt",n+1)}catch(_){}
@@ -81,7 +81,7 @@ function yelekRetry(){var n=0;try{n=+sessionStorage.getItem("y_rt")||0;sessionSt
   try{sessionStorage.removeItem("y_rt")}catch(_){}
   document.body.innerHTML='<div style="font:16px system-ui;color:#fff;background:#120A2A;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center"><b>Yelek güncelleniyor</b><span style="opacity:.8">Birkaç saniye sonra tekrar dene.</span><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:12px;border:0;background:#F2C94C;color:#120A2A;font-weight:700">Tekrar dene</button></div>'}
 </script>
-<script src="ikonlar.js?v=261218181128"></script>
-<script src="app.js?v=261218181128" onerror="yelekRetry()"></script>
+<script src="ikonlar.js?v=261218211719"></script>
+<script src="app.js?v=261218211719" onerror="yelekRetry()"></script>
 </body>
 </html>

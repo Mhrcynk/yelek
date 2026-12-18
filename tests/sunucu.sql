@@ -1,10 +1,10 @@
 -- Sunucu işlevleri denetimi. Supabase SQL düzenleyicisinde (ya da MCP execute_sql ile) çalıştırılır.
--- Hiçbir şeyi kalıcı değiştirmez: 1. bölüm yalnız okur, 2. bölüm sonunda geri alınır.
+-- Hiçbir şeyi değiştirmez: iki bölüm de yalnız okur.
 
 -- 1) Derleme denetimi: plpgsql_check ile bütün işlevler taranır.
 --    Belirsiz sütun adı, olmayan sütun, yanlış tür gibi hatalar ancak o satır çalışınca ortaya çıkar;
 --    bu sorgu onları çalıştırmadan bulur. Boş sonuç beklenir.
---    (admin_set_roster eski yoklama işlevi, uygulama kullanmıyor; bilinen hatası listeden çıkarıldı.)
+--    Ultimate ve Fantezi 15 Aralık'ta kaldırıldı: tabloları arsiv şemasında, işlevleri çağrılmıyor; denetim dışı.
 select p.oid::regprocedure::text as islev, c.lineno as satir, c.message as hata
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
@@ -13,30 +13,33 @@ where n.nspname in ('public','private')
   and p.prolang = (select oid from pg_language where lanname = 'plpgsql')
   and p.prorettype <> 'trigger'::regtype
   and c.level = 'error'
-  and p.proname <> 'admin_set_roster'
+  and p.proname !~ '^(ult|fz_|fantasy|fantezi|push_fantezi)'
 order by 1;
 
--- 2) Kupa akışı: davet → kabul → maç kaydı. Gerçek kimlikler sorguyla bulunur, dosyada yer almaz.
---    Sonuçta üç satır da true olmalı; en sonda her şey geri alınır, bildirim gitmez.
-begin;
-create temp table _kp on commit drop as
-with k as (select * from private.ult_kupa where team_id = 1 order by start_at desc limit 1),
-c as (select k.id kid, s, x.a, x.b from k, generate_series(0,7) s, lateral private.ult_kp_cift(1, k.id, k.players, 1, s) x
-      where x.ok and x.a is not null and x.b is not null
-        and not exists (select 1 from private.ult_events e where e.team_id = 1 and e.kind = 'kp' and e.k = 'kp|'||k.id||'|1|'||s)
-        and not exists (select 1 from private.ult_davet d where d.team_id = 1 and d.k = 'kp|'||k.id||'|1|'||s))
-select c.*, 'kp|'||c.kid||'|1|'||c.s as key,
-  (select user_id from private.members m where m.team_id = 1 and m.status = 'onayli' and m.player_id = c.a limit 1) ua,
-  (select user_id from private.members m where m.team_id = 1 and m.status = 'onayli' and m.player_id = c.b limit 1) ub
-from c where exists (select 1 from private.ult_state x where x.team_id = 1 and x.player_id = c.a and x.data->>'ep' = private.ult_ep(1)::text)
-limit 1;
-create temp table _sonuc(adim text, ok boolean) on commit drop;
-select set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true) from _kp;
-insert into _sonuc select 'davet', (public.ult_kp_gonder(key, '{"f":"2-2-2"}'::jsonb)->>'ok')::boolean from _kp;
-select set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated')::text, true) from _kp;
-insert into _sonuc select 'kabul', (public.ult_kp_kabul(key, '{"f":"2-2-2"}'::jsonb)->>'ok')::boolean from _kp;
-select set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true) from _kp;
-insert into _sonuc select 'mac', (public.ult_event('kp', b, key, jsonb_build_object('h', a, 'ga', 2, 'gb', 1, 'w', a, 'v', 2))->>'ok')::boolean from _kp;
-insert into _sonuc select 'eski motor reddedilir', (public.ult_event('kp', b, key||'x', jsonb_build_object('h', a, 'ga', 1, 'gb', 0, 'w', a))->>'error') = 'guncelle' from _kp;
-select * from _sonuc;
-rollback;
+-- 2) Maç günü duman testi: düello kuralları, bildirim kategorileri ve metin yardımcıları.
+--    Uydurma bir maç satırı üzerinde çalışır (tabloya yazmaz). Her satırda ok = true beklenir.
+with m as (
+  select jsonb_populate_record(null::public.matches, jsonb_build_object(
+    'team_a','["a0","a1","a2","a3","a4","a5","a6"]'::jsonb,'team_b','["b0","b1","b2","b3","b4","b5","b6"]'::jsonb,
+    'lineup_a','["a0","a1","a2","a3","a4","a5","a6"]'::jsonb,'lineup_b','["b0","b1","b2","b3","b4","b5","b6"]'::jsonb,
+    'pos_a','[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[10,54,"OS"],[90,54,"OS"],[50,85,"FV"]]'::jsonb,
+    'pos_b','[[50,7,"KL"],[30,24,"DF"],[70,24,"DF"],[50,38,"OS"],[10,54,"OS"],[90,54,"OS"],[50,85,"FV"]]'::jsonb,
+    'form_a','2-1-2-1','form_b','2-1-2-1')) x
+), t(adim, ok) as (
+  select 'düello kısıtı yeni iddiaları kabul eder', pg_get_constraintdef(c.oid) ~ 'kl1' and pg_get_constraintdef(c.oid) ~ 'kk' and pg_get_constraintdef(c.oid) ~ 'df0' and pg_get_constraintdef(c.oid) !~ '''not'''
+    from pg_constraint c where c.conname = 'duels_kind_check'
+  union all select 'yerin adı esas: y=38 OS', private.duel_grp((select x from m), 'a3') = 'OS'
+  union all select 'kaleci: dizilişte ilk', private.duel_grp((select x from m), 'b0') = 'KL'
+  union all select 'saha oyuncusu → kaleci: gol atarım, 2 gol, maç', private.duel_kinds((select x from m), 'a1', 'b0') = array['kl1','kl2','tm']
+  union all select 'kaleci → kaleci: az gol yerim', private.duel_kinds((select x from m), 'a0', 'b0') = array['kk','isa','pas']
+  union all select 'kaleciye koşu düellosu yok', not ('km' = any(private.duel_kinds((select x from m), 'a4', 'b0')))
+  union all select 'defans → forvet: gol attırmam', 'df0' = any(private.duel_kinds((select x from m), 'a1', 'b6'))
+  union all select 'orta saha → forvet: gol attırmam yok', not ('df0' = any(private.duel_kinds((select x from m), 'a3', 'b6')))
+  union all select 'kupa bildirimi kendi anahtarında', private.push_cat('kupa-kura-1') = 'kupa'
+  union all select 'sezon bildirimi kendi anahtarında', private.push_cat('odul-1-2') = 'sezon'
+  union all select 'binlik nokta', private.sikke_fmt(15066) = '15.066'
+  union all select 'liste: A, B ve C', private.liste_ve(array['Yunus','Fatih','Ali']) = 'Yunus, Fatih ve Ali'
+  union all select 'ek: Yunus D.’nin', private.iyelik('Yunus D.') = 'Yunus D.’nin'
+  union all select 'sonuç yedeği notları bekler', pg_get_functiondef('private.push_sonuc_fallback()'::regprocedure) ~ 'x.notes is not null --'
+)
+select adim, coalesce(ok, false) as ok from t;

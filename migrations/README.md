@@ -17,3 +17,7 @@ Lig haftası (`private.ult_wk`) bilinçli olarak UTC'de bırakıldı. Fikstür b
 
 `20261215_k2_ultimate_fantezi_arsiv.sql` bekliyor (uygulanmadı): zamanlanmış işler durur, 38 tablo `arsiv` şemasına taşınır, işlevlerin çağırma izni kalkar. Önce uygulama yayına girer, sonra bu dosya. Geri alma için işlevlerin önceki halleri `20261215_k2_onceki_tanimlar.sql`'de.
 Ultimate'e ait eski migration dosyaları (`20261130_ultimate_*`, `ultplus/`) geçmiş kaydı olarak duruyor; bir daha uygulanmaz.
+
+## Maç öncesi kontrol (19 Aralık 2026)
+
+`20261219_mac_oncesi.sql`: düello konu kısıtı (kl1, kk, df0), düelloda mevki kuralı (yerin adı esas), "Geçen maçtakileri ekle" hatası, ilk kadroda tek bildirim, notsuz sonuç bildirimi, ertelemede düello iptali, sessiz saat (varsayılan açık, 00.00–08.00, hepsi ertelenir), bülten bildirimi kaldırıldı, Kupa ve Sezon bildirim anahtarları, cevapsız düello bildirimi, katılma isteği metni, bağlı kart listesi, bildirimlerde binlik nokta ve ek uyumu. Geri alma: `20261219_mac_oncesi_geri.sql`.
