@@ -1386,3 +1386,4 @@ html body .yn-dk.yn-du2{background:linear-gradient(180deg,#3b38a8,#232458 55%,va
 .yn-du2c{display:flex;flex-direction:column;gap:6px}
 html body .yn-du2c button{min-height:44px;border-radius:12px;background:rgba(15,18,32,.55)!important;border:0!important;padding:10px 14px!important;text-align:left;font-size:14px;font-weight:600;color:var(--yn-yazi)}
 html body .yn-du2c button.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)}.yn-du2c button:disabled{opacity:.4}
+.yn-t2 .yn-t2tum{margin-top:12px!important}.yn-t2 .yn-t2hs+.yn-t2tum{margin-top:12px!important}.yn-t2>.yn-t2tum:last-of-type{margin-bottom:16px}

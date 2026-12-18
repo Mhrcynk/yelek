@@ -7078,7 +7078,7 @@ function ynTahmin(){if(!isMember()||tahminYok()){S.tab="mac";return ynAna()}cons
   // T2 · Vitrin (19 Aralık): büyük sikke, maç kartı (1-X-2), hızlı seçimler, tüm tahminler listesi
   let h=ynUstBar("","Tahmin",`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="kupon">Kuponlarım</button>`,'data-act="zGeri"');
   if(sum)h+=`<button class="yn-t2c" data-act="betInfo" aria-label="Sikke ve kurallar"><span><small>Sikken</small><b class="num">${fJ(sum.bal)}</b></span><span class="yn-t2cs"><span><b class="num">${fJ(sum.open||0)}</b><small>açıkta</small></span><span><b class="num">${fJ(sum.won||0)}</b><small>tuttu</small></span></span></button>`;
-  const uy=`<p class="yn-tzbd yn-t2u">Para yok, bahis değil · sikke temsili</p>`;
+  const uy="";
   if(!m)return `<div class="yn yn-eski yn-tz">${h}<div class="yn-bos">Kadrolar açıklanınca tahminler açılır</div>${uy}${ynDock(false)}</div>`;
   if(!bd)return `<div class="yn yn-eski yn-tz">${h}<div class="yn-bos">Oranlar yükleniyor…</div>${uy}${ynDock(false)}</div>`;
   const ot=(k,o,lab,dl,cls)=>{const on=BET.slip.some(l=>l.k===k&&l.s===o.s);return `<button class="yn-od${cls?" "+cls:""}${on?" on":""}" ${!bd.open?"disabled":""} data-act="betPick" data-k="${esc(k)}" data-v="${esc(o.s)}" data-l="${esc(dl)}" data-o="${o.odd}" aria-pressed="${on}"><small>${lab}</small><b class="num">${fO(o.odd)}</b></button>`};
