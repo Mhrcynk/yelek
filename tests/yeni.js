@@ -48,7 +48,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       await pg.click('.yn-dock [data-tab="hersey"]');await pg.waitForTimeout(500);r=await look("hersey");if(!r.ynv)fails.push("Her şey açılmadı");if(r.ov)fails.push("Her şey: yatay taşma");if(r.small.length)fails.push("Her şey: küçük düğme "+r.small.join(", "));
       // menüdeki her satır kendi sekmesini açmalı; yeni çizilenler taşmasız ve küçük düğmesiz olmalı
       for(const t of ["lig","gecmis","sezon","kupa","kartlar","iddia","yonet","ben","bildirim"]){await E("S.tab='hersey';S.sheet=null;render(true)");await pg.waitForTimeout(200);
-        const ok=await pg.evaluate(t=>{const e=document.querySelector(`.yn-her [data-tab="${t}"]`);if(!e)return false;e.click();return true},t);await pg.waitForTimeout(450);
+        const ok=await pg.evaluate(t=>{const e=document.querySelector(`.yn-her [data-tab="${t}"],#ynDockH [data-tab="${t}"]`);if(!e)return false;e.click();return true},t);await pg.waitForTimeout(450);
         if(!ok){if(t!=="kupa")fails.push("Her şey: "+t+" satırı yok");continue}const tab=await E("S.tab");if(tab!==t)fails.push("Her şey: "+t+" açılmadı ("+tab+")");
         const r=await look("s_"+t);if(r.ynv){if(r.ov)fails.push(t+": yatay taşma");if(r.small.length)fails.push(t+": küçük düğme "+r.small.join(", "));if(r.len<20)fails.push(t+": boş")}}
       for(const v of ["gol","asist","yelek","mevki"]){await E(`S.tab='sezon';S.f.ynSz='${v}';render(true)`);await pg.waitForTimeout(300);const r=await look("ist_"+v);if(!r.ynv||r.len<20)fails.push("İstatistik "+v+": açılmadı");if(r.ov)fails.push("İstatistik "+v+": taşma");if(r.small.length)fails.push("İstatistik "+v+": küçük düğme "+r.small.join(", "))}

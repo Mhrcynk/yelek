@@ -1429,7 +1429,9 @@ function filtreSifirla(g){S.f.ynAc="";
   else if(g==="iddia"){S.f.brs="";S.f.bsz="";S.f.bg="";S.f.tbAc=false;S.f.bt=""}
   else if(g==="oyun"){S.f.dsr="";S.yr=null}
   else if(g==="yonet"){S.f.kdF=""}}
-function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force)}
+function ynDockTasi(){try{const host=document.getElementById("ynDockH")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"ynDockH"}));const d=document.querySelector("#view .yn-dock");
+  if(d){const eski=host.firstElementChild;if(eski&&eski.outerHTML===d.outerHTML){d.remove()}else{host.replaceChildren(d)}}else if(!YN_ON||!["mac","hersey"].includes(S.tab)||S.view||S.pg)host.replaceChildren()}catch(_){}}
+function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynDockTasi()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
@@ -6730,7 +6732,7 @@ function ynKupa(){let h=`<div class="yn">${ynSezonBas("kupa")}`;if(selYr()!=="al
   h+=cupPenKart(c);const me=myPid();const tk=id=>id===me?`<span class="yn-benad">${esc(cupTakim(id).replace(/ Takımı$/," T."))}</span>`:esc(cupTakim(id).replace(/ Takımı$/," T."));
   const cur=Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"});const nx=cupNext(c);const heroId=cur||(nx&&nx.id);const sp=cupWin(c,"f");
   if(sp){const fm=cupMatch(c,"f");const g=cupSz(c.season);h+=`<button class="yn-hero yn-hero-altin" data-act="open" data-id="${esc(sp)}"><span class="yn-hero-y"><small>KUPA ŞAMPİYONU · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(sp)))}</em><span>${fm?"Final "+esc(fmtShort(fm.date))+(g&&g.sk?" · "+cupSkor(g):"")+(c.res.f&&c.res.f.pen?" · pen.":""):""}</span></span>${ynFoto(sp,"yn-hero-f")}</button>`}
-  else h+=`<div class="yn-kb"><h2>Yelek Kupası</h2><small>Berabere biterse penaltılar</small></div>`;
+  else h+=`<div class="yn-kb"><h2>Yelek Kupası</h2></div>`;
   const tr0=heroId?cupN(c,heroId).r:sp?4:1;const tr=String(S.f.kupaTur||tr0);
   {const TR=["1. tur","2. tur","Yarı final","Final"];const ti=Math.min(4,Math.max(1,+tr||1));
    h+=`<div class="yn-adim"><button class="yn-yuv" data-act="yn" data-k="kupaTur" data-v="${ti-1}"${ti<=1?" disabled":""} aria-label="Önceki tur">${ynI("caret-left",20)}</button><b>${TR[ti-1]}</b><button class="yn-yuv" data-act="yn" data-k="kupaTur" data-v="${ti+1}"${ti>=4?" disabled":""} aria-label="Sonraki tur">${ynI("caret-right",20)}</button></div>`}
