@@ -632,7 +632,15 @@ const initials=n=>String(n||"?").trim().split(/\s+/).map(x=>x[0]||"").join("").s
 const shortName=n=>{const a=String(n||"").trim().split(/\s+/);return a.length>1?a[0]+" "+a[a.length-1][0]+".":a[0]};
 const firstName=n=>String(n||"").trim().split(/\s+/)[0];
 // maç oynarken sonucu ele veren bildirimler (görev, ödül) maç bitene kadar bekler
-function toast(msg,ms){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||2800)}
+// 19 Aralık · B1 üst kapsül: tür mesajdan anlaşılır (hata kırmızı, uyarı sarı, tamam yeşil)
+const TOAST_HATA=/[ae]m[ae]d[ıi]|amıyor|emiyor|ılamad|ilemed|olmad[ıi]|bulunamad|geçersiz|bağlantı yok|desteklemiyor|doldu|değiştirilemez|açık değil|izni kapalı|engellendi|reddedildi|aksilik|hata/i;
+const TOAST_UYARI=/^önce |yaz$|seç$|tekrar dokun|emin misin|kontrol et|olmalı|en az |en fazla|zaten|giremez|geçemez|konamaz|veremezsin|bekleniyor|henüz|yok$|sabit|gelir$|amaz|emez|gir$|yerleştir$|ver$|memiş|mamış|malısın|melisin|girmez|[ae]bilirsin/i;
+function toast(msg,ms,tur){const t=$("#toast");msg=String(msg==null?"":msg);
+  if(YN_ON){tur=tur||(TOAST_HATA.test(msg)?"hata":TOAST_UYARI.test(msg)?"uyari":"ok");const ic={ok:"check",hata:"x",uyari:"info"}[tur];
+    t.className="toast yn-toast yn-toast-"+tur;t.innerHTML=`<span class="yn-toast-i" aria-hidden="true">${ynI(ic,14)}</span><b>${esc(msg)}</b>`;t.setAttribute("role",tur==="hata"?"alert":"status");
+    t.hidden=false;t.classList.remove("cik");void t.offsetWidth;t.classList.add("gir");clearTimeout(toast.h);clearTimeout(toast.h2);
+    toast.h=setTimeout(()=>{t.classList.add("cik");toast.h2=setTimeout(()=>{t.hidden=true;t.classList.remove("gir","cik")},220)},ms||(tur==="hata"?3600:2600));return}
+  t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||2800)}
 const isExt=m=>m.kind==="dis";
 // oyuncu oylaması: yönetici skoru girince oylama açılır; yönetici kapatınca notlar kesinleşir
 const vOn=m=>!!m&&!!m.vote_on&&!isExt(m);
@@ -4794,7 +4802,7 @@ document.addEventListener("click",async e=>{
     case"duPick":if(S.pg&&S.pg.type==="duello"){S.pg.rival=YN_ON&&S.pg.rival===el.dataset.p?null:el.dataset.p;S.pg.kind=null;S.pg.pick=false;render(true)}break;
     case"duKind":if(S.pg&&S.pg.type==="duello"){S.pg.kind=el.dataset.v;render(true)}break;
     case"duSec":if(S.pg&&S.pg.type==="duello"){const on=S.pg.rival===el.dataset.p&&S.pg.kind===el.dataset.v;S.pg.rival=on?null:el.dataset.p;S.pg.kind=on?null:el.dataset.v;render(true)}break;
-    case"duSend":{const sh=S.pg;if(!sh||!sh.rival||!sh.kind)break;if(await duDo("duel_send",{p_match:sh.mid,p_rival:sh.rival,p_kind:sh.kind},"Meydan okuma gönderildi"))pgOpen({type:"duello",mid:sh.mid});render(true);break}
+    case"duSend":{const sh=S.pg;if(!sh||!sh.rival||!sh.kind)break;if(await duDo("duel_send",{p_match:sh.mid,p_rival:sh.rival,p_kind:sh.kind},"Düello daveti gönderildi"))pgOpen({type:"duello",mid:sh.mid});render(true);break}
     case"duYes":await duDo("duel_answer",{p_id:+el.dataset.v,p_ok:true},"Düello başladı");render(true);break;
     case"duNo":await duDo("duel_answer",{p_id:+el.dataset.v,p_ok:false},"Reddedildi");render(true);break;
     case"duCancel":await duDo("duel_cancel",{p_id:+el.dataset.v},"Geri çekildi");render(true);break;

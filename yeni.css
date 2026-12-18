@@ -1410,3 +1410,13 @@ section.yn-pen h2{margin:4px 0 12px;font-size:17px;font-weight:600}
 section.yn-pen .yn-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .yn-t2 .yn-t2tum{margin-top:12px!important}.yn-t2 .yn-t2hs+.yn-t2tum{margin-top:12px!important}.yn-t2>.yn-t2tum:last-of-type{margin-bottom:16px}
 #ynHerH .yn-her-k{color:#F3F4FA!important}
+/* geri bildirim · B1 üst kapsül (19 Aralık) */
+html body #toast.yn-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto!important;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);width:max-content;min-height:46px;padding:8px 18px 8px 8px!important;border-radius:99px!important;background:#000!important;color:#F3F4FA!important;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:Sora,system-ui,sans-serif!important;font-size:14px;font-weight:600;text-align:left;animation:none;pointer-events:none}
+html body #toast.yn-toast[hidden]{display:none}
+#toast.yn-toast b{font-weight:600;line-height:1.3}
+.yn-toast-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:#0F1220;background:#3DD68C}
+.yn-toast-hata .yn-toast-i{background:#FF6B6B}.yn-toast-uyari .yn-toast-i{background:#FFC75C}
+#toast.yn-toast.gir{animation:ynTstIn .32s cubic-bezier(.2,.9,.25,1.15) both}#toast.yn-toast.cik{animation:ynTstOut .22s ease both}
+@keyframes ynTstIn{from{opacity:0;transform:translate(-50%,-24px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ynTstOut{to{opacity:0;transform:translate(-50%,-16px) scale(.95)}}
+@media (prefers-reduced-motion:reduce){#toast.yn-toast.gir,#toast.yn-toast.cik{animation:none}}
