@@ -912,3 +912,20 @@ html body #modal.yneski .oda .oda-m li.me .oda-b{background:#8F8BFF!important;co
 html body #modal.yneski .oda .oda-m li .oda-h b{font-size:12px!important;font-weight:600!important;color:#C9CCFF!important}
 html body #modal.yneski .oda .oda-m li.me time,html body #modal.yneski .oda .oda-m li.me .oda-b small{color:rgba(15,18,32,.6)!important}
 html body #modal.yneski .oda .oda-m li .zav,html body #modal.yneski .oda .oda-m li .av{width:32px!important;height:32px!important;align-self:flex-end}
+/* Her şey: bölüm başlıkları mor (çizim) */
+html body .yn .yn-grup h3{color:#8F8BFF!important}
+/* soyunma odası: başlık zemini yok, ayraç çizgisi, artı menüsü */
+html body #modal.yneski .oda .oda-hd{background:transparent!important;box-shadow:none!important;border:0!important}
+html body #modal.yneski .oda .oda-m li.nw::before{border-top:1px solid #2A2F4A!important;opacity:1!important}
+html body #modal.yneski .oda .oda-pm{background:#171B2E!important;border-radius:24px!important;padding:8px!important;box-shadow:none!important;border:0!important}
+html body #modal.yneski .oda .oda-pm>button{background:#1C2036!important;color:#F3F4FA!important;border:0!important;border-radius:18px!important;min-height:56px;font-size:16px!important;font-weight:600!important;display:flex;align-items:center;gap:14px}
+html body #modal.yneski .oda .oda-i{color:#C9CCFF;flex:none}
+html body #modal.yneski .oda .oda-pl{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:#1C2036!important;color:#F3F4FA!important;border:0!important;display:flex!important;align-items:center;justify-content:center}
+html body #modal.yneski .oda .oda-pl.on{background:#F3F4FA!important;color:#0F1220!important}
+html body #modal.yneski .oda .oda-pl svg{width:22px;height:22px;fill:currentColor;stroke:none}
+html body #modal.yneski .oda .oda-an{color:#C9CCFF}
+.yw-ert{height:48px;padding:0 18px!important;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;font-size:14px;font-weight:600;border:0!important}
+.yw-ert.on{background:#FF8A5C!important;color:#1A0E08!important}
+/* alt bar: orta düğme ekranın tam ortasında */
+.yn-dock .yn-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.yn .yw-saha .yw-tok{margin:0!important;transform:translate(-50%,-21px)}
