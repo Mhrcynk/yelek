@@ -6257,7 +6257,9 @@ const ynLi=(ic,renk,t,alt,at,sag)=>`<${at?"button":"div"} class="yn-li"${at?" "+
 function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
   const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?"güç "+fN(v):""};
   const ust=(bt?"MAÇ BİTTİ · ":"SIRADAKİ MAÇ · ")+GUNK[d.getDay()].toLocaleUpperCase("tr")+" "+(bt?d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3).toLocaleUpperCase("tr"):String(m.time||"21:00").slice(0,5));
-  const t=k=>`<div class="yn-m3s${k==="B"?" yn-m3sb":""}">${k==="A"?ynFoto(kp(k),"yn-m3f yn-mk-a"):""}<b>${ynE(nmOf(m,k))}</b>${k==="B"?ynFoto(kp(k),"yn-m3f yn-mk-b"):""}</div>`;
+  // iki takım adı aynı düzende: biri iki kelimeyse ikisi de son boşluktan iki satıra bölünür
+  const NA=nmOf(m,"A"),NB=nmOf(m,"B");const iki=/\s/.test(String(NA).trim())||/\s/.test(String(NB).trim());const ad=n=>{n=String(n).trim();const i=n.lastIndexOf(" ");return iki&&i>0?ynE(n.slice(0,i))+"<br>"+ynE(n.slice(i+1)):ynE(n)};
+  const t=k=>`<div class="yn-m3s${k==="B"?" yn-m3sb":""}">${k==="A"?ynFoto(kp(k),"yn-m3f yn-mk-a"):""}<b>${ad(k==="A"?NA:NB)}</b>${k==="B"?ynFoto(kp(k),"yn-m3f yn-mk-b"):""}</div>`;
   const dg=kur?`<span class="yn-m3k">Kadro kuruluyor</span>`:`<button class="yn-m3d" data-act="viewm" data-id="${ynE(m.id)}">${bt?"Maçı aç":"Kadroları gör"}</button>`;
   return `<section class="yn-m3"><div class="yn-m3t"><small>${ynE(ust)}</small><span>${bt?ynE(sag2||""):ynKalan(matchTs(m)).replace(" kaldı","")}</span></div><div class="yn-m3r">${t("A")}<b class="yn-m3o${bt?" num":""}">${bt?(+m.score_a||0)+" – "+(+m.score_b||0):"VS"}</b>${t("B")}</div><div class="yn-m3b"><span class="num">${g("A")}</span>${dg}<span class="num">${g("B")}</span></div></section>`}
 function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMatch(),lm=lastFinM();

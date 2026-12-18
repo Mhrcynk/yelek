@@ -1440,3 +1440,4 @@ html body .yn-li{display:flex;align-items:center;gap:12px;width:100%;padding:12p
 .yn-lsg{flex:none;font-size:18px;font-weight:800}.yn-lok{color:#5d6283;display:flex;flex:none}
 .yn-a3{padding-bottom:110px}
 .yn-lic{color:var(--yn-yazi)!important;background:var(--yn-cizgi)!important;border-radius:50%!important;width:40px!important;height:40px!important}
+.yn-m3s b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
