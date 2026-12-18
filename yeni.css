@@ -464,7 +464,7 @@ html.ynon #story .zst::before{content:"";position:absolute;inset:0;background:ra
 html.ynon #story .zst-ad,html.ynon #story .zst-u,html.ynon #story .zst-n,html.ynon #story .zst-alt{font-family:Sora,system-ui,sans-serif!important}
 
 /* ---- tahmin ---- */
-.yn-pilk{height:40px;min-width:44px;padding:0 14px!important;border-radius:99px;background:var(--yn-kart2)!important;font-size:13px;font-weight:600;white-space:nowrap}
+.yn-pilk{height:44px;min-width:44px;padding:0 14px!important;border-radius:99px;background:var(--yn-kart2)!important;font-size:13px;font-weight:600;white-space:nowrap}
 .yn-ub:has(.yn-pilk){grid-template-columns:44px minmax(0,1fr) auto}
 .yn-tz3{width:100%;margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px;background:var(--yn-kart)!important;padding:14px 0!important;text-align:center}
 .yn-tz3 span+span{border-left:1px solid var(--yn-cizgi2)}
@@ -567,3 +567,12 @@ html body .yn-eski button.yad.yad-sira .yad-n{background:rgba(26,14,8,.15)!impor
 html body #modal.yneski .btn.xbtn,html body #modal.yneski .btn.danger.block{background:transparent!important;color:#FFB48F!important;box-shadow:inset 0 0 0 2px #FF8A5C!important}
 html body #modal.yneski .oda .oda-m li.cap .oda-b,html body #modal.yneski .oda .oda-m li.at .oda-b{box-shadow:none!important}
 html body #modal.yneski .oda-hd{font-family:Sora,system-ui,sans-serif}
+html body #modal.yneski .oda-hd>div{flex:1;text-align:center;display:flex;flex-direction:column-reverse;align-items:center}
+html body #modal.yneski .oda-hd>div>b{font-size:17px}
+html body #modal.yneski .oda-hd>div>small{font-size:12px;color:#A9AEC6}
+html body #modal.yneski .oda-hd:not(:has(>:nth-child(3)))::after{content:"";width:40px;flex:none}
+html body :is(.yn-eski,#modal.yneski) .zav-p{transform:none;width:100%;height:100%;border-radius:50%;background:#2A2F4A}
+html body :is(.yn-eski,#modal.yneski) .zav-p i{transform:none;color:#C9CCFF}
+html body :is(.yn-eski,#modal.yneski,#story) .oda-m li.nw span{background:#FF8A5C!important;color:#1A0E08!important}
+html body :is(.yn-eski,#modal.yneski) .oda .oda-m li .oda-b .oda-h em:not(.gs){color:#1A0E08!important}
+html body :is(.yn-eski,#modal.yneski) .zav-p i{color:#C9CCFF!important}
