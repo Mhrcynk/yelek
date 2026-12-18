@@ -1215,3 +1215,20 @@ html body .yn .yn-ky.ben .yn-ky-s em{color:#8F8BFF;opacity:.75}
 .yn-saha-b span{flex:1;text-align:left}.yn-saha-b svg:first-child{color:#C9CCFF}.yn-saha-b svg:last-child{color:var(--yn-soluk)}
 .yn-mk .yn-mk-f.yn-mk-a{box-shadow:0 0 0 3px var(--yn-simdi)}
 .yn-mk .yn-mk-f.yn-mk-b{box-shadow:0 0 0 3px var(--yn-ana)}
+/* Her şey: kare ızgara menü */
+#ynHerH .yn-herm{position:fixed;inset:0;z-index:39;padding:0}
+.yn-her-dim{position:absolute;inset:0;background:rgba(8,10,20,.9)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:ynHerDim .2s ease both}
+.yn-her-ic{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);max-width:480px;margin:0 auto}
+.yn-her-u{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:16px}
+.yn-her-u h2{margin:0;text-align:center;font-size:17px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.yn-her-u .yn-yuv{position:relative}.yn-her-u .yn-nokta{position:absolute;top:8px;right:9px}
+.yn-her-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.yn .yn-her-k{position:relative;aspect-ratio:1;border-radius:24px;background:linear-gradient(160deg,#232841,#171B2E)!important;box-shadow:inset 0 0 0 1px #2A2F4A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8F8BFF!important;animation:ynHerK .28s cubic-bezier(.2,.8,.2,1) both}
+.yn-her-k b{font-size:13px;font-weight:600;color:#F3F4FA}
+.yn-her-k .yn-say{position:absolute;top:10px;right:10px}.yn-her-k .yn-nokta{position:absolute;top:14px;right:14px}
+.yn-her-k:nth-child(2){animation-delay:.02s}.yn-her-k:nth-child(3){animation-delay:.04s}.yn-her-k:nth-child(4){animation-delay:.06s}.yn-her-k:nth-child(5){animation-delay:.08s}.yn-her-k:nth-child(6){animation-delay:.1s}.yn-her-k:nth-child(7){animation-delay:.12s}.yn-her-k:nth-child(8){animation-delay:.14s}.yn-her-k:nth-child(9){animation-delay:.16s}
+@keyframes ynHerDim{from{opacity:0}to{opacity:1}}
+@keyframes ynHerK{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+html.yn-herac,html.yn-herac body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.yn-her-dim,.yn .yn-her-k{animation:none}}
+html body .yn .yn-her-k b{color:#F3F4FA!important}html body .yn-her-u h2{text-transform:uppercase!important;color:#F3F4FA}

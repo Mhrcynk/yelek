@@ -45,7 +45,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
         small:[...document.querySelectorAll(".yn button")].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.height<40||q.width<40)}).map(e=>e.innerText.trim()||e.getAttribute("aria-label")).slice(0,5)}));
       if(SH)await pg.screenshot({path:path.join(SH,(on?"yeni_":"eski_")+name+".png"),fullPage:true});return r};
     if(on){let r=await look("ana");if(!r.ynv)fails.push("Ana: yeni arayüz açılmadı");if(r.len<20)fails.push("Ana: boş");if(r.ov)fails.push("Ana: yatay taşma");if(r.small.length)fails.push("Ana: küçük düğme "+r.small.join(", "));
-      await pg.click('.yn-dock [data-tab="hersey"]');await pg.waitForTimeout(500);r=await look("hersey");if(!r.ynv)fails.push("Her şey açılmadı");if(r.ov)fails.push("Her şey: yatay taşma");if(r.small.length)fails.push("Her şey: küçük düğme "+r.small.join(", "));
+      await pg.click('.yn-dock [data-act="herAc"]');await pg.waitForTimeout(500);r=await look("hersey");if(!r.ynv)fails.push("Her şey açılmadı");if(r.ov)fails.push("Her şey: yatay taşma");if(r.small.length)fails.push("Her şey: küçük düğme "+r.small.join(", "));
       // menüdeki her satır kendi sekmesini açmalı; yeni çizilenler taşmasız ve küçük düğmesiz olmalı
       for(const t of ["lig","gecmis","sezon","kupa","kartlar","iddia","yonet","ben","bildirim"]){await E("S.tab='hersey';S.sheet=null;render(true)");await pg.waitForTimeout(200);
         const ok=await pg.evaluate(t=>{const e=document.querySelector(`.yn-her [data-tab="${t}"],#ynDockH [data-tab="${t}"]`);if(!e)return false;e.click();return true},t);await pg.waitForTimeout(450);
@@ -66,7 +66,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
       for(const [n,c] of [["p_oda","const m=openMatch();m.state='takim';ODA.d[m.id]={ok:true,open:true,side:'A',msgs:[{id:1,p:S.players[0].id,b:'Selam',at:new Date().toISOString()},{id:2,p:S.me,b:'Geliyorum',at:new Date().toISOString()}]};S.sheet={type:'oda',mid:m.id,tab:'sohbet',from:0}"],["p_pay","S.f.pm={tab:'mac',fmt:'post'};S.sheet={type:'pm'}"],["p_duello","S.sheet=null;S.tab='oyun';S.pg={type:'duello',mid:openMatch().id}"]]){await E(c+";render(true)");await pg.waitForTimeout(600);await look(n)}
       await E("S.sheet=null;S.pg=null;S.tab='mac';render(true)");await pg.waitForTimeout(300);
       await E("S.tab='hersey';S.f.ynSz='';render(true)");await pg.waitForTimeout(200);
-      await pg.evaluate(()=>document.querySelector('.yn-dock [data-tab="mac"]').click());await pg.waitForTimeout(400);if(await E("S.tab")!=="mac")fails.push("Kapat Ana'ya dönmedi");
+      await pg.evaluate(()=>document.querySelector('.yn-dock [data-act="herKapa"]').click());await pg.waitForTimeout(400);if(await E("S.tab")!=="mac"||await E("S.f.herAc?1:0"))fails.push("Kapat Ana'ya dönmedi");
       await pg.evaluate(()=>document.querySelector('.yn-dock .yn-ben').click());await pg.waitForTimeout(500);if(!(await pg.evaluate(()=>window.__E("S.tab")).then(t=>t==="ben")))fails.push("Ben açılmadı");await pg.evaluate(()=>window.__E("S.tab=\"mac\";render(true)"));await pg.waitForTimeout(300);
       // maç günü ve oylama hâlleri
       await E("S.sheet=null;history.replaceState(null,'');const m=openMatch();m.state='kayit';render(true)");await pg.waitForTimeout(300);r=await look("kadro");if(r.len<20)fails.push("Kadro kuruluyor: boş");
