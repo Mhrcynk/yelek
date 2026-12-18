@@ -3207,13 +3207,13 @@ function mngHtml(m){const M=esc(m.id);
       <div class="eyebrow mngh">Maç işlemleri</div><div class="shl">
       <button class="shi" data-act="evalOpen" data-id="${M}"><span class="shic">★</span><span class="sht"><b>Değerlendirmeyi düzenle</b><small>Çok iyi / iyi / orta / kötü, penaltı, çizgi</small></span><span class="shx">›</span></button>
       <button class="shi" data-act="elOpen" data-id="${M}"><span class="shic">✎</span><span class="sht"><b>Maç notunu elle değiştir</b><small>Boş bırakılan not otomatik hesaplanır</small></span><span class="shx">›</span></button>
-      <button class="shi" data-act="trkOpen" data-id="${M}"><span class="shic">↗</span><span class="sht"><b>${trkHas(m)?"Saha verisini düzenle":"Saha verisini gir"}</b><small>Akıllı Saha: koşu, pas, hız, top kapma</small></span><span class="shx">›</span></button>
+      ${YN_ON?"":`<button class="shi" data-act="trkOpen" data-id="${M}"><span class="shic">↗</span><span class="sht"><b>${trkHas(m)?"Saha verisini düzenle":"Saha verisini gir"}</b><small>Akıllı Saha: koşu, pas, hız, top kapma</small></span><span class="shx">›</span></button>`}
       <button class="shi" data-act="reopen" data-id="${M}"><span class="shic">⚽</span><span class="sht"><b>Skoru, golleri ve ödülleri düzelt</b><small>Kaydedince kartlar yeniden hesaplanır</small></span><span class="shx">›</span></button>
       <button class="shi dng" data-act="delMatch" data-id="${M}"><span class="shic">${ICON.x}</span><span class="sht"><b>${S.f.delMatch===m.id?"Silmek için tekrar bas":"Maçı sil"}</b><small>Geri alınamaz</small></span></button></div></section>`}
 // Ö4 (15 Aralık): yöneticinin işleri tek sekmede. Bu hafta'da yöneticiye ek kart yok, en çok tek satır uyarı.
 function yStep(){if(!S.admin||S.fol)return"";const om=openMatch();
   if(om){if(om.state==="kayit"){const rs=om.rsvp||{};const n=S.players.filter(p=>!p.guest&&rs[p.id]==="g"&&!UNAVAIL.includes(stOf(p))).length;return n<4?"Oynayacakları işaretle":"Takımları kur"}
-    if(vOpen(om))return"Oylamayı kapat";if(!vPend(om)&&trkWait(om))return"Saha verisini gir";if(om.state!=="bitti"&&mEnded(om))return"Skoru gir";return""}
+    if(vOpen(om))return"Oylamayı kapat";if(!vPend(om)&&trkWait(om))return YN_ON?"":"Saha verisini gir";if(om.state!=="bitti"&&mEnded(om))return"Skoru gir";return""}
   return"Sıradaki maçı aç"}// saha verisi beklenen maç açık maç sayılır (trkWait), yukarıda; biten maç için istenmez (1. Sezon dondurulmuş, "veri yok" denmiş olabilir)
 function yHint(){const t=yStep();return t?`<button class="ymf yhint" data-act="tab" data-tab="yonet"><span><small>Yönetici · sıradaki iş</small><b>${t}</b></span><i>Yönet ›</i></button>`:""}
 /* ===================== 3B · Maç haftası ve Yönet (PRT 2) =====================
@@ -3281,7 +3281,9 @@ function yAdimlar(){const om=openMatch();const cur=yStep();const L=[];const M=om
   else if(om.state==="bitti")L.push({t:"Skoru gir",alt:(+om.score_a||0)+" – "+(+om.score_b||0),dur:"ok",act:"mngOpen",at:M});
   else{const dr=hasDraft(om)&&sdOf(om);L.push({t:"Skoru gir",alt:dr?"Taslak "+dr.a+" – "+dr.b:mEnded(om)?"":hkWhen(om),dur:cur==="Skoru gir"?"sira":mEnded(om)?"acik":"bek",act:mEnded(om)||dr?"statSheet":"",at:M})}
   // 4 · saha verisi
-  if(!om||om.state!=="bitti")L.push({t:"Saha verisini gir",dur:"bek"});
+  // yeni arayüzde saha verisi giriş ekranı yok (veriyi Claude giriyor); adım yalnız beklerken görünür
+  if(YN_ON){if(om&&om.state==="bitti"&&!trkHas(om)&&!trkYok(om)&&trkWait(om))L.push({t:"Saha verisi bekleniyor",dur:"acik"})}
+  else if(!om||om.state!=="bitti")L.push({t:"Saha verisini gir",dur:"bek"});
   else{const has=trkHas(om),yok=trkYok(om);L.push({t:"Saha verisini gir",alt:has?"Girildi":yok?"Veri yok":"",dur:has||yok||!trkWait(om)?"ok":cur==="Saha verisini gir"?"sira":"acik",act:"trkOpen",at:M})}
   // 5 · oylama
   if(!om||om.state!=="bitti"||!vOn(om))L.push({t:"Oylamayı kapat",alt:om&&!vOn(om)&&om.state==="bitti"?"Oylama yok":"",dur:om&&om.state==="bitti"?"ok":"bek"});
@@ -3355,7 +3357,7 @@ function yDuz(m){const M=esc(m.id);const kn="mn_"+m.id;const vk=vOn(m)&&m.vote_c
   let R=[zSatir({t:"Skoru, golleri ve asistleri düzelt",act:"reopen",at:` data-id="${M}"`}),
     zSatir({t:"Değerlendirme",act:"evalOpen",at:` data-id="${M}"`}),
     zSatir({t:"Maç notunu elle değiştir",act:"elOpen",at:` data-id="${M}"`}),
-    zSatir({t:"Saha verisi",sag:trkHas(m)?"girildi":trkYok(m)?"veri yok":"",act:"trkOpen",at:` data-id="${M}"`})];
+    ...(YN_ON?[]:[zSatir({t:"Saha verisi",sag:trkHas(m)?"girildi":trkYok(m)?"veri yok":"",act:"trkOpen",at:` data-id="${M}"`})])];
   if(vk)R.push(zSatir({t:S.f.vReopen===m.id?"Yeniden açmak için tekrar bas":"Oylamayı yeniden aç",act:"vReopen",at:` data-id="${M}"`}));
   if(vOpen(m))R.push(zSatir({t:"Oylama",sag:"açık",act:"ySub",at:' data-v="oy"'}));
   R.push(`<button class="zs" data-act="tog" data-k="${kn}" aria-expanded="${!!S.f[kn]}"><span class="zs-t"><b>Takım adları</b><small>${esc(nmOf(m,"A"))} · ${esc(nmOf(m,"B"))}</small></span><i class="zs-o">${ZOK}</i></button>`+(S.f[kn]?`<div class="yfx">${namesForm(m)}</div>`:""));
@@ -3401,7 +3403,7 @@ function nextStep(m){const M=esc(m.id);
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>${n<4?"Oynayacakları işaretle":"Takımları kur"}</b><span>${n} oyuncu işaretli</span></span>${n<4?"":`<button class="btn primary sm" data-act="autoKadro" data-id="${M}">Otomatik kur</button>`}</section>`}
   if(vOpen(m)){const vs=S.vst&&S.vst[m.id];const n=vs&&vs.n||0;const late=Date.now()>matchTs(m)+864e5;
     return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Oylamayı kapat</b><span>${n?n+" kişi oy verdi · ":""}${late?"Kapanana kadar kartlar ve puan durumu güncellenmez":"Herkes oy verince kapat"}</span></span><a class="btn ${late?"primary ":""}sm" href="#yoylama">Oylamaya git</a></section>`}
-  if(m.state==="bitti"&&!vPend(m)&&trkWait(m))return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>Saha verisini gir</b><span>Notlar ve kartlar saha verisi girilince açıklanır</span></span><button class="btn primary sm" data-act="trkOpen" data-id="${M}">Gir</button></section>${TRK_YOK_RPC?`<button class="btn ghost sm block" data-act="trkYok" data-id="${M}">${S.f.trkYok===m.id?"Emin misin? Notlar verisiz açıklanır":"Bu maç saha verisi yok"}</button>`:""}`;
+  if(m.state==="bitti"&&!vPend(m)&&trkWait(m))return `<section class="nxs"><span class="nxs-x"><small>Sıradaki adım</small><b>${YN_ON?"Saha verisi bekleniyor":"Saha verisini gir"}</b><span>Notlar ve kartlar saha verisi girilince açıklanır</span></span>${YN_ON?"":`<button class="btn primary sm" data-act="trkOpen" data-id="${M}">Gir</button>`}</section>${TRK_YOK_RPC?`<button class="btn ghost sm block" data-act="trkYok" data-id="${M}">${S.f.trkYok===m.id?"Emin misin? Notlar verisiz açıklanır":"Bu maç saha verisi yok"}</button>`:""}`;
   if(m.state==="bitti")return"";
   if(!mEnded(m))return"";// "Maç bitti mi?" maç saatinden 1 saat sonra görünür
   const draft=hasDraft(m),sd=draft?sdOf(m):null;
