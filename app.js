@@ -6717,11 +6717,11 @@ function ynBildirim(){const n=zYeniBildirim();const me=myPid();const L=[];
 function ynZil(){const bn=zYeniBildirim();return `<button class="yn-yuv yn-zil" data-act="tab" data-tab="bildirim" aria-label="Bildirimler${bn?", "+bn+" yeni":""}">${YN_IC.zil}${bn?'<span class="yn-nokta"></span>':""}</button>`}
 // kadro açıklanmış ve oyuncu kadroda değilse Düello karesi hiç görünmez (18 Aralık kararı)
 function duKadroDisi(){const me=myPid();const om=openMatch();if(!me||!om||om.state!=="takim")return false;return !sideOf(om,me)}
-function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek)=>T.push(`<button class="yn-her-k" ${at}>${ynI(ic,28)}<b>${ad}</b>${ek||""}</button>`);
-  t("Sıralama","ranking",'data-act="tab" data-tab="lig"');t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"');t("İstatistik","chart-bar",'data-act="tab" data-tab="sezon"');
-  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"');t("Kartlar","cards",'data-act="tab" data-tab="kartlar"');t("Karşılaştır","arrows-left-right",'data-act="cmpOpen" data-id=""');
-  if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","target",'data-act="tab" data-tab="iddia"');if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"")}
-  if(S.admin)t("Maçı yönet","sliders",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"");
+function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek)=>T.push(`<button class="yn-her-k" ${at}>${ynI(ic,26)}<b>${ad}</b>${ek||""}</button>`);
+  t("Sıralama","list-numbers",'data-act="tab" data-tab="lig"');t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"');t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"');
+  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"');t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"');t("Karşılaştır","arrows-left-right",'data-act="cmpOpen" data-id=""');
+  if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","coins",'data-act="tab" data-tab="iddia"');if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"")}
+  if(S.admin)t("Maçı yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"");
   return `<div class="yn yn-her yn-herm"><button class="yn-her-dim" data-act="herKapa" aria-label="Kapat"></button><div class="yn-her-ic"><div class="yn-her-u"><h2>${ynE((S.settings&&S.settings.group_name)||"Yelek")}</h2></div><div class="yn-her-g">${T.join("")}</div></div></div>`}
 function ynHerTasi(){try{const ac=YN_ON&&S.f.herAc&&S.tab==="mac"&&!S.view&&!S.sheet&&!S.pg;if(!ac)S.f.herAc=0;let h=document.getElementById("ynHerH");
   if(!ac){if(h)h.replaceChildren();document.documentElement.classList.remove("yn-herac");return}
