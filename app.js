@@ -7123,7 +7123,7 @@ function ywIptal(m){if(isExt(m)||m.state==="bitti")return"";const M=esc(m.id);
 function ywPerf(m,sd,skey){skey=skey||"sd_"+m.id;const SK=esc(skey),M=esc(m.id);const pl=plAll(m);const pf=sd.perf||{};const c=[0,0,0,0];pl.forEach(id=>{if(pf[id])c[pf[id]-1]++});
   const qd=perfQuota(pl.length);const ad=i=>NOTE.perf[i+1][1].toLocaleLowerCase("tr");
   let h=`<p class="yk-bos">Önerilen: ${qd.map((x,i)=>x+" "+ad(i)).join(" · ")}<br>Seçtiğin: ${c.map((x,i)=>x+" "+ad(i)).join(" · ")}</p>`;
-  h+=["A","B"].map(k=>ykEt(esc(TEAM[k]).toLocaleUpperCase("tr"))+plOf(m,k).map(id=>`<div class="yw-pf"><b>${esc(shortName(nameOf(id)))}</b><div class="yw-pfs">${[1,2,3,4].map(v=>`<button class="p${v}" aria-pressed="${pf[id]===v}" data-act="perf" data-s="${SK}" data-m="${M}" data-p="${esc(id)}" data-v="${v}">${NOTE.perf[v][1]}</button>`).join("")}</div></div>`).join("")).join("");
+  h+=["A","B"].map(k=>ykEt(esc(TEAM[k]).toLocaleUpperCase("tr"))+plOf(m,k).map(id=>`<div class="yw-dg"><b>${esc(shortName(nameOf(id)))}</b><div class="yw-pfs">${[1,2,3,4].map(v=>`<button class="p${v}" aria-pressed="${pf[id]===v}" data-act="perf" data-s="${SK}" data-m="${M}" data-p="${esc(id)}" data-v="${v}">${NOTE.perf[v][1]}</button>`).join("")}</div></div>`).join("")).join("");
   const exOpen=S.f["exo_"+skey]||EXK.some(k=>Object.values(sd[k]||{}).some(Boolean));
   if(!exOpen)h+=`<button class="yw-lnk" data-act="tog" data-k="exo_${SK}">Penaltı ve çizgiden çıkarma ekle</button>`;
   else h+=EXK.map(k=>ykEt(EXL[k].toLocaleUpperCase("tr"))+`<div class="yw-cipg">${pl.map(id=>{const v=(sd[k]||{})[id]||0;const at=d=>`data-act="exTap" data-s="${SK}" data-m="${M}" data-k="${k}" data-p="${esc(id)}" data-d="${d}"`;

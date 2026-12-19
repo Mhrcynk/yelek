@@ -1617,8 +1617,8 @@ html body .csel-w.csel-yn .csel.yn-secl{display:block}
 .yk-b.k48{height:48px}
 .yk-iki>button.tur{background:#FF8A5C!important;color:#1A0E08!important}
 .yw-tka{margin-top:12px;font-size:12px;color:#A9AEC6}
-.yw-pf{padding:10px 0;border-bottom:1px solid #232841}
-.yw-pf>b{display:block;font-size:15px;font-weight:600}
+.yw-dg{padding:12px 0;border-bottom:1px solid #232841}
+.yw-dg>b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .yw-pfs{margin-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .yw-pfs>button{height:40px;border-radius:99px;background:#1C2036!important;color:#C5C9DE!important;font-size:12px;font-weight:600}
 .yw-pfs>button.p1[aria-pressed="true"]{background:#7BE0B0!important;color:#0F1220!important}
@@ -1639,3 +1639,6 @@ html body .csel-w.csel-yn .csel.yn-secl{display:block}
 .yw-trh{min-height:32px;margin-top:14px;border-bottom:0;font-size:11px;font-weight:700;letter-spacing:.1em;color:#8F8BFF}
 .yw-trh>span+span{text-align:center}
 .yw-trd{padding-bottom:12px;border-bottom:1px solid #232841}
+/* kart düzenle ile çakışmasın diye değerlendirme satırı .yw-dg; giriş kutuları eski genel input stilinden korunur */
+html body .yk .yw-eln input{width:72px!important;height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:14px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:16px!important;font-weight:700!important;text-align:center}
+html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important;text-align:center}
