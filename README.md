@@ -63,3 +63,26 @@ Sembolik sikkeyle maç tahmini (gerçek para yok). Veritabanında `private.coupo
 ## Soyunma odası
 
 Kadrolar açıklanınca (maç `takim` durumuna geçince) iki takıma ayrı sohbet odası açılır. Veriler `private.room_msgs`, `private.room_votes` ve `private.room_state` tablolarında durur; erişim yalnızca `room_get`, `room_send`, `room_poll`, `room_vote`, `room_del`, `room_set` fonksiyonlarıyla olur ve oyuncunun o maçtaki tarafı sunucuda `private.room_side` ile belirlenir. Maç bitince odalar yazmaya kapanır, 1 gün boyunca takımın bütün üyeleri iki odayı da okuyabilir; sonra `yelek-oda-temizlik` görevi siler. Yeni maçın kadroları açıklanınca eski odalar da silinir.
+
+## Yazı standardı (yeni arayüz)
+
+Yeni ekran ya da değişiklik bu ölçülere uysun; `node tests/okunur.js` küçük yazı, kontrast ve dokunma alanını denetler.
+
+| Ne | Boyut | Kalınlık | Harf |
+|---|---|---|---|
+| Sayfa başlığı (`.yn-ub h1`) | 17px | 600 | Cümle düzeni; sezon başlığı CSS ile büyük harf |
+| Bölüm etiketi (`ynEtiket`) | 11px | 700 | BÜYÜK HARF, harf aralığı .1em |
+| Tablo / liste sütun başlığı (`.yn-th`, `.yn-nth`) | 11px | 700 | BÜYÜK HARF, en çok 5 harf: PUAN, MAÇ, NOT, KART, O G B M AV P |
+| Liste satırı adı (Kartlar, oyuncu listeleri) | 15px | 600 | Cümle düzeni |
+| Sıralama satırı (Lig, Düello) | ad 13px, değer 15px, fotoğraf 28px, satır 46px | 600 / 700 | Cümle düzeni |
+| İkincil yazı (`small`) | 12px; sıralama satırında 11px | 500 | Cümle düzeni |
+| En küçük yazı | 11px | | |
+
+Kurallar:
+
+- Cümle düzeni: yalnız ilk harf büyük ("Maç sonucu", "Oyuncu ekle").
+- Adlar büyük harfle başlar: "2. Sezon", "Tüm Zamanlar", "Yelek Kupası", "Maçın Adamı".
+- Sütun başlığı sütuna sığmalı; sığmıyorsa kısaltılır (GALİBİYET yerine PUAN), asla kesilmez.
+- Ad ve başlıklar tek satırdır; sığmazsa "…" ile kesilir.
+- Seçimler: telefonun kendi listesi açılmaz; bütün seçimler koyu, ızgaralı kısa alt sayfada açılır (8'den fazla seçenekte arama).
+- Filtre ya da sekme değişince üst kısım (başlık, sekmeler, filtre düğmeleri) yerinde kalır; yalnız alttaki içerik geçiş yapar.

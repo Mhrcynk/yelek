@@ -1527,3 +1527,12 @@ html body .csel-w.csel-yn .csel .yn-secg button.yn-sect{display:flex;justify-con
 html body .csel-w.csel-yn .csel .yn-secg button.yn-sect.on{background:#262A4F!important;box-shadow:inset 0 0 0 2px #8F8BFF}
 html body .csel-w.csel-yn .csel .yn-secg button.yn-sect[hidden]{display:none!important}
 html body .csel-w.csel-yn .cselg{grid-column:1/-1;padding:8px 2px 2px;font:700 11px/1.3 Sora,system-ui,sans-serif;letter-spacing:.1em;color:#A9AEC6}
+/* Sıkı sıralama satırı (Lig sıralamasıyla aynı ölçü): Düello sıralaması. Bkz. README · Yazı standardı */
+html body .yn-os.yn-os-kc{min-height:46px;gap:10px;padding:0 6px!important}
+html body .yn-os-kc .yn-os-k{width:22px;font-size:13px;text-align:center}
+html body .yn-os-kc .yn-foto{width:28px;height:28px}
+html body .yn-os-kc .yn-os-n b{font-size:13px;font-weight:600}
+html body .yn-os-kc .yn-os-n small{font-size:11px}
+html body .yn-os-kc .yn-os-v{width:44px;font-size:15px;font-weight:700;text-align:right}
+html body .yn-os-kc .yn-kral{margin-left:6px;padding:1px 6px;font-size:11px}
+html body .yn-nth.yn-nth-kc{padding:0 6px;box-sizing:border-box}
