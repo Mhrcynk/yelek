@@ -1452,3 +1452,4 @@ html body .yn-li{display:flex;align-items:center;gap:12px;width:100%;padding:12p
 html body .yn-wk3{height:22px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center}
 .yn-wk3 i{display:block;width:100%;height:6px;border-radius:9px;background:var(--yn-cizgi2)}.yn-wk3.gecti i{background:var(--yn-yazi)}.yn-wk3.on i{background:var(--yn-ana)}
 html body .yn-h3{display:block;width:100%;text-align:left;border:0!important;color:var(--yn-yazi)}html body .yn-h3{background:var(--yn-kart)!important}.yn-wk3{height:22px;display:flex;align-items:center}
+html body .yn-h3{padding:16px 18px 12px!important;margin:16px 0 18px!important;border-radius:20px!important;box-sizing:border-box}html body .yn-h3 .yn-h3b{margin-top:10px}

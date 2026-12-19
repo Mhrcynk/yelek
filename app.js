@@ -6290,7 +6290,7 @@ function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMat
     SZ.unshift(ynLi("list-numbers","#8F8BFF","Puan durumu",alt,'data-act="tab" data-tab="lig"',sag))}
   const grp=(et,L)=>L.length?`<h3 class="yn-et yn-a3et">${et}</h3><div class="yn-a3g">${L.join("")}</div>`:"";
   const pay=canPM()?`<button class="yn-yuv" data-act="pmOpen" aria-label="Paylaş">${YN_IC.pay}</button>`:"";
-  return `<div class="yn yn-a3"><header class="yn-bas yn-bas-l"><span class="yn-logo">${YN_LOGO}<b>YELEK</b></span><span class="yn-sagg">${ynZil()}${pay}</span></header>${hafta}${kart}${grp(son?"MAÇ SONU":"BU HAFTA",BU)}${grp("SEZON",SZ)}${ynDock(false)}</div>`}
+  return `<div class="yn yn-a3"><header class="yn-bas yn-bas-l"><span class="yn-logo">${YN_LOGO}<b>YELEK</b></span><span class="yn-sagg">${pay}${ynZil()}</span></header>${hafta}${kart}${grp(son?"MAÇ SONU":"BU HAFTA",BU)}${grp("SEZON",SZ)}${ynDock(false)}</div>`}
 
 
 /* ---- yeni arayüz: ortak alt sayfa parçaları ---- */
