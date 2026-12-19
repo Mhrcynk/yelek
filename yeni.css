@@ -1573,3 +1573,19 @@ html body .yn-secsk{display:inline-grid;place-items:center;min-width:56px;height
 html body .yn-seclk{flex:none;width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:#8F8BFF}
 html body .yn-seclk svg{width:20px;height:20px}
 html body .csel-w.csel-yn .csel.yn-secl{display:block}
+/* Kadrolar ve diziliş: halka (fotoğraf + seviye rengi), 19 Ara 2026 */
+.yn-saha.yn-sahah{background:radial-gradient(110% 40% at 50% 0%,rgba(201,204,255,.12),transparent 72%),radial-gradient(110% 40% at 50% 100%,rgba(255,138,92,.15),transparent 72%),var(--yn-kart)}
+.sv-bro{--sv:#5D6283}.sv-gum{--sv:#C9CCFF}.sv-yes{--sv:#8F8BFF}.sv-alt{--sv:#FF8A5C}
+.yn-tk.yn-tkh{width:76px;height:auto;gap:0}
+.yn-tk.yn-tkh .yn-tk-f{width:42px;height:42px;margin-top:5px;border-radius:50%;background:var(--yn-cizgi2);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 2px var(--yn-kart),0 0 0 5px var(--sv)}
+.yn-tk.yn-tkh .yn-tk-f img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.yn-tk.yn-tkh.sv-alt .yn-tk-f{box-shadow:0 0 0 2px var(--yn-kart),0 0 0 5px var(--sv),0 0 18px 4px rgba(255,138,92,.45)}
+.yn-tk.yn-tkh.ben .yn-tk-f{box-shadow:0 0 0 2px var(--yn-kart),0 0 0 5px var(--sv),0 0 0 7px var(--yn-kart),0 0 0 9px var(--yn-yazi)}
+.yn-tk.yn-tkh .yn-tk-r{position:relative;width:auto;min-width:28px;height:17px;padding:0 6px;margin-top:-9px;border-radius:9px;background:var(--sv);color:#0F1220;font-size:11px;font-weight:800;box-shadow:none}
+.yn-tk.yn-tkh.sv-bro .yn-tk-r{color:#F3F4FA}
+.yn-tk.yn-tkh b{margin-top:3px;font-size:12px}
+.yn-tk.yn-tkh b::after{content:"";display:block;width:14px;height:3px;border-radius:2px;margin:3px auto 0;background:var(--yn-simdi)}
+.yn-tk.yn-tkh.yn-tk-B b::after{background:var(--yn-ana2)}
+.yn-tk.yn-tkh i{right:14px;top:0}
+.yn-sevlej{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding:0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--yn-soluk)}
+.yn-sevlej span{display:inline-flex;align-items:center;gap:6px}.yn-sevlej i{width:9px;height:9px;border-radius:50%;background:var(--sv)}
