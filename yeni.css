@@ -1512,3 +1512,11 @@ html body .yn-sect.on{background:#262A4F!important;box-shadow:inset 0 0 0 2px va
 html body .yn-sect[hidden]{display:none!important}
 html body .yn-kap-2{margin-top:2px;margin-bottom:8px}
 html body .yn-kap-ayr{flex:none;width:1px;align-self:stretch;margin:8px 4px;background:var(--yn-cizgi2)}
+/* Filtre ya da Lig sekmesi değişince üst kısım sabit: yalnız alttaki içerik geçiş yapar (vtSabit) */
+html[data-vtsabit] body.ynv #view .yn>.yn-ub:first-child{view-transition-name:ynub}
+html[data-vtsabit] body.ynv #view .yn>.yn-ub:first-child+.yn-sek{view-transition-name:ynsek}
+html[data-vtsabit] body.ynv #view .yn>.yn-secs{view-transition-name:ynsecs}
+html[data-vtsabit]::view-transition-group(ynub),html[data-vtsabit]::view-transition-old(ynub),html[data-vtsabit]::view-transition-new(ynub),
+html[data-vtsabit]::view-transition-group(ynsek),html[data-vtsabit]::view-transition-old(ynsek),html[data-vtsabit]::view-transition-new(ynsek),
+html[data-vtsabit]::view-transition-group(ynsecs),html[data-vtsabit]::view-transition-old(ynsecs),html[data-vtsabit]::view-transition-new(ynsecs){animation:none!important}
+html[data-vtsabit]::view-transition-old(ynub),html[data-vtsabit]::view-transition-old(ynsek),html[data-vtsabit]::view-transition-old(ynsecs){display:none}
