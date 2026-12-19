@@ -1642,3 +1642,13 @@ html body .csel-w.csel-yn .csel.yn-secl{display:block}
 /* kart düzenle ile çakışmasın diye değerlendirme satırı .yw-dg; giriş kutuları eski genel input stilinden korunur */
 html body .yk .yw-eln input{width:72px!important;height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:14px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:16px!important;font-weight:700!important;text-align:center}
 html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important;text-align:center}
+/* 19 Aralık: bildirim izni ekranı (açılışta, bildirimi kapalı oyunculara) */
+.yk-pz{margin-top:22px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.yk-pz-zil{width:76px;height:76px;border-radius:50%;background:#1C2036;color:#8F8BFF;display:flex;align-items:center;justify-content:center}
+.yk-pz h2{margin:18px 0 0;font-size:24px;font-weight:700;color:#F3F4FA}
+.yk-pz p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#A9AEC6;max-width:300px}
+.yk-pz-l{margin-top:22px}
+.yk-pz-s{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #232841}
+.yk-pz-i{width:40px;height:40px;border-radius:12px;background:#1C2036;color:#C9CCFF;display:flex;align-items:center;justify-content:center;flex:none}
+.yk-pz-s b{display:block;font-size:15px;font-weight:600;color:#F3F4FA}
+.yk-pz-s small{display:block;margin-top:2px;font-size:13px;color:#A9AEC6}
