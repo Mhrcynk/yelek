@@ -6160,6 +6160,17 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
     const box=(sel.closest(".yrsel,.cv-s,.mzsel,.pe-r,label.f")||sel).getBoundingClientRect();
     const opts=[...sel.querySelectorAll("option,optgroup")];
     const html=opts.map(o=>o.tagName==="OPTGROUP"?`<span class="cselg">${esc(o.label)}</span>`:`<button type="button" role="option" aria-selected="${o.selected}" class="${o.selected?"on":""}" data-v="${esc(o.value)}"${o.disabled?" disabled":""}><span>${esc(o.textContent)}</span>${o.selected?'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>':""}</button>`).join("");
+    if(YN_ON){// yeni arayüz: koyu, ızgaralı kısa alt sayfa (ynSecim ile aynı görünüm); 8'den fazla seçenekte arama
+      const bas=sel.getAttribute("aria-label")||sel.closest("label")?.querySelector("span,small")?.textContent?.trim()||sel.closest("label")?.firstChild?.textContent?.trim()||"Seç";const nO=opts.filter(o=>o.tagName==="OPTION").length;
+      const g=opts.map(o=>o.tagName==="OPTGROUP"?`<span class="cselg">${esc(o.label)}</span>`:`<button type="button" role="option" aria-selected="${o.selected}" class="yn-sect${o.selected?" on":""}" data-v="${esc(o.value)}"${o.disabled?" disabled":""}><b>${esc(o.textContent)}</b></button>`).join("");
+      pop=document.createElement("div");pop.className="csel-w csel-yn";
+      pop.innerHTML=`<button type="button" class="csel-x" aria-label="Kapat" tabindex="-1"></button><div class="csel yn-panel yn-secp yn-secc" role="listbox" aria-label="${esc(bas)}"><span class="yn-tut" aria-hidden="true"></span><div class="yn-secbas" role="heading" aria-level="3">${esc(bas)}</div>${nO>8?`<label class="yn-secara">${ynI("magnifying-glass",18)}<input type="search" placeholder="Ara" aria-label="${esc(bas)} ara" autocomplete="off"></label>`:""}<div class="yn-secg">${g}</div></div>`;
+      document.body.appendChild(pop);const m=pop.querySelector(".csel");
+      const ar=m.querySelector(".yn-secara input");if(ar)ar.addEventListener("input",()=>{const q=trq(ar.value.trim());m.querySelectorAll(".yn-sect").forEach(b=>{b.hidden=!!q&&!trq(b.textContent).includes(q)})});
+      const on=m.querySelector("button.on");if(on&&on.offsetTop+on.offsetHeight>m.clientHeight)m.scrollTop=on.offsetTop-m.clientHeight/2;
+      pop.addEventListener("click",e=>{if(e.target.closest(".yn-secara,.yn-secbas,.yn-tut,.cselg"))return;const b=e.target.closest(".csel button");if(!b){close();return}if(b.disabled)return;const s=src;
+        if(s.value!==b.dataset.v){s.value=b.dataset.v;close();s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}else close()});
+      pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}});return}
     pop=document.createElement("div");pop.className="csel-w";
     pop.innerHTML=`<button type="button" class="csel-x" aria-label="Kapat" tabindex="-1"></button><div class="csel" role="listbox" aria-label="${esc(sel.getAttribute("aria-label")||sel.closest("label")?.firstChild?.textContent?.trim()||"Seç")}">${html}</div>`;
     document.body.appendChild(pop);const m=pop.querySelector(".csel");
@@ -6180,7 +6191,7 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
   document.addEventListener("mousedown",e=>{if(Date.now()-lastTouch<800)return;const s=selOf(e.target);if(!s||e.button)return;e.preventDefault();open(s)},true);
   document.addEventListener("click",e=>{const s=selOf(e.target);if(s&&e.target.tagName!=="SELECT")e.preventDefault()},true);
   document.addEventListener("keydown",e=>{const s=e.target;if(s.tagName==="SELECT"&&[" ","Enter","ArrowDown","ArrowUp"].includes(e.key)&&!e.altKey){e.preventDefault();open(s)}},true);
-  addEventListener("resize",close);document.addEventListener("scroll",e=>{if(pop&&!pop.contains(e.target))close()},true);})();
+  addEventListener("resize",()=>{if(pop&&pop.classList.contains("csel-yn"))return;close()});document.addEventListener("scroll",e=>{if(pop&&!pop.classList.contains("csel-yn")&&!pop.contains(e.target))close()},true);})();
 
 /* ================= YENİ ARAYÜZ ================= */
 /* Yelek · yeni arayüz (Kurgu A · Hafta şeridi)
