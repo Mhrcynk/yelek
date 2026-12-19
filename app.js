@@ -5204,6 +5204,18 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
       toast(e?("⚽ "+shortName(nameOf(e.g))+(e.pk?" · penaltı golü":e.a?" · asist "+shortName(nameOf(e.a)):"")):"");sdSave(m,sd);render(true);break}
     case"evPk":{const m=S.matches.find(x=>x.id===el.dataset.m);const sd=S.f["sd_"+el.dataset.m];if(!sd||!m)break;const e=sd.events[+el.dataset.i];if(!e||e.t!=="g")break;
       snap(sd,"penaltı işareti");e.pk=!e.pk;if(e.pk)e.a=null;S.f.confirmFinish=null;sdSave(m,sd);render(true);break}
+    case"ywOl":{const m=S.matches.find(x=>x.id===el.dataset.m);const sd=m&&sdOf(m);if(!sd)break;const v=el.dataset.v,k=el.dataset.k,p=el.dataset.p;
+      if(v==="ac"){S.f.ywOl="sec";S.f.ywOlM=m.id;render(true);window.scrollTo(0,0);break}if(v==="kapat"){S.f.ywOl="";render(true);break}if(v==="tur"){S.f.ywOl=k;render(true);break}
+      if(v==="pksil"){const e=sd.events[+el.dataset.i];if(!e||e.t!=="g")break;snap(sd,"penaltı işareti kaldırıldı");e.pk=false}
+      else if(v==="ekle"&&p){const nm=shortName(nameOf(p));
+        if(k==="og"){snap(sd,nm+" kendi kalesine");sd.events.push({t:"og",p});sd.touched=true;syncScore(m,sd)}
+        else if(k==="pg"){const ev=sd.events;let i=-1;for(let j=ev.length-1;j>=0;j--)if(ev[j].t==="g"&&ev[j].g===p&&!ev[j].pk){if(i<0||!ev[j].a){i=j;if(!ev[j].a)break}}if(i<0)break;
+          snap(sd,nm+" penaltı golü");const e=ev[i];if(e.a){ev.push({t:"a",p:e.a});e.a=null}e.pk=true}
+        else if(EXK.includes(k)){sd[k]=sd[k]||{};sd[k][p]=(sd[k][p]||0)+1}
+        else break;
+        toast(nm+" · "+(YW_OLA[k]||"").toLocaleLowerCase("tr"));S.f.ywOl=""}
+      else break;
+      S.f.confirmFinish=null;sdSave(m,sd);render(true);break}
     case"ywGA":{const m=S.matches.find(x=>x.id===el.dataset.m);const sd=m&&sdOf(m);if(!sd)break;const p=el.dataset.p,k=el.dataset.k,d=+el.dataset.d;const ev=sd.events;const nm=shortName(nameOf(p));
       if(k==="g"&&d>0){snap(sd,nm+" golü");ev.push({t:"g",g:p,a:null})}
       else if(k==="g"){let i=-1;for(let j=ev.length-1;j>=0;j--)if(ev[j].t==="g"&&ev[j].g===p){if(i<0||!ev[j].a){i=j;if(!ev[j].a)break}}if(i<0)break;snap(sd,nm+" golü silindi");const e=ev[i];ev.splice(i,1);if(e.a)ev.push({t:"a",p:e.a})}
@@ -7208,6 +7220,22 @@ function ywAlt(){if(!S.admin)return null;if(S.teams)return null;
 /* Ödüller: seçilebilir ödüller (oylama açıksa maçın adamı ve fiyasko oylamadan çıkar) ve etkin ödül */
 const ywAwK=m=>vOn(m)&&!m.vote_closed_at?["gol"]:["motm","gol","fiy"];
 function ywAwAkt(m,sd){const K=ywAwK(m);const k=S.f.awK;if(K.includes(k))return k;return K.find(x=>!sd[x])||K[0]}
+/* Skoru gir > Diğer olaylar (19 Aralık): penaltı golü, kendi kalesine, penaltı kaçıran/kurtaran/yaptıran, çizgiden çıkaran. Kayıt biçimi eskisiyle aynı (events ve EXK). */
+const YW_OL=[["pg","Penaltı golü"],["og","Kendi kalesine"],["pm","Penaltı kaçırdı"],["ps","Penaltı kurtardı"],["pen","Penaltı yaptırdı"],["cl","Çizgiden çıkardı"]];
+const YW_OLA=Object.fromEntries(YW_OL);
+function ywOlaylar(m,sd){const M=esc(m.id);const O=[];const nm=id=>shortName(nameOf(id));
+  sd.events.forEach((e,i)=>{if(e.t==="og")O.push({t:sideOf(m,e.p)||"A",l:nm(e.p)+" · kendi kalesine",sil:`data-act="evDel" data-m="${M}" data-i="${i}"`});
+    else if(e.t==="g"&&e.pk)O.push({t:sideOf(m,e.g)||"A",l:nm(e.g)+" · penaltı golü",sil:`data-act="ywOl" data-v="pksil" data-m="${M}" data-i="${i}"`})});
+  for(const k of EXK)for(const[id,v]of Object.entries(sd[k]||{}))if(v)O.push({t:sideOf(m,id)||"A",l:nm(id)+" · "+YW_OLA[k].toLocaleLowerCase("tr")+(v>1?" ×"+v:""),sil:`data-act="exTap" data-m="${M}" data-k="${k}" data-p="${esc(id)}" data-d="-1"`});
+  return O}
+function ywOlay(m,sd){const M=esc(m.id);const k=S.f.ywOl;const kap=`<button class="yw-lnk" data-act="ywOl" data-v="kapat" data-m="${M}">Vazgeç</button>`;
+  let h=`<div class="yw-olh"><b>${k==="sec"?"Olay ekle":esc(YW_OLA[k]||"")+" · kim?"}</b>${kap}</div>`;
+  if(k==="sec")return h+`<div class="yw-olt">${YW_OL.map(([t,l])=>`<button data-act="ywOl" data-v="tur" data-k="${t}" data-m="${M}">${l}</button>`).join("")}</div>`;
+  const sc=new Set(sd.events.filter(e=>e.t==="g"&&!e.pk).map(e=>e.g));
+  if(k==="pg"&&!sc.size)return h+`<p class="yk-bos">Önce golü yukarıdaki tabloya gir, sonra penaltı olarak işaretle.</p>`;
+  if(k==="pg")h+=`<p class="yk-bos">Gol atanlardan seç; golü penaltı olarak işaretlenir.</p>`;
+  return h+`<div class="yw-awl">${["A","B"].map(t=>`<div><span><i class="t${t}"></i>${esc(TEAM[t])}</span>${plOf(m,t).map(id=>{const off=k==="pg"&&!sc.has(id);
+    return `<button data-act="ywOl" data-v="ekle" data-k="${k}" data-p="${esc(id)}" data-m="${M}"${off?" disabled":""}><b>${esc(shortName(nameOf(id)))}</b></button>`}).join("")}</div>`).join("")}</div>`}
 /* Skoru gir (Y4): oyuncu başına gol ve asist sayacı; olaylar eski taslak biçiminde tutulur */
 function ywSkor(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!(m&&S.admin&&(m.state==="takim"||m.state==="bitti")))return"";
   return inM(m,()=>{const sd=sdOf(m);const M=esc(m.id);const X='data-act="close"';const tab=S.f.stTab||"gol";const conf=S.f.confirmFinish===m.id;
@@ -7230,15 +7258,20 @@ function ywSkor(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!(m&&S.admin&
         h+=`<div class="yw-awl">${["A","B"].map(t=>`<div><span><i class="t${t}"></i>${esc(TEAM[t])}</span>${plOf(m,t).map(id=>{const kap=ak==="gol"&&!sc.includes(id);const g=ak==="gol"&&!kap?gN(id):0;
           return `<button aria-pressed="${sd[ak]===id}" data-act="awPick" data-m="${M}" data-p="${esc(id)}" data-k="${ak}"${kap?" disabled":""}><b>${esc(shortName(nameOf(id)))}</b>${g?`<em>${g} gol</em>`:""}</button>`}).join("")}</div>`).join("")}</div>`}}
     else if(bt==="deg")h+=ywPerf(m,sd);
-    else{const tk=S.f.ywTk==="B"?"B":"A";const o=tk==="A"?"B":"A";const ev=sd.events;
+    else if(S.f.ywOl&&S.f.ywOlM===m.id)h+=ywOlay(m,sd);
+    else{/* 19 Aralık (B · Sade sayaç): takım bölmesi, sıfırda yalnız +, altta Diğer olaylar */
+      const tk=S.f.ywTk==="B"?"B":"A";const ev=sd.events;
       const gN=id=>ev.filter(e=>e.t==="g"&&e.g===id).length;const aN=id=>ev.filter(e=>(e.t==="g"&&e.a===id)||(e.t==="a"&&e.p===id)).length;
-      const st=(id,k,n)=>{const nm=esc(shortName(nameOf(id)));const l=k==="g"?"gol":"asist";return `<span class="yw-st"><button data-act="ywGA" data-m="${M}" data-p="${esc(id)}" data-k="${k}" data-d="-1" aria-label="${nm} ${l} azalt"${n?"":" disabled"}>−</button><em class="num">${n}</em><button data-act="ywGA" data-m="${M}" data-p="${esc(id)}" data-k="${k}" data-d="1" aria-label="${nm} ${l} artır">+</button></span>`};
-      h+=`<div class="yw-turg" style="margin-top:14px">${["A","B"].map(x=>`<button aria-pressed="${tk===x}" data-act="tog1" data-k="ywTk" data-v="${x}">${esc(TEAM[x])}</button>`).join("")}</div>`;
-      h+=`<div class="yw-gb"><span>OYUNCU</span><span>GOL</span><span>ASİST</span></div>`;
-      h+=plOf(m,tk).map(id=>`<div class="yw-gr"><b>${esc(shortName(nameOf(id)))}</b>${st(id,"g",gN(id))}${st(id,"a",aN(id))}</div>`).join("");
-      const og=ev.filter(e=>e.t==="og");if(og.length)h+=og.map((e,i)=>`<div class="yw-gr"><b>${esc(shortName(nameOf(e.p)))} · kendi kalesine</b><span></span><span class="yw-st"><button data-act="evDel" data-m="${M}" data-i="${ev.indexOf(e)}" aria-label="Sil">${ynI("x",18)}</button></span></div>`).join("");
+      const st=(id,k,n)=>{const nm=esc(shortName(nameOf(id)));const l=k==="g"?"gol":"asist";const at=d=>`data-act="ywGA" data-m="${M}" data-p="${esc(id)}" data-k="${k}" data-d="${d}"`;
+        return n?`<span class="yw-st2 on"><button ${at(-1)} aria-label="${nm} ${l} azalt">−</button><em class="num">${n}</em><button ${at(1)} aria-label="${nm} ${l} artır">+</button></span>`
+          :`<span class="yw-st2"><em>·</em><button ${at(1)} aria-label="${nm} ${l} artır">+</button></span>`};
+      h+=`<div class="yw-tks" role="tablist">${["A","B"].map(x=>`<button role="tab" aria-selected="${tk===x}" data-act="tog1" data-k="ywTk" data-v="${x}"><i class="t${x}"></i>${esc(TEAM[x])}</button>`).join("")}</div>`;
+      h+=`<div class="yw-gb2"><span>OYUNCU</span><span>GOL</span><span>ASİST</span></div>`;
+      h+=plOf(m,tk).map(id=>{const g=gN(id),a=aN(id);return `<div class="yw-gr2${g||a?"":" bos"}"><b>${esc(shortName(nameOf(id)))}</b>${st(id,"g",g)}${st(id,"a",a)}</div>`}).join("");
       const[gA,gB]=goalSums(m,sd);if(sd.touched&&sd.manual&&(gA!==sd.a||gB!==sd.b))h+=`<div class="yk-uyari">Girilen goller (${gA}–${gB}) skorla tutmuyor.<br><button class="yw-lnk" data-act="fillScore" data-id="${M}">Skoru gollerden al</button></div>`;
-      h+=`<div class="yw-cipg" style="margin-top:14px"><button class="yw-cip" data-act="gStart" data-m="${M}" data-side="${tk}">Kendi kalesine</button>${sd.touched||ev.length?"":`<button class="yw-cip" data-act="zeroScore" data-id="${M}">0–0 bitti</button>`}${hasDraft(m)?`<button class="yw-cip" data-act="draftDel" data-id="${M}">${S.f.delDraft===m.id?"Emin misin? Tekrar bas":"Taslağı sil"}</button>`:""}</div>`}
+      const O=ywOlaylar(m,sd);
+      h+=ykEt("DİĞER OLAYLAR")+`<div class="yw-ols">${O.map(o=>`<span class="yw-ol"><i class="t${o.t}"></i>${esc(o.l)}<button ${o.sil} aria-label="${esc(o.l)} sil">${ynI("x",14)}</button></span>`).join("")}<button class="yw-ole" data-act="ywOl" data-v="ac" data-m="${M}">+ Olay ekle</button></div>`;
+      h+=`<div class="yw-cipg" style="margin-top:14px">${sd.touched||ev.length?"":`<button class="yw-cip" data-act="zeroScore" data-id="${M}">0–0 bitti</button>`}${hasDraft(m)?`<button class="yw-cip" data-act="draftDel" data-id="${M}">${S.f.delDraft===m.id?"Emin misin? Tekrar bas":"Taslağı sil"}</button>`:""}</div>`}
     const ck=cupOfMid(CUP(),m.id);if(ck&&sd.kp===undefined)sd.kp=CUP().res[ck.id].pen||null;const ckp=ck&&sd.touched&&sd.a===sd.b&&!CUP().res[ck.id].hk;const kpY=ckp&&!sd.kp;const cd=cupDuz(m,sd);
     if(ckp)h+=ykEt("KUPA · PENALTILARI KİM KAZANDI?")+`<div class="yw-turg">${["A","B"].map(k=>`<button aria-pressed="${sd.kp===k}" data-act="stKp" data-m="${M}" data-v="${k}">${esc(TEAM[k])}</button>`).join("")}</div>`;
     if(cd)h+=`<div class="yk-uyari">${cd.blok?`Kupa: bu düzeltme tur atlayanı değiştirir ama sonraki tur maçı (${fmtShort(cd.dm.date)}) oynandı. Kaydedilemez.`:`Kupa: tur atlayan ${esc(shortName(nameOf(cd.yeni)))} olur · ${fmtShort(cd.dm.date)} maçının adı ve kaptanı güncellenir.`}</div>`;

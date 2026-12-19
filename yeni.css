@@ -1676,3 +1676,28 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-awl button[aria-pressed="true"]{background:#F3F4FA!important;color:#0F1220!important}
 .yw-awl button[aria-pressed="true"] em{color:#0F1220}
 .yw-awl button:disabled{background:transparent!important;box-shadow:inset 0 0 0 1px #232841;color:#6E7391!important}
+/* Skoru gir > Goller (19 Aralık, B · Sade sayaç): takım bölmesi, sade sayaçlar, Diğer olaylar */
+.yw-tks{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:99px;background:#171B2E}
+.yw-tks>button{height:40px;border-radius:99px;color:#A9AEC6!important;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.yw-tks>button[aria-selected="true"]{background:#F3F4FA!important;color:#0F1220!important}
+.yw-tks i,.yw-ol i{width:8px;height:8px;border-radius:50%;background:#FF8A5C;flex:none}
+.yw-tks i.tB,.yw-ol i.tB{background:#8F8BFF}
+.yw-gb2{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#8F8BFF}
+.yw-gb2>span+span{text-align:center}
+.yw-gr2{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;align-items:center;gap:8px;height:50px;border-bottom:1px solid #232841}
+.yw-gr2>b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-gr2.bos>b{color:#A9AEC6}
+.yw-st2{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:36px;border-radius:99px}
+.yw-st2.on{background:#1C2036;justify-content:space-between}
+.yw-st2>button{width:36px;height:36px;border-radius:50%;color:#F3F4FA!important;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.yw-st2:not(.on)>button{background:#1C2036!important;color:#A9AEC6!important}
+.yw-st2>em{font-style:normal;font-size:16px;font-weight:700;min-width:18px;text-align:center}
+.yw-st2:not(.on)>em{flex:1;color:#6E7391;text-align:center}
+.yw-ols{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.yw-ol{height:36px;padding:0 4px 0 12px;border-radius:99px;background:#1C2036;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;max-width:100%}
+.yw-ol>button{width:28px;height:28px;border-radius:50%;color:#A9AEC6!important;display:flex;align-items:center;justify-content:center}
+.yw-ole{height:36px;padding:0 14px!important;border-radius:99px;box-shadow:inset 0 0 0 1.5px #2A2F4A;color:#8F8BFF!important;font-size:13px;font-weight:600}
+.yw-olh{margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+.yw-olh>b{font-size:17px;font-weight:700}
+.yw-olt{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yw-olt>button{height:44px;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;font-size:13px;font-weight:600}
