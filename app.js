@@ -1106,7 +1106,7 @@ function goTab(t,fromNav){if(t===S.tab)return;if(t==="ben"&&!["ben","ayarlar","k
   const run=()=>{window.scrollTo(0,0);if(t!=="oyun"&&S.tab==="oyun"){S.pg=null;try{LS.set("y_pg","")}catch(_){}}S.tab=t;S.view=null;if(fromNav){LS.set("y_tab",S.tab);history.replaceState(history.state,"","#"+S.tab)}render(true);sesSave()};
   if(RM||!document.startViewTransition){run();return}
   document.documentElement.dataset.pdir=dir;try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
-  vtSabit(["lig","gecmis","sezon","kupa","saha"].includes(S.tab)&&["lig","gecmis","sezon","kupa","saha"].includes(t));S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
+  vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
 // filtre/sekme değişiminde üst kısım (başlık, sekmeler, filtre düğmeleri) yerinde kalır; yalnız alttaki içerik geçiş yapar
 function vtSabit(on){const h=document.documentElement;if(on)h.dataset.vtsabit="1";else delete h.dataset.vtsabit}
 function vtFiltre(run){if(RM||!YN_ON||!document.startViewTransition){run();return}try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
@@ -1426,12 +1426,20 @@ function ynDesteYerles(){try{const K=S._dstK||(S._dstK={});document.querySelecto
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("yn-deste")){(S._dst||(S._dst={}))[t.dataset.k]=t.scrollLeft;ynDesteNokta(t)}},true);
 // geri yığını (yeni arayüz): nereden gelindiyse oraya dönülür
 function navSnap(){const pg=S.pg?{...S.pg}:null;return{tab:S.tab,view:S.view||null,htw:S.f.htw||0,mt:S.f.ynMt||"",pg,setp:S.f.setp||"",ysub:S.f.ysub||"",ymid:S.f.ymid||""}}
-function navKey(x){return [x.tab,x.view||"",x.htw||0,x.mt,x.pg?x.pg.type+":"+(x.pg.mid||""):"",x.setp,x.ysub,x.ymid].join("|")}
-function navIz(){if(!YN_ON)return;try{const s=navSnap();const k=navKey(s);if(s.tab==="mac"&&!s.view&&!S.sheet){NAV.st=[];NAV.bd=false}else if(NAV.bd){NAV.bd=false;NAV.st=[{tab:"mac",view:null,htw:0,mt:"",pg:null,setp:"",ysub:"",ymid:""}]}else if(NAV.last&&NAV.last.k!==k&&!NAV.back){const t=NAV.st[NAV.st.length-1];if(t&&navKey(t)===k){NAV.st.pop();NAV.last={k,s};return}NAV.st.push(NAV.last.s);if(NAV.st.length>30)NAV.st.shift()}NAV.last={k,s};NAV.back=false}catch(_){}}
+// Lig grubunun sekmeleri (Sıralama, Fikstür, İstatistik, Kupa, Saha) tek ekran sayılır: sekme ve filtre değişimi geri yığınına girmez
+const NAV_GRP=t=>["lig","gecmis","sezon","kupa","saha"].includes(t)?"lig":t;
+function navKey(x){return [NAV_GRP(x.tab),x.view||"",x.htw||0,x.mt,x.pg?x.pg.type+":"+(x.pg.mid||""):"",x.setp,x.ysub,x.ymid].join("|")}
+function navIz(){if(!YN_ON)return;try{const s=navSnap();const k=navKey(s);
+  if(s.tab==="mac"&&!s.view&&!S.sheet){NAV.st=[];NAV.bd=false;NAV.back=false;NAV.last={k,s};return}
+  if(NAV.bd){NAV.bd=false;NAV.st=[{tab:"mac",view:null,htw:0,mt:"",pg:null,setp:"",ysub:"",ymid:""}];NAV.back=false;NAV.last={k,s};return}
+  // ekran değiştiyse: geri gidilmiyorsa önceki ekran yığına girer. Geri bayrağı yalnız ekran gerçekten değişince sıfırlanır
+  // (geçiş animasyonu sürerken araya giren bir yenileme bayrağı silip geri dönülen ekranı yığına geri itmesin)
+  if(NAV.last&&NAV.last.k!==k){if(!NAV.back){NAV.st.push(NAV.last.s);if(NAV.st.length>30)NAV.st.shift()}NAV.back=false}
+  NAV.last={k,s}}catch(_){}}
 function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();NAV.back=true;
   const run=()=>{window.scrollTo(0,0);if(x.tab!=="oyun"&&S.tab==="oyun"){try{LS.set("y_pg","")}catch(_){}}S.tab=x.tab;S.view=x.view;S.f.htw=x.htw;S.f.ynMt=x.mt;S.pg=x.pg;S.f.setp=x.setp;S.f.ysub=x.ysub;S.f.ymid=x.ymid;S.teams=null;render(true);sesSave()};
   if(RM||!document.startViewTransition){run();return true}
-  document.documentElement.dataset.pdir="l";try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null});return true}
+  document.documentElement.dataset.pdir="l";try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)});return true}
 function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
@@ -4790,7 +4798,7 @@ document.addEventListener("click",async e=>{
     case"kartSec":S.sheet={type:"kartsec"};render(true);break;
     case"herAc":S.f.herAc=1;render(true);break;
     case"herKapa":{const h=document.querySelector("#ynHerH .yn-herm");if(h&&!RM&&!h.classList.contains("kap")){h.classList.add("kap");setTimeout(()=>{S.f.herAc=0;render(true)},170)}else{S.f.herAc=0;render(true)}break}
-    case"zGeri":{if(S.tab==="oyun"&&S.pg&&S.pg.type==="duello"&&(S.pg.nw||S.pg.rtab==="red")){if(S.pg.nw){S.pg.nw=false;S.pg.rival=null;S.pg.kind=null}else S.pg.rtab="";render(true);window.scrollTo(0,0);break}if(!(S.tab==="yonet"&&S.teams)&&navGeri())break;const g=zGeriHedef();if(g==="yGeri"||g==="mGeri"){g==="yGeri"?yGeri():mGeri();render(true);window.scrollTo(0,0);break}if(g==="setBack"){const st=S.f.setpS||[];const k=S.f.setp;const par=st[st.length-1]===k?(st[st.length-2]||""):"";st.pop();S.f.setp=par;render(true);window.scrollTo(0,0)}else if(S.tab==="oyun")pgBack();else{if(S.tab==="ben")S.f.setp="";goTab(g||"mac");if(g==="ben")render(true)}break}
+    case"zGeri":{if(S.tab==="oyun"&&S.pg&&S.pg.type==="duello"&&(S.pg.nw||S.pg.rtab==="red")){if(S.pg.nw){S.pg.nw=false;S.pg.rival=null;S.pg.kind=null}else S.pg.rtab="";render(true);window.scrollTo(0,0);break}if(!(S.tab==="yonet"&&S.teams)&&navGeri())break;NAV.back=true;const g=zGeriHedef();if(g==="yGeri"||g==="mGeri"){g==="yGeri"?yGeri():mGeri();render(true);window.scrollTo(0,0);break}if(g==="setBack"){const st=S.f.setpS||[];const k=S.f.setp;const par=st[st.length-1]===k?(st[st.length-2]||""):"";st.pop();S.f.setp=par;render(true);window.scrollTo(0,0)}else if(S.tab==="oyun")pgBack();else{if(S.tab==="ben")S.f.setp="";goTab(g||"mac");if(g==="ben")render(true)}break}
     case"zDuello":{const me=myPid();const d=(DU.rows||[]).find(x=>x.s==="bekliyor"&&x.b===me);const m=(el.dataset.mid&&S.matches.find(x=>x.id===el.dataset.mid))||(d&&S.matches.find(x=>x.id===d.m))||openMatch()||lastFinM();S.sheet=null;if(m){pgOpen({type:"duello",mid:m.id,rtab:el.dataset.v==="sira"?"sira":""});render(true)}else toast("Sıradaki maç bekleniyor");break}
     case"zSiraListe":S.sheet={type:"zSira"};render(true);break;
     case"kurOpen":S.sheet={type:"kur"};render(true);break;
