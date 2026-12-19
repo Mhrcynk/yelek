@@ -1402,7 +1402,7 @@ function qkRender(){const old=$("#qk");if(old)old.innerHTML="";const el=$("#view
       try{await load(true)}catch(_){}
       if(await newVer())return;
       await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
-      el.classList.remove("loading");el.classList.add("done");const tt=$("#ptt");if(tt){tt.classList.add("on");setTimeout(()=>tt.classList.remove("on"),1800)}await new Promise(r=>setTimeout(r,350));back(420);busy=false}
+      el.classList.remove("loading");el.classList.add("done");if(YN_ON)toast("Güncellendi",1800,"ok");else{const tt=$("#ptt");if(tt){tt.classList.add("on");setTimeout(()=>tt.classList.remove("on"),1800)}}await new Promise(r=>setTimeout(r,350));back(420);busy=false}
     else if(d)back(300)})})();
 // yatay kayan listeler yeniden çizilince yerinde kalsın
 // filtreler: sayfadan çıkınca bugüne döner (yalnız bırakılan sayfanın seçimleri; yeni sayfaya gelen derin bağlantı korunur)
@@ -6186,6 +6186,8 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
 (function(){try{if(localStorage.getItem("y_test")!=="1")localStorage.removeItem("y_yeni")}catch(_){}})();
 var YN_ON=(()=>{try{return !(localStorage.getItem("y_yeni")==="0"&&localStorage.getItem("y_test")==="1")}catch(_){return true}})();
 try{document.documentElement.classList.toggle("ynon",YN_ON)}catch(_){}
+// 19 Aralık · Y1: yeni arayüzde yenileme göstergesi Yelek logosu (çektikçe mor dolar, yüklenirken parlar)
+try{if(YN_ON){const pm=document.querySelector("#ptr .ptm");const sh='<path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z"/>';if(pm)pm.innerHTML=`<svg class="ptlogo" viewBox="106 70 300 376" aria-hidden="true"><g class="ptl0">${sh}</g><g class="ptl1">${sh}</g><path class="ptly" d="M186 176l70 92 70-92M256 268v96"/></svg>`}}catch(_){}
 // soyunma odası avatarları: çizimdeki açık renkler
 try{if(YN_ON&&typeof ZAV_SEV==="object"){const Z={alt:["#FFE3A8","#0F1220"],yes:["#B9E6FF","#0F1220"],gum:["#D8D5FF","#0F1220"],bro:["#FFC9B5","#0F1220"]};for(const k in ZAV_SEV)ZAV_SEV[k]=Z[k]||Z.bro}}catch(_){}
 

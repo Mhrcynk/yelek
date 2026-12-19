@@ -1464,3 +1464,14 @@ html body .yn-oyk.yn-fx-bro,html body .yn-benh.yn-fx-bro{--fx:radial-gradient(ci
 .yn-sevr{display:inline-grid;place-items:center;min-width:40px;height:30px;padding:0 6px;border-radius:9px;font-weight:800;box-sizing:border-box}
 .yn-benh-y em.yn-sev{display:inline-block;margin:8px 0 0;font-size:10px;color:inherit}.yn-benh-y em.yn-sev-alt,.yn-benh-y em.yn-sev-yes{color:#0F1220}.yn-benh-y em.yn-sev-gum,.yn-benh-y em.yn-sev-bro{color:#F3F4FA}.yn-benh-y{display:flex;flex-direction:column;align-items:flex-start}
 .yn-benh-a{display:flex;align-items:center;gap:10px;margin-top:10px}.yn-benh-a em{margin:0!important}
+/* yenileme · Y1 logo dolar (19 Aralık) */
+html.ynon .ptr{background:transparent!important}
+html.ynon .ptm{width:52px;height:52px;transform:scale(calc(.75 + var(--p,0)*.25))}
+.ptlogo{width:30px;height:38px;overflow:visible}
+.ptl0{fill:#2A2F4A}.ptl1{fill:#8F8BFF;clip-path:inset(calc((1 - var(--p,0))*100%) 0 0 0)}
+.ptly{fill:none;stroke:#0F1220;stroke-width:38;stroke-linecap:round;stroke-linejoin:round}
+.ptr.loading .ptl1,.ptr.done .ptl1{clip-path:none}
+.ptr.loading .ptlogo{animation:ptNefes 1s ease-in-out infinite}
+@keyframes ptNefes{0%,100%{filter:drop-shadow(0 0 0 rgba(143,139,255,0));transform:scale(1)}50%{filter:drop-shadow(0 0 12px rgba(143,139,255,.8));transform:scale(1.08)}}
+html.ynon .ptt{display:none!important}
+@media (prefers-reduced-motion:reduce){.ptr.loading .ptlogo{animation:none}}
