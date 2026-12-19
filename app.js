@@ -6811,7 +6811,7 @@ const ykGit=(t,sag,at,k)=>`<button class="yk-git${k?" k":""}" ${at}><span>${t}</
 const ykAlan=(l,v,at)=>at?`<button class="yk-alan" ${at}><span><small>${l}</small><b>${v}</b></span>${YN_IC.ok}</button>`:`<div class="yk-alan"><span><small>${l}</small><b>${v}</b></span></div>`;
 const ykSw=(t,on,at,alt)=>`<div class="yk-ac"><span>${t}${alt?`<small>${alt}</small>`:""}</span><button class="yk-sw" role="switch" aria-checked="${!!on}" aria-label="${ynE(t)}" ${at}><i><i></i></i></button></div>`;
 const ykAv=(src,cls)=>`<span class="yk-av${cls?" "+cls:""}">${src?`<img src="${ynE(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:YN_SIL}</span>`;
-function ykSayfa(ust,t,ic,alt,sag){const A=(alt||[]).filter(Boolean);const H=A.reduce((s,b)=>s+(/yk-b sade/.test(b)?44:60),0)+Math.max(0,A.length-1)*8;
+function ykSayfa(ust,t,ic,alt,sag){const A=(alt||[]).filter(Boolean);const H=A.reduce((s,b)=>s+(/yk-b (sade|kirmizi)/.test(b)?44:60),0)+Math.max(0,A.length-1)*8;
   return `<div class="yn yk" style="--yk-alt:${H}px">${ykUst(ust,t,sag)}${ic}${A.length?`<div class="yk-alt">${A.join("")}</div>`:""}</div>`}
 const ykB=(t,at,cls)=>`<button class="yk-b${cls?" "+cls:""}" ${at}>${t}</button>`;
 const ykSurum=()=>/^\d{12}$/.test(APP_V)?APP_V.slice(4,6)+"."+APP_V.slice(2,4):"";
@@ -6819,33 +6819,41 @@ const ykGrup=()=>ynE((S.settings&&S.settings.group_name)||"");
 
 function ykBen(){const p=P(S.me);if(!p)return null;const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const sev=fcSev(o);
   const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><span class="yn-benh-a">${ynSevE(sev)}<em>KARTIMI AÇ</em></span></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
-  let R="";if(S.session&&isMember()){R+=ykGit("Bu hafta durumum",esc((STATUS[stOf(p)]||{}).label||"Hazır"),'data-act="tab" data-tab="bdurum"');
-    const yn=zYeniBildirim();R+=ykGit("Bildirimler",yn?yn+" yeni":"",'data-act="tab" data-tab="bildirim"')}
-  if(S.session)R+=ykGit("Takımlarım",ykGrup(),'data-act="hub"');
-  if(isMember()&&tahminYasYok())R+=`<div class="yk-git yk-not"><span>Tahmin için yaşın girilmeli · yöneticine söyle</span></div>`;// yaşı boş oyuncuya tek satır (19 Aralık kararı)
-  R+=ykGit("Ayarlar","",'data-act="setp" data-v="ayar"');
-  R+=ykGit("Kurallar ve yardım","",'data-act="setp" data-v="yardim"');
-  return `<div class="yn yk">${ykUst(ykGrup(),"Ben")}${h}<div class="yk-ic" style="margin-top:8px">${R}</div></div>`}
+  // 19 Aralık (A · Sade liste): BU HAFTA (Durumum, Bildirimler) ve HESAP (Takımlarım, Arkadaş davet et, Ayarlar, Yardım ve destek)
+  const nk=c=>`<i class="yk-nk" style="background:${c}"></i>`;let R="";
+  if(S.session&&isMember()){const st=stOf(p);const yn=zYeniBildirim();
+    R+=ykEt("BU HAFTA")+`<div>${ykGit("Durumum",nk(st==="hazir"?"#7BE0B0":st==="sakat"||st==="hasta"?"#FF8A5C":"#6E7391")+esc((STATUS[st]||{}).label||"Hazır"),'data-act="tab" data-tab="bdurum"')}${ykGit("Bildirimler",yn?nk("#FF8A5C")+yn+" yeni":"",'data-act="tab" data-tab="bildirim"')}</div>`}
+  let H="";const nt=S.hub?(S.hub.mine||[]).length:0;
+  if(S.session)H+=ykGit("Takımlarım",nt?nt+" takım":"",'data-act="hub"');
+  if(S.session&&isMember())H+=ykGit("Arkadaş davet et","",'data-act="setp" data-v="pay"');
+  if(isMember()&&tahminYasYok())H+=`<div class="yk-git yk-not"><span>Tahmin için yaşın girilmeli · yöneticine söyle</span></div>`;// yaşı boş oyuncuya tek satır (19 Aralık kararı)
+  H+=ykGit("Ayarlar","",'data-act="setp" data-v="ayar"');
+  H+=ykGit("Yardım ve destek","",'data-act="setp" data-v="yardim"');
+  return `<div class="yn yk">${ykUst("","Ben")}${h}${R}${ykEt("HESAP")}<div>${H}</div></div>`}
 
 function ykAyar(){let h="";
   if(S.session&&isMember()){const on=PUSH.st==="acik",can=on||PUSH.st==="kapali"||PUSH.st==="ios";
     h+=ykEt("BİLDİRİMLER")+"<div>"+ykSw("Bildirimler",on,`data-act="${on?"pushOff":"pushOn"}"${can&&!PUSH.busy?"":" disabled"}`,on||PUSH.st==="kapali"?"":ynE(pushSub()));
-    if(on){PUSH_CATS.forEach(([k,t])=>h+=ykSw(t,!(PUSH.off||[]).includes(k),`data-act="pushCat" data-k="${k}"`));h+=ykSw("Sessiz saatler · 00:00–08:00",!!PUSH.quiet,'data-act="pushQuiet"')}
-    h+="</div>"+ykEt("SOHBET")+"<div>"+ykSw("Uygunsuz kelimeleri gizle",kfrOn(),'data-act="kfrT"')+"</div>"}
-  let R="";if(S.session&&isMember())R+=ykGit("Arkadaş davet et","bağlantı",'data-act="setp" data-v="pay"',1);
-  if(S.session)R+=ykGit("Hesap","",'data-act="setp" data-v="hesapy"',1);
-  if(!S.session)R+=ykGit("Giriş yap","",'data-act="loginSheet"',1);
-  if(isOwner())R+=ykGit("Platform","",'data-act="setp" data-v="platform"',1);
-  h+=`<div class="yk-ic">${R}</div>`;const v=ykSurum();
+    if(on){const t=pushTurSay();h+=ykGit("Bildirim türleri",t.n===t.t?"hepsi açık":turKac(t),'data-act="setp" data-v="pturler"');h+=ykSw("Sessiz saatler",!!PUSH.quiet,'data-act="pushQuiet"',"00:00–08:00")}
+    h+=ykSw("Uygunsuz kelimeleri gizle",kfrOn(),'data-act="kfrT"',"Soyunma odasında")+"</div>"}
+  let R="";if(S.session){const p=S.me&&P(S.me);R+=ykGit("Hesap",p?esc(shortName(p.name)):"",'data-act="setp" data-v="hesapy"')}
+  if(!S.session)R+=ykGit("Giriş yap","",'data-act="loginSheet"');
+  if(isOwner())R+=ykGit("Platform","",'data-act="setp" data-v="platform"');
+  h+=(S.session&&isMember()?ykEt("HESAP"):"")+`<div class="yk-ic">${R}</div>`;const v=ykSurum();
   return ykSayfa(v?"Sürüm "+v:"","Ayarlar",h)}
+
+function ykTurler(){if(!(S.session&&isMember())||PUSH.st!=="acik")return null;const t=pushTurSay();
+  const h=`<div class="yk-ic">${PUSH_CATS.map(([k,ad,alt])=>ykSw(ad,!(PUSH.off||[]).includes(k),`data-act="pushCat" data-k="${k}"`,ynE(alt))).join("")}</div>`;
+  return ykSayfa(t.n===t.t?"hepsi açık":turKac(t)+" açık","Bildirim türleri",h)}
+const turKac=t=>t.t+" türden "+t.n+(["","'i","'si","'ü","'ü","'i","'sı","'si","'i","'u"][t.n]||"'i");
 
 function ykHesap(){if(!S.session)return null;const u=S.session.user||{},md=u.user_metadata||{};const p=S.me&&P(S.me);const yas=p?ageOf(p):null;
   const ed=S.admin&&p?'data-act="hzFoto"':"";
   let h=`<div class="yk-ic">${ykAlan("Ad",esc((p?p.name:md.full_name||md.name)||"–"),ed)}${ykAlan("E-posta",esc(u.email||"–"))}`;
-  if(p){h+=ykAlan("Yaş",yas!=null?String(yas):"Girilmedi · Tahmin için gerekli",ed);h+=ykAlan("Fotoğraf",S.admin?"Değiştir":photoOf(p.id)?"Var":"Yok",ed)}
-  h+=ykGit("Gizlilik","",'data-act="setp" data-v="gizlilik"')+ykGit("Destek ve şikâyet","",'data-act="setp" data-v="destek"')+"</div>";
+  if(p){h+=ykAlan("Yaş",yas!=null?String(yas):"Girilmedi · Tahmin için gerekli",ed);if(S.admin)h+=ykAlan("Fotoğraf","Değiştir",ed)}
+  h+=ykGit("Gizlilik","",'data-act="setp" data-v="gizlilik"')+"</div>";
   const A=[ykB("Çıkış yap",'data-act="signOut"')];
-  if(S.mem&&S.mem.status==="onayli")A.push(ykB(S.f.leave?"Emin misin? Tekrar dokun":"Takımdan ayrıl",'data-act="leaveTeam"',"tehlike"));
+  if(S.mem&&S.mem.status==="onayli")A.push(ykB(S.f.leave?"Emin misin? Tekrar dokun":"Takımdan ayrıl",'data-act="leaveTeam"',"kirmizi"));
   A.push(ykB("Hesabı sil",'data-act="setp" data-v="hesap"',"sade"));
   return ykSayfa(ykGrup()+" · "+(S.mem&&S.mem.role==="yonetici"?"yönetici":"oyuncu"),"Hesap",h,A)}
 
@@ -6861,18 +6869,19 @@ const YK_SSS=[["Ücretli mi?","Hayır, Yelek ücretsiz."],
   ["Mağazadan mı indiriliyor?","Hayır, tarayıcıdan açılır. Ana ekrana eklersen uygulama gibi çalışır ve bildirim alırsın."]];
 const ykAcc=(k,i,t,ic)=>{const on=S.f[k]===String(i);return `<button class="yk-acc" data-act="tog1" data-k="${k}" data-v="${on?"":i}" aria-expanded="${on}"><span>${t}</span>${YN_IC.asagi}</button>${on?`<div class="yk-acc-p">${ic}</div>`:""}`};
 const YK_POSTA="yelek.destek@gmail.com";
-function ykYardim(){let h=`<div class="yk-ic">${ykGit("Puanlama kuralları","",'data-act="tab" data-tab="kurallar"')}${ykGit("Telefona ekle","",'data-act="setp" data-v="tel"')}</div>`;
+function ykYardim(){const uy=S.session&&isMember();const nb=((S.mem&&S.mem.blocks)||[]).length;
+  let h=`<div class="yk-ic">${ykGit("Puanlama kuralları","",'data-act="tab" data-tab="kurallar"')}${ykGit("Telefona ekle",isIOS()?"iPhone":/Android/i.test(navigator.userAgent)?"Android":"",'data-act="setp" data-v="tel"')}<a class="yk-git" href="mailto:${YK_POSTA}"><span>Bize yaz</span><span>e-posta${YN_IC.ok}</span></a>${ykGit("Şikâyet et","",'data-act="setp" data-v="destek"')}${uy?ykGit("Engellediklerin",String(nb),'data-act="setp" data-v="engel"'):""}</div>`;
   h+=ykEt("SIK SORULANLAR")+"<div>"+YK_SSS.map(([q,a],i)=>ykAcc("ykSss",i,q,`<p>${a}</p>`)).join("")+"</div>";
-  return ykSayfa("sık sorulanlar","Kurallar ve yardım",h,[`<a class="yk-b" href="mailto:${YK_POSTA}">Bize yaz</a>`])}
+  return ykSayfa("","Yardım ve destek",h)}
 
 const YK_KONU=[["mesaj","Mesaj ya da yorum"],["oyuncu","Oyuncu ya da fotoğraf"],["yonetici","Yönetici hakkında"]];
-function ykDestek(){const B=(S.mem&&S.mem.blocks)||[];const k=S.f.dsK||"mesaj";
-  let h=`<div class="yk-ic"><a class="yk-git" href="mailto:${YK_POSTA}"><span>Bize yaz</span><span>e-posta${YN_IC.ok}</span></a></div>`;
-  h+=ykEt("ŞİKÂYET ET")+`<div class="yk-cipg" role="radiogroup" aria-label="Konu">${YK_KONU.map(([v,t])=>`<button class="yk-cip" role="radio" aria-checked="${k===v}" data-act="tog1" data-k="dsK" data-v="${v}">${t}</button>`).join("")}</div>`;
-  h+=`<label class="yk-lab"><span>Ne oldu?</span><textarea rows="4" placeholder="Kısaca yaz" data-bind="dsT">${esc(S.f.dsT||"")}</textarea></label><div style="margin-top:12px">${ykB("Şikâyeti gönder",'data-act="ykSik"')}</div>`;
-  if(S.session&&isMember()){h+=ykEt("ENGELLEDİKLERİN",B.length||"");
-    h+=B.length?B.map(i=>`<div class="yk-kisi b">${ykAv(photoOf(i))}<span><b>${esc(nameOf(i))}</b></span><button class="yk-kb" data-act="blkSet" data-id="${esc(i)}" data-v="0">Engeli kaldır</button></div>`).join(""):`<p class="yk-bos">Kimseyi engellemedin.</p>`}
-  return ykSayfa("","Destek ve şikâyet",h)}
+function ykDestek(){const k=S.f.dsK||"mesaj";
+  let h=ykEt("KONU")+`<div class="yk-cipg" role="radiogroup" aria-label="Konu">${YK_KONU.map(([v,t])=>`<button class="yk-cip" role="radio" aria-checked="${k===v}" data-act="tog1" data-k="dsK" data-v="${v}">${t}</button>`).join("")}</div>`;
+  h+=`<label class="yk-lab"><span>Ne oldu?</span><textarea rows="4" placeholder="Kısaca yaz" data-bind="dsT">${esc(S.f.dsT||"")}</textarea></label>`;
+  return ykSayfa("","Şikâyet et",h,[ykB("Şikâyeti gönder",'data-act="ykSik"',"ana")])}
+function ykEngel(){if(!(S.session&&isMember()))return null;const B=(S.mem&&S.mem.blocks)||[];
+  const h=B.length?`<div class="yk-ic">${B.map(i=>`<div class="yk-kisi b">${ykAv(photoOf(i))}<span><b>${esc(nameOf(i))}</b></span><button class="yk-kb" data-act="blkSet" data-id="${esc(i)}" data-v="0">Engeli kaldır</button></div>`).join("")}</div>`:`<p class="yk-bos">Kimseyi engellemedin.</p>`;
+  return ykSayfa(B.length?B.length+" kişi":"","Engellediklerin",h)}
 
 function ykGizlilik(){if(!S.gz){S.gz="…";fetch("gizlilik.html",{cache:"no-cache"}).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");const L=[];
     d.querySelectorAll("h2").forEach(h=>{if(h.id==="en")return;let b="",x=h.nextElementSibling;while(x&&x.tagName!=="H2"){b+=x.outerHTML;x=x.nextElementSibling}L.push([h.textContent.replace(/^\s*\d+\.\s*/,"").trim(),b])});S.gz=L;render(true)}).catch(()=>{S.gz=[];render(true)})}
@@ -6881,7 +6890,8 @@ function ykGizlilik(){if(!S.gz){S.gz="…";fetch("gizlilik.html",{cache:"no-cach
   return ykSayfa(L.length?L.length+" başlık":"","Gizlilik",S.gz==="…"?`<p class="yk-bos">Yükleniyor…</p>`:h)}
 
 function ykTel(){const k=(b,A)=>`<div class="yk-kutu"><h4>${b}</h4>${A.map((t,i)=>`<div class="yk-adm"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`;
-  const h=k("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç"])+k("ANDROID · CHROME",["Sağ üstteki üç noktaya bas","Ana ekrana ekle'yi seç"]);
+  const ip=k("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç"]),an=k("ANDROID · CHROME",["Sağ üstteki üç noktaya bas","Ana ekrana ekle'yi seç"]);
+  const h=isIOS()?ip:/Android/i.test(navigator.userAgent)?an:ip+an;// yalnız kendi telefonunun adımları; bilgisayarda ikisi
   return ykSayfa("uygulama gibi tam ekran","Telefona ekle",h,[BIP?ykB("Ana ekrana ekle",'data-act="kurEkle"',"ana"):""])}
 
 
@@ -6952,7 +6962,7 @@ function ykIzin(){const st=PUSH.st;const geri='data-act="pzinNo"';const ios=isIO
     A=[ykB(PUSH.busy?"Açılıyor…":"Bildirimlere izin ver",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana"),ykB("Şimdi değil",geri,"sade")]}
   return ykSayfa("","",h,A).replace('data-act="zGeri"',geri)}
 
-var YK_ALT={ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,sikayet:ykSikayetler,sil:ykTakimSil};
+var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,sikayet:ykSikayetler,sil:ykTakimSil};
 function ykAlt(){const f=YK_ALT[S.f.setp];return f?f():null}
 
 /* ================= çizim kiti: giriş ve katılma (G1–G8) ================= */
