@@ -1434,7 +1434,9 @@ function navIz(){if(!YN_ON)return;try{const s=navSnap();const k=navKey(s);
   if(NAV.bd){NAV.bd=false;NAV.st=[{tab:"mac",view:null,htw:0,mt:"",pg:null,setp:"",ysub:"",ymid:""}];NAV.back=false;NAV.last={k,s};return}
   // ekran değiştiyse: geri gidilmiyorsa önceki ekran yığına girer. Geri bayrağı yalnız ekran gerçekten değişince sıfırlanır
   // (geçiş animasyonu sürerken araya giren bir yenileme bayrağı silip geri dönülen ekranı yığına geri itmesin)
-  if(NAV.last&&NAV.last.k!==k){if(!NAV.back){NAV.st.push(NAV.last.s);if(NAV.st.length>30)NAV.st.shift()}NAV.back=false}
+  // Ekranın kendi geri düğmesi (Kadrolar ve diziliş, Haftanın takımı, maç ayrıntısı...) yığını kullanmadan bir önceki ekrana döner;
+  // varılan ekran yığının tepesindeyse bu bir geri dönüştür: tepeden düşülür, terk edilen ekran yığına itilmez (yoksa geri döngüye girer)
+  if(NAV.last&&NAV.last.k!==k){const t=NAV.st[NAV.st.length-1];if(t&&navKey(t)===k)NAV.st.pop();else if(!NAV.back){NAV.st.push(NAV.last.s);if(NAV.st.length>30)NAV.st.shift()}NAV.back=false}
   NAV.last={k,s}}catch(_){}}
 function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();NAV.back=true;
   const run=()=>{window.scrollTo(0,0);if(x.tab!=="oyun"&&S.tab==="oyun"){try{LS.set("y_pg","")}catch(_){}}S.tab=x.tab;S.view=x.view;S.f.htw=x.htw;S.f.ynMt=x.mt;S.pg=x.pg;S.f.setp=x.setp;S.f.ysub=x.ysub;S.f.ymid=x.ymid;S.teams=null;render(true);sesSave()};
