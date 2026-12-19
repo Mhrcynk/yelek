@@ -1701,3 +1701,28 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-olh>b{font-size:17px;font-weight:700}
 .yw-olt{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .yw-olt>button{height:44px;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;font-size:13px;font-weight:600}
+/* Biten maç: üç ödül, senin notun sırası, gol akışı, haftanın takımı sahası, elle düzelt */
+.yn-od3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yn-od3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.yn-od3.n1{grid-template-columns:minmax(0,1fr)}
+.yn .yn-od3>button{--od:#5D6283;min-height:150px;border-radius:22px;background:var(--yn-kart)!important;color:var(--yn-yazi)!important;display:flex;flex-direction:column;align-items:center;padding:14px 6px 12px!important;box-sizing:border-box;min-width:0;text-align:center}
+.yn .yn-od3>.yn-od3-ma{--od:var(--yn-simdi-y);background:var(--yn-simdi)!important;color:var(--yn-simdi-y)!important}.yn-od3>.yn-od3-go{--od:var(--yn-ana)}
+.yn-od3 small{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--yn-soluk);white-space:nowrap}.yn-od3-ma small{color:var(--yn-simdi-y)}
+.yn-od3 .yn-od3-f{width:52px;height:52px;margin-top:12px;box-shadow:0 0 0 2px var(--yn-kart),0 0 0 4px var(--od)}.yn-od3-ma .yn-od3-f{box-shadow:0 0 0 2px var(--yn-simdi),0 0 0 4px var(--od)}
+.yn-od3 b{display:block;max-width:100%;margin-top:12px;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-od3 span:not(.yn-foto){display:block;margin-top:3px;font-size:11px;color:var(--yn-soluk);white-space:nowrap}.yn-od3-ma span:not(.yn-foto){color:#3A1E10}
+.yn-kut small em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:#6E7391}
+.yn-ga{display:flex;flex-direction:column;gap:4px}
+.yn-ga-s{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:center;gap:10px;min-height:38px}
+.yn-ga-s>span.num{height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,138,92,.28)}.yn-ga-b>span.num{background:rgba(143,139,255,.3)}
+.yn .yn-ga-s>button{display:flex;flex-direction:column;min-width:0}.yn-ga-a>button{align-items:flex-end;text-align:right}.yn-ga-b>button{align-items:flex-start;text-align:left}
+.yn-ga-s b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-ga-s small{font-size:11px;color:var(--yn-soluk);white-space:nowrap}
+.yn-saha.yn-sahaw{background:radial-gradient(90% 40% at 50% 0%,rgba(143,139,255,.14),transparent 72%),radial-gradient(90% 40% at 50% 100%,rgba(123,224,176,.10),transparent 72%),var(--yn-kart)}
+.yn-tk.yn-tkw .yn-tk-f{width:46px;height:46px}
+.yn-tk.yn-tkw u{display:block;width:14px;height:3px;margin-top:4px;border-radius:2px;background:var(--yn-simdi);text-decoration:none}.yn-tk.yn-tkw u.yn-tk-tB{background:var(--yn-ana2)}
+.yn-tk.yn-tkw em{position:absolute;right:12px;top:0;width:20px;height:20px;border-radius:50%;background:var(--yn-simdi);color:var(--yn-simdi-y);display:flex;align-items:center;justify-content:center;font-style:normal}
+.yn-tk.yn-tkw.ben .yn-tk-f{box-shadow:0 0 0 2px var(--yn-kart),0 0 0 5px var(--sv),0 0 0 7px var(--yn-kart),0 0 0 8.5px var(--yn-yazi)}
+.yn-htwu{margin-top:12px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600}.yn-htwu span{display:flex;align-items:center;gap:6px}.yn-htwu i{width:10px;height:10px}.yn-htwu small{margin-left:auto;font-size:13px;color:var(--yn-soluk);font-weight:500}
+.yn-elle{margin-top:20px;border-radius:18px;background:var(--yn-kart);padding:0 16px}
+.yn-elle>summary{list-style:none;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;font-weight:600}.yn-elle>summary::-webkit-details-marker{display:none}
+.yn-elle>summary small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--yn-soluk)}.yn-elle>summary svg{transition:transform .15s}.yn-elle[open]>summary svg{transform:rotate(90deg)}
+.yn-elle>p{margin:0;font-size:12px;color:var(--yn-soluk)}.yn-elle .yn-iki{padding-bottom:16px}
+.yn-kut small{display:block;text-align:left}
