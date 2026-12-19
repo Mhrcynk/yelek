@@ -1540,3 +1540,11 @@ html body .yn-nth.yn-nth-kc{padding:0 6px;box-sizing:border-box}
 html body .yn-dtablo :is(.yn-th,.yn-tr){grid-template-columns:22px minmax(0,1fr) 24px 24px 40px!important}
 html body .yn-dtablo .yn-tr>b.num{text-align:right}
 html body .yn-dtablo .yn-trn .yn-kral{flex:none;margin-left:0;padding:1px 6px;font-size:11px}
+/* Düello ana ekranı: rakip kartı diğer ekranların ölçüsüne indirildi (sayı 32, fotoğraf 96, ad 17, seçenek 13px) */
+html body .yn-du2u b{font-size:32px}
+html body .yn-du2u span small{font-size:11px}
+html body .yn-du2u>small{font-size:11px}
+html body .yn-du2f{width:96px;height:96px;margin:-8px auto 0}
+html body .yn-du2 h2{font-size:17px;margin:6px 0 10px}
+html body .yn-du2c button{min-height:40px;padding:8px 12px!important;font-size:13px}
+html body .yn-dk.yn-du2{padding:14px}
