@@ -6324,9 +6324,9 @@ function ynSezonBas(on){const y=selYr();const F=fin().filter(inYr);const L=y==="
   const ust=esc((S.settings&&S.settings.group_name)||"Yelek")+(y==="all"?" · tüm zamanlar":"");
   const SZ=[...new Set([...seasonsAll(),...(curYr()>1?[curYr()]:[])])].sort((a,b)=>a-b);
   const T=[["lig","Sıralama",'data-act="tab" data-tab="lig"'],["gecmis","Fikstür",'data-act="tab" data-tab="gecmis"'],["sezon","İstatistik",'data-act="tab" data-tab="sezon"'],["kupa","Kupa",'data-act="tab" data-tab="kupa"']];
-  const bas=y==="all"?"Tüm zamanlar":y+". sezon";const cy=curYr();
-  const sec=SZ.length>1?ynKapsul([...[...SZ].reverse().map(n=>[String(n),n+". Sezon",n===cy?"bu sezon":""]),["all","Tüm Zamanlar"]],String(y),"yr","Sezon"):"";
-  return ynUstBar(ust,SZ.length>1?"Lig":bas,ynPayBtn())+ynSekme(T,on,"Sezon")+sec}
+  const bas=y==="all"?"Tüm Zamanlar":y+". Sezon";const cy=curYr();
+  const sec=SZ.length>1?ynSecim("yr","Sezon",[...[...SZ].reverse().map(n=>[String(n),n+". Sezon",n===cy?"bu sezon":""]),["all","Tüm Zamanlar"]],String(y),"yr"):"";
+  return ynUstBar(ust,SZ.length>1?ynSecBtn("yr",bas,"yn-secb-bas"):bas,ynPayBtn())+ynSekme(T,on,"Sezon")+sec}
 function ynSiralama(){const F=fin().filter(inYr);const Z=bosSez(F);const L=Z?asList().map(p=>({id:p.id,G:0,B:0,M:0,f:[],n:0,p:0,av:0,z:1})):ligTable(F,false,true);
   let h=`<div class="yn">${ynSezonBas("lig")}`;
   if(!L.length){h+=`<div class="yn-bos">Henüz biten maç yok</div></div>`;return h}
@@ -6430,8 +6430,7 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   if(S.admin&&S.f.sqMode){const nAs=S.players.filter(p=>!p.yedek).length,nYd=S.players.length-nAs;
     h+=`<div class="yn-sqb"><span><b>As / yedek seçiliyor</b><small>${nAs} as · ${nYd} yedek</small></span><button class="yn-d yn-d-ana" data-act="sqMode">Bitti</button></div>`+ps.map(p=>`<div class="yn-sq">${ynFoto(p.id)}<b>${esc(shortName(p.name))}</b><div class="yn-sq-t" role="group" aria-label="${esc(p.name)} kadro"><button data-act="setSq" data-id="${esc(p.id)}" data-v="" class="${p.yedek?"":"on"}" aria-pressed="${!p.yedek}">As</button><button data-act="setSq" data-id="${esc(p.id)}" data-v="1" class="${p.yedek?"on":""}" aria-pressed="${!!p.yedek}">Yedek</button></div></div>`).join("");
     return h+ynDock(false)+`</div>`}
-  {const sr=S.fol?"":ynKapB(SRL,so,"sort"),kd=S.players.some(p=>p.yedek&&!p.guest&&!p.archived)?ynKapB([["as","As kadro"],["yedek","Yedekler"]],S.f.sq==="yedek"?"yedek":"as","sq"):"";
-  h+=ynKapsul(MVL,fv,"filter","Mevki")+(sr||kd?`<div class="yn-kap yn-kap-2" role="group" aria-label="Sırala ve kadro">${sr}${sr&&kd?'<span class="yn-kap-ayr" aria-hidden="true"></span>':""}${kd}</div>`:"")}
+  h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${S.fol?"":ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}${S.players.some(p=>p.yedek&&!p.guest&&!p.archived)?ynSecBtn("ksq",S.f.sq==="yedek"?"Yedekler":"As kadro"):""}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
     // sıralamaya göre: büyük sayı + son maçın ona etkisi
     const sx=S.stats[p.id]||{};let ana=so==="mv"||so==="form"?o:`<span class="yn-sevr yn-sev-${fcSev(o)}">${o}</span>`,dd=0;
@@ -6440,6 +6439,7 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
     else dd=Math.round((sx.lastD||0)*10)/10;
     const ek=S.fol?"":`<span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fA(dd):"–"}</span>`;if(S.fol)ana="";// takipçiye reyting ve değer gelmez (follow_data); yanlış sayı göstermeyelim
     return ynSatirO(i+1,p.id,esc(alt),ana,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b"+(so==="mv"?" yn-os-mv":""),ek)}).join("")}</div>`;
+  h+=ynSecim("kmv","Mevki",MVL,fv,"filter")+ynSecim("ksr","Sırala",SRL,so,"sort")+ynSecim("ksq","Kadro",[["as","As kadro"],["yedek","Yedekler"]],S.f.sq==="yedek"?"yedek":"as","sq");
   if(S.f.ynKf&&S.admin){h+=`<div class="yn-perde" data-act="yn" data-k="ynKf" data-v=""></div><section class="yn-panel" role="dialog" aria-label="Kadro işlemleri"><span class="yn-tut" aria-hidden="true"></span>
       ${ynEtiket("YÖNETİCİ")}<button class="yn-her-s yn-her-k" data-act="sqMode"><span>As / Yedek seç</span><small>${YN_IC.ok}</small></button><button class="yn-her-s yn-her-k" data-act="addSheet"><span>Oyuncu ekle</span><small>${YN_IC.ok}</small></button>${S.all.some(p=>p.archived&&!p.guest)?`<button class="yn-her-s yn-her-k" data-act="archList"><span>Çıkarılan oyuncular</span><small>${YN_IC.ok}</small></button>`:""}</section>`}
   return h+ynDock(false)+`</div>`}
