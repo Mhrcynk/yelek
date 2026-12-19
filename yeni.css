@@ -1536,3 +1536,7 @@ html body .yn-os-kc .yn-os-n small{font-size:11px}
 html body .yn-os-kc .yn-os-v{width:44px;font-size:15px;font-weight:700;text-align:right}
 html body .yn-os-kc .yn-kral{margin-left:6px;padding:1px 6px;font-size:11px}
 html body .yn-nth.yn-nth-kc{padding:0 6px;box-sizing:border-box}
+/* Düello sıralaması: Lig tablosuyla aynı satır (yn-tr), sütunlar # · OYUNCU · O · M · PUAN */
+html body .yn-dtablo :is(.yn-th,.yn-tr){grid-template-columns:22px minmax(0,1fr) 24px 24px 40px!important}
+html body .yn-dtablo .yn-tr>b.num{text-align:right}
+html body .yn-dtablo .yn-trn .yn-kral{flex:none;margin-left:0;padding:1px 6px;font-size:11px}

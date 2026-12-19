@@ -1106,7 +1106,7 @@ function goTab(t,fromNav){if(t===S.tab)return;if(t==="ben"&&!["ben","ayarlar","k
   const run=()=>{window.scrollTo(0,0);if(t!=="oyun"&&S.tab==="oyun"){S.pg=null;try{LS.set("y_pg","")}catch(_){}}S.tab=t;S.view=null;if(fromNav){LS.set("y_tab",S.tab);history.replaceState(history.state,"","#"+S.tab)}render(true);sesSave()};
   if(RM||!document.startViewTransition){run();return}
   document.documentElement.dataset.pdir=dir;try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
-  vtSabit(LG(S.tab)&&LG(t));S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
+  vtSabit(["lig","gecmis","sezon","kupa","saha"].includes(S.tab)&&["lig","gecmis","sezon","kupa","saha"].includes(t));S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
 // filtre/sekme değişiminde üst kısım (başlık, sekmeler, filtre düğmeleri) yerinde kalır; yalnız alttaki içerik geçiş yapar
 function vtSabit(on){const h=document.documentElement;if(on)h.dataset.vtsabit="1";else delete h.dataset.vtsabit}
 function vtFiltre(run){if(RM||!YN_ON||!document.startViewTransition){run();return}try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
@@ -1505,7 +1505,7 @@ function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeou
   else if(S.loaded)h+=(ynPick()||{mac:viewMac,oyna:viewOyna,bdurum:zBDurum,bildirim:zBildirim,takimlar:hzTakimlar,gecmis:viewGecmis,ben:viewBen,iddia:viewIddia,oyun:viewOyun,kartlar:viewKartlar,lig:viewLig,kupa:viewKupa,sezon:viewSezon,saha:viewSaha,kurallar:viewKurallar,ayarlar:viewAyarlar,yonet:viewYonet}[S.tab]||viewMac)();
   const v=$("#view");const tabI=t=>navL().findIndex(x=>x[0]===navOf(t));const chg=S._tab!==undefined&&S._tab!==S.tab;if(S._tab!==S.tab)useHit("tab:"+S.tab);{const sk=S.sheet&&S.sheet.type;if(sk&&sk!==S._shk)useHit("sheet:"+sk);S._shk=sk||null}const dir=tabI(S.tab)>=tabI(S._tab)?"r":"l";S._tab=S.tab;
   {const vk=S.tab+"|"+(S.view||"");const same=v.dataset.vk===vk;const need=same?Math.round(innerHeight-v.getBoundingClientRect().top):0;v.dataset.vk=vk;v.style.paddingBottom="";v.style.minHeight="";keepX(v,()=>keepOpen(v,()=>{v.innerHTML=h}));if(same&&need>0){const hh=v.offsetHeight;if(need>hh){const pb=parseFloat(getComputedStyle(v).paddingBottom)||0;v.dataset.pb0=pb;v.style.paddingBottom=Math.round(pb+need-hh)+"px"}}}v.removeAttribute("aria-busy");phdRender();qkRender();onbBind();ldBind();
-  if(chg&&!RM)reveal(v);
+  if(chg&&!RM&&!document.documentElement.dataset.vtsabit)reveal(v);
 
   renderSheet();wakeSync();{const b=document.querySelector(".cup-br");if(b&&!b.dataset.sc){b.dataset.sc=1;const c=b.children[+b.dataset.cur||0];if(c&&+b.dataset.cur>0)b.scrollLeft=Math.max(0,c.offsetLeft-b.children[0].offsetLeft)}}
 }
@@ -4845,7 +4845,7 @@ S.f.ymid="";if(S.sheet&&ZSF[S.sheet.type])S.sheet=null;listKapat();document.body
     case"pvPaylas":pvPaylas();break;
     case"ynSec":{const k=el.dataset.k,v=el.dataset.v;S.f.ynAc="";if(k&&k.startsWith("ap.")&&S.f.ap){S.f.ap[k.slice(3)]=v;render(true);break}if(k&&k.startsWith("pv_")){const f=S.f.pv||(S.f.pv={});f[k.slice(3)]=v;PVS.vid=null;render(true);break}vtFiltre(()=>{if(k==="yr"){S.yr=v==="all"?"all":+v;S.view=null}else if(k==="filter")S.filter=v;else if(k)S.f[k]=v;render(true);if(k)window.scrollTo(0,0)});break}
     case"yn":S.f[el.dataset.k]=el.dataset.v||"";if(el.dataset.k2)S.f[el.dataset.k2]=el.dataset.v2||"";render(true);window.scrollTo(0,0);break;
-case"tog1":S.f[el.dataset.k]=el.dataset.v;if(el.dataset.k==="bdk"||el.dataset.k==="ddk")S._dst={};render(true);if(el.dataset.k==="sezV"){listKapat();render(true);window.scrollTo(0,0)}break;
+case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.dataset.v){const k=el.dataset.k,v=el.dataset.v;vtFiltre(()=>{S.f[k]=v;render(true)});break}S.f[el.dataset.k]=el.dataset.v;if(el.dataset.k==="bdk"||el.dataset.k==="ddk")S._dst={};render(true);if(el.dataset.k==="sezV"){listKapat();render(true);window.scrollTo(0,0)}break;
     case"setNames":{const m=S.matches.find(x=>x.id===id);const w=S.f["nm_"+id]||{};const a=cleanName(w.a??m.name_a??""),b=cleanName(w.b??m.name_b??"");if(!a||!b){toast("İki takımın adını da yaz");break}
       const r=await A("admin_set_names",{p_id:id,p_a:a,p_b:b},"Takım isimleri kaydedildi");if(r){delete S.f["nm_"+id];await load(true)}break}
     case"shareMenu":S.sheet={type:"share",mid:id};render(true);break;
@@ -6717,7 +6717,7 @@ function ynDuello(){const sh=S.pg,m=sh&&S.matches.find(x=>x.id===sh.mid);const m
       const SZ=[...new Set([...seasonsAll(),curYr()])].sort((a,b)=>b-a);const yy=selYr();let su="galibiyete göre",ssec="";
       if(false&&md==="sezon"&&SZ.length>1){su=ynSecBtn("yr",yy==="all"?"Tüm Zamanlar":yy+". Sezon");ssec=ynSecim("yr","Sezon",[...SZ.map(n=>[String(n),n+". Sezon",n===curYr()?"bu sezon":""]),["all","Tüm Zamanlar"]],String(yy),"yr")}
       let h=ssec+ynUstBar("","Düello",sag,geri)+`<nav class="yn-sek yn-sek-2" aria-label="Dönem"><button class="${md==="hafta"?"on":""}" data-act="tog1" data-k="dsr" data-v="hafta">Bu hafta</button><button class="${md==="sezon"?"on":""}" data-act="tog1" data-k="dsr" data-v="sezon">Hepsi</button></nav>`+(su!=="galibiyete göre"?`<div class="yn-secs">${su}</div>`:"");
-      if(R.length)h+=`<div class="yn-nth yn-nth-kc"><span></span><span></span><span>PUAN</span></div>`+R.map((r,i)=>`<button class="yn-os yn-os-kc${r.p===me?" ben":""}" data-act="open" data-id="${esc(r.p)}"><span class="yn-os-k num">${i+1}</span>${ynFoto(r.p)}<span class="yn-os-n"><b>${esc(shortName(nameOf(r.p)))}${md==="hafta"&&ks.includes(r.p)?'<em class="yn-kral">KRAL</em>':""}</b><small>${r.w+r.l+(r.b||0)} düello · ${r.l} yenilgi${r.o?" · "+r.o+" sürüyor":""}</small></span><b class="yn-os-v num">${r.w}</b></button>`).join("");
+      if(R.length)h+=`<section class="yn-tablo yn-dtablo"><div class="yn-th"><span>#</span><span>OYUNCU</span><span>O</span><span>M</span><span>PUAN</span></div>`+R.map((r,i)=>`<button class="yn-tr${r.p===me?" ben":""}" data-act="open" data-id="${esc(r.p)}" aria-label="${esc(nameOf(r.p))}: ${i+1}. sıra, ${r.n} düello, ${r.l} yenilgi${r.o?", "+r.o+" sürüyor":""}, ${r.w} puan"><span class="num">${i+1}</span><span class="yn-trn">${ynFoto(r.p,"yn-trf")}<b>${esc(shortName(nameOf(r.p)))}</b>${md==="hafta"&&ks.includes(r.p)?'<em class="yn-kral">KRAL</em>':""}</span><span class="num">${r.n}</span><span class="num">${r.l}</span><b class="num">${r.w}</b></button>`).join("")+`</section>`;
       else h+=`<div class="yn-bos">${md==="hafta"?"Bu hafta sonuç yok":"Henüz düello yok"}</div>`;
       const akt=duOf(m).filter(x=>x.s==="kabul"&&!duBz(m,x));if(akt.length)h+=ynEtiket("SON DÜELLOLAR")+akt.slice(0,6).map(x=>{const r=duRes(m,x,x.a);const w=r&&r.r==="G"?x.a:r&&r.r==="M"?x.b:null;const ad=id=>id===me?`<span class="yn-benad">${esc(shortName(nameOf(id)))}</span>`:esc(shortName(nameOf(id)));
         return `<div class="yn-sat yn-sat-k yn-du-s"><b>${ad(x.a)} – ${ad(x.b)}</b><span class="yn-sag">${esc(duKisa(x.k))}${r?" · "+(w?(w===me?"sen kazandın":ad(w)+" kazandı"):"berabere"):""}</span></div>`}).join("");
