@@ -1486,3 +1486,27 @@ html body .yn-oyk.yn-fx-bro,html body .yn-benh.yn-fx-bro{--fx:radial-gradient(ci
 html body .yn-sevr{background:#1C2036!important;color:#F3F4FA!important;min-width:48px;height:34px;border-radius:10px;font-size:17px}
 html body .yn-sevr.yn-sev-alt{box-shadow:inset 0 0 0 2px #FF8A5C}html body .yn-sevr.yn-sev-yes{box-shadow:inset 0 0 0 2px #8F8BFF}
 html body .yn-sevr.yn-sev-gum{box-shadow:inset 0 0 0 2px #C9CCFF}html body .yn-sevr.yn-sev-bro{box-shadow:inset 0 0 0 2px #5d6283}
+/* Seçiciler (19 Ara): kısa listeler sayfada kapsül şeridi ve bölmeli düğme; uzun listeler kısa, ızgaralı alt sayfa */
+html body .yn-kap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -20px 6px;padding:0 20px}
+html body .yn-kap::-webkit-scrollbar{display:none}
+html body .yn-kap button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px!important;border:0!important;border-radius:99px;background:var(--yn-kart2)!important;color:var(--yn-yazi)!important;font:600 13px Sora,system-ui,sans-serif;white-space:nowrap}
+html body .yn-kap button small{font-size:11px;font-weight:500;color:var(--yn-soluk)}
+html body .yn-kap button.on{background:var(--yn-ana)!important;color:#0F1220!important}
+html body .yn-kap button.on small{color:#1E1B55}
+html body .yn-segs{display:flex;gap:8px;margin:2px 0 8px}
+html body .yn-seg{display:flex;padding:3px;border-radius:99px;background:var(--yn-kart)}
+html body .yn-seg-g{flex:1}
+html body .yn-seg button{flex:1;min-height:40px;padding:0 14px!important;border:0!important;border-radius:99px;background:none!important;color:var(--yn-soluk)!important;font:600 13px Sora,system-ui,sans-serif;white-space:nowrap}
+html body .yn-seg button.on{background:var(--yn-kart2)!important;color:var(--yn-ana)!important;box-shadow:inset 0 0 0 1.5px var(--yn-ana)}
+html body .yn-secc{padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 20px)}
+html body .yn-secbas{margin:10px 0 12px;font:700 17px Sora,system-ui,sans-serif;color:var(--yn-yazi)}
+html body .yn-secara{display:flex;align-items:center;gap:10px;height:44px;margin:0 0 12px;padding:0 16px;border-radius:99px;background:var(--yn-kart);color:var(--yn-soluk);box-sizing:border-box}
+html body .yn-secara svg{flex:none}
+html body .yn-secara input{flex:1;min-width:0;height:40px;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;color:var(--yn-yazi)!important;font:500 16px Sora,system-ui,sans-serif;outline:none}
+html body .yn-secara input::placeholder{color:#8A8FAA}
+html body .yn-secg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .yn-sect{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px!important;border:0!important;border-radius:16px;background:var(--yn-kart)!important;color:var(--yn-yazi)!important;text-align:left;font:600 14px Sora,system-ui,sans-serif;line-height:1.25}
+html body .yn-sect b{font-weight:600}
+html body .yn-sect small{font-size:12px;font-weight:500;color:var(--yn-soluk)}
+html body .yn-sect.on{background:#262A4F!important;box-shadow:inset 0 0 0 2px var(--yn-ana)}
+html body .yn-sect[hidden]{display:none!important}
