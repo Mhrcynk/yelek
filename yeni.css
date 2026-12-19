@@ -1475,3 +1475,14 @@ html.ynon .ptm{width:52px;height:52px;transform:scale(calc(.75 + var(--p,0)*.25)
 @keyframes ptNefes{0%,100%{filter:drop-shadow(0 0 0 rgba(143,139,255,0));transform:scale(1)}50%{filter:drop-shadow(0 0 12px rgba(143,139,255,.8));transform:scale(1.08)}}
 html.ynon .ptt{display:none!important}
 @media (prefers-reduced-motion:reduce){.ptr.loading .ptlogo{animation:none}}
+/* seviye renkleri R1 (19 Aralık): Efsane turuncu, Yıldız mor, Parlayan lavanta, Yükselen gri */
+html body .yn-oyk.yn-fx-alt,html body .yn-benh.yn-fx-alt{--fx:radial-gradient(circle at 50% 45%,#FFE1D3 0%,#FF8A5C 28%,rgba(224,90,50,.5) 54%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-yes,html body .yn-benh.yn-fx-yes{--fx:radial-gradient(circle at 50% 45%,#E6E4FF 0%,#8F8BFF 28%,rgba(74,63,214,.55) 54%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-gum,html body .yn-benh.yn-fx-gum{--fx:radial-gradient(circle at 50% 45%,#FFFFFF 0%,#C9CCFF 28%,rgba(160,164,220,.4) 54%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-bro,html body .yn-benh.yn-fx-bro{--fx:radial-gradient(circle at 50% 45%,#A9AEC6 0%,#5d6283 30%,rgba(70,75,105,.5) 54%,rgba(28,32,54,0) 70%)!important}
+.yn-sev-alt,.yn-benh-y em.yn-sev-alt{background:#FF8A5C!important;color:#1A0E08!important}.yn-sev-yes,.yn-benh-y em.yn-sev-yes{background:#8F8BFF!important;color:#0F1220!important}
+.yn-sev-gum,.yn-benh-y em.yn-sev-gum{background:#C9CCFF!important;color:#0F1220!important}.yn-sev-bro,.yn-benh-y em.yn-sev-bro{background:#5d6283!important;color:#F3F4FA!important}
+/* Kartlar listesi reyting · L2 renkli çerçeve: sayı hep beyaz */
+html body .yn-sevr{background:#1C2036!important;color:#F3F4FA!important;min-width:48px;height:34px;border-radius:10px;font-size:17px}
+html body .yn-sevr.yn-sev-alt{box-shadow:inset 0 0 0 2px #FF8A5C}html body .yn-sevr.yn-sev-yes{box-shadow:inset 0 0 0 2px #8F8BFF}
+html body .yn-sevr.yn-sev-gum{box-shadow:inset 0 0 0 2px #C9CCFF}html body .yn-sevr.yn-sev-bro{box-shadow:inset 0 0 0 2px #5d6283}
