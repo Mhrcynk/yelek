@@ -1655,3 +1655,24 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 /* 19 Aralık: Ben (A · Sade liste) */
 .yk-b.kirmizi{height:44px;background:transparent!important;color:#FF6B7A!important;font-size:14px!important}
 .yk-nk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:-2px;vertical-align:middle;font-style:normal}
+/* Skoru gir > Ödüller (19 Aralık, B · Tek liste): üstte üç ödül kartı, altta iki sütunlu tek isim listesi */
+.yw-awk{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yw-awk>button{height:64px;padding:0 12px!important;border-radius:16px;background:#171B2E!important;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;box-shadow:inset 0 0 0 2px transparent}
+.yw-awk>button[aria-pressed="true"]{background:#1C2036!important;box-shadow:inset 0 0 0 2px #8F8BFF}
+.yw-awk small{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#A9AEC6}
+.yw-awk>button[aria-pressed="true"] small{color:#8F8BFF}
+.yw-awk b{font-size:14px;font-weight:600;color:#6E7391;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-awk>button.dolu b{color:#F3F4FA}
+.yw-awk>button:disabled{opacity:.55}
+.yw-awq{margin:18px 0 0;font-size:15px;font-weight:600;color:#F3F4FA}
+.yw-awl{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yw-awl>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.yw-awl>div>span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#A9AEC6;margin-bottom:2px}
+.yw-awl>div>span i{width:8px;height:8px;border-radius:50%;background:#FF8A5C;flex:none}
+.yw-awl>div>span i.tB{background:#8F8BFF}
+.yw-awl button{height:42px;padding:0 14px!important;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;text-align:left}
+.yw-awl button b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-awl button em{font-style:normal;font-size:11px;font-weight:500;color:#A9AEC6;flex:none}
+.yw-awl button[aria-pressed="true"]{background:#F3F4FA!important;color:#0F1220!important}
+.yw-awl button[aria-pressed="true"] em{color:#0F1220}
+.yw-awl button:disabled{background:transparent!important;box-shadow:inset 0 0 0 1px #232841;color:#6E7391!important}
