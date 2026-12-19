@@ -6194,7 +6194,7 @@ const ynE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function ynI(ad,boy,cls){const I=(window.YN_IKON||{})[ad]||"";const b=boy||20;
   if(ad==="user-dolu")return `<svg class="${cls||"yn-sil"}" aria-hidden="true" viewBox="28 20 200 204" preserveAspectRatio="xMidYMax meet" fill="currentColor">${I}</svg>`;
   return `<svg${cls?` class="${cls}"`:""} aria-hidden="true" width="${b}" height="${b}" viewBox="0 0 256 256" fill="currentColor">${I}</svg>`}
-var YN_IC={get pay(){return ynI("export",20)},get zil(){return ynI("bell",20)},get her(){return ynI("dots-nine",24)},get x(){return ynI("x",22)},
+var YN_IC={get pay(){return ynI("export",20)},get zil(){return ynI("bell",20)},get her(){return ynI("squares-four",24)},get x(){return ynI("x",22)},
   get suz(){return ynI("funnel-simple",20)},get ok(){return ynI("caret-right",18)},get asagi(){return ynI("caret-down",18)},get tamam(){return ynI("check",18)},get arti(){return ynI("plus",20)}};
 
 // hangi sekmeler yeni arayüzle çizilir; ok() yanlışsa eski ekran gösterilir
