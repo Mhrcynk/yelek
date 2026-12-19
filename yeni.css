@@ -1453,3 +1453,14 @@ html body .yn-wk3{height:22px;padding:0!important;border:0!important;background:
 .yn-wk3 i{display:block;width:100%;height:6px;border-radius:9px;background:var(--yn-cizgi2)}.yn-wk3.gecti i{background:var(--yn-yazi)}.yn-wk3.on i{background:var(--yn-ana)}
 html body .yn-h3{display:block;width:100%;text-align:left;border:0!important;color:var(--yn-yazi)}html body .yn-h3{background:var(--yn-kart)!important}.yn-wk3{height:22px;display:flex;align-items:center}
 html body .yn-h3{padding:16px 18px 12px!important;margin:16px 0 18px!important;border-radius:20px!important;box-sizing:border-box}html body .yn-h3 .yn-h3b{margin-top:10px}
+/* kart seviyeleri · R2 (19 Aralık): Efsane beyaz, Yıldız mor, Parlayan koyu mor, Yükselen gri */
+html body .yn-oyk.yn-fx-alt,html body .yn-benh.yn-fx-alt{--fx:radial-gradient(circle at 50% 45%,#FFFFFF 0%,rgba(230,231,250,.85) 22%,rgba(201,204,255,.4) 48%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-yes,html body .yn-benh.yn-fx-yes{--fx:radial-gradient(circle at 50% 45%,#E6E4FF 0%,#8F8BFF 28%,rgba(74,63,214,.55) 54%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-gum,html body .yn-benh.yn-fx-gum{--fx:radial-gradient(circle at 50% 45%,#B9B6F5 0%,#5752C9 30%,rgba(60,55,150,.5) 54%,rgba(28,32,54,0) 70%)!important}
+html body .yn-oyk.yn-fx-bro,html body .yn-benh.yn-fx-bro{--fx:radial-gradient(circle at 50% 45%,#8E91AA 0%,#4A4F6E 30%,rgba(58,63,92,.5) 54%,rgba(28,32,54,0) 70%)!important}
+.yn-sev{display:inline-block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;margin-top:6px;line-height:1.2}
+.yn-sev-alt{background:#F3F4FA;color:#0F1220}.yn-sev-yes{background:#8F8BFF;color:#0F1220}.yn-sev-gum{background:#5752C9;color:#F3F4FA}.yn-sev-bro{background:#3A3F5C;color:#F3F4FA}
+.yn-benh .yn-sev{margin:6px 0 4px;align-self:flex-start}
+.yn-sevr{display:inline-grid;place-items:center;min-width:40px;height:30px;padding:0 6px;border-radius:9px;font-weight:800;box-sizing:border-box}
+.yn-benh-y em.yn-sev{display:inline-block;margin:8px 0 0;font-size:10px;color:inherit}.yn-benh-y em.yn-sev-alt,.yn-benh-y em.yn-sev-yes{color:#0F1220}.yn-benh-y em.yn-sev-gum,.yn-benh-y em.yn-sev-bro{color:#F3F4FA}.yn-benh-y{display:flex;flex-direction:column;align-items:flex-start}
+.yn-benh-a{display:flex;align-items:center;gap:10px;margin-top:10px}.yn-benh-a em{margin:0!important}

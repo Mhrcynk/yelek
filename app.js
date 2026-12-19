@@ -6425,7 +6425,7 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${S.fol?"":ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}${S.players.some(p=>p.yedek&&!p.guest&&!p.archived)?ynSecBtn("ksq",S.f.sq==="yedek"?"Yedekler":"As kadro"):""}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
     // sıralamaya göre: büyük sayı + son maçın ona etkisi
-    const sx=S.stats[p.id]||{};let ana=o,dd=0;
+    const sx=S.stats[p.id]||{};let ana=so==="mv"||so==="form"?o:`<span class="yn-sevr yn-sev-${fcSev(o)}">${o}</span>`,dd=0;
     if(so==="mv"){ana=fN1(mvOf(p.id))+" M€";dd=mvSon(p.id)}
     else if(so==="form"){const P2=(sx.hist||[]).filter(h=>h.kind==="oynadi"&&h.r&&h.r.pts!=null);const av=L=>L.length?L.reduce((q,h)=>q+h.r.pts,0)/L.length:null;const fn=av(P2.slice(-3)),fo=av(P2.slice(-4,-1));ana=fn!=null?fN(fn):"–";dd=fn!=null&&fo!=null&&P2.length>1?Math.round((fn-fo)*10)/10:0}
     else dd=Math.round((sx.lastD||0)*10)/10;
@@ -6438,13 +6438,15 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
 
 /* ---- Oyuncu kartı (pencere, tam ekran) ---- */
 const YN_FX={alt:"yn-fx-alt",yes:"yn-fx-yes",gum:"yn-fx-gum",bro:"yn-fx-bro"};
+// 19 Aralık: kart seviyeleri (takımın çeyreklerine göre) · R2 renkleri
+const YN_SEV={alt:"Efsane",yes:"Yıldız",gum:"Parlayan",bro:"Yükselen"};const ynSevE=(sev,cls)=>`<em class="yn-sev yn-sev-${sev}${cls?" "+cls:""}">${YN_SEV[sev]||""}</em>`;
 var ynDurumAlt="";
 function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";const s=S.stats[p.id]||{};const ben=p.id===myPid();const o=ovrOf(p.id);const sev=fcSev(o);const st=stOf(p);const x=STATUS[st];
   const m=mvInfo(p.id)||{v:0};const d=mvSon(p.id);
   const H=(s.hist||[]).filter(h=>h.kind==="oynadi"&&h.r);const y=curYr();const Hs=H.filter(h=>yrOf(h.m)===y);const kar=S.f.kSz==="kariyer";const L=kar?H:Hs;const N=L.filter(h=>h.r.pts!=null);
   const g=L.reduce((t,h)=>t+(h.r.g||0),0),a=L.reduce((t,h)=>t+(h.r.a||0),0);
   let h=ynUstBar(esc([EPOS[eposOf(p)]?EPOS[eposOf(p)][1]:"",(S.settings&&S.settings.group_name)||""].filter(Boolean).join(" · ")),(ben?"Kartım":esc(shortName(p.name)))+duTac(p.id),ynPayBtn(),'data-act="close"');
-  h+=`<section class="yn-oyk ${YN_FX[sev]}"><div class="yn-kart-u"><span><b class="num">${(Math.floor((+genOf(p.id)||o)*10+1e-9)/10).toFixed(1).replace(".",",")}</b><small>${esc(eposOf(p))}</small></span><span class="yn-kart-d"><small>Değer</small><b class="num">${fN1(m.v)} M€</b>${d?`<em class="${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fN1(Math.abs(d))}</em>`:""}</span></div>${ynFoto(p.id,"yn-kart-f")}
+  h+=`<section class="yn-oyk ${YN_FX[sev]}"><div class="yn-kart-u"><span><b class="num">${(Math.floor((+genOf(p.id)||o)*10+1e-9)/10).toFixed(1).replace(".",",")}</b><small>${esc(eposOf(p))}</small>${ynSevE(sev)}</span><span class="yn-kart-d"><small>Değer</small><b class="num">${fN1(m.v)} M€</b>${d?`<em class="${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fN1(Math.abs(d))}</em>`:""}</span></div>${ynFoto(p.id,"yn-kart-f")}
     <div class="yn-kart-o">${fcOzl(p.id).map(([l,v])=>`<span><b class="num">${v}</b><small>${esc(l)}</small></span>`).join("")}</div></section>`;
   h+=`<nav class="yn-sek yn-sek-2 yn-ksz" aria-label="Dönem"><button class="${kar?"on":""}" ${kar?'aria-current="page"':""} data-act="tog1" data-k="kSz" data-v="kariyer">Kariyer</button><button class="${kar?"":"on"}" ${kar?"":'aria-current="page"'} data-act="tog1" data-k="kSz" data-v="">Bu sezon</button></nav>`;
   h+=`<div class="yn-dort">${[[L.length,"Maç"],[g,"Gol"],[a,"Asist"],[N.length?fN(N.reduce((t,h)=>t+h.r.pts,0)/N.length):"–","Ort. not"]].map(([v,l])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>`;
@@ -6607,7 +6609,7 @@ function ynEski(f){const b=zBaslik()||{};const t=b.t||"";const ust=b.geri?(b.alt
 
 
 function ynBen(){const p=P(S.me);if(!p&&!S.f.setp)return ynKartSec('data-act="zGeri"');if(!p||S.f.setp)return ynEski(viewBen);const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const sev=fcSev(o);
-  const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><em>KARTIMI AÇ</em></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
+  const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><span class="yn-benh-a">${ynSevE(sev)}<em>KARTIMI AÇ</em></span></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
   return `<div class="yn yn-eski">${ynUstBar(esc((S.settings&&S.settings.group_name)||""),"Ben",'<span class="yn-yuv-bos"></span>','data-act="zGeri"')}<div class="yn-ic">${h}${zBenListe(p)}</div>${ynDock(false)}</div>`}
 
 
@@ -6760,8 +6762,8 @@ const ykB=(t,at,cls)=>`<button class="yk-b${cls?" "+cls:""}" ${at}>${t}</button>
 const ykSurum=()=>/^\d{12}$/.test(APP_V)?APP_V.slice(4,6)+"."+APP_V.slice(2,4):"";
 const ykGrup=()=>ynE((S.settings&&S.settings.group_name)||"");
 
-function ykBen(){const p=P(S.me);if(!p)return null;const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);
-  const h=`<button class="yn-benh" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><em>KARTIMI AÇ</em></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
+function ykBen(){const p=P(S.me);if(!p)return null;const o=Math.floor(+ovrOf(p.id)||0);const e=eposOf(p);const sev=fcSev(o);
+  const h=`<button class="yn-benh ${YN_FX[sev]}" data-act="open" data-id="${esc(p.id)}"><span class="yn-benh-y"><b>${esc(shortName(p.name))}</b><small>${esc((EPOS[e]?EPOS[e][1]:e)+" · reyting "+o)}</small><span class="yn-benh-a">${ynSevE(sev)}<em>KARTIMI AÇ</em></span></span>${ynFoto(p.id,"yn-benh-f")}</button>`;
   let R="";if(S.session&&isMember()){R+=ykGit("Bu hafta durumum",esc((STATUS[stOf(p)]||{}).label||"Hazır"),'data-act="tab" data-tab="bdurum"');
     const yn=zYeniBildirim();R+=ykGit("Bildirimler",yn?yn+" yeni":"",'data-act="tab" data-tab="bildirim"')}
   if(S.session)R+=ykGit("Takımlarım",ykGrup(),'data-act="hub"');
