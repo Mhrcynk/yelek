@@ -6742,12 +6742,14 @@ function ynSira(){const F=ynSezon();if(!F.length)return null;const L=ligTable(F,
 function ynDock(her){if(!her&&S.tab!=="mac")return"";// çizimde alt bar yalnız Ana ve Her şey ekranında
   const me=myPid();let oda="";
   if(me&&!S.fol){const mm=openMatch()||lastFinM();const d=mm&&ODA.d[mm.id];if(mm)odaLoad(mm.id);const ok=!!(d&&(d.open||d.after));const un=ok?odaUnread(mm.id):0;
-    oda=ok?`<button class="yn-pil yn-dk" data-act="odaOpen" data-id="${ynE(mm.id)}" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span>${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
-          :`<button class="yn-pil yn-dk yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span></button>`}
+    // 20 Aralık D + renkli gruplar: açık Oda yeşil daire içinde, kapalıyken gri simge + kilit rozeti
+    oda=ok?`<button class="yn-pil yn-dk yn-dk-oda" data-act="odaOpen" data-id="${ynE(mm.id)}" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span>${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
+          :`<button class="yn-pil yn-dk yn-dk-oda yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır" aria-label="Oda, kadro açıklanınca açılır"><span class="yn-dki">${ynI("chats-circle",22)}</span><span class="yn-dk-kilit">${ynI("lock-simple",12)}</span></button>`}
   else oda=`<span class="yn-pil-bos"></span>`;
   const mid=S.f.herAc?`<button class="yn-mid yn-mid-on" data-act="herKapa" aria-label="Kapat">${YN_IC.x}</button>`
                :`<button class="yn-mid" data-act="herAc" aria-label="Her şey">${YN_IC.her}</button>`;
-  const kart=`<button class="yn-pil yn-dk yn-ben" data-act="tab" data-tab="ben" aria-label="Ben">${ynFoto(me||"","yn-dkf")}</button>`;
+  let sv="bro";if(me){try{sv=fcSev(ovrOf(me))}catch(_){}}// Ben: seviye renkli halka
+  const kart=`<button class="yn-pil yn-dk yn-ben sv-${sv}" data-act="tab" data-tab="ben" aria-label="Ben">${ynFoto(me||"","yn-dkf")}</button>`;
   return `<nav class="yn-dock" aria-label="Ana menü">${oda}${mid}${kart}</nav>`}
 
 /* ---- Ana: hafta şeridi ---- */
@@ -7302,11 +7304,12 @@ function ynBildirim(){const n=zYeniBildirim();const me=myPid();const L=[];
 function ynZil(){const bn=zYeniBildirim();return `<button class="yn-yuv yn-zil" data-act="tab" data-tab="bildirim" aria-label="Bildirimler${bn?", "+bn+" yeni":""}">${YN_IC.zil}${bn?'<span class="yn-nokta"></span>':""}</button>`}
 // kadro açıklanmış ve oyuncu kadroda değilse Düello karesi hiç görünmez (18 Aralık kararı)
 function duKadroDisi(){const me=myPid();const om=openMatch();if(!me||!om||om.state!=="takim")return false;return !sideOf(om,me)}
-function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek)=>T.push(`<button class="yn-her-k" ${at}>${ynI(ic,26)}<b>${ad}</b>${ek||""}</button>`);
-  t("Sıralama","list-numbers",'data-act="tab" data-tab="lig"');t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"');t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"');
-  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"');t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"');t("Karşılaştır","arrows-left-right",'data-act="cmpOpen" data-id=""');
-  if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","coins",'data-act="tab" data-tab="iddia"');if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"")}
-  if(S.admin)t("Maçı yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"");
+// 20 Aralık renkli gruplar: Lig mor, Oyuncular yeşil, Oyun sarı, Yönetim turuncu; simge renkli dairede
+function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek,g)=>T.push(`<button class="yn-her-k yn-hg-${g}" ${at}><span class="yn-her-i">${ynI(ic,22)}</span><b>${ad}</b>${ek||""}</button>`);
+  t("Sıralama","list-numbers",'data-act="tab" data-tab="lig"',"","lig");t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"',"","lig");t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"',"","lig");
+  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"',"","lig");t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"',"","oyuncu");t("Karşılaştır","arrows-left-right",'data-act="cmpOpen" data-id=""',"","oyuncu");
+  if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","coins",'data-act="tab" data-tab="iddia"',"","oyun");if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"","oyun")}
+  if(S.admin)t("Maçı yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"","yonet");
   return `<div class="yn yn-her yn-herm"><button class="yn-her-dim" data-act="herKapa" aria-label="Kapat"></button><div class="yn-her-ic"><div class="yn-her-g">${T.join("")}</div></div></div>`}
 function ynHerTasi(){try{const ac=YN_ON&&S.f.herAc&&S.tab==="mac"&&!S.view&&!S.sheet&&!S.pg;if(!ac)S.f.herAc=0;let h=document.getElementById("ynHerH");
   if(!ac){if(h)h.replaceChildren();document.documentElement.classList.remove("yn-herac");return}

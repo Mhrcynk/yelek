@@ -1993,3 +1993,17 @@ html.ynon:has(#modal .yn-pph){color-scheme:dark}
 html body #modal.ynsh .sheet-bg::after{background:#0F1220!important}
 html.ynon:has(body.kb #modal .sheet-bg),html.ynon.dk body.kb:has(#modal .sheet-bg),
 html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .sheet-bg){background:#0F1220!important}
+
+/* 20 Aralık · Dock D (sade daireler) + menü renkli gruplar */
+.yn-dock .yn-dk,.yn-dock .yn-dk:not(.yn-ben),.yn-dock .yn-ben{width:56px!important;height:56px;box-shadow:inset 0 0 0 1px var(--yn-cizgi2)}
+.yn-dock .yn-dk .yn-dki{width:56px;height:56px}
+.yn-dock .yn-dk-oda .yn-dki{width:40px;height:40px;background:rgba(123,224,176,.16);color:#7BE0B0}
+.yn-dock .yn-dk-oda.yn-pasif .yn-dki{background:transparent;color:#6E7391}
+.yn-dock .yn-dk-kilit{position:absolute;right:-1px;bottom:-1px;width:20px;height:20px;border-radius:50%;background:var(--yn-zemin);color:var(--yn-soluk);display:flex;align-items:center;justify-content:center}
+.yn-dock .yn-dk .yn-say{top:-4px;right:-4px}
+.yn-dock .yn-ben .yn-foto.yn-dkf{width:42px;height:42px;box-shadow:0 0 0 2px var(--yn-kart2),0 0 0 4.5px var(--sv,#5D6283)}
+.yn-dock .yn-ben.sv-alt .yn-foto.yn-dkf{box-shadow:0 0 0 2px var(--yn-kart2),0 0 0 4.5px var(--sv),0 0 12px 2px rgba(255,138,92,.35)}
+.yn-dock .yn-ben .yn-foto.ben{background:var(--yn-cizgi2)}.yn-dock .yn-ben .yn-foto.ben .yn-sil{fill:#6E7391}
+#ynHerH .yn-her-k{background:var(--yn-kart)!important;box-shadow:inset 0 0 0 1px var(--yn-cizgi)}
+#ynHerH .yn-her-i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--hg),.16);color:rgb(var(--hg))}
+#ynHerH .yn-hg-lig{--hg:143,139,255}#ynHerH .yn-hg-oyuncu{--hg:123,224,176}#ynHerH .yn-hg-oyun{--hg:255,199,92}#ynHerH .yn-hg-yonet{--hg:255,138,92}
