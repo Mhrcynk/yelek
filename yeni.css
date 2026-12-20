@@ -1892,3 +1892,8 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-sira2.on .yw-sira2-m>small{color:#FF8A5C}
 .yw-sira2.on .yw-sira2-m>span{color:#A9AEC6}
 .yw-sira2.on .yw-sira2-o{background:#FF8A5C;color:#1A0E08}
+/* Biten maç 7: olay simgeleri (G, P, A, KK, PK+, PK-, PK!, ÇİZ) */
+.yn-ev{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--yn-yazi);background:color-mix(in srgb,var(--ev) 24%,var(--yn-kart))}
+.yn-ev i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ev)}
+.yn-tt>button.rk>b{color:var(--yn-soluk)}.yn-tt>button.rk em{margin-left:6px;font-style:normal;font-size:10px;font-weight:700;color:#FF6B6B}
+.yn-evl{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--yn-soluk)}.yn-evl>span{display:inline-flex;align-items:center;gap:5px}.yn-evl .yn-ev{height:18px;padding:0 6px}

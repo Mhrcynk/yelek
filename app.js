@@ -6620,14 +6620,19 @@ function ynMacAlt(m,k,ic){const inf=S.mInfo[m.id]||{pts:{},totw:[]};const stt=m.
   // istatistikler: takım takım, katkı yapan oyuncular (sırasız; yönetici olayları maçtan sonra karışık giriyor)
   let h=ic?"":`<div class="yn">${ynUstBar(ust,"İstatistikler",ynPayBtn(),geri)}`;
   const E=eventsFrom(m);const pk={},og={};E.forEach(e=>{if(e.t==="g"&&e.pk)pk[e.g]=(pk[e.g]||0)+1;if(e.t==="og")og[e.p]=(og[e.p]||0)+1});
-  const EXT=[["ps","PK kurtardı","iy"],["pm","PK kaçırdı","kt"],["cl","Çizgiden çıkardı","iy"],["pen","PK yaptırdı","kt"]];
+  // olay simgeleri (Mihraç'ın seçimi): G gol (turuncu), P penaltı golü (sarı), A asist, KK kendi kalesine (kırmızı, rakip takımda), PK+ kurtardı, PK- kaçırdı, PK! yaptırdı, ÇİZ çizgiden çıkardı
+  const U=new Set();const EV=(k,n,r)=>(U.add(k),`<span class="yn-ev" style="--ev:${r}"><i>${k}</i>${n}</span>`);const EXT=[["ps","PK+","#7BE0B0"],["pm","PK-","#A9AEC6"],["pen","PK!","#F28AC5"],["cl","ÇİZ","#5CC8FF"]];
   const ort=sd=>{const V=plOf(m,sd).map(id=>inf.pts[id]?.pts).filter(v=>v!=null&&isFinite(v));return V.length?V.reduce((q,v)=>q+v,0)/V.length:null};
-  for(const sd of ["A","B"]){const sk=sd==="A"?+m.score_a||0:+m.score_b||0;const on=ort(sd);
-    const L=plOf(m,sd).filter(id=>P(id)).map(id=>{const t=stt[id]||{};const c=[];if(+t.g)c.push(`<span class="yn-tc yn-tc-g"><i class="yn-top"></i>${+t.g}</span>`);if(+t.a)c.push(`<span class="yn-tc yn-tc-a"><i>A</i>${+t.a}</span>`);
-      if(pk[id])c.push(`<span class="yn-tc yn-tc-iy">PK golü${pk[id]>1?" ×"+pk[id]:""}</span>`);for(const[k,l,cl]of EXT)if(+t[k])c.push(`<span class="yn-tc yn-tc-${cl}">${l}${+t[k]>1?" ×"+t[k]:""}</span>`);
-      if(og[id])c.push(`<span class="yn-tc yn-tc-kt">Kendi kalesine${og[id]>1?" ×"+og[id]:""}</span>`);
-      return {id,c,g:+t.g||0,a:+t.a||0}}).filter(x=>x.c.length).sort((x,y)=>y.g-x.g||y.a-x.a||x.c.length-y.c.length);
-    h+=`<section class="yn-tt yn-tt-${sd.toLowerCase()}"><header><i class="yn-nk-${sd.toLowerCase()}"></i><b>${esc(nmOf(m,sd))}</b>${on!=null?`<small>ort. not <b class="num">${fN(Math.round(on*10)/10)}</b></small>`:""}<span class="num">${sk} gol</span></header>${L.length?L.map(x=>`<button data-act="open" data-id="${esc(x.id)}">${ynFoto(x.id)}<b>${esc(shortName(nameOf(x.id)))}</b><span class="yn-tcs">${x.c.join("")}</span></button>`).join(""):`<p>Kayıtlı katkı yok</p>`}</section>`}
+  for(const sd of ["A","B"]){const sk=sd==="A"?+m.score_a||0:+m.score_b||0;const on=ort(sd);const rv=sd==="A"?"B":"A";
+    const L=plOf(m,sd).filter(id=>P(id)).map(id=>{const t=stt[id]||{};const c=[];const p=pk[id]||0,g=Math.max(0,(+t.g||0)-p);
+      if(g)c.push(EV("G",g,"#FF8A5C"));if(p)c.push(EV("P",p,"#FFD166"));if(+t.a)c.push(EV("A",+t.a,"#C9CCFF"));for(const[k,l,r]of EXT)if(+t[k])c.push(EV(l,+t[k],r));
+      return {id,c,g:(+t.g||0),a:+t.a||0}}).filter(x=>x.c.length);
+    // kendi kalesine: gol bu takıma yazılır, oyuncu rakip takımdan
+    plOf(m,rv).filter(id=>og[id]).forEach(id=>L.push({id,c:[EV("KK",og[id],"#FF6B6B")],g:0,a:0,rk:1}));
+    L.sort((x,y)=>(x.rk||0)-(y.rk||0)||y.g-x.g||y.a-x.a||y.c.length-x.c.length);
+    h+=`<section class="yn-tt yn-tt-${sd.toLowerCase()}"><header><i class="yn-nk-${sd.toLowerCase()}"></i><b>${esc(nmOf(m,sd))}</b>${on!=null?`<small>ort. not <b class="num">${fN(Math.round(on*10)/10)}</b></small>`:""}<span class="num">${sk} gol</span></header>${L.length?L.map(x=>`<button data-act="open" data-id="${esc(x.id)}"${x.rk?' class="rk"':""}>${ynFoto(x.id)}<b>${esc(shortName(nameOf(x.id)))}${x.rk?"<em>rakip</em>":""}</b><span class="yn-tcs">${x.c.join("")}</span></button>`).join(""):`<p>Kayıtlı katkı yok</p>`}</section>`}
+  {const T=[["G","gol","#FF8A5C"],["P","penaltı golü","#FFD166"],["A","asist","#C9CCFF"],["KK","kendi kalesine","#FF6B6B"],["PK+","kurtardı","#7BE0B0"],["PK-","kaçırdı","#A9AEC6"],["PK!","penaltı yaptırdı","#F28AC5"],["ÇİZ","çizgiden çıkardı","#5CC8FF"]];
+    const T2=T.filter(x=>U.has(x[0]));if(T2.length)h+=`<div class="yn-evl">${T2.map(([k,l,r])=>`<span><span class="yn-ev" style="--ev:${r}"><i>${k}</i></span>${l}</span>`).join("")}</div>`}
   return h+(ic?"":ynDock(false)+`</div>`)}
 // Saha sekmesi (Akıllı Saha verisi girilen maçlarda): maçın en'leri + 11 verinin takım karşılaştırması
 function ynSaha(m){const pl=plAll(m).filter(id=>P(id));const best=k=>{let o=null;for(const id of pl){const t=trkOf(m,id);const v=t&&t[k]!=null?+t[k]:null;if(v!=null&&isFinite(v)&&v>0&&(!o||v>o.v))o={id,v}}return o};
