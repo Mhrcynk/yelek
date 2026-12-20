@@ -2060,3 +2060,25 @@ html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .s
 .yk2-kr-s:last-child{border-bottom:0!important}
 .yk2-kr-s>span.num{width:18px;font-size:13px;font-weight:600;color:var(--yn-soluk)}
 .yk2-kr-s b{flex:1;font-size:14px;font-weight:600}.yk2-kr-s em{font-style:normal;font-weight:700}
+/* Kupa · aralıklar açıldı (halka fotoğraflar birbirine değiyordu), satırlar div, Kaptanlar sekmesi */
+.yk2-l{gap:12px}
+.yk2-m{gap:10px;padding:14px 16px!important;cursor:pointer}
+.yk2-s{gap:14px;min-height:36px}
+.yk2-sk{padding:18px 18px 16px}
+.yk2-sk-vs{margin-top:18px}
+.yk2-st{gap:12px}
+.yk2-ert{margin-top:16px;padding-top:14px;gap:16px}
+.yk2-tur{margin-top:18px;gap:6px}
+.yk2-t{bottom:20px}
+.yk2-ak{gap:6px;padding:6px 12px!important;cursor:pointer}
+.yk2-ak span{gap:8px}
+.yn .yk2-ak .yk2-af{width:18px;height:18px}
+.yk2-kr{gap:0}
+.yk2-kr-s{min-height:64px;gap:14px;cursor:pointer}
+.yk2-kr-s.ben{background:var(--yn-kart2)}
+.yk2-kr-s>.yk2-ky{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yk2-kr-s>.yk2-ky b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk2-kr-s>.yk2-ky small{font-size:12px;color:var(--yn-soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk2-kr-s.l b{color:var(--yn-soluk)}
+.yk2-d{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--yn-soluk)}
+.yk2-d.on{color:var(--yn-simdi)}.yk2-d.ok{color:#7BE0B0}.yk2-d.alt{color:#FFC75C}
