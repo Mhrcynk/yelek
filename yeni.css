@@ -2303,3 +2303,26 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yk3-hut{flex:1;min-width:0}
 .yk3-hert{flex:none;position:relative;z-index:1}
 .yk3-hert button,.yk3-hert .yw-ert{background:rgba(15,18,32,.55)!important}
+/* Düello: kısa düello listesi ve rakip ızgarası (20 Aralık) */
+.yt-dul{margin-top:8px;padding:4px 16px;border-radius:22px;background:linear-gradient(120deg,var(--yn-kart) 45%,rgba(255,199,92,.2))}
+.yt-dr{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--yn-cizgi)}.yt-dr:last-child{border-bottom:0}
+.yt-dr .yw-hf{width:30px;height:30px;margin:0 2px}
+.yt-drt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yt-drt b{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:14px;font-weight:600}.yt-drt b>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-drt b>em{flex:none;font-style:normal;font-size:11px;font-weight:700;color:#FFE3A8}
+.yt-drt small{font-size:11.5px;color:var(--yn-soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-drs{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--yn-soluk)}
+.yt-drs>i{width:7px;height:7px;border-radius:50%;background:var(--yn-cizgi2)}
+.yt-drs.s>i{background:#FFC75C}.yt-drs.g{color:#7BE0B0}.yt-drs.g>i{background:#7BE0B0}.yt-drs.m{color:#FF6B6B}.yt-drs.m>i{background:#FF6B6B}
+.yt-izg{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.yt-iz{position:relative;min-width:0;height:108px;border-radius:20px;background:var(--yn-kart)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px!important;color:var(--yn-yazi);overflow:hidden}
+.yt-iz .yw-hf{width:44px;height:44px;margin:0 0 6px}
+.yt-iz>b{max-width:100%;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-iz>small{font-size:10.5px;font-weight:600;color:var(--yn-soluk);white-space:nowrap}
+.yt-iz.on{background:linear-gradient(180deg,var(--yn-kart) 30%,rgba(255,199,92,.42))!important;box-shadow:inset 0 0 0 1.5px #FFC75C}
+.yt-iz.on .yw-hf{--sv:#FFC75C}.yt-iz.on>small{color:#FFE3A8}
+.yt-iz.dolu{opacity:.45}
+.yt-soz{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.yt-soz>button{min-height:36px;padding:0 14px!important;border-radius:99px;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:var(--yn-yazi);font-size:13px;font-weight:600}
+.yt-soz>button.on{background:#FFC75C!important;box-shadow:none;color:#0F1220}
+.yt-soz>button:disabled{opacity:.4}
