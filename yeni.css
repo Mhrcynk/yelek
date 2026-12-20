@@ -2377,7 +2377,7 @@ html body .yn .yn-f3r.sir{background:radial-gradient(ellipse 90% 150% at 100% 0%
 .yn-f3r.sir em{color:#FFB48F;letter-spacing:.02em}.yn-f3r.sir .yn-f3s b{font-size:16px;font-weight:700}.yn-f3r.sir .yn-f3s small{background:rgba(255,138,92,.22);color:#FFB48F;font-size:13px;padding:6px 12px}
 .yn-f3r.m{background:linear-gradient(90deg,rgba(255,107,107,0.15) 0%,rgba(255,107,107,0.117) 16.5%,rgba(255,107,107,0.075) 29.7%,rgba(255,107,107,0.041) 40.92%,rgba(255,107,107,0.015) 51.48%,rgba(255,107,107,0.004) 59.4%,rgba(255,107,107,0) 66%),#171B2E}.yn-f3r.m em i{background:#FF6B6B}
 .yn-ktg-bos .yn-kt::before{opacity:.45}.yn-ktg-bos .yn-kt>b{color:var(--yn-soluk)}
-.yn-mv-d{flex:none;width:36px;height:36px;border-radius:50%;background:var(--yn-cizgi2)}.yn-mv-bos>b{color:var(--yn-soluk)}
+.yn-mv>.yn-mv-d{flex:0 0 36px!important;width:36px;height:36px;border-radius:50%;background:var(--yn-cizgi2)}.yn-mv-bos>b{color:var(--yn-soluk)}
 html body .yn button.yn-ist-gec{display:block;margin:18px auto 0;min-height:44px;padding:0 22px!important;border-radius:22px;background:var(--yn-kart2)!important;color:var(--yn-yazi);font-size:14px;font-weight:600}
 .yn-hk-altin::before{--ys:214 150 40;--ys0:255 199 92}.yn-hk-yesil::before{--ys:30 150 100;--ys0:123 224 176}.yn-hk-turuncu::before{--ys:224 90 50;--ys0:255 138 92}
 .yn-hk-altin .yn-hero-y small{color:#FFE3A8}.yn-hk-yesil .yn-hero-y small{color:#9DECC8}.yn-hk-turuncu .yn-hero-y small{color:#FFB48F}
