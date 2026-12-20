@@ -7126,7 +7126,11 @@ function ywHafta(om){const L=yAdimlar();const at=a=>a.act?` data-act="${a.act}"$
   if(om){const bt=om.state==="bitti";const saat=String(om.time||"").slice(0,5);
     const alt=[S.settings.field_name||"",bt?(+om.score_a||0)+" – "+(+om.score_b||0):om.state==="kayit"?yIsaretli(om)+" oyuncu işaretli":plOf(om,"A").length+" – "+plOf(om,"B").length+" kadro hazır"].filter(Boolean).join(" · ");
     const ac=bt?`data-act="mngOpen" data-id="${esc(om.id)}"`:'data-act="ySub" data-v="mng"';
-    h+=`<button class="yw-mk" ${ac}><span><small>BU MAÇ</small><b>${esc(yGunAd(om)+(saat?" · "+saat:""))}</b><span>${esc(alt)}</span></span><em>${bt?"Düzelt":"Ayarlar"}${YN_IC.ok}</em></button>`}
+    // 20 Aralık (A · Takımlı maç kartı): bitmemiş maçta tarih, iki takım ve kadro fotoğrafları; Maç ayarları kartın içinde geniş düğme. Saha ve hafta yazmaz (Mihraç)
+    if(bt)h+=`<button class="yw-mk" ${ac}><span><small>BU MAÇ</small><b>${esc(yGunAd(om)+(saat?" · "+saat:""))}</b><span>${esc(alt)}</span></span><em>Düzelt${YN_IC.ok}</em></button>`;
+    else{const d=parseYmd(om.date);const srt=k=>`<span class="yw-mk2-f">${plOf(om,k).slice(0,TEAM_SIZE).map(id=>ynFoto(id,"")).join("")}</span>`;
+      const tk=k=>`<div class="yw-mk2-t"><i style="background:${YW_TR[k]}"></i><b>${esc(nmOf(om,k))}</b>${om.state==="kayit"?"":srt(k)}</div>`;
+      h+=`<div class="yw-mk2"><small>BU MAÇ${yKupaAd(om)?" · "+esc(yKupaAd(om)).toLocaleUpperCase("tr"):""}</small><b class="yw-mk2-g">${esc(GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()]+(saat?" · "+saat:""))}</b>${tk("A")}${tk("B")}${om.state==="kayit"?`<p class="yw-mk2-k">Kadro kuruluyor · ${yIsaretli(om)} oyuncu işaretli</p>`:""}<button class="yw-mk2-a" ${ac}>${ynI("sliders-horizontal",18)}<span>Maç ayarları</span><small>tarih · adlar · kadro</small>${YN_IC.ok}</button></div>`}}
   const son=L.reduce((x,a,i)=>a.dur==="ok"?i:x,-1);
   h+=`<div class="yw-adb" style="--d:${Math.max(0,son)/(L.length-1)}">${L.map(a=>{const tag=a.act?"button":"div";return `<${tag} class="yw-ad ${a.dur}"${at(a)}><i>${a.dur==="ok"?ynI("check",14):""}</i><span>${YW_KISA[a.t]||a.t}</span></${tag}>`}).join("")}</div>`;
   const s=L.find(a=>a.dur==="sira");const b=s?null:L.find(a=>a.dur!=="ok");
