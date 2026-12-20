@@ -2322,10 +2322,6 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yt-iz.on{background:linear-gradient(180deg,var(--yn-kart) 30%,rgba(255,199,92,.42))!important;box-shadow:inset 0 0 0 1.5px #FFC75C}
 .yt-iz.on .yw-hf{--sv:#FFC75C}.yt-iz.on>small{color:#FFE3A8}
 .yt-iz.dolu{opacity:.45}
-.yt-soz{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
-.yt-soz>button{min-height:36px;padding:0 14px!important;border-radius:99px;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:var(--yn-yazi);font-size:13px;font-weight:600}
-.yt-soz>button.on{background:#FFC75C!important;box-shadow:none;color:#0F1220}
-.yt-soz>button:disabled{opacity:.4}
 /* Tahmin oyna ekranı · sarı ışıklı (20 Aralık) */
 .yt-sik{width:100%;padding:0!important;border:0!important;background:none!important;text-align:left;color:var(--yn-yazi)}
 .yt-sik .yk3-kt>b{font-size:24px}
@@ -2340,3 +2336,22 @@ html body .yn-t2 .yn-t2k.on{outline:2px solid #FFC75C}.yn-t2 .yn-t2k.on em{backg
 .yn-t2 .yn-t2et{color:#FFE3A8}
 .yn-t2 .yn-t2m h3{color:#FFE3A8;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 html body .yn-t2bar .yn-t2n{background:#FFC75C!important}
+/* Düello düzeltmeleri (20 Aralık 22:00, Mihraç) */
+.yt-duk .yk3-kt{background:var(--yn-kart)!important}.yt-duk .yk3-kt::before{display:none}
+.yn .yt-iz .yw-hf,.yn .yt-iz .yw-hf .yn-foto{width:46px;height:46px}
+.yt-iz .yw-hf{margin:0 0 6px!important}
+.yt-drk{font-size:10px!important;font-weight:700;letter-spacing:.08em;color:#FFE3A8!important}
+.yt-drt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-dr{min-height:64px}
+.yt-soz{margin-top:8px;border-radius:20px;background:var(--yn-kart);padding:4px 16px;display:flex;flex-direction:column}
+.yt-soz>button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--yn-cizgi)!important;border-radius:0;color:var(--yn-yazi);font-size:14px;font-weight:600;text-align:left}
+.yt-soz>button:last-child{border-bottom:0!important}
+.yt-soz>button>i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--yn-cizgi2);color:#0F1220}
+.yt-soz>button.on{color:#FFE3A8}.yt-soz>button.on>i{background:#FFC75C;box-shadow:none}
+/* bitişiklik düzeltmeleri (20 Aralık 22:02): .yn button{margin:0} ve arka plan kuralları butonları eziyordu */
+html body .yn button.yt-kral{margin-top:12px}
+html body .yn .yt-sr{background:var(--yn-kart)!important}html body .yn .yt-sr.ben{background:var(--yn-kart2)!important}
+html body .yn .yt-pod{margin-top:14px}
+.yt-nks small{margin-left:0}
+html body .yn button.yt-tk{margin:8px 0 2px}
+html body .yn button.yt-sik{margin-top:12px}
