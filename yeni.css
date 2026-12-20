@@ -2159,3 +2159,20 @@ html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .s
 .yk3-mr>.yk3-y:first-child{flex-direction:row-reverse;justify-content:flex-start;text-align:right}
 .yk3-mr>.yk3-y:first-child b{text-align:right}
 .yk3-mr>.yk3-y:only-child{flex-direction:row;text-align:left}
+
+/* Ana · Sıra sende A · Işıklı yığın (20 Aralık) */
+.yn-ss{margin:0 0 18px}
+.yn-ss-et{display:flex;align-items:center;gap:8px;margin:0 4px 10px!important;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--yn-simdi)}
+.yn-ss-et span{min-width:22px;height:18px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:var(--yn-simdi);color:var(--yn-simdi-y);font-size:11px;font-weight:800;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center}
+.yn-ss-sari{--c:#FFC75C}.yn-ss-tur{--c:#FF8A5C}.yn-ss-yes{--c:#7BE0B0}
+html body .yn-ss-k{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:0 0 8px!important;padding:14px 16px!important;box-sizing:border-box;border:0!important;border-radius:22px!important;text-align:left;color:var(--yn-yazi);cursor:pointer;
+  background:radial-gradient(circle at 42px 50%,color-mix(in srgb,var(--c) 34%,transparent),transparent 110px),var(--yn-kart2)!important}
+.yn-ss-i{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 26%,var(--yn-kart2))}
+html body .yn-ss-k .yn-ss-f{width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;box-shadow:0 0 0 2.5px var(--c);background:#2A2F4A}
+.yn-ss-f img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.yn-ss-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yn-ss-t small{font-size:10px;font-weight:700;letter-spacing:.11em;color:var(--c)}
+.yn-ss-t b{font-size:16px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yn-ss-t em{font-style:normal;font-size:12px;color:var(--yn-soluk)}
+.yn-ss-p{display:flex;align-items:center;gap:8px;margin-top:4px}.yn-ss-p>i{display:block;width:90px;height:5px;border-radius:3px;background:var(--yn-cizgi2);overflow:hidden}.yn-ss-p>i>i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.yn-ss-d{flex:none;height:34px;padding:0 15px;border-radius:17px;background:var(--c);color:#14111f;font-size:13px;font-weight:700;display:flex;align-items:center}
