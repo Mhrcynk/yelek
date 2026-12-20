@@ -592,7 +592,7 @@ const NAV={st:[],last:null,back:false,bd:false};
  if(ses){const t=old[ses.tab]||ses.tab;if(t==="oyun")S.tab="mac";else if(TABS.some(x=>x[0]===t)||t==="ben")S.tab=t;if(ses.bht)S.f.bht=ses.bht}else{S.tab="mac";S.f.bht="mac";LS.del("y_pg")}
  S._route=location.hash.slice(1);let bd=false;try{const u=new URL(location.href);bd=u.searchParams.get("bd")==="1";if(bd){u.searchParams.delete("bd");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(_){}
  if(!bd&&!S._route.includes("/"))S._route="";// bildirimden ya da derin bağlantıdan gelmediyse adresteki eski sekme dikkate alınmaz// soğuk açılışta yalnızca derin bağlantı (bildirim vb.) yönlendirir
- S._r0=S._route;S._r0t=Date.now();routeTab(S._route,old);if(!ses&&!S._route){try{history.replaceState(history.state,"","#mac")}catch(_){}}sesSave()}
+ S._r0=S._route;S._r0t=Date.now();routeTab(S._route,old);if(!ses&&!S._route){try{history.replaceState(history.state,"","#mac")}catch(_){}}try{if(!history.state)history.replaceState({yb:1},"")}catch(_){}sesSave()}
 
 /* ================= Yardımcılar ================= */
 const $=s=>document.querySelector(s);
@@ -1116,7 +1116,7 @@ addEventListener("resize",()=>navInd());
 function goTab(t,fromNav){if(t===S.tab)return;if(t==="ben"&&!["ben","ayarlar","kurallar","bdurum","bildirim","takimlar"].includes(S.tab))S._zDon=S.tab;const idx=x=>navL().findIndex(y=>y[0]===navOf(x));
   const LGO=S.fol?["lig","sezon","saha"]:["lig","gecmis","sezon","saha"];const LG=x=>LGO.includes(x);const dir=LG(S.tab)&&LG(t)?(LGO.indexOf(t)>=LGO.indexOf(S.tab)?"r":"l"):(idx(t)<0||idx(S.tab)<0)?"r":idx(t)===idx(S.tab)?(t==="iddia"?"r":"l"):(idx(t)>=idx(S.tab)?"r":"l");
   const run=()=>{window.scrollTo(0,0);if(t!=="oyun"&&S.tab==="oyun"){S.pg=null;try{LS.set("y_pg","")}catch(_){}}S.tab=t;S.view=null;if(fromNav){LS.set("y_tab",S.tab);history.replaceState(history.state,"","#"+S.tab)}render(true);sesSave()};
-  if(RM||!document.startViewTransition){run();return}
+  if(RM||!document.startViewTransition||Date.now()-(S._popT||0)<400){run();return}
   document.documentElement.dataset.pdir=dir;try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
   vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
 // filtre/sekme değişiminde üst kısım (başlık, sekmeler, filtre düğmeleri) yerinde kalır; yalnız alttaki içerik geçiş yapar
@@ -1452,7 +1452,7 @@ function navIz(){if(!YN_ON)return;try{const s=navSnap();const k=navKey(s);
   NAV.last={k,s}}catch(_){}}
 function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();NAV.back=true;
   const run=()=>{window.scrollTo(0,0);if(x.tab!=="oyun"&&S.tab==="oyun"){try{LS.set("y_pg","")}catch(_){}}S.tab=x.tab;S.view=x.view;S.f.htw=x.htw;S.f.ynMt=x.mt;S.pg=x.pg;S.f.setp=x.setp;S.f.ysub=x.ysub;S.f.ymid=x.ymid;S.teams=null;render(true);sesSave()};
-  if(RM||!document.startViewTransition){run();return true}
+  if(RM||!document.startViewTransition||Date.now()-(S._popT||0)<400){run();return true}// parmakla geri kaydırmada telefon kendi kaydırma animasyonunu oynatır: ikinci kez kaydırma, hemen çiz
   document.documentElement.dataset.pdir="l";try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)});return true}
 function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
@@ -1495,6 +1495,9 @@ function routeAfter(){const r=S._route;if(!r||!S.loaded)return;const p=decodeURI
   let n=0;const go=()=>{const e=document.getElementById(el);if(e){if(e.tagName==="DETAILS")e.open=true;e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),1800)}else if(n++<20)setTimeout(go,300)};setTimeout(go,150)}
 function routeGo(r){S._route=r;S._r0=r;S._r0t=Date.now();S.sheet=null;routeTab(r);render(true);routeAfter()}
 addEventListener("hashchange",()=>{if(typeof shHist==="function"&&Date.now()-(shHist.t||0)<700)return; // pencere kapanırken yapılan geri adımı sayfa değişimi sayma
+  // parmakla geri/ileri kaydırma geçmişte gezinir: adres eski kayıttaki sekmeye döner ama sayfayı popstate zaten yönetti.
+  // Bunu yeni bir bağlantı sanıp o sekmeye atlamak geri yığınını siliyordu (20 Aralık); yalnız adresi bulunulan sekmeye düzelt
+  {const hs=history.state;if(Date.now()-(S._popT||0)<1500||(hs&&(hs.sh||hs.yb))){try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}return}}
   const r=location.hash.slice(1);if(r&&r.includes("/")||r==="m")routeGo(r);else if(r&&(TABS.some(x=>x[0]===r)||r==="kupa")&&S.tab!==r)routeGo(r)});
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.t==="nav"&&d.url){try{const u=new URL(d.url);if(u.hash)routeGo(u.hash.slice(1))}catch(_){}}});
 // oyuna girince alt bar o oyunun bölümlerine dönüşür; ilk düğme "Çık" uygulamaya geri götürür
@@ -4293,13 +4296,15 @@ function shHist(){try{const on=!!S.sheet||!!S.view||S.tab==="oyun"||(YN_ON&&S.lo
 // içerik kısalınca kaydırma yeri korunsun diye eklenen bosYluk, kullanıcı yukarı kaydırdıkça kırpılır: sayfa son içerikte biter
 addEventListener("scroll",()=>{const v=document.getElementById("view");if(!v||!v.style.paddingBottom)return;const ex=document.documentElement.scrollHeight-(scrollY+innerHeight);if(ex<=0)return;
   const pb=parseFloat(v.style.paddingBottom)||0,b0=+v.dataset.pb0||0;const nw=pb-ex;if(nw<=b0)v.style.paddingBottom="";else v.style.paddingBottom=Math.round(nw)+"px"},{passive:true});
-addEventListener("popstate",()=>{if(shHist.b){shHist.b=0;try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}return}
+addEventListener("popstate",()=>{S._popT=Date.now();if(shHist.b){shHist.b=0;try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}return}
   if(S.sheet){const c=document.querySelector('#modal [data-act="close"]');if(c)c.click();else shHist()}
   else if(S.tab==="oyun"){const c=document.querySelector('.gpg [data-act="duBack"]');if(c)c.click();else pgBack()}
   else if(S.f.herAc){S.f.herAc=0;render(true)}
   else if(YN_ON&&S.view&&document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]')){document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]').click()}
   else if(S.view){const c=document.querySelector('[data-act="back"]');if(c)c.click();else{S.view=null;render(true)}}
-  else if(YN_ON&&!ynKokte()){const c=document.querySelector('#view [data-act="zGeri"]');if(c)c.click();else if(!navGeri())goTab("mac")}});
+  else if(YN_ON&&!ynKokte()){const c=document.querySelector('#view [data-act="zGeri"]');if(c)c.click();else if(!navGeri())goTab("mac")}
+  // adres çubuğu bulunulan sekmeyi göstersin (kaydırma eski kaydın adresine dönmüş olabilir)
+  setTimeout(()=>{try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}},0)});
 
 function verTxt(){const v=APP_V;if(!/^\d{12}$/.test(v))return"";const d=new Date(Date.UTC(2000+ +v.slice(0,2),+v.slice(2,4)-1,+v.slice(4,6),+v.slice(6,8),+v.slice(8,10)));const p=n=>String(n).padStart(2,"0");return `<p class="vtx">Sürüm ${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}</p>`}
 const trq=t=>String(t||"").toLocaleLowerCase("tr").replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"})[c]);
