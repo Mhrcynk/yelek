@@ -2011,3 +2011,52 @@ html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .s
 .yn-dock .yn-dk,.yn-dock .yn-dk:not(.yn-ben),.yn-dock .yn-ben{flex-direction:row!important;align-items:center!important}
 /* Lig sekmeleri: "Puan durumu" ile dört sekme tek satıra sığsın */
 .yn-sek[aria-label="Sezon"] button{padding:0 9px!important}
+/* 20 Aralık · Kupa A Turlar: sıradaki maç kartı, tur çipleri, iki satırlı maç kartları, ağaç, krallar */
+.yk2-hf{width:30px;height:30px;margin:0;box-shadow:0 0 0 2px var(--yn-kart),0 0 0 4px var(--sv,#5D6283)}
+.yn .yk2-hf .yn-foto{width:30px;height:30px}
+.yk2-sk{margin-top:14px;border-radius:24px;background:var(--yn-kart);box-shadow:inset 0 0 0 1.2px rgba(255,138,92,.55);padding:16px 18px}
+.yk2-sk-u{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.yk2-sk-u small{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk)}
+.yk2-sk-u span{font-size:12.5px;font-weight:600;color:var(--yn-simdi);white-space:nowrap}
+.yk2-sk-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:14px}
+.yk2-sk-vs em{font-style:normal;font-weight:700;font-size:15px;color:var(--yn-soluk)}
+.yk2-st{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.yk2-st b{font-size:14px;font-weight:600;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yk2-st .yk2-hf,.yn .yk2-st .yk2-hf .yn-foto{width:46px;height:46px}
+.yk2-ert{margin-top:14px;padding-top:12px;border-top:1px solid var(--yn-cizgi);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.yk2-ert>span{font-size:13px;color:var(--yn-soluk);line-height:1.35}
+.yk2-ert-d{display:flex;flex-direction:column;gap:6px;flex:none;align-items:flex-end}
+.yk2-ert-d button,.yk2-ert-d .yw-ert{height:34px!important;padding:0 14px!important;border-radius:99px!important;background:transparent!important;box-shadow:inset 0 0 0 1.2px var(--yn-cizgi2)!important;border:0!important;color:var(--yn-yazi)!important;font-size:13px!important;font-weight:600!important;white-space:nowrap;min-width:0!important;width:auto!important}
+.yk2-ert-d .yw-ert.on,.yk2-ert-d button.danger{box-shadow:inset 0 0 0 1.2px var(--yn-simdi)!important;color:var(--yn-simdi)!important}
+.yk2-tur{margin-top:16px}
+.yk2-tur button{flex:0 0 auto;height:36px;padding:0 13px!important;font-size:13px}
+.yk2-l{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.yk2-m{position:relative;width:100%;display:flex;flex-direction:column;gap:6px;padding:12px 16px!important;border-radius:20px;background:var(--yn-kart)!important;text-align:left;color:var(--yn-yazi)!important}
+.yk2-m.ben{background:var(--yn-kart2)!important}
+.yk2-m.on{box-shadow:inset 0 0 0 1.2px rgba(255,138,92,.55)}
+.yk2-s{display:flex;align-items:center;gap:12px;min-height:32px}
+.yk2-s b{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk2-s.l b,.yk2-s.l em{color:var(--yn-soluk)}
+.yk2-s em{font-style:normal;font-weight:700;font-size:15px}
+.yk2-s small{font-size:12px;font-weight:600;color:var(--yn-soluk);white-space:nowrap}
+.yk2-m.on .yk2-s:first-child small{color:var(--yn-simdi)}
+.yk2-t{position:absolute;right:16px;bottom:15px;font-style:normal;font-size:11px;font-weight:600;color:var(--yn-soluk)}
+.yk2-t.on{color:var(--yn-simdi)}.yk2-t.ben{color:var(--yn-ana2)}
+.yk2-agac{margin:16px -20px 0;padding:0 20px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.yk2-agac::-webkit-scrollbar{display:none}
+.yk2-agac-i{position:relative}
+.yk2-agac-i>small{position:absolute;top:0;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk)}
+.yk2-agac-i svg{position:absolute;left:0;fill:none;stroke:var(--yn-cizgi2);stroke-width:1.5}
+.yk2-agac-k{position:absolute;left:0;right:0}
+.yk2-ak{position:absolute;width:148px;height:54px;padding:5px 10px!important;border-radius:14px;background:var(--yn-kart)!important;box-shadow:inset 0 0 0 1px var(--yn-cizgi);display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;color:var(--yn-yazi)!important;box-sizing:border-box}
+.yk2-ak.ben{background:var(--yn-kart2)!important}.yk2-ak.on{box-shadow:inset 0 0 0 1.2px rgba(255,138,92,.6)}
+.yk2-ak.f{box-shadow:inset 0 0 0 1.4px rgba(255,199,92,.6)}
+.yk2-ak span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk2-ak span.l{color:var(--yn-soluk)}.yk2-ak span.bos{color:var(--yn-soluk);font-size:11px}
+.yn .yk2-ak .yk2-af{width:16px;height:16px;flex:none}
+.yk2-ip{margin:8px 0 0;text-align:center;font-size:12px;color:var(--yn-soluk)}
+.yk2-kr{display:flex;flex-direction:column;border-radius:20px;background:var(--yn-kart);overflow:hidden}
+.yk2-kr-s{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px!important;text-align:left;color:var(--yn-yazi)!important;border-bottom:1px solid var(--yn-cizgi)!important}
+.yk2-kr-s:last-child{border-bottom:0!important}
+.yk2-kr-s>span.num{width:18px;font-size:13px;font-weight:600;color:var(--yn-soluk)}
+.yk2-kr-s b{flex:1;font-size:14px;font-weight:600}.yk2-kr-s em{font-style:normal;font-weight:700}
