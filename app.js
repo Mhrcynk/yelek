@@ -1422,9 +1422,10 @@ function qkRender(){const old=$("#qk");if(old)old.innerHTML="";const el=$("#view
     else if(d)back(300)})})();
 // yatay kayan listeler yeniden çizilince yerinde kalsın
 // filtreler: sayfadan çıkınca bugüne döner (yalnız bırakılan sayfanın seçimleri; yeni sayfaya gelen derin bağlantı korunur)
-const FGRUP=t=>["lig","gecmis","sezon","kupa"].includes(t)?"sezon":t;
+const FGRUP=t=>["lig","gecmis","sezon"].includes(t)?"sezon":t;
 function filtreSifirla(g){S.f.ynAc="";
-  if(g==="sezon"){S.yr=null;S.f.kupaTur="";S.f.prOpen="";S.f.ynSz=""}
+  if(g==="sezon"){S.yr=null;S.f.prOpen="";S.f.ynSz=""}
+  else if(g==="kupa"){S.f.kupaTur=""}
   else if(g==="kartlar"){S.filter=null;S.f.sort="";S.f.sq="";S.f.ynKf=""}
   else if(g==="iddia"){S.f.brs="";S.f.bsz="";S.f.bg="";S.f.tbAc=false;S.f.bt=""}
   else if(g==="oyun"){S.f.dsr="";S.yr=null}
@@ -1438,8 +1439,8 @@ function ynDesteYerles(){try{const K=S._dstK||(S._dstK={});document.querySelecto
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("yn-deste")){(S._dst||(S._dst={}))[t.dataset.k]=t.scrollLeft;ynDesteNokta(t)}},true);
 // geri yığını (yeni arayüz): nereden gelindiyse oraya dönülür
 function navSnap(){const pg=S.pg?{...S.pg}:null;return{tab:S.tab,view:S.view||null,htw:S.f.htw||0,mt:S.f.ynMt||"",pg,setp:S.f.setp||"",ysub:S.f.ysub||"",ymid:S.f.ymid||""}}
-// Lig grubunun sekmeleri (Sıralama, Fikstür, İstatistik, Kupa, Saha) tek ekran sayılır: sekme ve filtre değişimi geri yığınına girmez
-const NAV_GRP=t=>["lig","gecmis","sezon","kupa","saha"].includes(t)?"lig":t;
+// Lig grubunun sekmeleri (Puan durumu, Fikstür, İstatistik, Saha; Kupa 20 Aralık'tan beri ayrı ekran) tek ekran sayılır: sekme ve filtre değişimi geri yığınına girmez
+const NAV_GRP=t=>["lig","gecmis","sezon","saha"].includes(t)?"lig":t;
 function navKey(x){return [NAV_GRP(x.tab),x.view||"",x.htw||0,x.mt,x.pg?x.pg.type+":"+(x.pg.mid||""):"",x.setp,x.ysub,x.ymid].join("|")}
 function navIz(){if(!YN_ON)return;try{const s=navSnap();const k=navKey(s);
   if(s.tab==="mac"&&!s.view&&!S.sheet){NAV.st=[];NAV.bd=false;NAV.back=false;NAV.last={k,s};return}
@@ -6834,7 +6835,7 @@ function ynSatirO(i,id,alt,deger,cls,ek){const p=P(id);return `<button class="yn
 function ynSezonBas(on){const y=selYr();const F=fin().filter(inYr);const L=y==="all"?0:sLenOf(y);
   const ust=esc((S.settings&&S.settings.group_name)||"Yelek")+(y==="all"?" · Tüm Zamanlar":"");
   const SZ=[...new Set([...seasonsAll(),...(curYr()>1?[curYr()]:[])])].sort((a,b)=>a-b);
-  const T=[["lig","Puan durumu",'data-act="tab" data-tab="lig"'],["gecmis","Fikstür",'data-act="tab" data-tab="gecmis"'],["sezon","İstatistik",'data-act="tab" data-tab="sezon"'],["kupa","Kupa",'data-act="tab" data-tab="kupa"']];
+  const T=[["lig","Puan durumu",'data-act="tab" data-tab="lig"'],["gecmis","Fikstür",'data-act="tab" data-tab="gecmis"'],["sezon","İstatistik",'data-act="tab" data-tab="sezon"']];
   const bas=y==="all"?"Tüm Zamanlar":y+". Sezon";const cy=curYr();
   const sec=SZ.length>1?ynSecim("yr","Sezon",[...[...SZ].reverse().map(n=>[String(n),n+". Sezon",n===cy?"bu sezon":""]),["all","Tüm Zamanlar"]],String(y),"yr"):"";
   return ynUstBar(ust,SZ.length>1?ynSecBtn("yr",bas,"yn-secb-bas"):bas,ynPayBtn())+ynSekme(T,on,"Sezon")+sec}
@@ -6905,7 +6906,7 @@ function ynIstAlt(F,sz){const geri='data-act="yn" data-k="ynSz" data-v=""';let h
   return h+ynDock(false)+`</div>`}
 
 /* Kupa */
-function ynKupa(){let h=`<div class="yn">${ynSezonBas("kupa")}`;if(selYr()!=="all"&&+selYr()<2)return h+`<p class="yk-bos">Bu sezonda kupa yok</p></div>`;const c=CUP();
+function ynKupa(){let h=`<div class="yn">${ynUstBar(esc((S.settings&&S.settings.group_name)||"Yelek")+" · "+curYr()+". Sezon","Kupa",ynPayBtn())}`;const c=CUP();// 20 Aralık: Lig sekmelerinden çıktı, menüden açılan ayrı ekran
   if(!c)return h+`<div class="yn-bos">${curYr()<2?"Yelek Kupası 2. sezonla başlar":"Kura henüz çekilmedi"}</div>${S.admin&&curYr()>=2?`<div class="yn-dg yn-orta"><button class="yn-d yn-d-ana" data-act="cupKura">${S.f.cupKuraOk?"Emin misin? Kurayı çek":"Kurayı çek"}</button></div>`:""}${ynDock(false)}</div>`;
   h+=cupPenKart(c);const me=myPid();const tk=id=>id===me?`<span class="yn-benad">${esc(cupTakim(id).replace(/ Takımı$/," T."))}</span>`:esc(cupTakim(id).replace(/ Takımı$/," T."));
   const cur=Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"});const nx=cupNext(c);const heroId=cur||(nx&&nx.id);const sp=cupWin(c,"f");
@@ -7306,8 +7307,8 @@ function ynZil(){const bn=zYeniBildirim();return `<button class="yn-yuv yn-zil" 
 function duKadroDisi(){const me=myPid();const om=openMatch();if(!me||!om||om.state!=="takim")return false;return !sideOf(om,me)}
 // 20 Aralık renkli gruplar: Lig mor, Oyuncular yeşil, Oyun sarı, Yönetim turuncu; simge renkli dairede
 function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek,g)=>T.push(`<button class="yn-her-k yn-hg-${g}" ${at}><span class="yn-her-i">${ynI(ic,22)}</span><b>${ad}</b>${ek||""}</button>`);
-  t("Puan durumu","list-numbers",'data-act="tab" data-tab="lig"',"","lig");t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"',"","lig");t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"',"","lig");
-  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"',"","lig");t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"',"","oyuncu");
+  // 20 Aralık: Lig (Puan durumu açılır; Fikstür ve İstatistik onun sekmeleri), Kupa ayrı ekran
+  t("Lig","list-numbers",'data-act="tab" data-tab="lig"',"","lig");if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"',"","lig");t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"',"","oyuncu");
   if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","coins",'data-act="tab" data-tab="iddia"',"","oyun");if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"","oyun")}
   if(S.admin)t("Maçı yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"","yonet");
   return `<div class="yn yn-her yn-herm"><button class="yn-her-dim" data-act="herKapa" aria-label="Kapat"></button><div class="yn-her-ic"><div class="yn-her-g">${T.join("")}</div></div></div>`}
