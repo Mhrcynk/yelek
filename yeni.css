@@ -2177,9 +2177,8 @@ html body .yn-ss-k .yn-ss-f{width:48px;height:48px;border-radius:50%;flex:none;o
 .yn-ss-p{display:flex;align-items:center;gap:8px;margin-top:4px}.yn-ss-p>i{display:block;width:90px;height:5px;border-radius:3px;background:var(--yn-cizgi2);overflow:hidden}.yn-ss-p>i>i{display:block;height:100%;border-radius:3px;background:var(--c)}
 .yn-ss-d{flex:none;height:34px;padding:0 15px;border-radius:17px;background:var(--c);color:#14111f;font-size:13px;font-weight:700;display:flex;align-items:center}
 
-/* Ana · sonuç satırları C · Renkli satırlar (20 Aralık): simge, sol çizgi ve sayı satırın renginde */
+/* Ana · sonuç satırları C · Renkli satırlar (20 Aralık): simge ve sayı satırın renginde; sol çizgi yok (Mihraç) */
 .yn-a3g{position:relative}
 html body .yn-a3g .yn-li{position:relative}
-.yn-a3g .yn-li::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:4px;height:34px;border-radius:2px;background:var(--c)}
 html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,var(--c) 24%,var(--yn-kart))!important}
 .yn-a3g .yn-lsg{color:var(--c)}
