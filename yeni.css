@@ -2394,3 +2394,47 @@ html body .yn button.yn-ist-gec{display:block;margin:18px auto 0;min-height:44px
 .yn-mv-kl::before{--ys:255 199 92}.yn-mv-df::before{--ys:123 224 176}.yn-mv-os::before{--ys:143 139 255;--ya:0.36}.yn-mv-fv::before{--ys:255 138 92}
 .yn-mv-kl.yn-mv-bos::before,.yn-mv-df.yn-mv-bos::before,.yn-mv-os.yn-mv-bos::before,.yn-mv-fv.yn-mv-bos::before{--ya:0.14}
 .yn-mv.yn-mv-kl small{color:#FFE3A8}.yn-mv.yn-mv-df small{color:#9DECC8}.yn-mv.yn-mv-os small{color:#C9CCFF}.yn-mv.yn-mv-fv small{color:#FFB48F}
+
+/* Rozetler (20 Aralık, Mihraç): sade madalya, ince halka = seviye, kazanılınca rozet renginde yumuşak ışık; Başarılar sayfası, kupalar, rozet kartı */
+.yr-m{--c:#7BE0B0;--p:0;position:relative;isolation:isolate;width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:#5d6283}
+.yr-m::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--yn-cizgi2,#2A2F4A) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+.yr-m>i{position:absolute;inset:5px;border-radius:50%;background:var(--yn-kart,#171B2E);display:grid;place-items:center}
+.yr-m.on{color:var(--c)}
+.yr-m.on>i{background:color-mix(in srgb,var(--c) 18%,var(--yn-kart2,#1C2036))}
+.yr-m.on::before{content:"";position:absolute;inset:-30px;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 42%,transparent) 0%,color-mix(in srgb,var(--c) 30%,transparent) 25%,color-mix(in srgb,var(--c) 18%,transparent) 45%,color-mix(in srgb,var(--c) 8%,transparent) 65%,color-mix(in srgb,var(--c) 2%,transparent) 85%,transparent 100%)}
+.yr-m svg{width:46%;height:46%}
+.yr-m.yr-m-k{width:44px;height:44px}.yr-m.yr-m-k::before{inset:-22px}
+.yr-m.yr-m-s{width:48px;height:48px}.yr-m.yr-m-s::before{inset:-24px}
+.yr-m.yr-m-b{width:96px;height:96px;margin:8px auto 0}.yr-m.yr-m-b::before{inset:-50px}.yr-m.yr-m-b::after{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}.yr-m.yr-m-b>i{inset:8px}
+.yr-kim{margin:-6px 0 4px;text-align:center;font-size:12px;color:var(--yn-soluk)}
+.yr-et{display:flex;justify-content:space-between;align-items:center}.yr-et span{color:var(--yn-soluk);letter-spacing:.08em}
+html body .yr-kap{margin-top:4px}
+.yr-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;margin:6px 0 4px}
+html body .yr-h{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;margin:0!important;padding:6px 0!important;border:0!important;background:none!important;color:var(--yn-soluk);cursor:pointer;font:inherit}
+.yr-h b{max-width:100%;font-size:11.5px;font-weight:600;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.yr-h.on b{color:var(--yn-yazi);font-weight:700}
+.yr-h small{min-height:13px;font-size:10.5px;font-weight:700;color:#6E7391}
+.yr-h.on small{color:color-mix(in srgb,var(--c) 65%,#fff)}
+.yr-gm{gap:10px 4px}
+.yr-mt{justify-self:center;align-self:center;padding:3px 9px;border-radius:10px;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent);white-space:nowrap}
+.yr-kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.yr-ku{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:106px;padding:14px 16px;box-sizing:border-box;border-radius:24px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 55%,transparent) 0px,color-mix(in srgb,var(--c) 34%,transparent) 50px,color-mix(in srgb,var(--c) 16%,transparent) 100px,color-mix(in srgb,var(--c) 5%,transparent) 140px,transparent 175px),var(--yn-kart2)}
+.yr-ku .yr-m{margin-bottom:8px}.yr-ku .yr-m::before{display:none}
+.yr-ku b{font-size:16px;font-weight:700;color:var(--yn-yazi)}
+.yr-ku small{font-size:11.5px;color:color-mix(in srgb,var(--c) 40%,#fff)}
+html body .yr-gir{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:84px;margin:12px 0 0!important;padding:14px 16px!important;box-sizing:border-box;border:0!important;border-radius:24px!important;text-align:left;color:var(--yn-yazi);cursor:pointer;--c:#FFC75C;
+  background:radial-gradient(circle at 92% 50%,color-mix(in srgb,var(--c) 40%,transparent) 0px,color-mix(in srgb,var(--c) 24%,transparent) 60px,color-mix(in srgb,var(--c) 10%,transparent) 120px,color-mix(in srgb,var(--c) 2%,transparent) 170px,transparent 200px),var(--yn-kart2)!important}
+.yr-gir-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.yr-gir-t b{font-size:16px;font-weight:700}.yr-gir-t small{font-size:12.5px;color:#FFE9C2}
+.yr-gir-m{display:flex;flex:none}
+.yr-mini{width:30px;height:30px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--yn-kart2,#1C2036));box-shadow:0 0 0 2px var(--c),0 0 0 4.5px var(--yn-kart2,#1C2036)}
+.yr-gir-o{color:#FFE9C2;display:flex}
+.yr-d{text-align:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 26px)!important}
+.yr-d-et{display:inline-block;margin-top:22px;padding:4px 10px;border-radius:11px;font-size:10px;font-weight:700;letter-spacing:.1em;color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.yr-d h2{margin:12px 0 6px!important;font-size:24px;font-weight:800;color:var(--yn-yazi)}
+.yr-d-k{margin:0 12px 20px;font-size:13.5px;color:var(--yn-soluk)}
+.yr-d-c{height:8px;margin:0 20px;border-radius:4px;background:var(--yn-cizgi2,#2A2F4A);overflow:hidden;text-align:left}.yr-d-c i{display:block;height:100%;border-radius:4px;background:var(--c)}
+.yr-d-s{display:flex;justify-content:space-between;margin:10px 20px 0;font-size:13px;font-weight:700}.yr-d-s span{color:color-mix(in srgb,var(--c) 65%,#fff)}
+.yr-d-n{margin:22px 0 0;font-size:12px;color:#6E7391}
+.yn-ss-k .yr-m{flex:none}
+.yn-ss-k .yr-m::before{display:none}
