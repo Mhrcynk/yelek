@@ -2337,7 +2337,7 @@ html body .yn-t2 .yn-t2k.on{outline:2px solid #FFC75C}.yn-t2 .yn-t2k.on em{backg
 .yn-t2 .yn-t2m h3{color:#FFE3A8;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 html body .yn-t2bar .yn-t2n{background:#FFC75C!important}
 /* Düello düzeltmeleri (20 Aralık 22:00, Mihraç) */
-.yt-duk .yk3-kt{background:var(--yn-kart)!important}.yt-duk .yk3-kt::before{display:none}
+.yt-duk .yk3-kt:not(.yn-kt-altin){background:var(--yn-kart)!important}.yt-duk .yk3-kt:not(.yn-kt-altin)::before{display:none}
 .yn .yt-iz .yw-hf,.yn .yt-iz .yw-hf .yn-foto{width:46px;height:46px}
 .yt-iz .yw-hf{margin:0 0 6px!important}
 .yt-drk{font-size:10px!important;font-weight:700;letter-spacing:.08em;color:#FFE3A8!important}
