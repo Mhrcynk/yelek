@@ -7434,12 +7434,12 @@ function ytPod(top,me,f){const sira=top.length===3?[1,0,2]:top.length===2?[1,0]:
 function ytNok(w,n){const k=Math.min(n,10);return `<span class="yt-nk" aria-hidden="true">${Array.from({length:k},(_,i)=>`<i${i<w?' class="ok"':""}></i>`).join("")}</span><small class="num">${w}/${n} tuttu</small>`}
 function ytKupon(b,mine,who){const bk=betBekle(b);const L=b.legs||[];const kb=L.length>1;const z=bk?"bek":b.z;
   const et={kazandi:"TUTTU",kaybetti:"YATTI",acik:"AÇIK",iade:"İADE",bek:"BEKLİYOR"}[z]||"";
-  const u=fmtShort(b.d).toLocaleUpperCase("tr")+(who?" · "+esc(shortName(nameOf(b.p))).toLocaleUpperCase("tr"):"")+(b.sa!=null&&(b.z!=="acik"||bk)?` · ${b.sa}–${b.sb}`:"");
+  const bm=(S.matches||[]).find(x=>x.id===b.m);const hw=bm?pvHafta(bm):0;
+  const alt=[who?`<b>${esc(shortName(nameOf(b.p)))}</b>`:"",b.sa!=null&&(b.z!=="acik"||bk)?`<span class="num">${b.sa}–${b.sb}</span>`:"",hw?`<span>${hw}. hafta</span>`:esc(fmtShort(b.d))].filter(Boolean).join("<i>·</i>");
   const sag=z==="kazandi"?`<strong class="num yt-ar">+${fJ(b.py-b.st)}</strong>`:z==="kaybetti"?`<strong class="num yt-ek">−${fJ(b.st)}</strong>`:z==="acik"||z==="bek"?`<strong class="num yt-tu"><small>tutarsa</small>${fJ(Math.round(b.st*b.odd))}</strong>`:"";
-  return `<article class="yt-ku yt-ku-${z}" id="bk-${esc(b.id)}"><div class="yt-ku-u"><small>${u}</small>${et?`<em class="yt-et">${et}</em>`:""}</div>
-    <b class="yt-ku-t">${kb?`Kombine · ${L.length} seçim`:esc((L[0]||{}).l||"")}</b>
+  return `<article class="yt-ku yt-ku-${z}" id="bk-${esc(b.id)}"><div class="yt-ku-u"><b class="yt-ku-t">${kb?`Kombine · ${L.length} seçim`:esc((L[0]||{}).l||"")}</b>${et?`<em class="yt-et">${et}</em>`:""}</div>
     ${kb?`<ul class="yt-ku-l">${L.map(l=>`<li class="${l.z==="kaybetti"?"bad":l.z==="kazandi"?"ok":""}"><i aria-hidden="true">${ynI(l.z==="kaybetti"?"x":l.z==="kazandi"?"check":"minus",12)}</i><span>${esc(l.l)}</span><em class="num">${fO(l.odd)}</em></li>`).join("")}</ul>`:""}
-    <div class="yt-ku-a"><b class="num">${fJ(b.st)}</b><small>sikke</small><small class="num">×${fO(b.odd)}</small>${sag}</div>${bk?`<small class="yt-ku-n">${esc(bk)}</small>`:""}${bjEylem(b,mine,who)}</article>`}
+    <div class="yt-ku-a"><b class="num">${fJ(b.st)}</b><small>sikke</small><small class="num">×${fO(b.odd)}</small>${sag}</div><small class="yt-ku-alt">${alt}</small>${bk?`<small class="yt-ku-n">${esc(bk)}</small>`:""}${bjEylem(b,mine,who)}</article>`}
 function ytAc(p,me,wk,sz){const lk=sz?p+"|"+sz:p;betLoad("list",lk);const L=BET.lists[lk];
   const inW=b=>{if(!wk)return true;const d=String(b.d||"").slice(0,10),a=String(wk).slice(0,10);const e=parseYmd(a);e.setDate(e.getDate()+6);const z=e.getFullYear()+"-"+String(e.getMonth()+1).padStart(2,"0")+"-"+String(e.getDate()).padStart(2,"0");return d>=a&&d<=z};
   const LR=L?L.rows.filter(inW):[];

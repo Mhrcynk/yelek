@@ -2428,3 +2428,10 @@ html body .yr-gir{position:relative;display:flex;align-items:center;gap:12px;wid
 .yr-d-n{margin:22px 0 0;font-size:12px;color:#6E7391}
 .yn-ss-k .yr-m{flex:none}
 .yn-ss-k .yr-m::before{display:none}
+
+/* Tahmin kuponu: başta tahmin + durum, hafta en altta */
+.yt-ku-u{align-items:flex-start}
+.yt-ku-u .yt-ku-t{flex:1;min-width:0;margin-top:2px}
+.yt-ku-alt{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:11.5px;color:var(--yn-soluk)}
+.yt-ku-alt b{font-weight:600;color:var(--yn-yazi)}
+.yt-ku-alt i{font-style:normal;opacity:.6}
