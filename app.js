@@ -1541,7 +1541,7 @@ function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeou
     if(gn)ni.querySelectorAll("button").forEach(b=>{if(b.dataset.g===gn.on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     else{const cur=navOf(S.tab);ni.querySelectorAll("button").forEach(b=>{if(b.dataset.tab===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}navInd()}
   document.body.classList.toggle("gated",gated());document.body.classList.toggle("zgiris",gated()&&!!S.loaded);document.body.classList.toggle("fol",!!S.fol);document.body.classList.toggle("uye",isMember()&&!S.fol);
-  let h="";if(S.err)h+=`<div class="note warn">${esc(S.err)}</div>`;
+  let h="";if(S.err&&YN_ON&&!S.loaded){document.body.classList.add("ynv");h+=`<div class="yn yn-hata"><b>Bağlantı Kurulamadı</b><span>İnternet bağlantını kontrol edip tekrar dene.</span><button data-act="retry">Tekrar Dene</button></div>`;if(window.acilisBitir)setTimeout(window.acilisBitir,0)}else if(S.err)h+=`<div class="note warn">${esc(S.err)}</div>`;
   if(S.offline&&S.loaded)h+=`<button class="offl" data-act="retry">${SI.bulut}<span><b>Bağlantı Yok</b> · son görülen veriler</span><i>Yenile</i></button>`;
   if(!S.loaded&&!S.err)h+=`<div class="skl"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div><div class="skl"><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
   else if(S.loaded&&gated()&&!AUTH.ready&&LS.get("y_auth"))h+=`<div class="skl"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
@@ -5986,7 +5986,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=nu
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(_){}
 async function newVer(){try{const r=await fetch("./index.html?t="+Date.now(),{cache:"no-store"});if(!r.ok)return false;
   const v=((await r.text()).match(/const APP_V="(\w+)"/)||[])[1];
-  if(v&&v!=="dev"&&APP_V!=="dev"&&v!==APP_V){sesSave();location.replace(location.pathname+"?v="+v+(S._r0&&Date.now()-S._r0t<30000?"#"+S._r0:location.hash));return true}}catch(_){}return false}
+  if(v&&v!=="dev"&&APP_V!=="dev"&&v!==APP_V){sesSave();
+    // 20 Aralık: yeni sürümün dosyaları yeniden yüklemeden önce telefona alınır; yeni sayfa beklemeden çizilir, arada boş ekran kalmaz
+    if(/^\w+$/.test(v))try{await Promise.race([Promise.all(["app.css","yeni-koyu.css","yeni.css","ikonlar.js","app.js"].map(f=>fetch(f+"?v="+v).catch(()=>{}))),new Promise(r=>setTimeout(r,4000))])}catch(_){}
+    location.replace(location.pathname+"?v="+v+(S._r0&&Date.now()-S._r0t<30000?"#"+S._r0:location.hash));return true}}catch(_){}return false}
 /* değişiklik var mı? sunucudan tek bir sayı sorulur, değiştiyse veri indirilir */
 async function revCheck(force){if(TID===0||!S.loaded||S._rc)return;S._rc=true;
   try{const r=await rpc("team_rev",{});if(!r){if(force)load();return}if(!S.rev||r.r!==S.rev.r||force){S.rev=r;await load()}}catch(_){}finally{S._rc=false}}

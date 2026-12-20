@@ -2499,3 +2499,12 @@ html body .yn-sevr.yn-sev-ikon{box-shadow:inset 0 0 0 2px #16C784}
 .yn-ht.sv-ikon .yn-ht-f{box-shadow:0 0 0 2px var(--yn-zemin),0 0 0 4.5px var(--sv),0 0 14px 3px rgba(22,199,132,.4)}
 .yw-hf.sv-ikon{box-shadow:0 0 0 2px var(--yn-zemin),0 0 0 4.5px var(--sv),0 0 12px 2px rgba(22,199,132,.35)}
 .yn-dock .yn-ben.sv-ikon .yn-foto.yn-dkf{box-shadow:0 0 0 2px var(--yn-kart2),0 0 0 4.5px var(--sv),0 0 12px 2px rgba(22,199,132,.35)}
+/* 20 Aralık: sayfa koyu ilan edilir (eski "her zaman açık tema" kuralı yeni arayüzde geçmez): boş zemin, klavye, seçim kutuları ve kaydırma çubuğu koyu olur.
+   Eski açık tasarımın üst bandı ve alt geçişi yeni arayüzde hiç görünmez */
+html.ynon{color-scheme:dark}
+html.ynon .iosband,html.ynon .navfade{display:none!important}
+/* 20 Aralık: açılışta veri gelmezse koyu hata ekranı */
+.yn-hata{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font-family:Sora,system-ui,sans-serif;color:var(--yn-yazi)}
+.yn-hata b{font-size:20px;font-weight:700}
+.yn-hata span{font-size:15px;color:var(--yn-soluk)}
+.yn-hata button{margin-top:8px;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#F3F4FA;color:#0F1220;font:700 15px/1 Sora,system-ui,sans-serif}
