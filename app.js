@@ -7338,13 +7338,15 @@ function ywSkor(){const m=S.matches.find(x=>x.id===S.sheet.mid);if(!(m&&S.admin&
 /* Takımları düzenle (20 Aralık, B · Tek saha): iki takım tek sahada halka görünümüyle; iki oyuncuya dokun, yer değiştirsinler (takımlar arası da).
    Seçilince altta kayan şerit: kaptan, yedeğe al, çıkar; boş yere dokununca aday oyuncular. Oyuncu ekleme alt pencerede. İşlemler eskisiyle aynı (slot, subWith, poolAdd, setCap, toBench, toPool, balance, saveTeams). */
 const YW_TR={A:"#FF8A5C",B:"#C9CCFF"};
-function ywSahaKoy(PS,k,H){// her takımın hatlarını kendi yarısına eşit dağıt; aynı sütunda üst üste binenleri yana aç
-  const rk=PS.map((p,i)=>i===0?0:ynSira3(p[1]));const U=[...new Set(rk)].sort((a,b)=>a-b);const n=Math.max(1,U.length-1);
-  const TH=76,half=H/2,span=half-14-TH-6;
-  const out=PS.map((p,i)=>{const j=U.indexOf(rk[i]);const x=i===0?50:8+p[0]*.84;const y=k==="B"?14+j*span/n:H-14-TH-j*span/n;return{x,y}});
-  for(let a=0;a<out.length;a++)for(let b=a+1;b<out.length;b++){const A=out[a],B=out[b];if(Math.abs(A.x-B.x)<14&&Math.abs(A.y-B.y)<62&&A.y!==B.y){A.x=clamp(A.x-9,9,91);B.x=clamp(B.x+9,9,91)}}
-  return out}
-function ywEdit(m){const t=S.teams;const sel=t.sel;const caps=capsOf(t);const H=540;
+/* hatlar gerçek derinliğinde (Kadrolar'daki gibi: savunma 1, ön libero 1,5, orta saha 2, on numara 2,5, forvet 3); aynı sütunda iki oyuncu üst üste binecekse aradaki boşluk açılır.
+   Dönen: {o: her yerin [x %, kendi kalesinden px], n: gereken derinlik px} (20 Aralık düzeltmesi: yana kaydırma kalktı) */
+const YW_BIR=69,YW_TH=76;
+function ywSahaKoy(PS){const it=PS.map((p,i)=>({r:i===0?0:ynSira3(p[1]),x:i===0?50:8+p[0]*.84}));
+  const U=[...new Set(it.map(o=>o.r))].sort((a,b)=>a-b);const off={};let y=0;
+  U.forEach((r,j)=>{if(j){const alt=it.filter(o=>o.r===r);let ny=y+(r-U[j-1])*YW_BIR;
+    for(const e of U.slice(0,j))if(alt.some(a=>it.some(b=>b.r===e&&Math.abs(a.x-b.x)<14)))ny=Math.max(ny,off[e]+YW_TH-4);y=ny}off[r]=y});
+  return{o:it.map(o=>[o.x,off[o.r]]),n:y}}
+function ywEdit(m){const t=S.teams;const sel=t.sel;const caps=capsOf(t);let H=600;
   const gA=+sumAvg(t.A)||0,gB=+sumAvg(t.B)||0;
   const tok=(k,i,pos)=>{const L=t["l"+k.toLowerCase()],PS=t["p"+k.toLowerCase()];const id=L[i];const s=sel&&sel.kind==="slot"&&sel.team===k&&sel.idx===i;
     const ep=i===0?"KL":slotPos(PS[i][0],PS[i][1],PS[i][2]);const st=`left:${pos.x.toFixed(1)}%;top:${Math.round(pos.y)}px`;
@@ -7355,7 +7357,8 @@ function ywEdit(m){const t=S.teams;const sel=t.sel;const caps=capsOf(t);const H=
     return `<label class="yw-fs"><span>${ok?esc(f):"Özel"}</span>${ynI("caret-down",14)}<select data-act-change="ywForm" data-k="${k}" aria-label="${esc(TEAM[k])} dizilişi">${ok?"":`<option value="" selected>Özel</option>`}${Object.keys(FORMS).map(x=>`<option value="${esc(x)}"${ok&&x===f?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`};
   const th=(k,g)=>{const n=t["l"+k.toLowerCase()].filter(Boolean).length;
     return `<div class="yw-th"><i style="background:${YW_TR[k]}"></i><b>${esc(TEAM[k])}</b><small>${g?"güç "+fN(g):""}${n<TEAM_SIZE?(g?" · ":"")+n+"/"+TEAM_SIZE:""}</small>${fs(k)}</div>`};
-  let toks="";for(const k of ["B","A"]){const PS=t["p"+k.toLowerCase()];const pos=ywSahaKoy(PS,k,H);PS.forEach((_,i)=>toks+=tok(k,i,pos[i]))}
+  const KA=ywSahaKoy(t.pa),KB=ywSahaKoy(t.pb);H=2*(10+YW_TH+8+Math.max(3*YW_BIR,KA.n,KB.n));
+  let toks="";for(const[k,K]of[["B",KB],["A",KA]]){const PS=t["p"+k.toLowerCase()];PS.forEach((_,i)=>{const[x,d]=K.o[i];toks+=tok(k,i,{x,y:k==="B"?10+d:H-10-YW_TH-d})})}
   let h=th("B",gB)+`<div class="yn-saha yn-sahah yw-sahab" style="height:${H}px"><svg aria-hidden="true" viewBox="0 0 350 ${H}" preserveAspectRatio="none"><rect x="12" y="12" width="326" height="${H-24}" rx="18"/><path d="M12 ${H/2}h326"/><circle cx="175" cy="${H/2}" r="40"/><path d="M110 12v40h130V12M110 ${H-12}v-40h130v40"/></svg>${toks}</div>`+th("A",gA);
   const bench=["A","B"].flatMap(k=>t[k].filter(x=>!t["l"+k.toLowerCase()].includes(x)).map(id=>[k,id]));
   if(bench.length)h+=ykEt("YEDEKTE",bench.length+" oyuncu")+`<div class="yw-cr">${bench.map(([k,id])=>`<button class="${sel&&sel.kind==="bench"&&sel.pid===id?"sel":""}" data-act="bench" data-k="${k}" data-id="${esc(id)}"><i class="yw-nk" style="background:${YW_TR[k]}"></i>${esc(firstName(shortName(nameOf(id))))}<span class="num">${Math.round(ovrOf(id))}</span></button>`).join("")}</div>`;
@@ -7382,7 +7385,8 @@ function ywSecSerit(t){const s=t.sel,k=s.team,lk=k.toLowerCase(),L=t["l"+lk];con
 function ywEkle(t){const k=S.f.ywEkK||(S.f.ywEkK=t.A.length<=t.B.length?"A":"B");const inT=id=>t.A.includes(id)||t.B.includes(id);
   const L=S.players.filter(p=>!inT(p.id)&&!p.archived&&(!p.guest||S.guests.some(g=>g.id===p.id))).sort((a,b)=>byPos(a.id,b.id));
   const ok=L.filter(p=>!UNAVAIL.includes(stOf(p))),no=L.filter(p=>UNAVAIL.includes(stOf(p)));
-  const row=(p,dis)=>{const st=STATUS[stOf(p)];return `<button class="yw-ek" data-act="poolAdd" data-k="${k}" data-id="${esc(p.id)}"${dis?" disabled":""}>${ykAv(photoOf(p.id))}<span><b>${esc(shortName(p.name))}</b><small>${esc(posOf(p))}${dis&&st?" · "+esc(st.label):""}</small></span><em class="num">${p.guest?"MİS":Math.round(ovrOf(p.id))}</em></button>`};
+  const row=(p,dis)=>{const st=STATUS[stOf(p)];let sv="bro";try{sv=fcSev(ovrOf(p.id))}catch(_){}const ep=EPOS[eposOf(p)];
+    return `<button class="yw-ek sv-${sv}" data-act="poolAdd" data-k="${k}" data-id="${esc(p.id)}"${dis?" disabled":""}>${ynFoto(p.id,"yw-ek-f")}<span class="yw-ek-a"><b>${esc(shortName(p.name))}</b><small>${esc(ep?ep[1]:posOf(p))}${dis&&st?" · "+esc(st.label):""}</small></span><em class="num">${p.guest?"MİS":Math.round(ovrOf(p.id))}</em></button>`};
   t.view=k;let h=`<div class="yw-dlg-u"><div><b>Oyuncu ekle</b><small>Dokunduğun oyuncu takıma girer</small></div></div>`;
   h+=`<div class="yw-seg" role="tablist" aria-label="Takım">${["A","B"].map(x=>`<button role="tab" aria-selected="${k===x}" data-act="tog1" data-k="ywEkK" data-v="${x}">${esc(TEAM[x])} · ${t[x].length}</button>`).join("")}</div>`;
   h+=ok.length?ok.map(p=>row(p)).join(""):`<p class="yk-bos">Müsait oyuncu kalmadı.</p>`;
