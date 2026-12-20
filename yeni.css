@@ -2154,3 +2154,8 @@ html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .s
 .yk3-sr.ben .yk2-bar>i{background:var(--yn-ana)}
 .yk3-sr.l b{color:var(--yn-soluk)}
 .yk3-sr .yk2-pc b{font-size:17px}
+/* skor tabelası gibi: soldaki kaptan çizgiye yaslanır (ad, foto · – · foto, ad), çizgi iki fotoğrafın tam ortasında */
+.yk3-mr{gap:12px}
+.yk3-mr>.yk3-y:first-child{flex-direction:row-reverse;justify-content:flex-start;text-align:right}
+.yk3-mr>.yk3-y:first-child b{text-align:right}
+.yk3-mr>.yk3-y:only-child{flex-direction:row;text-align:left}
