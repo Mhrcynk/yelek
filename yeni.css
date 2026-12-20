@@ -60,7 +60,7 @@ body.ynv main#view{max-width:520px;margin:0 auto;padding:0!important;min-height:
 /* ---- Yumuşak ışık (20 Ara): uygulamadaki bütün ışıklar bu tek kalıptan gelir ----
    --ys ışık rengi (r g b), --ya güç (1'den büyükse parlak orta genişler), --ys0 orta renk (yoksa --ys),
    --ysk biçim ve yer (yoksa öğenin içine sığan elips). Kenara doğru yavaşça silinir, sert çizgi bırakmaz. */
-.yn-mac::before,.yn-kt::before,.yn-hero::before,.yn-oyk::before,.yn-kv::before,.yn-sec::before,.yn-benh::before,.yn-gh-1,.yn-gh-2,.yw-kura::before,.yn-mk::before,.yk3-hero::before,.yo-f::before,.yt-ku::before,.yn-mv-as::before{background:radial-gradient(var(--ysk,ellipse closest-side),rgb(var(--ys0,var(--ys)) / var(--ya,1)) 0%,color-mix(in srgb,rgb(var(--ys0,var(--ys)) / calc(var(--ya,1)*0.78)) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.78))) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.5)) 45%,rgb(var(--ys) / calc(var(--ya,1)*0.27)) 62%,rgb(var(--ys) / calc(var(--ya,1)*0.1)) 78%,rgb(var(--ys) / calc(var(--ya,1)*0.03)) 90%,rgb(var(--ys) / 0) 100%)}
+.yn-mac::before,.yn-kt::before,.yn-hero::before,.yn-oyk::before,.yn-kv::before,.yn-sec::before,.yn-benh::before,.yn-gh-1,.yn-gh-2,.yw-kura::before,.yn-mk::before,.yk3-hero::before,.yo-f::before,.yt-ku::before,.yn-mv-as::before,.yn-mv-kl::before,.yn-mv-df::before,.yn-mv-os::before,.yn-mv-fv::before{background:radial-gradient(var(--ysk,ellipse closest-side),rgb(var(--ys0,var(--ys)) / var(--ya,1)) 0%,color-mix(in srgb,rgb(var(--ys0,var(--ys)) / calc(var(--ya,1)*0.78)) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.78))) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.5)) 45%,rgb(var(--ys) / calc(var(--ya,1)*0.27)) 62%,rgb(var(--ys) / calc(var(--ya,1)*0.1)) 78%,rgb(var(--ys) / calc(var(--ya,1)*0.03)) 90%,rgb(var(--ys) / 0) 100%)}
 .yn-mac>*{position:relative}
 .yn-mac-u{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;color:var(--yn-ana2)}
 .yn-mac h2{margin:8px 0 0;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
@@ -2386,7 +2386,11 @@ html body .yn button.yn-ist-gec{display:block;margin:18px auto 0;min-height:44px
 .yk3-mh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}.yk3-mh>.yk3-mert{flex:none;margin:0!important}
 
 /* İstatistik · Akıllı Saha satırları (20 Ara): mevki satırı düzeni, soldan yumuşak yeşil ışık */
-.yn .yn-mv-as{position:relative;overflow:hidden}
-.yn-mv-as::before{content:"";position:absolute;left:-110px;top:50%;width:300px;height:180px;transform:translateY(-50%);--ys:123 224 176;--ya:0.3;pointer-events:none;z-index:0}
-.yn-mv-as>*{position:relative;z-index:1}.yn-mv.yn-mv-as small{color:#9DECC8}.yn-mv-as.yn-mv-bos::before{--ya:0.14}
+.yn .yn-mv-as,.yn .yn-mv-kl,.yn .yn-mv-df,.yn .yn-mv-os,.yn .yn-mv-fv{position:relative;overflow:hidden}
+.yn-mv-kl::before,.yn-mv-df::before,.yn-mv-os::before,.yn-mv-fv::before,.yn-mv-as::before{content:"";position:absolute;left:-110px;top:50%;width:300px;height:180px;transform:translateY(-50%);--ys:123 224 176;--ya:0.3;pointer-events:none;z-index:0}
+.yn-mv-as>*,.yn-mv-kl>*,.yn-mv-df>*,.yn-mv-os>*,.yn-mv-fv>*{position:relative;z-index:1}.yn-mv.yn-mv-as small{color:#9DECC8}.yn-mv-as.yn-mv-bos::before{--ya:0.14}
 .yn-bir{font-style:normal;font-size:12px;font-weight:600;color:var(--yn-soluk);margin-left:2px}.yn-hero-y .yn-bir{font-size:16px;margin-left:6px}
+/* Mevki yarışı satırları (20 Ara 23:17): mevki renginde soldan yumuşak ışık; KL altın, DF yeşil, OS mor, FV turuncu */
+.yn-mv-kl::before{--ys:255 199 92}.yn-mv-df::before{--ys:123 224 176}.yn-mv-os::before{--ys:143 139 255;--ya:0.36}.yn-mv-fv::before{--ys:255 138 92}
+.yn-mv-kl.yn-mv-bos::before,.yn-mv-df.yn-mv-bos::before,.yn-mv-os.yn-mv-bos::before,.yn-mv-fv.yn-mv-bos::before{--ya:0.14}
+.yn-mv.yn-mv-kl small{color:#FFE3A8}.yn-mv.yn-mv-df small{color:#9DECC8}.yn-mv.yn-mv-os small{color:#C9CCFF}.yn-mv.yn-mv-fv small{color:#FFB48F}

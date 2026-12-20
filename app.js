@@ -6901,18 +6901,18 @@ function ynIstatistik(){const F=fin().filter(inYr);const sz=S.f.ynSz||"";if(sz)r
   const G=F.length?ynKral(F,"g").filter(o=>o.ok)[0]:null,A=F.length?ynKral(F,"a").filter(o=>o.ok)[0]:null;const M=F.length?yelekAll(F).filter(o=>ypMv(o))[0]:null;
   const tile=(t,o,v,renk,k)=>`<button class="yn-kt yn-kt-${renk}" data-act="yn" data-k="ynSz" data-v="${k}"><small>${t}</small><b class="num">${o?v:"–"}</b>${o?ynFoto(o.id,"yn-kt-f"):""}<span class="yn-kt-n">${o?esc(shortName(nameOf(o.id))):""}</span></button>`;
   h+=`<div class="yn-ktg${F.length?"":" yn-ktg-bos"}">${tile("Gol kralı",G,G&&G.v,"turuncu","gol")}${tile("Asist kralı",A,A&&A.v,"mor","asist")}${tile("Sezonun oyuncusu",M,M&&ypAV(M),"altin","yelek")}</div>`;
-  // mevki yarışı: eski düzen (Mihraç 20 Ara: değişmesin); boş sezonda aynı satırlar "–" ile
+  // mevki yarışı: eski düzen (Mihraç 20 Ara: değişmesin; 23:17'de mevki renginde ışık istedi); boş sezonda aynı satırlar "–" ile
   const YR=F.length?yelekRace(F):{};const mvAd=k=>YR.c?GRP_MAC[k]:POS_AW.find(x=>x[0]===k)[3];
   const MV=["KL","DF","OS","FV"].map(k=>({k,o:(YR[k]||[]).find(o=>ypAday(YR,o))||null})).filter(x=>x.o||!F.length);
-  if(MV.length)h+=ynEtiket("MEVKİ YARIŞI")+MV.map(({k,o})=>o?`<button class="yn-mv" data-act="yn" data-k="ynSz" data-v="mevki" data-k2="prOpen" data-v2="${k}">${ynFoto(o.id)}<span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><b class="num">${fP(ypVal(YR,o))}</b></button>`:`<div class="yn-mv yn-mv-bos"><span class="yn-mv-d"></span><span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small></span><b class="num">–</b></div>`).join("");
+  if(MV.length)h+=ynEtiket("MEVKİ YARIŞI")+MV.map(({k,o})=>o?`<button class="yn-mv yn-mv-${k.toLowerCase()}" data-act="yn" data-k="ynSz" data-v="mevki" data-k2="prOpen" data-v2="${k}">${ynFoto(o.id)}<span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><b class="num">${fP(ypVal(YR,o))}</b></button>`:`<div class="yn-mv yn-mv-${k.toLowerCase()} yn-mv-bos"><span class="yn-mv-d"></span><span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small></span><b class="num">–</b></div>`).join("");
   {const R=TRK_IST.map(([k,l])=>{const o=F.length?trkSezon(F,k).L.find(x=>x.ok):null;return{k,l,o}});const bos=!R.some(x=>x.o);
     if(!bos||!F.length)h+=ynEtiket("AKILLI SAHA")+R.map(({k,l,o})=>o?`<button class="yn-mv yn-mv-as" data-act="yn" data-k="ynSz" data-v="trk_${k}">${ynFoto(o.id)}<span><small>${esc(l.toLocaleUpperCase("tr"))}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><b class="num">${trkIstV(k,o.v,1)}</b></button>`:`<div class="yn-mv yn-mv-as yn-mv-bos"><span class="yn-mv-d"></span><span><small>${esc(l.toLocaleUpperCase("tr"))}</small></span><b class="num">–</b></div>`).join("")}
   if(!F.length&&+selYr()>1)h+=`<button class="yn-ist-gec" data-act="ynSec" data-k="yr" data-v="${+selYr()-1}">${+selYr()-1}. Sezonu gör</button>`;
   return h+ynDock(false)+`</div>`}
 const YN_MVR={KL:"altin",DF:"yesil",OS:"mor",FV:"turuncu"};
-/* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
+/* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar; Saha reytingi kaldırıldı): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
    Pas isabeti pas sayısıyla ağırlıklı; kaleci olarak oynanan maçlar ve 5 pastan az olanlar sayılmaz. Yalnız gösterim, nota etkisi yok. */
-const TRK_IST=[["rt","Saha reytingi",""],["km","Koşu mesafesi","km"],["isa","Pas isabeti",""],["tk","Top kapma",""],["pa","Pas arası",""]];
+const TRK_IST=[["km","Koşu mesafesi","km"],["isa","Pas isabeti",""],["tk","Top kapma",""],["pa","Pas arası",""]];
 function trkSezon(F,k){const TM=F.filter(m=>trkHas(m)&&!isExt(m));const need=Math.max(1,Math.ceil(TM.length/2));const T={};
   TM.forEach(m=>plAll(m).forEach(id=>{const p=P(id);if(!p||p.guest)return;const t=trkOf(m,id);if(!t||t[k]==null||!isFinite(+t[k]))return;if(k==="isa"&&!trkIsaOk(m,id,t))return;
     const o=T[id]||(T[id]={id,n:0,s:0,w:0});o.n++;if(k==="isa"){const q=+t.pas||1;o.s+=+t.isa*q;o.w+=q}else{o.s+=+t[k];o.w++}}));
