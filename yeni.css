@@ -1987,3 +1987,9 @@ html body .yn-pph .yn-pp-vi input[type=text]::placeholder{color:#6E7391;-webkit-
 html body .yn-pph .yn-pp-vi input,html body .yn-pph .yn-pp-fi{color-scheme:dark}
 /* paylaş hazırla ekranı açıkken sayfa kökü koyu: iOS klavye açılınca alttaki boşluğu açık renk (beyaz) boyuyordu */
 html.ynon:has(#modal .yn-pph){color-scheme:dark}
+/* klavye beyaz şeridi: eski düzende klavye açılınca pencerenin altına eklenen dolgu (sheet-bg::after) ve sayfa kökü
+   eski açık renkle (--c-card) boyanıyordu; iOS bu dolguyu klavyenin üstündeki saydam çubuğun arkasında gösteriyordu.
+   Yeni görünümde ikisi de zemin rengiyle aynı. */
+html body #modal.ynsh .sheet-bg::after{background:#0F1220!important}
+html.ynon:has(body.kb #modal .sheet-bg),html.ynon.dk body.kb:has(#modal .sheet-bg),
+html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .sheet-bg){background:#0F1220!important}
