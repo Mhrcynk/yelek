@@ -2482,6 +2482,8 @@ function pvVeri(k,f){try{const ms=fin().filter(x=>!isExt(x)).sort((a,b)=>matchTs
     case"hgol":return m&&pvHgol(m);case"veri":return m&&pvVeriM(m);case"golk":return pvYaris("g");case"asistk":return pvYaris("a");case"ksonuc":return pvKupaSonuc();case"kyol":return pvKupaYolu();case"afis":return pvAfis(hkNext());case"gozler":return pvGozler(hkNext());case"kafa":return pvKafa(hkNext())}}catch(e){console.warn("paylaşım",k,e)}return null}
 const PVS={key:"",d:null,img:{},raf:0,vid:null,vkey:"",kayit:false,yuzde:0,im(id){return this.img[id]||null}};
 const pvAnah=f=>[f.k,f.mid||"",f.pid||"",f.fmt==="gonderi"?"g":"h"].join("|");
+// yazı tipleri ve fotoğraflar yüklensin (önizleme, küçük resim ve kayıt bunu bekler)
+function pvYukle(d){const ids=[...new Set((d.ids||[]).filter(Boolean))];return Promise.all([document.fonts?Promise.all([document.fonts.load('800 40px Sora'),document.fonts.load('700 12px Sora'),document.fonts.load('500 12px Sora'),document.fonts.load('600 12px Sora')]).catch(()=>{}):0,...ids.map(id=>pvFotoYukle(id).then(im=>{PVS.img[id]=im}))])}
 function pvHazirla(f){const key=pvAnah(f);if(PVS.key===key&&PVS.d)return Promise.resolve(PVS.d);PVS.key=key;const d=pvVeri(f.k,f);PVS.d=d;if(!d)return Promise.resolve(null);
   return pvYukle(d).then(()=>d)}
 // önizleme: pencere açıkken döngü halinde oynar
@@ -2546,7 +2548,9 @@ const pvSaat=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0
 function pvGunY(ts){const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);const n=Math.round((d-b)/864e5);return n===0?"Bugün":n===1?"Yarın":n===-1?"Dün":GUNLER[d.getDay()]}
 const pvFmtAd=k=>["afis","skor","tablo","kareler"].includes(k)?"Hikâye · Gönderi":"Hikâye";
 // önizlemeler: videonun 6. saniyesi, tek kare
-async function pvMenuCiz(L){for(const o of L){const cv=document.getElementById(o.cid);if(!cv)return;const d=pvVeri(o.k,o.f);if(!d)continue;await pvYukle(d);if(!cv.isConnected)return;try{pvCiz(cv.getContext("2d"),d,6,{olcek:cv.width/PV_W,kayit:1})}catch(e){console.warn("önizleme",o.k,e)}}}
+async function pvMenuCiz(L){const ciz=(o,d)=>{const cv=document.getElementById(o.cid);if(!cv)return false;try{pvCiz(cv.getContext("2d"),d,6,{olcek:cv.width/PV_W,kayit:1})}catch(e){console.warn("önizleme",o.k,e)}return true};
+  const D=L.map(o=>{let d=null;try{d=pvVeri(o.k,o.f)}catch(_){}return d});L.forEach((o,i)=>{if(D[i])ciz(o,D[i])});
+  for(let i=0;i<L.length;i++){if(!D[i])continue;try{await Promise.race([pvYukle(D[i]),new Promise(r=>setTimeout(r,4000))])}catch(_){}ciz(L[i],D[i])}}
 const pvAcAt=(k,f)=>`data-act="pvAc" data-k="${k}" data-mid="${esc(f.mid||"")}" data-pid="${esc(f.pid||"")}"`;
 function pvPlanHtml(){const L=pvPlan(),sira=L.filter(x=>!x.ok),okL=L.filter(x=>x.ok),ilk=sira.find(x=>x.hazir),now=Date.now(),th=[];
   const bar=ynUstBar("","Paylaşım planı","",'data-act="close"');
