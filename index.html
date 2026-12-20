@@ -40,9 +40,9 @@ html.acYuk #view{animation:acYuk .55s cubic-bezier(.2,.8,.2,1) both}
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="acilis/640x1136.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=261220191159">
-<link rel="stylesheet" href="yeni-koyu.css?v=261220191159">
-<link rel="stylesheet" href="yeni.css?v=261220191159">
+<link rel="stylesheet" href="app.css?v=261220191554">
+<link rel="stylesheet" href="yeni-koyu.css?v=261220191554">
+<link rel="stylesheet" href="yeni.css?v=261220191554">
 </head>
 <body>
 <div id="acilis" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z" fill="#8F8BFF"/><path d="M186 176l70 92 70-92M256 268v96" fill="none" stroke="#0F1220" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="16" fill="#0F1220"/></svg></div>
@@ -73,7 +73,7 @@ html.acYuk #view{animation:acYuk .55s cubic-bezier(.2,.8,.2,1) both}
 <div id="story"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>const APP_V="261220191159";</script>
+<script>const APP_V="261220191554";</script>
 <script>
 // yeni sürüm yayınlanırken dosya birkaç saniye gecikebilir: uygulama dosyası gelmezse kısa süre sonra yeniden dene
 function yelekRetry(){var n=0;try{n=+sessionStorage.getItem("y_rt")||0;sessionStorage.setItem("y_rt",n+1)}catch(_){}
@@ -81,7 +81,7 @@ function yelekRetry(){var n=0;try{n=+sessionStorage.getItem("y_rt")||0;sessionSt
   try{sessionStorage.removeItem("y_rt")}catch(_){}
   document.body.innerHTML='<div style="font:16px system-ui;color:#fff;background:#120A2A;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center"><b>Yelek güncelleniyor</b><span style="opacity:.8">Birkaç saniye sonra tekrar dene.</span><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:12px;border:0;background:#F2C94C;color:#120A2A;font-weight:700">Tekrar dene</button></div>'}
 </script>
-<script src="ikonlar.js?v=261220191159"></script>
-<script src="app.js?v=261220191159" onerror="yelekRetry()"></script>
+<script src="ikonlar.js?v=261220191554"></script>
+<script src="app.js?v=261220191554" onerror="yelekRetry()"></script>
 </body>
 </html>
