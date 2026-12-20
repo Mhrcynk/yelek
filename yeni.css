@@ -1727,8 +1727,6 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yn-tc-iy{font-size:10px;background:rgba(123,224,176,.16);color:#7BE0B0}.yn-tc-kt{font-size:10px;background:rgba(255,199,92,.16);color:#FFC75C}
 .yn-top{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--yn-yazi);box-shadow:inset 0 0 0 3.5px var(--yn-yazi),inset 0 0 0 6px #0F1220}
 .yn-tt>p{margin:0;padding:12px 16px;border-top:1px solid var(--yn-cizgi);font-size:13px;color:var(--yn-soluk)}
-.yn-tta{margin-top:12px;display:flex;flex-direction:column;gap:2px}.yn-tta>div{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;min-height:32px}
-.yn-tta span{text-align:center;font-size:12px;color:var(--yn-soluk)}.yn-tta b{font-size:14px;font-weight:700}.yn-tta b:last-child{text-align:right}
 /* Biten maç 4: haftanın takımı tek şerit */
 .yn-et-s i{display:inline-block;width:8px;height:8px;margin:0 4px 0 8px;vertical-align:0}
 .yn-hts{display:grid;gap:2px}
@@ -1804,3 +1802,15 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-kat b{display:block;font-size:16px;font-weight:600}
 .yw-kat small{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--yn-soluk)}
 .yw-kat svg{color:#A9AEC6;flex:none}
+/* Biten maç 6: Saha sekmesi, takım başlığında ortalama not */
+.yn-mtab.n5 .yn-sek button{font-size:12.5px;padding:0 2px!important}
+.yn-tt>header small{font-size:11px;color:var(--yn-soluk);margin-right:10px}.yn-tt>header small b{font-size:12px;font-weight:700;color:var(--yn-yazi)}
+.yn-sen4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yn .yn-sen4>button{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 12px!important;box-sizing:border-box;border-radius:18px;background:var(--yn-kart)!important;text-align:left;min-width:0}
+.yn-sen4 .yn-foto{width:38px;height:38px}.yn-sen4 span:not(.yn-foto){display:flex;flex-direction:column;min-width:0}
+.yn-sen4 small{font-size:10.5px;color:var(--yn-soluk)}.yn-sen4 b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-sen4 em{font-style:normal;font-size:12px;font-weight:700;color:var(--yn-ana2)}
+.yn-sk{border-radius:22px;background:var(--yn-kart);padding:12px 16px 4px}
+.yn-skh{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;padding-bottom:8px}.yn-skh span{display:flex;align-items:center;gap:6px}.yn-skh i{width:9px;height:9px}
+.yn-skr{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;row-gap:6px;padding:9px 0;border-top:1px solid var(--yn-cizgi)}
+.yn-skr>span{text-align:center;font-size:11.5px;color:var(--yn-soluk)}.yn-skr>b{font-size:15px;font-weight:700;color:var(--yn-soluk)}.yn-skr>b:nth-of-type(2){text-align:right}.yn-skr>b.on{color:var(--yn-yazi)}
+.yn-skb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px}.yn-skb i{display:block;height:5px;border-radius:3px;background:var(--yn-simdi);justify-self:end;min-width:3px}.yn-skb i+i{background:var(--yn-ana2);justify-self:start}
