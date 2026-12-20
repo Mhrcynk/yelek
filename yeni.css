@@ -1983,3 +1983,5 @@ html body .yn-pp>.yn-pp-l:last-child,html body .yn-pp>.yn-pp-g:last-child{margin
 html.dk body .yn-pph .yn-pp-vi input[type=text],html body .yn-pph .yn-pp-vi input[type=text]{background:#0F1220!important;color:#F3F4FA!important;-webkit-text-fill-color:#F3F4FA;border:1px solid #2A2F4A!important;border-radius:10px!important;box-shadow:none!important;min-height:0;height:40px;padding:0 12px!important;caret-color:#FF8A5C}
 html.dk body .yn-pph .yn-pp-vi input[type=text]:focus,html body .yn-pph .yn-pp-vi input[type=text]:focus{border-color:#FF8A5C!important;background:#0F1220!important;outline:0}
 html body .yn-pph .yn-pp-vi input[type=text]::placeholder{color:#6E7391;-webkit-text-fill-color:#6E7391;opacity:1}
+/* klavye ve üst çubuğu koyu açılsın (uygulamanın diğer yazı alanlarıyla aynı) */
+html body .yn-pph .yn-pp-vi input,html body .yn-pph .yn-pp-fi{color-scheme:dark}
