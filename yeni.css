@@ -1897,3 +1897,16 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yn-ev i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ev)}
 .yn-tt>button.rk>b{color:var(--yn-soluk)}.yn-tt>button.rk em{margin-left:6px;font-style:normal;font-size:10px;font-weight:700;color:#FF6B6B}
 .yn-evl{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--yn-soluk)}.yn-evl>span{display:inline-flex;align-items:center;gap:5px}.yn-evl .yn-ev{height:18px;padding:0 6px}
+
+/* Paylaş menüsü C (20 Aralık): şimdi paylaş şeridi + gruplu çipler */
+.yn-pvm h3.yn-pvs-h{color:var(--yn-simdi)}
+html body #modal.ynsh .yn h3.yn-et.yn-pvs-h{color:#FF8A5C}
+.yn-pvs-l{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
+.yn-pvs-l::-webkit-scrollbar{display:none}
+.yn-pvs{flex:0 0 46%;scroll-snap-align:start;background:var(--yn-kart);border:0;border-radius:18px;padding:8px 8px 12px;color:var(--yn-yazi);text-align:left;font:inherit;cursor:pointer}
+.yn-pvs:first-child{box-shadow:inset 0 0 0 1.5px var(--yn-simdi)}
+.yn-pvs canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#0F1220}
+.yn-pvs b{display:block;margin:10px 4px 0;font-size:14px;font-weight:700}
+.yn-pvc{display:flex;flex-wrap:wrap;gap:8px}
+.yn-pvcb{border:0;background:var(--yn-kart);color:var(--yn-yazi);border-radius:999px;padding:10px 15px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.yn-pvcb:active,.yn-pvs:active{opacity:.75}
