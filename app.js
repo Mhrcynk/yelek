@@ -6852,15 +6852,14 @@ function ynSezonBas(on){const y=selYr();const F=fin().filter(inYr);const L=y==="
   const bas=y==="all"?"Tüm Zamanlar":y+". Sezon";const cy=curYr();
   const sec=SZ.length>1?ynSecim("yr","Sezon",[...[...SZ].reverse().map(n=>[String(n),n+". Sezon",n===cy?"bu sezon":""]),["all","Tüm Zamanlar"]],String(y),"yr"):"";
   return ynUstBar(ust,SZ.length>1?ynSecBtn("yr",bas,"yn-secb-bas"):bas,ynPayBtn())+ynSekme(T,on,"Sezon")+sec}
-function ynSiralama(){const F=fin().filter(inYr);const Z=bosSez(F);const L=Z?asList().map(p=>({id:p.id,G:0,B:0,M:0,f:[],n:0,p:0,av:0,z:1})):ligTable(F,false,true);
+function ynSiralama(){const F=fin().filter(inYr);const Z=bosSez(F);const L=Z?asList().map(p=>({id:p.id,G:0,B:0,M:0,f:[],n:0,p:0,av:0,z:1})):ligTable(F,false,false);// Mihraç (20 Ara): "Sıralama dışı" bölümü yok
   let h=`<div class="yn">${ynSezonBas("lig")}`;
   if(!L.length){h+=`<div class="yn-bos">Henüz biten maç yok</div></div>`;return h}
-  const R=L.filter(o=>!o.yd&&!o.dis),D=L.filter(o=>o.dis&&!o.yd),Y=L.filter(o=>o.yd);
+  const R=L.filter(o=>!o.yd&&!o.dis);
   const fr=f=>`<span class="yn-form" aria-hidden="true">${[0,1,2].map(i=>{const r=f.slice(-3)[i];return `<i class="${r||""}"></i>`}).join("")}</span>`;
   const isk=(i,yd)=>Z||yd||R.length<5?"":i===0?" lid":i>=R.length-3?" dus":"";
   const row=(o,i,yd)=>{const p=P(o.id);if(!p)return"";return `<button class="yn-tr${o.id===myPid()?" ben":""}${yd?" yd":""}${isk(i,yd)}" data-act="open" data-id="${esc(o.id)}" aria-label="${esc(p.name)}: ${yd?"sıralama dışı":(i+1)+". sıra"}, ${o.n} maç, ${o.G} galibiyet, ${o.B} beraberlik, ${o.M} mağlubiyet, averaj ${o.av}, ${o.p} puan"><span class="num">${yd?"":i+1}</span><span class="yn-trn">${ynFoto(o.id,"yn-trf")}<b>${esc(shortName(p.name))}${duTac(o.id)}</b></span><span class="num">${o.n}</span><span class="num">${o.G}</span><span class="num">${o.B}</span><span class="num">${o.M}</span><span class="num">${o.av>0?"+":""}${o.av}</span><b class="num">${o.p}</b>${fr(o.f||[])}</button>`};
   h+=`<section class="yn-tablo"><div class="yn-th"><span>#</span><span>OYUNCU</span><span>O</span><span>G</span><span>B</span><span>M</span><span>AV</span><span>P</span><span>FORM</span></div>${R.map((o,i)=>row(o,i)).join("")}`;
-  if(D.length)h+=`<div class="yn-tsep">Sıralama dışı · en az ${REG_MIN} maç</div>`+D.map(o=>row(o,0,1)).join("");
   return h+`</section>${ynDock(false)}</div>`}
 function ynFikstur(){const y=selYr();let h=`<div class="yn">${ynSezonBas("gecmis")}`;const me=myPid();
   const F=fin().filter(inYr);const om=openMatch();const omIn=om&&(y==="all"||yrOf(om)===y);const L=y==="all"?F.length:Math.max(sLenOf(y),F.length+(omIn?1:0));
