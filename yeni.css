@@ -121,7 +121,7 @@ body.ynv main#view{max-width:520px;margin:0 auto;padding:0!important;min-height:
 .yn-th span:first-child,.yn-tr>span:first-child{font-weight:700}
 .yn-form{display:flex;gap:3px;justify-content:flex-end}
 .yn-form i{width:7px;height:10px;border-radius:2px;box-shadow:inset 0 0 0 1.5px #4A4F70}
-.yn-form i.G{background:#7BE0B0;box-shadow:none}.yn-form i.B{background:#A9AEC6;box-shadow:none}.yn-form i.M{background:var(--yn-simdi);box-shadow:none}
+.yn-form i.G{background:#7BE0B0;box-shadow:none}.yn-form i.B{background:#A9AEC6;box-shadow:none}.yn-form i.M{background:#FF6B6B;box-shadow:none}
 .yn-tr.ben .yn-form i{box-shadow:inset 0 0 0 1.5px rgba(15,18,32,.45)}
 .yn-tsep{margin:16px 0 4px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--yn-soluk);text-transform:uppercase}
 
@@ -2195,13 +2195,13 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yo-f::before{content:"";position:absolute;left:-40%;right:-40%;top:-70%;height:120%;border-radius:50%;pointer-events:none}
 .yo-f>*{position:relative}
 .yo-f-G::before{background:radial-gradient(circle,rgba(123,224,176,.6),rgba(123,224,176,0) 70%)}
-.yo-f-B::before{background:radial-gradient(circle,rgba(255,199,92,.6),rgba(255,199,92,0) 70%)}
-.yo-f-M::before{background:radial-gradient(circle,rgba(255,138,92,.6),rgba(255,138,92,0) 70%)}
+.yo-f-B::before{background:radial-gradient(circle,rgba(169,174,198,.5),rgba(169,174,198,0) 70%)}
+.yo-f-M::before{background:radial-gradient(circle,rgba(255,107,107,.6),rgba(255,107,107,0) 70%)}
 .yo-f>b{font-size:17px;font-weight:700}
 .yo-f>span{font-size:12px;font-weight:600;color:#E4E6F5}
 .yo-f>small{margin-top:4px;font-size:10.5px;font-weight:500}
-.yo-f-G>small{color:#9DECC8}.yo-f-B>small{color:#FFD98F}.yo-f-M>small{color:#FFB48F}
-.yo-f-y{position:absolute!important;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:#FFC75C;color:var(--yn-zemin);display:flex;align-items:center;justify-content:center}
+.yo-f-G>small{color:#9DECC8}.yo-f-B>small{color:#C5C9DE}.yo-f-M>small{color:#FFA8A8}
+.yo-f-y{position:absolute!important;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:#7BE0B0;color:var(--yn-zemin);display:flex;align-items:center;justify-content:center}
 .yo-rt{margin-top:14px;height:auto;min-height:124px;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px!important}
 .yo-rt::before{left:auto;right:-30%;width:110%;top:-60%;bottom:auto;height:120%}
 .yo-rt-s{display:flex;flex-direction:column;gap:6px;flex:none}
@@ -2222,3 +2222,6 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yo-or-s{flex:none;text-align:right}
 .yo-or-s b{display:block;font-size:18px;font-weight:700;color:#FFB48F}
 .yo-or-s small{display:block;font-size:11px;color:var(--yn-soluk)}
+
+/* 20 Aralık · renk düzeni: gol turuncu, asist mor, maçın adamı yeşil, fiyasko kırmızı; sonuç G yeşil · B gri · M kırmızı */
+.yn-kt-kirmizi::before{background:radial-gradient(circle,rgba(255,107,107,.75),rgba(255,107,107,0) 70%)}
