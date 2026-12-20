@@ -1739,3 +1739,8 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yn-ht.sv-bro .yn-ht-r{color:#F3F4FA}.yn-ht-r:empty{display:none}
 .yn-ht>b{margin-top:4px;max-width:100%;font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yn-ht-y{position:absolute;top:-2px;right:calc(50% - 26px);width:18px;height:18px;border-radius:50%;background:var(--yn-simdi);color:var(--yn-simdi-y);display:flex;align-items:center;justify-content:center;font-style:normal;box-shadow:0 0 0 2px var(--yn-zemin)}
+/* Biten maç 5: sekmeli sayfa, Senin maçın satırı */
+.yn-mtab .yn-sek{margin-top:12px;padding:4px;border-radius:99px;background:var(--yn-kart)}.yn-mtab .yn-sek button{flex:1 1 0;height:38px;padding:0 6px!important;font-size:13.5px}
+.yn .yn-sen{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;margin-top:12px;padding:0 16px!important;box-sizing:border-box;border-radius:18px;background:var(--yn-kart)!important;text-align:left}
+.yn-sen .yn-foto{width:28px;height:28px}.yn-sen>b{flex:1;font-size:14px;font-weight:600}
+.yn-sen small{font-size:11px;color:var(--yn-soluk);margin-left:6px}.yn-sen em{font-style:normal;font-size:17px;font-weight:700}.yn-sen em.up{color:#7BE0B0}.yn-sen em.dn{color:#FFB48F}
