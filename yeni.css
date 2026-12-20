@@ -2326,3 +2326,17 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yt-soz>button{min-height:36px;padding:0 14px!important;border-radius:99px;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:var(--yn-yazi);font-size:13px;font-weight:600}
 .yt-soz>button.on{background:#FFC75C!important;box-shadow:none;color:#0F1220}
 .yt-soz>button:disabled{opacity:.4}
+/* Tahmin oyna ekranı · sarı ışıklı (20 Aralık) */
+.yt-sik{width:100%;padding:0!important;border:0!important;background:none!important;text-align:left;color:var(--yn-yazi)}
+.yt-sik .yk3-kt>b{font-size:24px}
+html body .yn-t2 .yn-t2h{background:radial-gradient(circle at 100% 0,rgba(255,199,92,.45),rgba(255,199,92,0) 62%),var(--yn-kart2)}
+.yn-t2 .yn-t2e{color:#FFE3A8}
+html body .yn-t2 .yn-od{background:rgba(255,255,255,.07)!important}
+.yn-t2 .yn-od b{color:#FFE3A8}
+html body .yn-t2 .yn-od.on{background:#FFC75C!important}.yn-t2 .yn-od.on small,.yn-t2 .yn-od.on b{color:#0F1220}
+html body .yn-t2 .yn-t2k{background:radial-gradient(circle at 100% 100%,rgba(255,199,92,.32),rgba(255,199,92,0) 65%),var(--yn-kart)!important}
+.yn-t2 .yn-t2k em{background:rgba(255,199,92,.16)!important;color:#FFE3A8!important}
+html body .yn-t2 .yn-t2k.on{outline:2px solid #FFC75C}.yn-t2 .yn-t2k.on em{background:#FFC75C!important;color:#0F1220!important}
+.yn-t2 .yn-t2et{color:#FFE3A8}
+.yn-t2 .yn-t2m h3{color:#FFE3A8;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+html body .yn-t2bar .yn-t2n{background:#FFC75C!important}

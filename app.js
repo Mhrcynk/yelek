@@ -7376,7 +7376,8 @@ function ynTahmin(){if(!isMember()||tahminYok()){S.tab="mac";return ynAna()}cons
   if(tab!=="oyna")return ynTahminAlt(tab,me,m,bd,sum);
   // T2 · Vitrin (19 Aralık): büyük sikke, maç kartı (1-X-2), hızlı seçimler, tüm tahminler listesi
   let h=ynUstBar("","Tahmin",`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="kupon">Kuponlarım</button>`,'data-act="zGeri"');
-  if(sum)h+=`<button class="yn-t2c" data-act="betInfo" aria-label="Sikke ve kurallar"><span><small>Sikken</small><b class="num">${fJ(sum.bal)}</b></span><span class="yn-t2cs"><span><b class="num">${fJ(sum.open||0)}</b><small>açıkta</small></span><span><b class="num">${fJ(sum.won||0)}</b><small>tuttu</small></span></span></button>`;
+  // 20 Aralık: sikke üç ışıklı kutuda (Tahmin sarı)
+  if(sum)h+=`<button class="yk3-ktg yt-ktg yt-sik" data-act="betInfo" aria-label="Sikke ve kurallar"><span class="yn-kt yk3-kt yn-kt-altin"><small>Sikken</small><b class="num">${fJ(sum.bal)}</b><span>bu hafta</span></span><span class="yn-kt yk3-kt yn-kt-altin"><small>Açıkta</small><b class="num">${fJ(sum.open||0)}</b><span>sikke</span></span><span class="yn-kt yk3-kt yn-kt-yesil"><small>Tuttu</small><b class="num">${fJ(sum.won||0)}</b><span>sikke</span></span></button>`;
   const uy="";
   if(!m)return `<div class="yn yn-eski yn-tz">${h}<div class="yn-bos">Kadrolar açıklanınca tahminler açılır</div>${uy}${ynDock(false)}</div>`;
   if(!bd)return `<div class="yn yn-eski yn-tz">${h}<div class="yn-bos">Oranlar yükleniyor…</div>${uy}${ynDock(false)}</div>`;
