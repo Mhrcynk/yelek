@@ -7188,7 +7188,7 @@ function rzSayfa(p){const pid=p.id;const SZ=rzSezonlar(pid);const oyn=n=>fin().s
       <div class="yr-d-c"><i style="width:${p2}%"></i></div><div class="yr-d-s"><b class="num">${Math.min(x.v,x.t)} / ${x.t}</b><span>${x.on?(x.v>x.t||d.t===1?rzAlt(d,x):"Kazanıldı"):(x.t-x.v)+" kaldı"}</span></div>
       <p class="yr-d-n">${sz}. Sezon · ${kac?"takımda "+kac+" kişide var":"takımda henüz kimsede yok"}</p></section>`}
   return {h,alt}}
-// 20 Aralık · oyuncu sayfası A · Işıklı kartlar: renkli sayı kutuları, son 5 maç, reyting, gol ortakları
+// 20 Aralık · oyuncu sayfası A · Işıklı kartlar: renkli sayı kutuları, son 5 maç, reyting
 function ynOyKut(L){const N=L.filter(x=>x.r.pts!=null);const g=L.reduce((t,x)=>t+(x.r.g||0),0),a=L.reduce((t,x)=>t+(x.r.a||0),0);
   const o={G:0,B:0,M:0};L.forEach(x=>{if(o[x.r.res]!=null)o[x.r.res]++});const n=L.length;
   const k=(t,v,alt,r)=>`<div class="yn-kt yo-kt yn-kt-${r}"><small>${t}</small><b class="num">${v}</b><span>${alt}</span></div>`;
@@ -7210,12 +7210,6 @@ function ynOyAlt(p,L){if(!L.length)return"";let h="";
     const cur=(Math.floor((+genOf(p.id)||ovrOf(p.id))*10+1e-9)/10).toFixed(1).replace(".",",");
     h+=`<section class="yn-kt yn-kt-mor yo-rt"><span class="yo-rt-s"><small>Kart reytingi</small><b class="num">${cur}${dd?`<em class="${dd>0?"up":"dn"}">${dd>0?"▲":"▼"} ${fN(Math.abs(dd))}</em>`:""}</b><span>${R.length} maçta</span></span>
       <svg viewBox="-6 -6 ${W+12} ${Hh+12}" aria-hidden="true"><path class="yo-rt-a" d="M${pt.map(q=>q.join(" ")).join("L")}L${W} ${Hh}L0 ${Hh}Z"/><path class="yo-rt-c" d="M${pt.map(q=>q.join(" ")).join("L")}"/><circle cx="${ls[0]}" cy="${ls[1]}" r="4.5"/></svg></section>`}
-  // gol ortakları: birbirine asist
-  const Q={};for(const x of L)for(const k of(x.m.links||[])){if(!k||!k.g)continue;let o=null,f=null;if(k.g===p.id&&k.a&&k.a!==p.id){o=k.a;f="v"}else if(k.a===p.id&&k.g!==p.id){o=k.g;f="a"}
-    if(!o||!P(o)||P(o).guest)continue;const q=Q[o]||(Q[o]={v:0,a:0});q[f]++}
-  const T=Object.entries(Q).map(([id,q])=>({id,...q,n:q.v+q.a})).sort((x,y)=>y.n-x.n||y.v-x.v).slice(0,3);
-  if(T.length)h+=ynEtiket("GOL ORTAKLARI")+`<div class="yo-ol">${T.map(t=>{let sv="bro";try{sv=fcSev(ovrOf(t.id))}catch(_){}
-    return `<button class="yo-or" data-act="open" data-id="${esc(t.id)}"><span class="yo-or-f sv-${sv}">${ynFoto(t.id)}</span><span class="yo-or-n"><b>${esc(shortName(nameOf(t.id)))}</b><small>${t.v&&t.a?t.v+" asist verdi · "+t.a+" aldı":t.v?t.v+" asist verdi":t.a+" asist aldı"}</small></span><span class="yo-or-s"><b class="num">${t.n}</b><small>gol</small></span></button>`}).join("")}</div>`;
   return h}
 
 /* ---- Karşılaştır ---- */

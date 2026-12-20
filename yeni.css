@@ -2212,16 +2212,6 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yo-rt svg{flex:1;min-width:0;height:72px;overflow:visible}
 .yo-rt-a{fill:rgba(201,204,255,.16)}.yo-rt-c{fill:none;stroke:#C9CCFF;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 .yo-rt circle{fill:#C9CCFF;stroke:var(--yn-kart2);stroke-width:2}
-.yo-ol{border-radius:22px;background:var(--yn-kart);padding:4px 0}
-.yo-or{width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 16px!important;text-align:left}
-.yo-or-f{flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--yn-kart),0 0 0 4.5px var(--sv,#5D6283)}
-.yn .yo-or-f .yn-foto{width:36px;height:36px}
-.yo-or-n{flex:1;min-width:0}
-.yo-or-n b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yo-or-n small{display:block;font-size:11.5px;color:var(--yn-soluk)}
-.yo-or-s{flex:none;text-align:right}
-.yo-or-s b{display:block;font-size:18px;font-weight:700;color:#FFB48F}
-.yo-or-s small{display:block;font-size:11px;color:var(--yn-soluk)}
 
 /* 20 Aralık · renk düzeni: gol turuncu, asist mor, maçın adamı yeşil, fiyasko kırmızı; sonuç G yeşil · B gri · M kırmızı */
 .yn-kt-kirmizi::before{--ys:255 107 107;--ya:0.75}
