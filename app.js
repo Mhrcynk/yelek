@@ -6942,9 +6942,9 @@ const ykTarih=(c,id,uzun)=>{const m=cupMatch(c,id);const t=m?m.date:cupWkTarih(c
 function ykSiradaki(c,id,cur){const n=cupN(c,id);const a=cupSide(c,n,"a"),b=cupSide(c,n,"b");const q=a&&b?Math.round(ykPw(a,b)*100):null;
   const t=k=>{const p=k==="a"?a:b;return `<div class="yk3-ht">${q!=null?`<small class="num">%${k==="a"?q:100-q}</small>`:""}${ynFoto(p||"","yk3-kf")}<b>${ykAd(c,n,k)}</b></div>`};
   let alt="";if(S.admin&&cur===id){const m=cupMatch(c,id);const e=m&&m.state!=="bitti"?cupErtBtn(c,id,cupEksik(m),1):"";
-    if(e){const y=cupErtY(c,id);const sor=S.f.cupErt===id;
-      alt=`<div class="yk3-ert">${ynI("calendar-dots",18)}<span>${y?(sor?"Bu eşleşme sonraki haftaya kalır, turdaki sıradaki eşleşme oynanır.":"Kaptan gelemiyor mu?"):"Kaptan gelemezse rakibi hükmen tur atlar."}</span><div class="yk2-ert-d">${e}</div></div>`}}
-  return `<section class="yk3-hero"><div class="yk3-hu"><small>SIRADAKİ MAÇ · ${esc(CUP_RN[n.r].toLocaleUpperCase("tr"))}</small><b>${esc(ykTarih(c,id,true))}</b></div><div class="yk3-hv">${t("a")}<em>VS</em>${t("b")}</div></section>${alt}`}
+    // 20 Aralık (Mihraç): ayrı "Kaptan gelemiyor mu?" satırı yok; Ertele kartın sağ üst köşesinde
+    if(e)alt=`<div class="yk2-ert-d yk3-hert">${e}</div>`}
+  return `<section class="yk3-hero"><div class="yk3-hu"><div class="yk3-hut"><small>SIRADAKİ MAÇ · ${esc(CUP_RN[n.r].toLocaleUpperCase("tr"))}</small><b>${esc(ykTarih(c,id,true))}</b></div>${alt}</div><div class="yk3-hv">${t("a")}<em>VS</em>${t("b")}</div></section>`}
 // tur, kalan kaptan, final: İstatistik'teki renkli kutucuklar gibi
 function ykKut(c,heroId,sp){const tr=sp?4:heroId?cupN(c,heroId).r:1;const K=new Set();
   for(const n of c.nodes.filter(x=>x.r===1))for(const k of["a","b"]){const p=n[k]&&n[k].p;if(p)K.add(p)}

@@ -2298,3 +2298,8 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 .yt-dut b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-dut em{font-style:normal;font-size:11.5px;color:#D9DBF0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-dud{flex:none}
+/* Kupa: Ertele sıradaki maç kartının sağ üst köşesinde (20 Aralık) */
+.yk3-hu{display:flex;align-items:flex-start;gap:10px}
+.yk3-hut{flex:1;min-width:0}
+.yk3-hert{flex:none;position:relative;z-index:1}
+.yk3-hert button,.yk3-hert .yw-ert{background:rgba(15,18,32,.55)!important}
