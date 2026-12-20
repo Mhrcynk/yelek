@@ -7365,9 +7365,9 @@ function ytDuSira(R,me,ks){const pod=R.some(r=>r.n>0);const top=pod?R.slice(0,3)
   return h}
 // Düello: bu haftanın düelloları tek kartta kısa satırlar (20 Aralık, Mihraç: liste çok uzundu)
 function ytDuSatir(m,x,me){const ot=x.a===me?x.b:x.a;const bz=x.s==="gecersiz"||(x.s==="kabul"&&duBz(m,x));const r=x.s==="kabul"&&!bz?duRes(m,x,me):null;
-  const kim=x.a===me?"Sen":esc(firstName(shortName(nameOf(x.a))));
+  const kim=x.a===me?"Sen söyledin":esc(firstName(shortName(nameOf(x.a))))+" söyledi";
   const st=bz?["sayılmadı",""]:!r?[m.state==="bitti"?"bekleniyor":"sürüyor","s"]:r.r==="G"?["kazandın","g"]:r.r==="M"?["kaybettin","m"]:["berabere",""];
-  return `<div class="yt-dr">${ykHf(ot)}<span class="yt-drt"><small class="yt-drk">${esc(shortName(nameOf(ot))).toLocaleUpperCase("tr")} İLE${r?` · ${duNum(x,r.x)} – ${duNum(x,r.y)}`:""}</small><b>“${esc(duK(x.k))}”</b><small>${kim} söyledi</small></span><span class="yt-drs ${st[1]}"><i></i>${st[0]}</span></div>`}
+  return `<div class="yt-dr">${ykHf(ot)}<span class="yt-drt"><small class="yt-drk">${esc(shortName(nameOf(ot))).toLocaleUpperCase("tr")} İLE${r?` · ${duNum(x,r.x)} – ${duNum(x,r.y)}`:""}</small><b>“${esc(duK(x.k))}”</b><small>${kim}</small></span><span class="yt-drs ${st[1]}"><i></i>${st[0]}</span></div>`}
 
 /* ---- Tahmin (yeni): üstte sikke, açılır pazarlar, altta seçim çubuğu ---- */
 const YN_TG=[["sonuc","Maç sonucu"],["gol","Toplam gol"],["fark","Gol farkı"],["hnd","Handikap"],["skor","Skor"],["oyuncu","Oyuncu tahminleri"]];
