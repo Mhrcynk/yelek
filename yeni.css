@@ -2355,3 +2355,9 @@ html body .yn .yt-pod{margin-top:14px}
 .yt-nks small{margin-left:0}
 html body .yn button.yt-tk{margin:8px 0 2px}
 html body .yn button.yt-sik{margin-top:12px}
+/* 20 Aralık 22:06 (Mihraç): sayılar sarı, düello çubuğu Tahmin'deki gibi beyaz + sarı, tutar paneli açık */
+.yn-t2 .yn-sek .yn-say{background:#FFC75C!important;color:#0F1220!important}
+.yt-tbn{margin:4px 6px 0;font-size:14px;font-weight:700;color:var(--yn-zemin)}
+html body .yt-dubar .yn-tbg{background:#FFC75C!important;color:#0F1220!important}
+.yt-dubar .yn-dbt small{color:#8A6A1F!important;font-weight:700;letter-spacing:.06em}
+.yt-dubar .yn-dbt b{color:var(--yn-zemin)!important}
