@@ -7049,18 +7049,14 @@ function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";const s=S.s
   h+=`<div class="yn-alt"><button class="yn-buyuk" data-act="cmpOpen" data-id="${esc(p.id)}">Karşılaştır</button>${S.admin?`<button class="yn-link" data-act="peditOpen">Kartı düzenle</button>`:""}</div>`;
   return `<div class="yn yn-pen">${h}</div>${ynDurumAlt}`}
 
-// 20 Aralık · oyuncu sayfası A · Işıklı kartlar: renkli sayı kutuları, son 5 maç, reyting, maç ödülleri, gol ortakları
+// 20 Aralık · oyuncu sayfası A · Işıklı kartlar: renkli sayı kutuları, son 5 maç, reyting, gol ortakları
 function ynOyKut(L){const N=L.filter(x=>x.r.pts!=null);const g=L.reduce((t,x)=>t+(x.r.g||0),0),a=L.reduce((t,x)=>t+(x.r.a||0),0);
   const o={G:0,B:0,M:0};L.forEach(x=>{if(o[x.r.res]!=null)o[x.r.res]++});const n=L.length;
   const k=(t,v,alt,r)=>`<div class="yn-kt yo-kt yn-kt-${r}"><small>${t}</small><b class="num">${v}</b><span>${alt}</span></div>`;
   return `<div class="yo-ktg">${k("Maç",n,n?`${o.G}G · ${o.B}B · ${o.M}M`:"","yesil")}${k("Gol",g,n?"maç başı "+fN(g/n):"","turuncu")}${k("Asist",a,n?"maç başı "+fN(a/n):"","mor")}${k("Ort. not",N.length?fN(N.reduce((t,x)=>t+x.r.pts,0)/N.length):"–",N.length?"en iyi "+fN(Math.max(...N.map(x=>x.r.pts))):"","altin")}</div>`}
 function ynOyIst(p,L,kar,H){if(L.length||kar)return ynOyKut(L);
-  // sezonun ilk maçı oynanmadı: sıradaki maç + geçen sezon
-  let h="";const om=openMatch();
-  if(om&&plAll(om).includes(p.id)){const k=plOf(om,"A").includes(p.id)?"A":"B",o=k==="A"?"B":"A";const d=parseYmd(om.date);const cx=cupOfM(om);
-    const kap=id=>(k==="A"?om.cap_a:om.cap_b)===id;const ok=o==="A"?om.cap_a:om.cap_b;
-    h+=`<button class="yo-sm" data-act="viewm" data-id="${esc(om.id)}"><small>SIRADAKİ MAÇ${cx?" · "+esc(("Kupa "+CUP_RN[cx.n.r]).toLocaleUpperCase("tr")):""}</small><b>${esc(GUNLER[d.getDay()])}</b>
-      <span class="yo-sm-t"><span>${ynFoto(p.id,"yo-sm-f")}<span><b>${kap(p.id)?"Kaptan":esc(nmOf(om,k))}</b><small>${kap(p.id)?esc(nmOf(om,k)):""}</small></span></span><em>vs</em><span>${ok&&P(ok)?ynFoto(ok,"yo-sm-f"):""}<span><b>${ok&&P(ok)?esc(shortName(nameOf(ok))):esc(nmOf(om,o))}</b><small>${ok&&P(ok)?"Kaptan":""}</small></span></span></span></button>`}
+  // sezonun ilk maçı oynanmadı: geçen sezon
+  let h="";
   const py=curYr()-1;const E=py>=1?H.filter(x=>yrOf(x.m)===py):[];
   return h+(E.length?ynEtiket("GEÇEN SEZON")+ynOyKut(E):ynOyKut(L))}
 function ynOyAlt(p,L){if(!L.length)return"";let h="";
@@ -7075,10 +7071,6 @@ function ynOyAlt(p,L){if(!L.length)return"";let h="";
     const cur=(Math.floor((+genOf(p.id)||ovrOf(p.id))*10+1e-9)/10).toFixed(1).replace(".",",");
     h+=`<section class="yn-kt yn-kt-mor yo-rt"><span class="yo-rt-s"><small>Kart reytingi</small><b class="num">${cur}${dd?`<em class="${dd>0?"up":"dn"}">${dd>0?"▲":"▼"} ${fN(Math.abs(dd))}</em>`:""}</b><span>${R.length} maçta</span></span>
       <svg viewBox="-6 -6 ${W+12} ${Hh+12}" aria-hidden="true"><path class="yo-rt-a" d="M${pt.map(q=>q.join(" ")).join("L")}L${W} ${Hh}L0 ${Hh}Z"/><path class="yo-rt-c" d="M${pt.map(q=>q.join(" ")).join("L")}"/><circle cx="${ls[0]}" cy="${ls[1]}" r="4.5"/></svg></section>`}
-  // maç ödülleri: oylamadan gelenler
-  let mo=0,go=0,tw=0;for(const x of L){const inf=S.mInfo[x.m.id]||{};if(inf.motm===p.id)mo++;if(inf.gol===p.id)go++;if((inf.totw||[]).includes(p.id))tw++}
-  const O=[["star",mo,"Maçın adamı","altin"],["soccer-ball",go,"Haftanın golü","turuncu"],["users-three",tw,"Haftanın takımı","yesil"]].filter(o=>o[1]);
-  if(O.length)h+=ynEtiket("MAÇ ÖDÜLLERİ")+`<div class="yo-og" style="grid-template-columns:repeat(${O.length},minmax(0,1fr))">${O.map(([ic,v,l,r])=>`<div class="yn-kt yo-od yn-kt-${r}"><i class="yo-od-i yo-od-${r}">${ynI(ic,18)}</i><b class="num">×${v}</b><span>${l}</span></div>`).join("")}</div>`;
   // gol ortakları: birbirine asist
   const Q={};for(const x of L)for(const k of(x.m.links||[])){if(!k||!k.g)continue;let o=null,f=null;if(k.g===p.id&&k.a&&k.a!==p.id){o=k.a;f="v"}else if(k.a===p.id&&k.g!==p.id){o=k.g;f="a"}
     if(!o||!P(o)||P(o).guest)continue;const q=Q[o]||(Q[o]={v:0,a:0});q[f]++}
