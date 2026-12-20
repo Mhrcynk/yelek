@@ -6910,9 +6910,9 @@ function ynIstatistik(){const F=fin().filter(inYr);const sz=S.f.ynSz||"";if(sz)r
   if(!F.length&&+selYr()>1)h+=`<button class="yn-ist-gec" data-act="ynSec" data-k="yr" data-v="${+selYr()-1}">${+selYr()-1}. Sezonu gör</button>`;
   return h+ynDock(false)+`</div>`}
 const YN_MVR={KL:"altin",DF:"yesil",OS:"mor",FV:"turuncu"};
-/* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar; Saha reytingi kaldırıldı): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
+/* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar; Saha reytingi kalsın): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
    Pas isabeti pas sayısıyla ağırlıklı; kaleci olarak oynanan maçlar ve 5 pastan az olanlar sayılmaz. Yalnız gösterim, nota etkisi yok. */
-const TRK_IST=[["km","Koşu mesafesi","km"],["isa","Pas isabeti",""],["tk","Top kapma",""],["pa","Pas arası",""]];
+const TRK_IST=[["rt","Saha reytingi",""],["km","Koşu mesafesi","km"],["isa","Pas isabeti",""],["tk","Top kapma",""],["pa","Pas arası",""]];
 function trkSezon(F,k){const TM=F.filter(m=>trkHas(m)&&!isExt(m));const need=Math.max(1,Math.ceil(TM.length/2));const T={};
   TM.forEach(m=>plAll(m).forEach(id=>{const p=P(id);if(!p||p.guest)return;const t=trkOf(m,id);if(!t||t[k]==null||!isFinite(+t[k]))return;if(k==="isa"&&!trkIsaOk(m,id,t))return;
     const o=T[id]||(T[id]={id,n:0,s:0,w:0});o.n++;if(k==="isa"){const q=+t.pas||1;o.s+=+t.isa*q;o.w+=q}else{o.s+=+t[k];o.w++}}));
