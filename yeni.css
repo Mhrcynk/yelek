@@ -1703,11 +1703,6 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-olt>button{height:44px;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;font-size:13px;font-weight:600}
 /* Biten maç: üç ödül, senin notun sırası, gol akışı, haftanın takımı sahası, elle düzelt */
 .yn-kut small em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:#6E7391}
-.yn-ga{display:flex;flex-direction:column;gap:4px}
-.yn-ga-s{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:center;gap:10px;min-height:38px}
-.yn-ga-s>span.num{height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,138,92,.28)}.yn-ga-b>span.num{background:rgba(143,139,255,.3)}
-.yn .yn-ga-s>button{display:flex;flex-direction:column;min-width:0}.yn-ga-a>button{align-items:flex-end;text-align:right}.yn-ga-b>button{align-items:flex-start;text-align:left}
-.yn-ga-s b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-ga-s small{font-size:11px;color:var(--yn-soluk);white-space:nowrap}
 .yn-htwu{margin-top:12px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600}.yn-htwu span{display:flex;align-items:center;gap:6px}.yn-htwu i{width:10px;height:10px}.yn-htwu small{margin-left:auto;font-size:13px;color:var(--yn-soluk);font-weight:500}
 .yn-elle{margin-top:20px;border-radius:18px;background:var(--yn-kart);padding:0 16px}
 .yn-elle>summary{list-style:none;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;font-weight:600}.yn-elle>summary::-webkit-details-marker{display:none}
@@ -1719,17 +1714,18 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yn .yn-ko{height:184px}.yn-ko>b i{margin-left:3px;font-size:12px;font-style:normal;font-weight:600;letter-spacing:0;color:var(--yn-soluk)}
 .yn-skor-y{padding:22px 16px}.yn-skor-y b{font-size:15px}
 .yn-elle>summary::before,.yn-elle>summary::after{display:none!important;content:none!important}
-.yn-ms{margin-top:12px;border-radius:22px;background:var(--yn-kart);padding:14px 16px 6px}
-.yn-msh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding-bottom:10px}.yn-msh span{display:flex;align-items:center;gap:6px}.yn-msh i{width:10px;height:10px}
-.yn-msr{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;row-gap:7px;padding:10px 0;border-top:1px solid var(--yn-cizgi)}
-.yn-msr>span{text-align:center;font-size:12px;color:var(--yn-soluk)}
-.yn-msr>b{font-size:16px;font-weight:700;color:var(--yn-soluk)}.yn-msr>b:nth-of-type(2){text-align:right}.yn-msr>b.on{color:var(--yn-yazi)}
-.yn-msb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px}.yn-msb i{display:block;height:6px;border-radius:3px;background:var(--yn-simdi);justify-self:end;min-width:3px}.yn-msb i+i{background:var(--yn-ana2);justify-self:start}
-.yn-ga-ol{margin-top:4px;padding-top:6px;border-top:1px dashed var(--yn-cizgi2)}
-.yn-ga-i{justify-self:center;height:24px;width:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--yn-kart2);color:var(--yn-soluk)}
-.yn-ga-i-pm::after{content:"PK";color:#FF8F8F}.yn-ga-i-ps::after{content:"PK";color:#7BE0B0}.yn-ga-i-cl::after{content:"ÇİZGİ";color:#C9CCFF}.yn-ga-i-pen::after{content:"FAUL";color:#FFC75C}
-.yn-onc{display:flex;flex-direction:column}
-.yn .yn-onc>button{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--yn-cizgi);text-align:left}
-.yn-onc>button>span:not(.yn-foto){flex:1;min-width:0}.yn-onc small{display:block;font-size:11px;color:var(--yn-soluk)}.yn-onc b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.yn-onc em{font-style:normal;font-size:15px;font-weight:700}
 .yn-tk.yn-tkh em.yn-tk-y{position:absolute;right:14px;top:0;width:20px;height:20px;border-radius:50%;background:var(--yn-simdi);color:var(--yn-simdi-y);display:flex;align-items:center;justify-content:center;font-style:normal;box-shadow:0 0 0 2px var(--yn-kart)}
+/* Biten maç 3: istatistikler takım takım */
+.yn-tt{margin-top:12px;border-radius:22px;background:var(--yn-kart);overflow:hidden}
+.yn-tt>header{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;background:linear-gradient(90deg,rgba(255,138,92,.28),transparent 70%)}.yn-tt-b>header{background:linear-gradient(90deg,rgba(143,139,255,.3),transparent 70%)}
+.yn-tt>header i{width:10px;height:10px}.yn-tt>header b{flex:1;font-size:15px;font-weight:700}.yn-tt>header span{font-size:14px;font-weight:700}
+.yn .yn-tt>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 16px!important;box-sizing:border-box;border-top:1px solid var(--yn-cizgi);text-align:left}
+.yn-tt>button>b{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-tt>button .yn-foto{width:30px;height:30px}
+.yn-tcs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:62%}
+.yn-tc{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--yn-kart2);color:var(--yn-yazi)}
+.yn-tc-a{background:rgba(143,139,255,.25)}.yn-tc-a i{font-style:normal;font-size:10px;font-weight:800;color:var(--yn-ana2)}
+.yn-tc-iy{font-size:10px;background:rgba(123,224,176,.16);color:#7BE0B0}.yn-tc-kt{font-size:10px;background:rgba(255,199,92,.16);color:#FFC75C}
+.yn-top{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--yn-yazi);box-shadow:inset 0 0 0 3.5px var(--yn-yazi),inset 0 0 0 6px #0F1220}
+.yn-tt>p{margin:0;padding:12px 16px;border-top:1px solid var(--yn-cizgi);font-size:13px;color:var(--yn-soluk)}
+.yn-tta{margin-top:12px;display:flex;flex-direction:column;gap:2px}.yn-tta>div{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;min-height:32px}
+.yn-tta span{text-align:center;font-size:12px;color:var(--yn-soluk)}.yn-tta b{font-size:14px;font-weight:700}.yn-tta b:last-child{text-align:right}

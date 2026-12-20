@@ -6606,18 +6606,20 @@ function ynMacAlt(m,k){const inf=S.mInfo[m.id]||{pts:{},totw:[]};const stt=m.sta
     let h=`<div class="yn">${ynUstBar(ust,"Kadrolar ve diziliş",ynPayBtn(),bit?geri:'data-act="yn" data-k="ynMt" data-v=""')}${ynSahaCiz(m)}`;
     const yd=["A","B"].flatMap(x=>plOf(m,x).filter(id=>!lineupOf(m,x).includes(id)&&lineupOf(m,x).length));if(yd.length)h+=ynEtiket("YEDEKLER")+`<div class="yn-cip">${yd.map(id=>`<button data-act="open" data-id="${esc(id)}">${esc(shortName(nameOf(id)))}</button>`).join("")}</div>`;
     return h+ynDock(false)+`</div>`}
-  // istatistikler: takım karşılaştırması, maçın olayları, öne çıkanlar
+  // istatistikler: takım takım, katkı yapan oyuncular (sırasız; yönetici olayları maçtan sonra karışık giriyor)
   let h=`<div class="yn">${ynUstBar(ust,"İstatistikler",ynPayBtn(),geri)}`;
-  const sum=(sd,f)=>plOf(m,sd).reduce((q,id)=>q+(+stt[id]?.[f]||0),0);
+  const E=eventsFrom(m);const pk={},og={};E.forEach(e=>{if(e.t==="g"&&e.pk)pk[e.g]=(pk[e.g]||0)+1;if(e.t==="og")og[e.p]=(og[e.p]||0)+1});
+  const EXT=[["ps","PK kurtardı","iy"],["pm","PK kaçırdı","kt"],["cl","Çizgiden çıkardı","iy"],["pen","PK yaptırdı","kt"]];
+  for(const sd of ["A","B"]){const sk=sd==="A"?+m.score_a||0:+m.score_b||0;
+    const L=plOf(m,sd).filter(id=>P(id)).map(id=>{const t=stt[id]||{};const c=[];if(+t.g)c.push(`<span class="yn-tc yn-tc-g"><i class="yn-top"></i>${+t.g}</span>`);if(+t.a)c.push(`<span class="yn-tc yn-tc-a"><i>A</i>${+t.a}</span>`);
+      if(pk[id])c.push(`<span class="yn-tc yn-tc-iy">PK golü${pk[id]>1?" ×"+pk[id]:""}</span>`);for(const[k,l,cl]of EXT)if(+t[k])c.push(`<span class="yn-tc yn-tc-${cl}">${l}${+t[k]>1?" ×"+t[k]:""}</span>`);
+      if(og[id])c.push(`<span class="yn-tc yn-tc-kt">Kendi kalesine${og[id]>1?" ×"+og[id]:""}</span>`);
+      return {id,c,g:+t.g||0,a:+t.a||0}}).filter(x=>x.c.length).sort((x,y)=>y.g-x.g||y.a-x.a||x.c.length-y.c.length);
+    h+=`<section class="yn-tt yn-tt-${sd.toLowerCase()}"><header><i class="yn-nk-${sd.toLowerCase()}"></i><b>${esc(nmOf(m,sd))}</b><span class="num">${sk} gol</span></header>${L.length?L.map(x=>`<button data-act="open" data-id="${esc(x.id)}">${ynFoto(x.id)}<b>${esc(shortName(nameOf(x.id)))}</b><span class="yn-tcs">${x.c.join("")}</span></button>`).join(""):`<p>Kayıtlı katkı yok</p>`}</section>`}
   const ort=sd=>{const V=plOf(m,sd).map(id=>inf.pts[id]?.pts).filter(v=>v!=null&&isFinite(v));return V.length?V.reduce((q,v)=>q+v,0)/V.length:null};
-  const R=[["Gol",+m.score_a||0,+m.score_b||0,String],["Asist",sum("A","a"),sum("B","a"),String]];
-  {const a=ort("A"),b=ort("B");if(a!=null&&b!=null)R.push(["Ortalama not",a,b,v=>fN(Math.round(v*10)/10)])}
-  for(const[k,l]of[["km","Koşu (km)"],["pas","Pas"],["isa","Pas isabeti"],["spr","Sprint"],["hiz","En yüksek hız"],["tk","Top kapma"],["pa","Pas arası"],["pp","Progresif pas"],["pt","Progresif taşıma"],["dri","Dripling"]]){const a=trkSum(m,"A",k),b=trkSum(m,"B",k);if(a!=null||b!=null)R.push([l,a||0,b||0,v=>fTrk(k,v)])}
-  h+=`<section class="yn-ms"><div class="yn-msh"><span><i class="yn-nk-a"></i>${esc(nmOf(m,"A"))}</span><span>${esc(nmOf(m,"B"))}<i class="yn-nk-b"></i></span></div>${R.map(([l,a,b,f])=>{const t=Math.max(a,b)||1;
-    return `<div class="yn-msr"><b class="num${a>b?" on":""}">${f(a)}</b><span>${l}</span><b class="num${b>a?" on":""}">${f(b)}</b><div class="yn-msb"><i style="width:${a/t*100}%"></i><i style="width:${b/t*100}%"></i></div></div>`}).join("")}</section>`;
-  const ga=ynGolAkis(m),ex=ynDigerOlay(m);
-  if(ga||ex)h+=ynEtiket("MAÇIN OLAYLARI")+ga+ex;
-  const on=ynOneCikan(m);if(on)h+=ynEtiket("ÖNE ÇIKANLAR")+on;
+  const alt=[];{const a=ort("A"),b=ort("B");if(a!=null&&b!=null)alt.push(["Ortalama not",fN(Math.round(a*10)/10),fN(Math.round(b*10)/10)])}
+  for(const[k,l]of[["km","Koşu (km)"],["pas","Pas"],["spr","Sprint"]]){const a=trkSum(m,"A",k),b=trkSum(m,"B",k);if(a!=null&&b!=null)alt.push([l,fTrk(k,a),fTrk(k,b)])}
+  if(alt.length)h+=`<div class="yn-tta">${alt.map(([l,a,b])=>`<div><b class="num">${a}</b><span>${l}</span><b class="num">${b}</b></div>`).join("")}</div>`;
   return h+ynDock(false)+`</div>`}
 // Maç bitti: üç ödül, İstatistik ekranındaki kral kartlarına benzer (oylamadan gelir; yalnız gösterim)
 function ynOdulKart(m,inf){const vs=m.vsum||{};const stt=m.stats||{};const nt=id=>inf.pts&&inf.pts[id]&&isFinite(inf.pts[id].pts)?fN(inf.pts[id].pts):"";
@@ -6628,23 +6630,6 @@ function ynOdulKart(m,inf){const vs=m.vsum||{};const stt=m.stats||{};const nt=id
     return `<button class="yn-kt yn-ko yn-kt-${renk}" data-act="open" data-id="${esc(id)}"><small>${t}</small><b class="num">${v||"–"}${v&&u?`<i>${u}</i>`:""}</b>${ynFoto(id,"yn-kt-f")}<span class="yn-kt-n">${esc(shortName(nameOf(id)))}</span></button>`}).join("")}</div>`}
 // maçta kaç olay var (gol + penaltı/kurtarış/çizgiden çıkarma)
 function ynOlaySay(m){const st=m.stats||{};let n=(+m.score_a||0)+(+m.score_b||0);for(const id in st)for(const k of EXK)n+=+st[id]?.[k]||0;return n}
-// goller: ev sahibi solda, rakip sağda, skor ortada; penaltı ve kendi kalesine işaretli
-function ynGolAkis(m){let a=0,b=0;const E=eventsFrom(m).filter(e=>e.t==="g"||e.t==="og");if(!E.length)return"";
-  return `<div class="yn-ga">${E.map(e=>{const sd=e.t==="g"?sideOf(m,e.g):(sideOf(m,e.p)==="A"?"B":"A");sd==="A"?a++:b++;const kim=e.t==="g"?e.g:e.p;
-    const ek=e.t==="og"?"kendi kalesine":e.pk?"penaltı golü":e.a?"asist "+esc(shortName(nameOf(e.a))):"";const ad=`<button data-act="open" data-id="${esc(kim)}"><b>${esc(shortName(nameOf(kim)))}</b>${ek?`<small>${ek}</small>`:""}</button>`;
-    return `<div class="yn-ga-s yn-ga-${sd.toLowerCase()}">${sd==="A"?ad:"<span></span>"}<span class="num">${a}–${b}</span>${sd==="B"?ad:"<span></span>"}</div>`}).join("")}</div>`}
-// diğer olaylar: penaltı kaçıran/kurtaran, çizgiden çıkaran, penaltı yaptıran (oyuncunun tarafında)
-function ynDigerOlay(m){const st=m.stats||{};const L=[["pm","Penaltı kaçırdı"],["ps","Penaltı kurtardı"],["cl","Çizgiden çıkardı"],["pen","Penaltı yaptırdı"]];const R=[];
-  for(const[k,l]of L)for(const id of plAll(m)){const n=+st[id]?.[k]||0;if(!n)continue;const sd=sideOf(m,id)==="B"?"b":"a";
-    const ad=`<button data-act="open" data-id="${esc(id)}"><b>${esc(shortName(nameOf(id)))}</b><small>${l}${n>1?" ×"+n:""}</small></button>`;
-    R.push(`<div class="yn-ga-s yn-ga-${sd} yn-ga-x">${sd==="a"?ad:"<span></span>"}<span class="yn-ga-i yn-ga-i-${k}"></span>${sd==="b"?ad:"<span></span>"}</div>`)}
-  return R.length?`<div class="yn-ga yn-ga-ol">${R.join("")}</div>`:""}
-// öne çıkanlar: maçın en iyileri (gol, asist, saha verisi)
-function ynOneCikan(m){const st=m.stats||{};const pl=plAll(m).filter(id=>P(id));const best=(f,get)=>{let o=null;for(const id of pl){const v=get(id);if(v!=null&&isFinite(v)&&v>0&&(!o||v>o.v))o={id,v}}return o};
-  const T=[["En çok gol",best("g",id=>+st[id]?.g||0),v=>v+" gol"],["En çok asist",best("a",id=>+st[id]?.a||0),v=>v+" asist"]];
-  for(const[k,l,u]of[["km","En çok koşan","km"],["hiz","En hızlı","km/s"],["pas","En çok pas",""],["tk","En çok top kapan",""],["spr","En çok sprint",""],["dri","En çok dripling",""]])T.push([l,best(k,id=>{const t=trkOf(m,id);return t&&t[k]!=null?+t[k]:null}),v=>fTrk(k,v)+(u?" "+u:"")]);
-  const L=T.filter(x=>x[1]);if(!L.length)return"";
-  return `<div class="yn-onc">${L.map(([l,o,f])=>`<button data-act="open" data-id="${esc(o.id)}">${ynFoto(o.id)}<span><small>${l}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><em class="num">${f(o.v)}</em></button>`).join("")}</div>`}
 // haftanın takımı sahası: "Dizilişi sahada gör" ile aynı oyuncu görünümü; yalnız maçın adamında yıldız
 const YN_YILDIZ='<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 function ynHtwSaha(m,H){const inf=S.mInfo[m.id]||{pts:{}};const T=inf.totw||[];const sl=T.slot||{};const me=myPid();const f=FORMS[T.form]||FORMS["2-3-1"];
