@@ -2446,7 +2446,7 @@ function pvAfis(m){if(!pvTam(m))return null;const renk={A:PVR.t,B:PVR.a};const T
     L.forEach((id,i)=>{const e=pvE((tl-.2-i*.06-j*.2)/.6);if(e<=0)return;const cx=x+8+cw*(i+.5);c.save();c.globalAlpha*=e;pvHalka(c,id,cx,y+68,r,{renk:renk[k],parla:false,hk:2.2});
       pvYaz(c,firstName(nameOf(id)),cx,y+68+r+17,{px:9,w:700,hiza:"center",maxW:cw-3});c.restore()})}});
   return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:170,r:260,rgb:"255,138,92",al:.35}],ids:[...T.A,...T.B],bloklar:[
-    pvB.baslik(pvGunSoz(m)+"\nsahadayız",{px:38,renk2:PVR.t}),{h:24,mt:10,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})},kart("A",0),kart("B",1)]}}
+    pvB.baslik("Match\nday",{px:46,renk2:PVR.t}),{h:24,mt:10,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})},kart("A",0),kart("B",1)]}}
 // gözler onda: maç kadrosunda son 3 maçı en iyi giden oyuncu (gol, asist, not). Uygun kimse yoksa paylaşım çıkmaz
 function pvGozFor(id){const L=fin().filter(x=>S.mInfo[x.id]&&S.mInfo[x.id].pts&&S.mInfo[x.id].pts[id]).slice(-3);let g=0,a=0,t=0,nn=0;
   L.forEach(x=>{const r=S.mInfo[x.id].pts[id];g+=r.g||0;a+=r.a||0;if(r.pts!=null){t+=r.pts;nn++}});return{n:L.length,g,a,ort:nn?t/nn:0}}
@@ -2619,7 +2619,7 @@ function pvMetin(k,f){try{const ms=fin().filter(x=>!isExt(x)).sort((a,b)=>matchT
   const lig=String((S.settings&&S.settings.group_name)||"Yelek").split(/\s+/).filter(Boolean).map(w=>w[0].toLocaleUpperCase("tr")+w.slice(1)).join("");const tg="\n\n#"+lig+" #halısaha";const inf=m&&S.mInfo[m.id]||{};
   const ana=(()=>{switch(k){
     case"kadro":return nx&&pvHafta(nx)+". haftanın kadroları belli oldu: "+nmOf(nx,"A")+" – "+nmOf(nx,"B")+". Maç "+pvGunSoz(nx).toLocaleLowerCase("tr")+(nx.time?", saat "+String(nx.time).slice(0,5):"")+".";
-    case"afis":return nx&&pvGunSoz(nx)+" sahadayız. "+nmOf(nx,"A")+" – "+nmOf(nx,"B")+(nx.time?", saat "+String(nx.time).slice(0,5):"")+".";
+    case"afis":return nx&&"Match day! "+pvGunSoz(nx)+" sahadayız. "+nmOf(nx,"A")+" – "+nmOf(nx,"B")+(nx.time?", saat "+String(nx.time).slice(0,5):"")+".";
     case"gozler":{const o=nx&&pvGozSec(nx);return o&&"Gözler "+ad(o.id)+" üzerinde: son "+o.n+" maçında "+o.g+" gol, "+o.a+" asist."}
     case"kafa":return nx&&"Kâğıt üstünde kim önde? "+nmOf(nx,"A")+" güç "+fN1(pvTakimGuc(nx,"A"))+", "+nmOf(nx,"B")+" güç "+fN1(pvTakimGuc(nx,"B"))+".";
     case"skor":return m&&pvHafta(m)+". hafta: "+nmOf(m,"A")+" "+m.score_a+" – "+m.score_b+" "+nmOf(m,"B")+"."+(inf.motm&&P(inf.motm)?" Maçın adamı "+ad(inf.motm)+".":"");
