@@ -2115,8 +2115,9 @@ async function pmGo(mode){toast("Görsel hazırlanıyor…");await ypFonts();con
 /* ================= Paylaşım (yeni): 10 saniyelik hareketli video =================
    Tasarımlar canvas'a çizilir (1080×1920, Instagram hikâyesi). İçerik güvenli alanda: üst %14, alt %18 bosY.
    Video: canvas.captureStream + MediaRecorder (mp4 destekliyse mp4, değilse webm). Fotoğraf sürümü yok. */
-const PVR={r:"#FF6B6B",z:"#0F1220",k:"#171B2E",k2:"#1C2036",c:"#232841",c2:"#2A2F4A",y:"#F3F4FA",s:"#A9AEC6",a:"#8F8BFF",t:"#FF8A5C",n:"#7BE0B0",g:"#FFE3A8",gr:"#6E7391",ak:"#C5C9DE",m2:"#C9CCFF"};
+const PVR={al:"#FFC75C",r:"#FF6B6B",z:"#0F1220",k:"#171B2E",k2:"#1C2036",c:"#232841",c2:"#2A2F4A",y:"#F3F4FA",s:"#A9AEC6",a:"#8F8BFF",t:"#FF8A5C",n:"#7BE0B0",g:"#FFE3A8",gr:"#6E7391",ak:"#C5C9DE",m2:"#C9CCFF"};
 const PV_T=10,PV_W=360,PV_H=640,PV_Y0=90,PV_Y1=521,PV_X=24;
+const pvRgb=h=>{h=String(h).replace("#","");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join(",")};
 const pvUp=t=>String(t==null?"":t).toLocaleUpperCase("tr");
 const pvE=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3)};
 const pvF=(w,px)=>`${w} ${px}px Sora, system-ui, sans-serif`;
@@ -2129,7 +2130,9 @@ function pvYaz(c,t,x,y,o){o=o||{};t=String(t==null?"":t);const w=o.w||700,ls=o.l
   if(!ls)c.fillText(t,sx,y);else for(const ch of t){c.fillText(ch,sx,y);sx+=c.measureText(ch).width+ls*px}
   return{w:W,px}}
 function pvKutu(c,x,y,w,h,r,renk){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}c.fillStyle=renk;c.fill()}
-function pvIsikCiz(c,x,y,r,rgb,al){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(.62,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+// yumuşak ışık (20 Ara): uygulamadaki ortak kalıbın eğrisi, kenarda sert çizgi yok
+const PV_YK=[[0,1],[.25,.78],[.45,.5],[.62,.27],[.78,.1],[.9,.03],[1,0]];
+function pvIsikCiz(c,x,y,r,rgb,al){const g=c.createRadialGradient(x,y,0,x,y,r);PV_YK.forEach(([t,k])=>g.addColorStop(t*.75,`rgba(${rgb},${Math.round(al*k*1000)/1000})`));g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
 // fotoğraf: daire içinde, kutuyu dolduracak biçimde, yüz üstte kalsın (uygulamadaki gibi %20)
 const PV_IMG=new Map();
 function pvFotoYukle(id){const u=id&&photoOf(id);if(!u)return Promise.resolve(null);if(PV_IMG.has(u))return PV_IMG.get(u);
@@ -2301,21 +2304,21 @@ function pvSaha1(c,x,y,w,h){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,
   for(let i=0;i<8;i+=2){c.fillStyle="#171C38";c.fillRect(x,y+h*i/8,w,h/8)}c.restore();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,16);else c.rect(x,y,w,h);c.stroke();
   const bw=w*.5,bh=h*.08;c.strokeRect(x+(w-bw)/2,y+h-bh,bw,bh);c.beginPath();c.arc(x+w/2,y,w*.16,0,Math.PI);c.stroke()}
 function pvTablo(){const{yr,F}=hkSeason();if(!F.length)return null;const L=ligTable(F).slice(0,10);if(!L.length)return null;const rh=27;const lid=L[0].id;
-  return{ey:F.length+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"255,138,92",al:.4}],ids:L.map(o=>o.id),bloklar:[pvB.baslik("Puan\ndurumu",{px:42,renk2:PVR.t}),
+  return{ey:F.length+". hafta",eyR:PVR.a,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"143,139,255",al:.4}],ids:L.map(o=>o.id),bloklar:[pvB.baslik("Puan\ndurumu",{px:42,renk2:PVR.a}),
     {h:16+L.length*rh,mt:16,ciz:(c,x,y,w,tl)=>{const cO=x+w-74,cA=x+w-42;pvYaz(c,"O",cO,y+10,{px:9,w:700,renk:PVR.gr,hiza:"center"});pvYaz(c,"AV",cA,y+10,{px:9,w:700,renk:PVR.gr,hiza:"center"});pvYaz(c,"P",x+w-8,y+10,{px:9,w:700,renk:PVR.gr,hiza:"right"});
       L.forEach((o,i)=>{const e=pvE((tl-.2-i*.1)/.6);if(e<=0)return;c.save();c.globalAlpha*=e;const yy=y+16+i*rh+(1-e)*10;
-        if(i===0)pvKutu(c,x-8,yy,w+16,rh,12,"rgba(255,138,92,.16)");
-        pvYaz(c,String(i+1),x+10,yy+18,{px:13,w:800,renk:i===0?PVR.t:PVR.s,hiza:"center"});pvHalka(c,o.id,x+38,yy+13.5,10,{parla:false,hk:2});
+        if(i===0)pvKutu(c,x-8,yy,w+16,rh,12,"rgba(143,139,255,.2)");
+        pvYaz(c,String(i+1),x+10,yy+18,{px:13,w:800,renk:i===0?PVR.a:PVR.s,hiza:"center"});pvHalka(c,o.id,x+38,yy+13.5,10,{parla:false,hk:2});
         pvYaz(c,shortName(nameOf(o.id)),x+58,yy+18,{px:13,w:i===0?800:600,maxW:cO-x-76});
         pvYaz(c,o.n!=null?String(o.n):"",cO,yy+18,{px:12,w:600,renk:PVR.s,hiza:"center"});pvYaz(c,o.av!=null?(o.av>0?"+":"")+o.av:"",cA,yy+18,{px:12,w:600,renk:PVR.s,hiza:"center"});
-        pvYaz(c,pvSay(o.p,tl,0,.4+i*.1),x+w-8,yy+19,{px:15,w:800,renk:i===0?PVR.t:PVR.y,hiza:"right"});
+        pvYaz(c,pvSay(o.p,tl,0,.4+i*.1),x+w-8,yy+19,{px:15,w:800,renk:i===0?PVR.a:PVR.y,hiza:"right"});
         if(i&&i<L.length-1){c.fillStyle=PVR.c;c.fillRect(x,yy+rh-.5,w,1)}c.restore()})}}]}}
-function pvKt(lab,id,deger,birim,renk,ond){return{h:74,mt:10,ciz:(c,x,y,w,tl)=>{pvKutu(c,x,y,w,74,18,PVR.k);c.fillStyle=renk;c.fillRect(x,y+18,3,38);pvHalka(c,id,x+44,y+37,25,{parla:false,hk:2.5});
+function pvKt(lab,id,deger,birim,renk,ond){return{h:74,mt:10,ciz:(c,x,y,w,tl)=>{pvKutu(c,x,y,w,74,18,PVR.k);c.save();pvKutu(c,x,y,w,74,18,"rgba(0,0,0,0)");c.clip();pvIsikCiz(c,x+w-34,y+44,120,pvRgb(renk),.42);c.restore();pvHalka(c,id,x+44,y+37,25,{parla:false,hk:2.5});
   pvYaz(c,pvUp(lab),x+82,y+31,{px:10,w:700,renk:renk,ls:.12,maxW:w-180});pvYaz(c,shortName(nameOf(id)),x+82,y+52,{px:16,w:700,maxW:w-180});
   const v=typeof deger==="number"?pvSay(deger,tl,ond):deger;pvYaz(c,v,x+w-16,y+44,{px:ond?28:36,w:800,renk,hiza:"right"});pvYaz(c,birim,x+w-16,y+60,{px:10,w:700,renk:PVR.s,hiza:"right"})}}}
 function pvKrallar(){const{F}=hkSeason();if(!F.length)return null;const ag=yrAgg(F);const M=yelekAll(F).filter(o=>ypMv(o))[0];const B=[];
-  if(ag.g)B.push(pvKt("Gol kralı",ag.g.id,ag.g.v,"gol",PVR.t));if(ag.a)B.push(pvKt("Asist kralı",ag.a.id,ag.a.v,"asist",PVR.n));if(M)B.push(pvKt("Sezonun oyuncusu",M.id,Math.round(M.tot*10)/10,"puan",PVR.a,1));
-  if(!B.length)return null;B[0].mt=20;return{ey:pvSezon()+" · "+F.length+". hafta sonu",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"255,138,92",al:.4}],ids:[ag.g&&ag.g.id,ag.a&&ag.a.id,M&&M.id],bloklar:[pvB.baslik("Sezonun\nkralları",{px:42,renk2:PVR.t}),...B]}}
+  if(ag.g)B.push(pvKt("Gol kralı",ag.g.id,ag.g.v,"gol",PVR.t));if(ag.a)B.push(pvKt("Asist kralı",ag.a.id,ag.a.v,"asist",PVR.a));if(M)B.push(pvKt("Sezonun oyuncusu",M.id,Math.round(M.tot*10)/10,"puan",PVR.al,1));
+  if(!B.length)return null;B[0].mt=20;return{ey:pvSezon()+" · "+F.length+". hafta sonu",eyR:PVR.a,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"143,139,255",al:.4}],ids:[ag.g&&ag.g.id,ag.a&&ag.a.id,M&&M.id],bloklar:[pvB.baslik("Sezonun\nkralları",{px:42,renk2:PVR.a}),...B]}}
 const PV_MK={FV:["GOLCÜSÜ",PVR.t,"255,138,92"],OS:["MAESTROSU",PVR.a,"143,139,255"],DF:["DUVARI",PVR.n,"123,224,176"],KL:["PANTERİ",PVR.g,"255,228,168"]};
 function pvMevki(k){const{F}=hkSeason();if(!F.length)return null;const YR=yelekRace(F),R=YR[k]||[];const o=R.filter(x=>ypAday(YR,x))[0];if(!o)return null;const[kel,renk,rgb]=PV_MK[k];const so=pvSezonOy(o.id,F);
   const st=k==="FV"?[[so.g,"gol",0],[so.n,"maç",0]]:k==="OS"?[[so.a,"asist",0],[so.ort,"ort. not",1]]:[[so.ort,"ort. not",1],[so.n,"maç",0]];
@@ -2326,7 +2329,7 @@ function pvMevki(k){const{F}=hkSeason();if(!F.length)return null;const YR=yelekR
       P2.forEach(([a,b],i)=>{pvYaz(c,a,sx,y+24,{px:26,w:800});pvYaz(c,b,sx+ol[i][0],y+24,{px:14,w:500,renk:PVR.m2});sx+=ol[i][0]+ol[i][1]+22})}}]}}
 function pvFinal(){const n=[...seasonsAll()].reverse().find(x=>seasonDone(x));if(n==null)return null;const w=seasonAwards(n);if(!w||!w.champ)return null;const F=fin().filter(m=>+m.season===n);const ag=yrAgg(F);
   const gol=F.reduce((s,m)=>s+(+m.score_a||0)+(+m.score_b||0),0);const so=pvSezonOy(w.champ.id,F);
-  const kare=[["Maç",F.length,"",PVR.y],["Gol",gol,"",PVR.t],...(ag.g?[["Gol kralı",ag.g.v,shortName(nameOf(ag.g.id)),PVR.t]]:[]),...(ag.a?[["Asist kralı",ag.a.v,shortName(nameOf(ag.a.id)),PVR.n]]:[])];
+  const kare=[["Maç",F.length,"",PVR.y],["Gol",gol,"",PVR.t],...(ag.g?[["Gol kralı",ag.g.v,shortName(nameOf(ag.g.id)),PVR.t]]:[]),...(ag.a?[["Asist kralı",ag.a.v,shortName(nameOf(ag.a.id)),PVR.a]]:[])];
   return{ey:n+". Sezon bitti",eyR:PVR.g,br:n+". Sezon",isik:[{x:180,y:250,r:300,rgb:"255,228,168",al:.45}],ids:[w.champ.id],bloklar:[pvB.baslik("Şampiyon",{px:50,renk:PVR.g}),
     {h:124,mt:16,ciz:(c,x,y,w2,tl)=>{const e=pvE((tl-.1)/.8);c.save();c.globalAlpha*=e;c.translate(x+w2/2,y+62);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,w.champ.id,0,0,56,{renk:PVR.g,parla:true,rgb:"255,228,168",hk:4});c.restore()}},
     {h:34,mt:12,ciz:(c,x,y,w2)=>pvYaz(c,pvUp(shortName(nameOf(w.champ.id))),x+w2/2,y+28,{px:30,w:800,hiza:"center",maxW:w2})},
@@ -2360,23 +2363,23 @@ function pvKupa(){const c=CUP();if(!c)return null;const om=openMatch();let n=(om
     {h:176,mt:22,ciz:(c2,x,y,w2,tl)=>{const e=pvE((tl-.15)/.8);c2.save();c2.globalAlpha*=e;c2.translate(x+w2/2,y+88);c2.scale(.6+.4*e,.6+.4*e);pvHalka(c2,w,0,0,80,{renk:PVR.g,parla:true,rgb:"255,228,168",hk:4});c2.restore()}},
     {h:34,mt:12,ciz:(c2,x,y,w2)=>pvYaz(c2,pvUp(a1)+(a2?" "+pvUp(a2):""),x+w2/2,y+26,{px:24,w:800,hiza:"center",maxW:w2})},pvHap0("Final · "+F.fs)]}}
   const a=cupSide(c,n,"a"),b=cupSide(c,n,"b");if(!a||!b)return null;const m=cupMatch(c,n.id);const RN=(typeof CUP_RN!=="undefined"&&CUP_RN[n.r])||"Kupa";
-  return{ey:"Yelek Kupası",eyR:PVR.g,br:pvSezon(),isik:[{x:180,y:300,r:300,rgb:"255,228,168",al:.45}],ids:[a,b],bloklar:[pvB.baslik(RN+"\nkupa maçı",{px:42,renk2:PVR.g}),
+  return{ey:"Yelek Kupası",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:300,r:300,rgb:"255,138,92",al:.45}],ids:[a,b],bloklar:[pvB.baslik(RN+"\nkupa maçı",{px:42,renk2:PVR.t}),
     {h:172,mt:22,ciz:(c2,x,y,w,tl)=>{const cw=w/2;[[a,x+cw/2,0],[b,x+cw+cw/2,1]].forEach(([id,cx,i])=>{const e=pvE((tl-.2-i*.2)/.7);if(e<=0)return;const[a1,a2]=pvKupaAd(id);c2.save();c2.globalAlpha*=e;c2.translate((1-e)*(i?18:-18),0);
-        pvHalka(c2,id,cx,y+52,46,{renk:i?PVR.a:PVR.t,parla:true,rgb:i?"143,139,255":"255,138,92",hk:3.5});pvYaz(c2,pvUp(a1),cx,y+136,{px:18,w:800,hiza:"center",maxW:cw-12});pvYaz(c2,pvUp(a2),cx,y+156,{px:11,w:700,renk:PVR.g,hiza:"center",ls:.16});c2.restore()});
-      const e=pvE((tl-.6)/.5);c2.save();c2.globalAlpha*=e;c2.beginPath();c2.arc(x+w/2,y+52,20,0,Math.PI*2);c2.fillStyle=PVR.z;c2.fill();c2.strokeStyle=PVR.g;c2.lineWidth=2;c2.stroke();pvYaz(c2,"VS",x+w/2,y+57.5,{px:15,w:800,renk:PVR.g,hiza:"center"});c2.restore()}},
-    ...(m?[{h:58,mt:18,ciz:(c2,x,y,w)=>{pvKutu(c2,x+20,y,w-40,58,18,PVR.k);const tar=pvTarih(m).split(" · ");pvYaz(c2,tar[0],x+w/2,y+24,{px:15,w:800,hiza:"center",maxW:w-60});pvYaz(c2,tar[1]?"Saat "+tar[1]:"",x+w/2,y+44,{px:12,w:600,renk:PVR.g,hiza:"center"})}}]:[])]}}
+        pvHalka(c2,id,cx,y+52,46,{renk:i?PVR.a:PVR.t,parla:true,rgb:i?"143,139,255":"255,138,92",hk:3.5});pvYaz(c2,pvUp(a1),cx,y+136,{px:18,w:800,hiza:"center",maxW:cw-12});pvYaz(c2,pvUp(a2),cx,y+156,{px:11,w:700,renk:PVR.s,hiza:"center",ls:.16});c2.restore()});
+      const e=pvE((tl-.6)/.5);c2.save();c2.globalAlpha*=e;c2.beginPath();c2.arc(x+w/2,y+52,20,0,Math.PI*2);c2.fillStyle=PVR.z;c2.fill();c2.strokeStyle=PVR.t;c2.lineWidth=2;c2.stroke();pvYaz(c2,"VS",x+w/2,y+57.5,{px:15,w:800,renk:PVR.t,hiza:"center"});c2.restore()}},
+    ...(m?[{h:58,mt:18,ciz:(c2,x,y,w)=>{pvKutu(c2,x+20,y,w-40,58,18,PVR.k);const tar=pvTarih(m).split(" · ");pvYaz(c2,tar[0],x+w/2,y+24,{px:15,w:800,hiza:"center",maxW:w-60});pvYaz(c2,tar[1]?"Saat "+tar[1]:"",x+w/2,y+44,{px:12,w:600,renk:PVR.t,hiza:"center"})}}]:[])]}}
 const pvHap0=t=>({h:30,mt:8,ciz:(c,x,y,w)=>pvHap(c,t,x+w/2,y,{px:12,hiza:"center"})});
 function pvKura(){const c=CUP();if(!c)return null;const nx=cupNext(c);const om=openMatch();const cur=om&&cupOfMid(c,om.id);const r0=(cur||nx||{r:1}).r;
   const L=c.order.map(id=>cupN(c,id)).filter(n=>n&&n.r===r0);if(!L.length)return null;const RN=(typeof CUP_RN!=="undefined"&&CUP_RN[r0])||"";const ids=[];
   const ad=(n,k)=>{const p=cupSide(c,n,k);if(p){ids.push(p);return pvKupaAd(p)}if(k==="b"&&!n.b)return["Bay","tur atladı"];return[String(cupAd(c,n,k)).replace(/&[^;]+;/g,"'"),""]};
   const S2=L.map(n=>({a:cupSide(c,n,"a"),b:cupSide(c,n,"b"),A:ad(n,"a"),B:ad(n,"b")}));const rh=S2.length>5?46:56;
-  return{ey:"Yelek Kupası"+(RN?" · "+RN:""),eyR:PVR.g,br:pvSezon(),isik:[{x:300,y:110,r:280,rgb:"255,228,168",al:.4}],ids,bloklar:[pvB.baslik("Kura\nçekildi",{px:46,renk2:PVR.g}),
+  return{ey:"Yelek Kupası"+(RN?" · "+RN:""),eyR:PVR.t,br:pvSezon(),isik:[{x:300,y:110,r:280,rgb:"255,138,92",al:.4}],ids,bloklar:[pvB.baslik("Kura\nçekildi",{px:46,renk2:PVR.t}),
     pvB.yazi(RN?RN+" eşleşmeleri":"Eşleşmeler",{px:13,mt:6}),
     {h:S2.length*(rh+8)-8,mt:18,ciz:(c2,x,y,w,tl)=>S2.forEach((s,i)=>{const e=pvE((tl-.2-i*.15)/.6);if(e<=0)return;c2.save();c2.globalAlpha*=e;const yy=y+i*(rh+8)+(1-e)*10;pvKutu(c2,x,yy,w,rh,18,PVR.k);
       const r=rh*.3,orta=x+w/2,cy=yy+rh/2,yaz=w/2-22-(2*r+20);// yazı alanı: fotoğraf ile VS arasında, ikisine de değmez
       const yan=(id,[t1,t2],sag)=>{const fx=sag?x+w-12-r:x+12+r;if(id)pvHalka(c2,id,fx,cy,r,{parla:false,hk:2});const tx=id?(sag?fx-r-10:fx+r+10):(sag?x+w-16:x+16);const hz=sag?"right":"left";
-        pvYaz(c2,t1,tx,cy+(t2?-1:5),{px:14,w:800,renk:id?PVR.y:PVR.gr,hiza:hz,maxW:id?yaz:yaz+2*r+10});if(t2)pvYaz(c2,pvUp(t2),tx,cy+13,{px:9,w:700,renk:id?PVR.g:PVR.gr,hiza:hz,ls:.14})};
-      yan(s.a,s.A,0);yan(s.b,s.B,1);c2.beginPath();c2.arc(orta,cy,13,0,Math.PI*2);c2.fillStyle=PVR.z;c2.fill();c2.strokeStyle="rgba(255,228,168,.5)";c2.lineWidth=1.5;c2.stroke();pvYaz(c2,"VS",orta,cy+3.5,{px:9,w:800,renk:PVR.g,hiza:"center"});c2.restore()})}]}}
+        pvYaz(c2,t1,tx,cy+(t2?-1:5),{px:14,w:800,renk:id?PVR.y:PVR.gr,hiza:hz,maxW:id?yaz:yaz+2*r+10});if(t2)pvYaz(c2,pvUp(t2),tx,cy+13,{px:9,w:700,renk:id?PVR.s:PVR.gr,hiza:hz,ls:.14})};
+      yan(s.a,s.A,0);yan(s.b,s.B,1);c2.beginPath();c2.arc(orta,cy,13,0,Math.PI*2);c2.fillStyle=PVR.z;c2.fill();c2.strokeStyle="rgba(255,138,92,.6)";c2.lineWidth=1.5;c2.stroke();pvYaz(c2,"VS",orta,cy+3.5,{px:9,w:800,renk:PVR.t,hiza:"center"});c2.restore()})}]}}
 
 // ---- yeni paylaşımlar (20 Aralık): kupa maçı sonucu, kupa yolu, haftanın golü, maçın verileri, gol ve asist yarışı ----
 // kupa maçında taraf: a/b oyuncusu ve o tarafın skoru
@@ -2385,18 +2388,18 @@ const pvKupaSk=(c,id,k)=>{const m=cupMatch(c,id),r=(c.res||{})[id]||{};if(!m||m.
 function pvKupaSonuc(){const c=CUP();if(!c)return null;let n=null,ts=-1;c.order.forEach(id=>{if(!cupWinK(c,id))return;const m=cupMatch(c,id);const t=m?matchTs(m):0;if(t>=ts){ts=t;n=cupN(c,id)}});if(!n)return null;
   const r=c.res[n.id]||{},wk=cupWinK(c,n.id),w=cupSide(c,n,wk),l=cupSide(c,n,wk==="a"?"b":"a");if(!w||!l)return null;const RN=(typeof CUP_RN!=="undefined"&&CUP_RN[n.r])||"";
   const sw=pvKupaSk(c,n.id,wk),sl=pvKupaSk(c,n.id,wk==="a"?"b":"a");const pen=!r.hk&&sw!=null&&sw===sl;const nasil=r.hk?"Hükmen":pen?"Penaltılarla":"";
-  const w1=firstName(nameOf(w));const son=n.r===4;
+  const w1=firstName(nameOf(w));const son=n.r===4;const KR=son?PVR.g:PVR.t,KRG=son?"255,228,168":"255,138,92";
   // sıradaki tur ve rakip
   const nn=c.nodes.find(x=>(x.a&&x.a.w===n.id)||(x.b&&x.b.w===n.id));let sira="";if(nn){const ok=nn.a&&nn.a.w===n.id?"b":"a";const o=cupSide(c,nn,ok);const RN2=(typeof CUP_RN!=="undefined"&&CUP_RN[nn.r])||"";sira=RN2+(o?" · rakip "+cupTakim(o):"")}
-  const bas=son?pvB.baslik("Kupa\nşampiyonu",{px:44,renk2:PVR.g}):pvB.baslik(w1+"\n"+(n.r===3?"finalde":"tur atladı"),{px:40,renk2:PVR.g});
-  return{ey:"Yelek Kupası · "+RN,eyR:PVR.g,br:pvSezon(),isik:[{x:180,y:300,r:300,rgb:"255,228,168",al:.45}],ids:[w,l],bloklar:[bas,
+  const bas=son?pvB.baslik("Kupa\nşampiyonu",{px:44,renk2:PVR.g}):pvB.baslik(w1+"\n"+(n.r===3?"finalde":"tur atladı"),{px:40,renk2:KR});
+  return{ey:"Yelek Kupası · "+RN,eyR:KR,br:pvSezon(),isik:[{x:180,y:300,r:300,rgb:KRG,al:.45}],ids:[w,l],bloklar:[bas,
     {h:196,mt:22,ciz:(c2,x,y,w2,tl)=>{pvKutu(c2,x,y,w2,196,22,PVR.k);const cw=w2/2;
-      [[w,x+cw/2,PVR.g,true,sw],[l,x+cw+cw/2,PVR.gr,false,sl]].forEach(([id,cx,renk,kaz,sk])=>{const[a1,a2]=pvKupaAd(id);
-        pvHalka(c2,id,cx,y+58,40,{renk,parla:kaz,rgb:"255,228,168",soluk:!kaz,hk:3.5});pvYaz(c2,pvUp(a1),cx,y+122,{px:15,w:800,hiza:"center",maxW:cw-16,renk:kaz?PVR.y:PVR.s});pvYaz(c2,pvUp(a2),cx,y+138,{px:9,w:700,renk:kaz?PVR.g:PVR.gr,hiza:"center",ls:.16});
+      [[w,x+cw/2,KR,true,sw],[l,x+cw+cw/2,PVR.gr,false,sl]].forEach(([id,cx,renk,kaz,sk])=>{const[a1,a2]=pvKupaAd(id);
+        pvHalka(c2,id,cx,y+58,40,{renk,parla:kaz,rgb:KRG,soluk:!kaz,hk:3.5});pvYaz(c2,pvUp(a1),cx,y+122,{px:15,w:800,hiza:"center",maxW:cw-16,renk:kaz?PVR.y:PVR.s});pvYaz(c2,pvUp(a2),cx,y+138,{px:9,w:700,renk:kaz?PVR.s:PVR.gr,hiza:"center",ls:.16});
         pvYaz(c2,sk==null?"–":pvSay(sk,tl),cx,y+180,{px:34,w:800,hiza:"center",renk:kaz?PVR.y:PVR.s})});
       pvYaz(c2,"–",x+cw,y+174,{px:22,w:800,hiza:"center",renk:PVR.gr})}},
     ...(nasil?[pvHap0(nasil)]:[]),
-    ...(sira&&!son?[{h:30,mt:12,ciz:(c2,x,y,w2)=>pvHap(c2,"Sıradaki: "+sira,x+w2/2,y,{px:12,hiza:"center",renk:PVR.g})}]:[])]}}
+    ...(sira&&!son?[{h:30,mt:12,ciz:(c2,x,y,w2)=>pvHap(c2,"Sıradaki: "+sira,x+w2/2,y,{px:12,hiza:"center",renk:PVR.t})}]:[])]}}
 // kupa yolu: bütün turlar; kazanan beyaz, elenen gri, oynanmayan "?"
 function pvKupaYolu(){const c=CUP();if(!c)return null;const R=[1,2,3,4].map(r=>c.order.map(id=>cupN(c,id)).filter(n=>n&&n.r===r)).filter(L=>L.length);if(!R.length)return null;const ids=[];
   const taraf=(n,k)=>{const p=cupSide(c,n,k);if(p){ids.push(p);return firstName(nameOf(p))}if(k==="b"&&!n.b)return"Bay";return"?"};
@@ -2405,9 +2408,9 @@ function pvKupaYolu(){const c=CUP();if(!c)return null;const R=[1,2,3,4].map(r=>c
       pvKutu(c2,cx,cy,cw,rh,rh/2,PVR.k);if(fin){c2.strokeStyle="rgba(255,228,168,.55)";c2.lineWidth=1.5;c2.beginPath();if(c2.roundRect)c2.roundRect(cx+.75,cy+.75,cw-1.5,rh-1.5,rh/2);c2.stroke()}
       const A=taraf(n,"a"),B=taraf(n,"b"),sa=pvKupaSk(c,n.id,"a"),sb=pvKupaSk(c,n.id,"b");const sk=sa!=null?sa+"–"+sb:"–";const px=fin?13:11;const my=cy+rh/2+px*.36;
       const rk=k=>!wk?(k==="a"?A:B)==="?"?PVR.gr:PVR.y:wk===k?PVR.y:PVR.gr;
-      pvYaz(c2,sk,cx+cw/2,my,{px,w:800,hiza:"center",renk:wk?PVR.g:PVR.s});const yw=cw/2-26;
+      pvYaz(c2,sk,cx+cw/2,my,{px,w:800,hiza:"center",renk:wk?PVR.t:PVR.s});const yw=cw/2-26;
       pvYaz(c2,A,cx+cw/2-22,my,{px,w:wk==="a"?800:600,hiza:"right",renk:rk("a"),maxW:yw-8});pvYaz(c2,B,cx+cw/2+22,my,{px,w:wk==="b"?800:600,renk:rk("b"),maxW:yw-8})})}}};
-  return{ey:"Yelek Kupası · "+pvSezon(),eyR:PVR.g,br:pvSezon(),isik:[{x:180,y:200,r:300,rgb:"255,228,168",al:.4}],ids,bloklar:[pvB.baslik("Kupa yolu",{px:38,renk:PVR.g}),...R.map((L,i)=>{const b=blok(L);if(!i)b.mt=16;return b})]}}
+  return{ey:"Yelek Kupası · "+pvSezon(),eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:300,rgb:"255,138,92",al:.4}],ids,bloklar:[pvB.baslik("Kupa yolu",{px:38,renk:PVR.t}),...R.map((L,i)=>{const b=blok(L);if(!i)b.mt=16;return b})]}}
 // haftanın golü: oylamayla seçilen gol; oy sayısı ve maçtaki golleri
 function pvHgol(m){const inf=S.mInfo[m.id]||{};const id=inf.gol;if(!id||!P(id))return null;const{g}=pvGA(m,id);const v=m.vsum||{};
   const hap=[g?"bu maçta "+g+" gol":"",v._gol===id&&v._golN&&v._n?v._golN+"/"+v._n+" oy":""].filter(Boolean);
@@ -2428,10 +2431,10 @@ function pvVeriM(m){const L=plAll(m).filter(id=>trkOf(m,id));if(!L.length)return
     ...(ka&&kb?[{h:30,mt:14,ciz:(c,x,y,w)=>pvHap(c,"Takım koşusu: "+nmOf(m,"A")+" "+fN1(ka)+" km · "+nmOf(m,"B")+" "+fN1(kb)+" km",x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})}]:[])]}}
 // gol ve asist krallığı yarışı: sezonun ilk 5'i, çubuklarla
 function pvYaris(t){const{F}=hkSeason();if(!F.length)return null;const top={},mac={};F.forEach(m=>plAll(m).forEach(id=>{if(!P(id)||P(id).guest)return;mac[id]=(mac[id]||0)+1;const s=(m.stats||{})[id]||{};top[id]=(top[id]||0)+(+(t==="g"?s.g:s.a)||0)}));
-  const L=Object.keys(top).filter(id=>top[id]>0).sort((a,b)=>top[b]-top[a]||mac[a]-mac[b]).slice(0,5);if(!L.length)return null;const mx=top[L[0]];const renk=t==="g"?PVR.t:PVR.n;
-  return{ey:F.length+". hafta",eyR:renk,br:pvSezon(),isik:[{x:180,y:160,r:280,rgb:t==="g"?"255,138,92":"123,224,176",al:.45}],ids:L,bloklar:[pvB.baslik((t==="g"?"Gol":"Asist")+" krallığı\nyarışı",{px:40,renk2:renk}),
+  const L=Object.keys(top).filter(id=>top[id]>0).sort((a,b)=>top[b]-top[a]||mac[a]-mac[b]).slice(0,5);if(!L.length)return null;const mx=top[L[0]];const renk=t==="g"?PVR.t:PVR.a;
+  return{ey:F.length+". hafta",eyR:renk,br:pvSezon(),isik:[{x:180,y:160,r:280,rgb:t==="g"?"255,138,92":"143,139,255",al:.45}],ids:L,bloklar:[pvB.baslik((t==="g"?"Gol":"Asist")+" krallığı\nyarışı",{px:40,renk2:renk}),
     {h:L.length*48-8,mt:20,ciz:(c,x,y,w,tl)=>L.forEach((id,i)=>{const e=pvE((tl-.3-i*.12)/.6);if(e<=0)return;c.save();c.globalAlpha*=e;const yy=y+i*48;
-      pvKutu(c,x,yy,w,40,14,i===0?"rgba("+(t==="g"?"255,138,92":"123,224,176")+",.16)":PVR.k);pvYaz(c,String(i+1),x+16,yy+25,{px:13,w:800,renk:i===0?renk:PVR.s,hiza:"center"});
+      pvKutu(c,x,yy,w,40,14,i===0?"rgba("+(t==="g"?"255,138,92":"143,139,255")+",.16)":PVR.k);pvYaz(c,String(i+1),x+16,yy+25,{px:13,w:800,renk:i===0?renk:PVR.s,hiza:"center"});
       pvHalka(c,id,x+46,yy+20,13,{parla:false,hk:2});pvYaz(c,shortName(nameOf(id)),x+68,yy+25,{px:13,w:700,maxW:110});
       const bx=x+186,bw=w-186-44,f=top[id]/mx*pvE((tl-.5-i*.1)/1);pvKutu(c,bx,yy+16,bw,8,4,PVR.c);if(f>0)pvKutu(c,bx,yy+16,Math.max(8,bw*f),8,4,renk);
       pvYaz(c,pvSay(top[id],tl,0,.5+i*.1),x+w-14,yy+26,{px:16,w:800,renk:i===0?renk:PVR.y,hiza:"right"});c.restore()})},
@@ -2464,7 +2467,7 @@ function pvGozler(m){if(!pvTam(m))return null;const o=pvGozSec(m);if(!o)return n
     {h:40,mt:12,ciz:(c,x,y,w)=>pvYaz(c,pvUp(shortName(nameOf(o.id))),x+w/2,y+32,{px:34,w:800,hiza:"center",maxW:w})},
     pvB.yazi("Son "+o.n+" maçında",{px:12,mt:2}),
     {h:84,mt:12,ciz:(c,x,y,w,tl)=>{const cw=(w-20)/3;K.forEach(([v,l,ond],i)=>{const cx=x+i*(cw+10);pvKutu(c,cx,y,cw,84,16,"rgba(23,27,46,.9)");
-      pvYaz(c,pvSay(v,tl,ond,.3+i*.15),cx+cw/2,y+46,{px:28,w:800,renk:i===0&&v?PVR.t:PVR.y,hiza:"center"});pvYaz(c,l,cx+cw/2,y+68,{px:10,w:600,renk:PVR.s,hiza:"center"})})}},
+      pvYaz(c,pvSay(v,tl,ond,.3+i*.15),cx+cw/2,y+46,{px:28,w:800,renk:v?[PVR.t,PVR.a,PVR.y][i]:PVR.y,hiza:"center"});pvYaz(c,l,cx+cw/2,y+68,{px:10,w:600,renk:PVR.s,hiza:"center"})})}},
     {h:24,mt:14,ciz:(c,x,y,w)=>pvHap(c,pvGunSoz(m)+" · "+nmOf(m,o.k),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})}]}}
 // kafa kafaya: iki takımın kâğıt üstündeki değerleri (güç, bu sezonki not ortalaması, gol, maçın adamı) ve kaptanlar
 function pvKafa(m){if(!pvTam(m))return null;const{F}=hkSeason();const renk={A:PVR.t,B:PVR.a};
@@ -2574,7 +2577,7 @@ function pvOzet(m){if(!m)return null;const inf=S.mInfo[m.id]||{};const mo=inf.mo
     else if(sg.tur==="klip"){const bh=PV_W*9/16,y=(PV_H-bh)/2-30;pvMdCiz(c,sg.x.el,0,y,PV_W,bh,0);const lab=sg.x.ad||"";if(lab)pvYaz(c,lab,PV_W/2,y+bh+40,{px:20,w:800,hiza:"center",maxW:PV_W-40});
       const n=B.filter(b=>b.tur==="klip").length;for(let i=0;i<n;i++){c.beginPath();c.arc(PV_W/2+(i-(n-1)/2)*14,y+bh+64,3.5,0,Math.PI*2);c.fillStyle=i===sg.i?PVR.t:PVR.c2;c.fill()}
       pvYaz(c,pvUp(nmOf(m,"A"))+"  "+m.score_a+" – "+m.score_b+"  "+pvUp(nmOf(m,"B")),PV_W/2,y-22,{px:10,w:700,renk:PVR.s,hiza:"center",maxW:PV_W-40,ls:.08})}
-    else if(mo){pvYaz(c,"MAÇIN ADAMI",PV_W/2,170,{px:12,w:800,renk:PVR.t,hiza:"center",ls:.14});const e=pvE(lt/.8);c.save();c.globalAlpha*=e;c.translate(PV_W/2,262);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,mo,0,0,62,{renk:PVR.t,parla:true,hk:3.5});c.restore();
+    else if(mo){pvYaz(c,"MAÇIN ADAMI",PV_W/2,170,{px:12,w:800,renk:PVR.n,hiza:"center",ls:.14});const e=pvE(lt/.8);c.save();c.globalAlpha*=e;c.translate(PV_W/2,262);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,mo,0,0,62,{renk:PVR.n,parla:true,rgb:"123,224,176",hk:3.5});c.restore();
       pvYaz(c,pvUp(nameOf(mo)),PV_W/2,366,{px:26,w:800,hiza:"center",maxW:PV_W-40});const{g,a:as}=pvGA(m,mo);pvYaz(c,[r&&r.pts!=null?"Not "+fN(r.pts):"",g?g+" gol":"",as?as+" asist":""].filter(Boolean).join(" · "),PV_W/2,394,{px:12,w:600,renk:PVR.s,hiza:"center"})}
     else{pvYaz(c,pvUp(nmOf(m,"A")),PV_W/2,250,{px:14,w:800,renk:PVR.t,hiza:"center"});pvYaz(c,m.score_a+" – "+m.score_b,PV_W/2,318,{px:56,w:800,hiza:"center"});pvYaz(c,pvUp(nmOf(m,"B")),PV_W/2,360,{px:14,w:800,renk:PVR.a,hiza:"center"})}
     if(sg.tur!=="klip"){pvYaz(c,pvUp((S.settings&&S.settings.group_name)||"Yelek"),PV_X,PV_Y1,{px:10,w:700,renk:PVR.gr,ls:.2,maxW:200});pvYaz(c,pvUp(pvSezon()),PV_W-PV_X,PV_Y1,{px:10,w:700,renk:PVR.gr,ls:.2,hiza:"right",maxW:100})}c.globalAlpha=1}}}
