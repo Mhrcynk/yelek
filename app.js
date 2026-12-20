@@ -7134,9 +7134,13 @@ function ywHafta(om){const L=yAdimlar();const at=a=>a.act?` data-act="${a.act}"$
   const son=L.reduce((x,a,i)=>a.dur==="ok"?i:x,-1);
   h+=`<div class="yw-adb" style="--d:${Math.max(0,son)/(L.length-1)}">${L.map(a=>{const tag=a.act?"button":"div";return `<${tag} class="yw-ad ${a.dur}"${at(a)}><i>${a.dur==="ok"?ynI("check",14):""}</i><span>${YW_KISA[a.t]||a.t}</span></${tag}>`}).join("")}</div>`;
   const s=L.find(a=>a.dur==="sira");const b=s?null:L.find(a=>a.dur!=="ok");
-  if(s)h+=`<button class="yw-sira"${at(s)}><small>SIRADAKİ</small><b>${s.t}</b><span>${s.alt||YW_ACK[s.t]||""}</span></button>`;
-  else if(b){const ne=b.t==="Skoru gir"&&om&&!mEnded(om)?YW_BEK[b.t]+" · "+(()=>{const d=new Date(matchTs(om)+36e5);return GUNK[d.getDay()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")})():(b.alt||YW_BEK[b.t]||"");
-    h+=`<${b.act?"button":"div"} class="yw-sira bek"${at(b)}><small>SIRADAKİ</small><b>${b.t}</b><span>${esc(ne)}</span></${b.act?"button":"div"}>`}
+  // 20 Aralık (A · Simgeli satır): solda adımın simgesi, sağda açılış saati çipi ya da ok; sırası gelince turuncu dolu
+  const YW_IC2={"Maçı aç":"calendar-dots","Kadroyu kur":"users-three","Skoru gir":"soccer-ball","Oylamayı kapat":"check-circle","Saha verisini gir":"chart-bar"};
+  const SAAT='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/></svg>';
+  const kart=(a,on,alt,cip)=>{const tag=a.act?"button":"div";return `<${tag} class="yw-sira2${on?" on":""}"${at(a)}><span class="yw-sira2-i">${ynI(YW_IC2[a.t]||"check",22)}</span><span class="yw-sira2-m"><small>SIRADAKİ</small><b>${a.t}</b><span>${esc(alt?alt.charAt(0).toLocaleUpperCase("tr")+alt.slice(1):"")}</span></span>${cip?`<em class="yw-sira2-c">${SAAT}${esc(cip)}</em>`:on||a.act?`<i class="yw-sira2-o">${ynI("caret-right",18)}</i>`:""}</${tag}>`};
+  if(s)h+=kart(s,1,s.alt||YW_ACK[s.t]||"");
+  else if(b){const sk=b.t==="Skoru gir"&&om&&!mEnded(om);const cip=sk?(()=>{const d=new Date(matchTs(om)+36e5);return GUNK[d.getDay()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")})():"";
+    h+=kart(b,0,sk?(YW_ACK[b.t]||""):(b.alt||YW_BEK[b.t]||""),cip)}
   return h}
 function ywKok(){const om=openMatch(),lm=lastFinM();const tn=(S.settings&&S.settings.group_name)||"Yelek";
   const ust=om?[yGunAd(om),yKupaAd(om)||(fin().filter(m=>(+m.season||1)===curYr()).length+(om.state==="bitti"?0:1))+(yKupaAd(om)?"":". hafta")].filter(Boolean).join(" · "):tn;
