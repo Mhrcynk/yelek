@@ -1962,3 +1962,20 @@ html body .yn-pph .yn-pp-vi small{font:500 12px Sora,system-ui,sans-serif;color:
 html body .yn-pph .yn-pp-vy{flex:none;display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:99px;background:#2A2F4A;color:#F3F4FA;font:700 13px Sora,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 html body .yn-pph .yn-pp-vy{position:relative;overflow:hidden}
 html body .yn-pph .yn-pp-fi{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+/* sekmeler: Plan · Anket · Şablonlar */
+html body .yn-pp .yn-pp-sek{margin:2px 0 6px}
+html body .yn-pp .yn-pp-sek button{position:relative}
+html body .yn-pp .yn-pp-n{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:#FF8A5C;vertical-align:4px}
+html body .yn-pp .yn-pp-h{margin:16px 0 4px;font:800 17px/1.3 Sora,system-ui,sans-serif;color:#F3F4FA}
+html body .yn-pp .yn-pp-p{margin:0 0 14px;font:500 12.5px/1.45 Sora,system-ui,sans-serif;color:#A9AEC6}
+html body .yn-pp .yn-pp-ak{display:flex;gap:14px;background:#171B2E;border-radius:20px;padding:12px;margin-bottom:12px}
+html body .yn-pp .yn-pp-ak canvas{flex:none;width:34%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#0F1220}
+html body .yn-pp .yn-pp-akb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px 0}
+html body .yn-pp .yn-pp-akb b{font:800 16px/1.3 Sora,system-ui,sans-serif;color:#F3F4FA;margin-bottom:2px}
+html body .yn-pp .yn-pp-akb small{font:500 12px Sora,system-ui,sans-serif;color:#A9AEC6}
+html body .yn-pp .yn-pp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+html body .yn-pp .yn-pp-gi{display:flex!important;flex-direction:column;gap:6px;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:left;color:#F3F4FA!important}
+html body .yn-pp .yn-pp-gi canvas{width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#171B2E;display:block}
+html body .yn-pp .yn-pp-gi b{font:700 11.5px/1.3 Sora,system-ui,sans-serif;color:#F3F4FA}
+html body .yn-pp .yn-pp-gi:active{opacity:.7}
+html body .yn-pp>.yn-pp-l:last-child,html body .yn-pp>.yn-pp-g:last-child{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
