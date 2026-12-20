@@ -2195,7 +2195,7 @@ function pvHap(c,t,x,y,o){o=o||{};const px=o.px||12;c.font=pvF(o.w||700,px);cons
 function pvTok2(c,tk,x,y,w,h,tl,i,o){const e=pvE((tl-.3-i*.08)/.6);if(e<=0)return;const cx=x+tk.fx*w,cy=y+tk.fy*h;const r=o.r||19;
   c.save();c.globalAlpha*=e;c.translate(cx,cy);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,tk.id,0,-8,r,{renk:tk.halka,parla:!!tk.parla,rgb:tk.rgb,hk:2.5});
   if(tk.k){c.beginPath();c.arc(r*.72,-8-r*.72,7,0,Math.PI*2);c.fillStyle=PVR.g;c.fill();pvYaz(c,"K",r*.72,-8-r*.72+3.6,{px:9,w:800,renk:PVR.z,hiza:"center"})}
-  pvYaz(c,firstName(nameOf(tk.id)),0,r+6,{px:o.px||11,w:700,hiza:"center",maxW:o.maxW||70});
+  pvYaz(c,firstName(nameOf(tk.id)),0,r+(o.px&&o.px<11?4.5:6),{px:o.px||11,w:700,hiza:"center",maxW:o.maxW||70});
   // maç notu: fotoğrafın sağ altında rozet (alt satırdaki oyuncuya değmez)
   if(tk.not!=null&&tk.not!==""){c.font=pvF(800,10);const nw=c.measureText(tk.not).width+10,bx=r*.55,by=-8+r*.5;pvKutu(c,bx-1.5,by-1.5,nw+3,18,9,PVR.z);pvKutu(c,bx,by,nw,15,7.5,tk.halka||PVR.c2);pvYaz(c,tk.not,bx+nw/2,by+11,{px:10,w:800,renk:tk.halka?PVR.z:PVR.y,hiza:"center"})}c.restore()}
 // koyu saha: çim şeritleri, orta çizgi, ceza sahaları
@@ -2272,17 +2272,28 @@ function pvFiy(m){const inf=S.mInfo[m.id]||{pts:{}};const id=inf.fiy;if(!id||!P(
     {h:34,mt:10,ciz:(c,x,y,w)=>pvYaz(c,pvUp(shortName(nameOf(id))),x+w/2,y+27,{px:28,w:800,hiza:"center",maxW:w})},
     {h:28,mt:6,ciz:(c,x,y,w)=>{if(r)pvHap(c,"maç notu "+fN(r.pts),x+w/2,y,{px:12,hiza:"center",renk:PVR.t})}},
     pvB.yazi("Haftaya rövanş var.",{px:13,renk:PVR.s,mt:12})]}}
+// kadrolar: oyuncular maçın dizilişine (taktik) ve kayıtlı yerlerine göre; uygulamadaki saha görünümüyle aynı yerleşim (kale 0, savunma 1, ön libero 1,5, orta saha 2, on numara 2,5, forvet 3)
+function pvKadroYer(m,k){const PS=posArr(m,k);const L=lineupOf(m,k).filter(Boolean);const ids=L.length?L:plOf(m,k);
+  return ids.map((id,i)=>{const sl=PS[i];const x=sl?8+sl[0]*.84:50,yy=sl?sl[1]:54;return{id,fx:x/100,r:ynSira3(yy)/3,t:k}})}
+// iki takım yan yana, her biri kendi dikey sahasında: kale altta, forvet üstte; yerler uygulamadaki saha görünümüyle birebir (yana kaydırma yok)
+// iki takım yan yana, her biri kendi dikey sahasında: kale altta, forvet üstte; yerler uygulamadaki saha görünümüyle birebir (yana kaydırma yok)
 function pvKadro(m){if(!m||!(m.team_a||[]).length||!(m.team_b||[]).length)return null;const ga=pvTakimGuc(m,"A"),gb=pvTakimGuc(m,"B");
-  const rol=id=>{const p=P(id);return p?(YP_GRP[eposOf(p)]||posOf(p)||"OS"):"OS"};const kA=m.cap_a,kB=m.cap_b;
-  const A=pvYari(plOf(m,"A"),rol,.07,.41,true).map(t=>({...t,halka:PVR.t,k:t.id===kA}));const B=pvYari(plOf(m,"B"),rol,.57,.91,false).map(t=>({...t,halka:PVR.a,k:t.id===kB}));
-  return{ey:"Kadrolar açıklandı · "+pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),ids:[...plOf(m,"A"),...plOf(m,"B")],bloklar:[
-    pvB.baslik(pvTarih(m),{px:22}),
-    {h:20,mt:12,ciz:(c,x,y,w)=>{[["A",x,"left",PVR.t,ga],["B",x+w,"right",PVR.a,gb]].forEach(([k,sx,hz,renk,g])=>{const t=pvUp(nmOf(m,k));c.font=pvF(800,12);const tw=Math.min(c.measureText(t).width,w/2-60);
-      const dx=hz==="left"?sx+5:sx-5;c.beginPath();c.arc(dx,y+9,4,0,Math.PI*2);c.fillStyle=renk;c.fill();pvYaz(c,t,hz==="left"?sx+14:sx-14,y+13,{px:12,w:800,renk:PVR.y,hiza:hz,maxW:w/2-60});
-      pvYaz(c,"güç "+fN1(g),hz==="left"?sx+20+tw:sx-20-tw,y+13,{px:11,w:600,renk:renk,hiza:hz})})}},
-    {dol:300,mt:8,ciz:(c,x,y,w,tl,h)=>{pvSaha2(c,x,y,w,h);[...A,...B].forEach((tk,i)=>pvTok2(c,tk,x,y,w,h,tl,i*.6,{r:16,px:10.5,maxW:w/(tk.n+1)-4}))}}]}}
+  const T={A:pvKadroYer(m,"A"),B:pvKadroYer(m,"B")},kap={A:m.cap_a,B:m.cap_b},renk={A:PVR.t,B:PVR.a},guc={A:ga,B:gb};
+  return{ey:"Kadrolar açıklandı · "+pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),ids:[...T.A.map(t=>t.id),...T.B.map(t=>t.id)],bloklar:[
+    pvB.baslik(pvTarih(m),{px:20}),
+    {h:34,mt:10,ciz:(c,x,y,w)=>{const sw=(w-12)/2;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);c.beginPath();c.arc(sx+5,y+9,4,0,Math.PI*2);c.fillStyle=renk[k];c.fill();
+      pvYaz(c,pvUp(nmOf(m,k)),sx+14,y+13,{px:11,w:800,maxW:sw-16});pvYaz(c,formOf(m,k)+" · güç "+fN1(guc[k]),sx+14,y+29,{px:10,w:700,renk:renk[k],maxW:sw-16})})}},
+    {dol:280,mt:8,ciz:(c,x,y,w,tl,h)=>{const sw=(w-12)/2;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);pvSaha1(c,sx,y,sw,h);
+      const alt=h-22,ust=26,ad=(alt-ust)/3;const L=T[k].map(t=>({...t,cy:alt-t.r*3*ad}));
+      L.forEach((tk,i)=>{// aynı sıradaki en yakın komşuya göre ad genişliği
+        const yak=L.filter(o=>o!==tk&&Math.abs(o.cy-tk.cy)<36).reduce((mn,o)=>Math.min(mn,Math.abs(o.fx-tk.fx)*sw),99);
+        pvTok2(c,{...tk,halka:renk[k],k:tk.id===kap[k],fy:tk.cy/h},sx,y,sw,h,tl,i+j*.5,{r:12.5,px:9.5,maxW:Math.min(58,yak-4)})})})}}]}}
+// tek takımlık dikey saha: kale altta
+function pvSaha1(c,x,y,w,h){c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,16);else c.rect(x,y,w,h);c.clip();c.fillStyle="#141831";c.fillRect(x,y,w,h);
+  for(let i=0;i<8;i+=2){c.fillStyle="#171C38";c.fillRect(x,y+h*i/8,w,h/8)}c.restore();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,16);else c.rect(x,y,w,h);c.stroke();
+  const bw=w*.5,bh=h*.08;c.strokeRect(x+(w-bw)/2,y+h-bh,bw,bh);c.beginPath();c.arc(x+w/2,y,w*.16,0,Math.PI);c.stroke()}
 function pvTablo(){const{yr,F}=hkSeason();if(!F.length)return null;const L=ligTable(F).slice(0,10);if(!L.length)return null;const rh=27;const lid=L[0].id;
-  return{ey:"Puan durumu · "+F.length+". hafta sonu",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"255,138,92",al:.4}],ids:L.map(o=>o.id),bloklar:[pvB.baslik("Zirvede\n"+firstName(nameOf(lid)),{px:40,renk2:PVR.t}),
+  return{ey:F.length+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:150,r:260,rgb:"255,138,92",al:.4}],ids:L.map(o=>o.id),bloklar:[pvB.baslik("Puan\ndurumu",{px:42,renk2:PVR.t}),
     {h:16+L.length*rh,mt:16,ciz:(c,x,y,w,tl)=>{const cO=x+w-74,cA=x+w-42;pvYaz(c,"O",cO,y+10,{px:9,w:700,renk:PVR.gr,hiza:"center"});pvYaz(c,"AV",cA,y+10,{px:9,w:700,renk:PVR.gr,hiza:"center"});pvYaz(c,"P",x+w-8,y+10,{px:9,w:700,renk:PVR.gr,hiza:"right"});
       L.forEach((o,i)=>{const e=pvE((tl-.2-i*.1)/.6);if(e<=0)return;c.save();c.globalAlpha*=e;const yy=y+16+i*rh+(1-e)*10;
         if(i===0)pvKutu(c,x-8,yy,w+16,rh,12,"rgba(255,138,92,.16)");
