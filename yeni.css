@@ -2225,3 +2225,6 @@ html body .yn-a3g .yn-lic{color:var(--c)!important;background:color-mix(in srgb,
 
 /* 20 Aralık · renk düzeni: gol turuncu, asist mor, maçın adamı yeşil, fiyasko kırmızı; sonuç G yeşil · B gri · M kırmızı */
 .yn-kt-kirmizi::before{background:radial-gradient(circle,rgba(255,107,107,.75),rgba(255,107,107,0) 70%)}
+
+/* 20 Aralık · ".yn button{margin:0}" yn-mt boşluğunu siliyordu (oyuncu sayfasında Durum satırı kutulara yapışıktı) */
+.yn button.yn-mt{margin-top:12px}
