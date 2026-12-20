@@ -2082,3 +2082,14 @@ html.ynon:has(body.kb.tg #modal .sheet-bg),html.ynon.dk body.kb.tg:has(#modal .s
 .yk2-kr-s.l b{color:var(--yn-soluk)}
 .yk2-d{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--yn-soluk)}
 .yk2-d.on{color:var(--yn-simdi)}.yk2-d.ok{color:#7BE0B0}.yk2-d.alt{color:#FFC75C}
+/* Kupa · Şampiyonluk şansı */
+.yk2-not{margin:-4px 0 12px;font-size:12.5px;color:var(--yn-soluk);line-height:1.4}
+.yk2-ss>span.num{width:20px;text-align:center}
+.yk2-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--yn-cizgi);overflow:hidden}
+.yk2-bar>i{display:block;height:100%;border-radius:3px;background:var(--yn-ana)}
+.yk2-ss.ben .yk2-bar>i{background:var(--yn-ana2)}
+.yk2-pc{flex:none;min-width:52px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.yk2-pc b{font-size:16px;font-weight:700}
+.yk2-pc small{font-size:11.5px;font-weight:600;color:var(--yn-soluk)}
+.yk2-df.up{color:#7BE0B0}.yk2-df.dn{color:var(--yn-soluk)}
+.yk2-ss.l .yk2-ky b{color:var(--yn-soluk)}

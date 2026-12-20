@@ -6910,9 +6910,9 @@ function ynKupa(){let h=`<div class="yn">${ynUstBar(esc((S.settings&&S.settings.
   if(!c)return h+`<div class="yn-bos">${curYr()<2?"Yelek Kupası 2. sezonla başlar":"Kura henüz çekilmedi"}</div>${S.admin&&curYr()>=2?`<div class="yn-dg yn-orta"><button class="yn-d yn-d-ana" data-act="cupKura">${S.f.cupKuraOk?"Emin misin? Kurayı çek":"Kurayı çek"}</button></div>`:""}${ynDock(false)}</div>`;
   // 20 Aralık · A Turlar: Maçlar / Ağaç / Krallar sekmeleri; sıradaki maç kartı (ertele içinde), tur çipleri, iki satırlı maç kartları
   const sek=S.f.kupaSek||"";const sk=(v,t)=>[v,t,`data-act="yn" data-k="kupaSek" data-v="${v}"`];
-  h+=`<div class="yn-mtab">${ynSekme([sk("","Maçlar"),sk("agac","Ağaç"),sk("kap","Kaptanlar")],sek,"Kupa bölümleri")}</div>`;
+  h+=`<div class="yn-mtab">${ynSekme([sk("","Maçlar"),sk("agac","Ağaç"),sk("sans","Şampiyonluk")],sek,"Kupa bölümleri")}</div>`;
   if(sek==="agac")return h+ykAgac(c)+ynDock(false)+`</div>`;
-  if(sek==="kap")return h+ykKaptan(c)+ynDock(false)+`</div>`;
+  if(sek==="sans")return h+ykSans(c)+ynDock(false)+`</div>`;
   h+=cupPenKart(c);const me=myPid();
   const cur=Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"});const nx=cupNext(c);const heroId=cur||(nx&&nx.id);const sp=cupWin(c,"f");
   if(sp){const fm=cupMatch(c,"f");const g=cupSz(c.season);h+=`<button class="yn-hero yn-hero-altin" data-act="open" data-id="${esc(sp)}"><span class="yn-hero-y"><small>KUPA ŞAMPİYONU · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(sp)))}</em><span>${fm?"Final "+esc(fmtShort(fm.date))+(g&&g.sk?" · "+cupSkor(g):"")+(c.res.f&&c.res.f.pen?" · pen.":""):""}</span></span>${ynFoto(sp,"yn-hero-f")}</button>`}
@@ -6958,22 +6958,22 @@ function ykAgac(c){const me=myPid();const kid=(n,k)=>{const s=n[k];return s&&s.w
     kut+=`<${tag} class="yk2-ak${n.r===4?" f":""}${n.id===heroId?" on":""}${mine?" ben":""}" style="left:${X(n.r)}px;top:${Y[n.id]-BH/2}px"${m?` role="button" tabindex="0" data-act="viewm" data-id="${esc(m.id)}"`:""}>${sat("a")}${sat("b")}</${tag}>`}
   const bas=["1. TUR","2. TUR","YARI FİNAL","FİNAL"].map((t,i)=>`<small style="left:${X(i+1)}px">${t}</small>`).join("");
   return `<div class="yk2-agac"><div class="yk2-agac-i" style="width:${Wt}px;height:${Ht+26}px">${bas}<svg width="${Wt}" height="${Ht}" style="top:26px" fill="none" stroke="#2A2F4A" stroke-width="1.5" aria-hidden="true">${svg}</svg><div class="yk2-agac-k" style="top:26px">${kut}</div></div></div><p class="yk2-ip">Yana kaydırınca yarı final ve final görünür.</p>`}
-// kaptanlar: kupadaki 14 kaptanın durumu (sırada / tur atladı, rakip bekliyor / elendi / şampiyon)
-function ykKaptan(c){const me=myPid();const hero=(Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"}))||(cupNext(c)||{}).id;const K=[];for(const n of c.nodes.filter(x=>x.r===1))for(const k of["a","b"]){const p=n[k]&&n[k].p;if(p)K.push(p)}
-  const sp=cupWin(c,"f");
-  const D=K.map(p=>{let son=null,sira=null;for(const id of c.order){const n=cupN(c,id);if(cupSide(c,n,"a")!==p&&cupSide(c,n,"b")!==p)continue;const wk=cupWinK(c,id);
-      if(wk){son={n,kaz:cupSide(c,n,wk)===p}}else if(!sira)sira=n}
-    // henüz eşleşmesi belli olmayan sonraki tur: kazandığı düğümü besleyen düğüm
-    let bek=null;if(!sira&&son&&son.kaz&&son.n.r<4)bek=c.nodes.find(x=>["a","b"].some(k=>x[k]&&x[k].w===son.n.id))||null;
-    let dur,alt,sv,sira2;
-    if(sp===p){dur="Şampiyon";sv="alt";alt="Final";sira2=0}
-    else if(son&&!son.kaz){dur="Elendi";sv="l";alt=CUP_RN[son.n.r];sira2=3}
-    else if(sira){const ot=cupSide(c,sira,cupSide(c,sira,"a")===p?"b":"a");dur=esc(ykTarih(c,sira.id));sv=sira.id===hero?"on":"";alt=CUP_RN[sira.r]+" · rakip "+(ot?esc(firstName(nameOf(ot))):"belli değil");sira2=1+c.order.indexOf(sira.id)/100}
-    else if(bek){dur=CUP_RN[bek.r];sv="ok";alt="Tur atladı · rakip bekleniyor";sira2=2}
-    else{dur="";sv="";alt="";sira2=4}
-    return {p,dur,alt,sv,sira2}}).sort((x,y)=>x.sira2-y.sira2);
-  const ak=D.filter(x=>x.sv!=="l").length;
-  return ynEtiket(`KAPTANLAR <span class="yn-et-s">${ak} yolda · ${D.length-ak} elendi</span>`)+`<div class="yk2-kr">${D.map(x=>`<div class="yk2-kr-s${x.p===me?" ben":""}${x.sv==="l"?" l":""}" role="button" tabindex="0" data-act="open" data-id="${esc(x.p)}">${ykHf(x.p)}<span class="yk2-ky"><b>${esc(cupTakim(x.p))}</b><small>${x.alt}</small></span><em class="yk2-d ${x.sv}">${x.dur}</em></div>`).join("")}</div>`}
+// 20 Aralık · Şampiyonluk şansı: her kaptanın kupayı alma ihtimali. Kaptanın kart puanından maç başına kazanma şansı,
+// ağaç boyunca birebir hesap (rastgele deneme yok). Biten eşleşmede kazanan kesin. Son biten eşleşmeden önceki hâliyle fark gösterilir.
+function ykSansHesap(c){const memo={};const pw=(x,y)=>1/(1+Math.exp(-((+ovrOf(x)||60)-(+ovrOf(y)||60))/10));
+  const yan=(n,k)=>{const sd=n[k];if(!sd)return{};if(sd.p)return{[sd.p]:1};if(sd.w)return dag(cupN(c,sd.w));return{}};
+  const dag=n=>{if(!n)return{};if(memo[n.id])return memo[n.id];const wk=cupWinK(c,n.id);let D={};
+    if(wk){const w=cupSide(c,n,wk);if(w)D={[w]:1}}
+    else{const A=yan(n,"a"),B=yan(n,"b");for(const[x,px]of Object.entries(A))for(const[y,py]of Object.entries(B)){const q=pw(x,y);D[x]=(D[x]||0)+px*py*q;D[y]=(D[y]||0)+px*py*(1-q)}}
+    return memo[n.id]=D};
+  return dag(cupN(c,"f")||c.nodes[c.nodes.length-1])}
+function ykSans(c){const me=myPid();const K=[];for(const n of c.nodes.filter(x=>x.r===1))for(const k of["a","b"]){const p=n[k]&&n[k].p;if(p)K.push(p)}
+  const S1=ykSansHesap(c);let S0=null;{const son=[...c.order].reverse().find(id=>cupWinK(c,id));if(son){const c2={...c,res:{...c.res}};delete c2.res[son];S0=ykSansHesap(c2)}}
+  const L=K.map(p=>({p,v:(S1[p]||0)*100,d:S0?((S1[p]||0)-(S0[p]||0))*100:0})).sort((x,y)=>y.v-x.v||String(nameOf(x.p)).localeCompare(String(nameOf(y.p)),"tr"));
+  const mx=Math.max(1,...L.map(x=>x.v));const yz=v=>v>=99.5?"100":v<1&&v>0?"<1":String(Math.round(v));
+  return ynEtiket("ŞAMPİYONLUK ŞANSI")+`<p class="yk2-not">Kaptanların kart puanına göre hesaplanır, her kupa maçından sonra değişir.</p><div class="yk2-kr">${L.map((x,i)=>{const el=x.v<=0;
+    const df=Math.round(x.d);const dt=!el&&df?`<small class="yk2-df ${df>0?"up":"dn"}">${df>0?"▲":"▼"} ${Math.abs(df)}</small>`:"";
+    return `<div class="yk2-kr-s yk2-ss${x.p===me?" ben":""}${el?" l":""}" role="button" tabindex="0" data-act="open" data-id="${esc(x.p)}"><span class="num">${el?"":i+1}</span>${ykHf(x.p)}<span class="yk2-ky"><b>${esc(shortName(nameOf(x.p)))}</b><i class="yk2-bar"><i style="width:${el?0:Math.max(3,x.v/mx*100).toFixed(1)}%"></i></i></span><span class="yk2-pc">${el?'<small>elendi</small>':`<b class="num">%${yz(x.v)}</b>`}${dt}</span></div>`}).join("")}</div>`}
 
 
 /* ---- Kartlar: liste, filtre paneli ---- */
