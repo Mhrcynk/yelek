@@ -6907,7 +6907,7 @@ function ynIstatistik(){const F=fin().filter(inYr);const sz=S.f.ynSz||"";if(sz)r
   if(MV.length)h+=ynEtiket("MEVKİ YARIŞI")+MV.map(({k,o})=>o?`<button class="yn-mv yn-mv-${k.toLowerCase()}" data-act="yn" data-k="ynSz" data-v="mevki" data-k2="prOpen" data-v2="${k}">${ynFoto(o.id)}<span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><b class="num">${fP(ypVal(YR,o))}</b></button>`:`<div class="yn-mv yn-mv-${k.toLowerCase()} yn-mv-bos"><span class="yn-mv-d"></span><span><small>${esc(mvAd(k).toLocaleUpperCase("tr"))}</small></span><b class="num">–</b></div>`).join("");
   {const R=TRK_IST.map(([k,l])=>{const o=F.length?trkSezon(F,k).L.find(x=>x.ok):null;return{k,l,o}});const bos=!R.some(x=>x.o);
     if(!bos||!F.length)h+=ynEtiket("AKILLI SAHA")+R.map(({k,l,o})=>o?`<button class="yn-mv yn-mv-as" data-act="yn" data-k="ynSz" data-v="trk_${k}">${ynFoto(o.id)}<span><small>${esc(l.toLocaleUpperCase("tr"))}</small><b>${esc(shortName(nameOf(o.id)))}</b></span><b class="num">${trkIstV(k,o.v,1)}</b></button>`:`<div class="yn-mv yn-mv-as yn-mv-bos"><span class="yn-mv-d"></span><span><small>${esc(l.toLocaleUpperCase("tr"))}</small></span><b class="num">–</b></div>`).join("")}
-  if(!F.length&&+selYr()>1)h+=`<button class="yn-ist-gec" data-act="ynSec" data-k="yr" data-v="${+selYr()-1}">${+selYr()-1}. Sezonu gör</button>`;
+  // 20 Ara 23:18 (Mihraç): boş sezonda "n. Sezonu gör" düğmesi kalktı; sezon üstteki seçiciden değişir
   return h+ynDock(false)+`</div>`}
 const YN_MVR={KL:"altin",DF:"yesil",OS:"mor",FV:"turuncu"};
 /* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar; Saha reytingi kalsın): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
