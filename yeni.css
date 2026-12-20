@@ -1878,3 +1878,10 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-trk-a>label{display:flex;align-items:center;gap:6px;height:40px;padding:0 4px 0 10px;border-radius:12px;background:#1C2036}
 .yw-trk-a>label>span{font-size:11px;color:#A9AEC6;white-space:nowrap}
 .yw-trk-a input{flex:1;min-width:0;width:100%;height:100%;border:0;background:transparent;color:#F3F4FA;font:inherit;font-size:15px;font-weight:700;text-align:right;outline:none;padding-right:6px}
+
+/* Adım çubuğu A · üç renk (20 Aralık) */
+.yw-ad.acik>i{box-shadow:inset 0 0 0 2px #4A4F70}
+.yw-ad.acik>span{color:#A9AEC6}
+.yw-ad.sonra>i{box-shadow:inset 0 0 0 2px #FF8A5C;color:#FF8A5C}
+.yw-ad.sonra>i svg{color:#FF8A5C}
+.yw-ad.sira>span,.yw-ad.sonra>span{color:#FF8A5C}

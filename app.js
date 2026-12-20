@@ -3352,8 +3352,8 @@ function yAdim(i,a){const at=a.act?` data-act="${a.act}"${a.at||""}`:"";const ta
   return `<${tag} class="yad yad-${a.dur}"${at}>${ic}<span class="yad-t"><b>${a.t}</b>${a.alt?`<small>${a.alt}</small>`:""}</span>${a.dur==="sira"?`<span class="yad-y">Yap</span>`:a.act&&a.dur!=="bek"?`<i class="zs-o">${ZOK}</i>`:""}</${tag}>`}
 function yAdimlar(){const om=openMatch();const cur=yStep();const L=[];const M=om?` data-id="${esc(om.id)}"`:"";const saat=String((om&&om.time)||S.settings.time||"21:00").slice(0,5);const saha=S.settings.field_name||"";
   // 1 · maçı aç
-  if(!om)L.push({t:"Maçı aç",alt:[GUNLER[+S.settings.day]||"",saat,saha].filter(Boolean).join(" · "),dur:"sira",act:"ySub",at:' data-v="ac"'});
-  else L.push({t:"Maçı aç",alt:[saat,saha].filter(Boolean).join(" · "),dur:"ok",act:om.state!=="bitti"?"ySub":"",at:' data-v="mng"'});
+  if(!om)L.push({t:"Maçı aç",alt:[GUNLER[+S.settings.day]||"",saat].filter(Boolean).join(" · "),dur:"sira",act:"ySub",at:' data-v="ac"'});// 20 Aralık: saha adı yazmaz (Mihraç)
+  else L.push({t:"Maçı aç",alt:saat,dur:"ok",act:om.state!=="bitti"?"ySub":"",at:' data-v="mng"'});
   // 2 · kadro
   if(!om)L.push({t:"Kadroyu kur",dur:"bek"});
   else if(om.state==="kayit")L.push({t:"Kadroyu kur",alt:yIsaretli(om)+" oyuncu işaretli",dur:"sira",act:"ySub",at:' data-v="kadro"'});
@@ -7118,7 +7118,7 @@ function ygTeamNew(){const X='data-act="close"';
 const ywGeri='data-act="yn" data-k="ysub" data-v="" data-k2="ymid" data-v2=""';
 const ywSayfa=(ust,t,ic,alt,sag)=>ykSayfa(ust,t,ic,alt,sag).replace('data-act="zGeri"',ywGeri);
 const ywEski=h=>`<div class="yn-eski yw-ek">${h}</div>`;
-const YW_ACK={"Maçı aç":"","Kadroyu kur":"oynayacakları işaretle","Skoru gir":"skor, goller ve asistler","Oylamayı kapat":"oylar gelince kapat","Saha verisini gir":"Akıllı Saha verileri, notlar sonra açıklanır"};
+const YW_ACK={"Maçı aç":"","Kadroyu kur":"oynayacakları işaretle","Skoru gir":"skor, goller ve asistler","Oylamayı kapat":"oylar gelince kapat","Saha verisini gir":"Akıllı Saha verileri"};
 /* Maçı yönet kökü (19 Aralık, A yönü): üstte bu maç kartı, yatay adım çubuğu, tek büyük "sıradaki" kartı; altta TAKIM satırları */
 const YW_KISA={"Maçı aç":"Maç","Kadroyu kur":"Kadro","Skoru gir":"Skor","Oylamayı kapat":"Oylama","Saha verisini gir":"Saha"};
 const YW_BEK={"Kadroyu kur":"Maç açılınca","Skoru gir":"Maç bitince açılır","Oylamayı kapat":"Skor girilince açılır","Saha verisini gir":"Oylamadan sonra"};
@@ -7132,8 +7132,10 @@ function ywHafta(om){const L=yAdimlar();const at=a=>a.act?` data-act="${a.act}"$
       const tk=k=>`<div class="yw-mk2-t"><i style="background:${YW_TR[k]}"></i><b>${esc(nmOf(om,k))}</b>${om.state==="kayit"?"":srt(k)}</div>`;
       h+=`<div class="yw-mk2"><small>BU MAÇ${yKupaAd(om)?" · "+esc(yKupaAd(om)).toLocaleUpperCase("tr"):""}</small><b class="yw-mk2-g">${esc(GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()]+(saat?" · "+saat:""))}</b>${tk("A")}${tk("B")}${om.state==="kayit"?`<p class="yw-mk2-k">Kadro kuruluyor · ${yIsaretli(om)} oyuncu işaretli</p>`:""}<button class="yw-mk2-a" ${ac}>${ynI("sliders-horizontal",18)}<span>Maç ayarları</span><small>tarih · adlar · kadro</small>${YN_IC.ok}</button></div>`}}
   const son=L.reduce((x,a,i)=>a.dur==="ok"?i:x,-1);
-  h+=`<div class="yw-adb" style="--d:${Math.max(0,son)/(L.length-1)}">${L.map(a=>{const tag=a.act?"button":"div";return `<${tag} class="yw-ad ${a.dur}"${at(a)}><i>${a.dur==="ok"?ynI("check",14):""}</i><span>${YW_KISA[a.t]||a.t}</span></${tag}>`}).join("")}</div>`;
   const s=L.find(a=>a.dur==="sira");const b=s?null:L.find(a=>a.dur!=="ok");
+  // 20 Aralık (A · Çubuk ve kart ayrı): üç renk (yeşil bitti, turuncu sıradaki, gri sonra); sıradaki adım vakti gelmeden de saatli turuncu halkayla görünür
+  const SH='<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9"/></svg>';
+  h+=`<div class="yw-adb" style="--d:${Math.max(0,son)/(L.length-1)}">${L.map(a=>{const tag=a.act?"button":"div";const c=a===b?"sonra":a.dur;return `<${tag} class="yw-ad ${c}"${at(a)}${a===s||a===b?' aria-current="step"':""}><i>${a.dur==="ok"?ynI("check",14):c==="sonra"?SH:""}</i><span>${YW_KISA[a.t]||a.t}</span></${tag}>`}).join("")}</div>`;
   // 20 Aralık (A · Simgeli satır): solda adımın simgesi, sağda açılış saati çipi ya da ok; sırası gelince turuncu dolu
   const YW_IC2={"Maçı aç":"calendar-dots","Kadroyu kur":"users-three","Skoru gir":"soccer-ball","Oylamayı kapat":"check-circle","Saha verisini gir":"chart-bar"};
   const SAAT='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/></svg>';
