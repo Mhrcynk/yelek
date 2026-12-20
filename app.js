@@ -6746,8 +6746,8 @@ function ynDock(her){if(!her&&S.tab!=="mac")return"";// çizimde alt bar yalnız
     oda=ok?`<button class="yn-pil yn-dk yn-dk-oda" data-act="odaOpen" data-id="${ynE(mm.id)}" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span>${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
           :`<button class="yn-pil yn-dk yn-dk-oda yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır" aria-label="Oda, kadro açıklanınca açılır"><span class="yn-dki">${ynI("chats-circle",22)}</span><span class="yn-dk-kilit">${ynI("lock-simple",12)}</span></button>`}
   else oda=`<span class="yn-pil-bos"></span>`;
-  const mid=S.f.herAc?`<button class="yn-mid yn-mid-on" data-act="herKapa" aria-label="Kapat">${YN_IC.x}</button>`
-               :`<button class="yn-mid" data-act="herAc" aria-label="Her şey">${YN_IC.her}</button>`;
+  const mid=S.f.herAc?`<button class="yn-mid yn-mid-on" data-act="herKapa" aria-label="Menüyü kapat">${YN_IC.x}</button>`
+               :`<button class="yn-mid" data-act="herAc" aria-label="Menü">${YN_IC.her}</button>`;
   let sv="bro";if(me){try{sv=fcSev(ovrOf(me))}catch(_){}}// Ben: seviye renkli halka
   const kart=`<button class="yn-pil yn-dk yn-ben sv-${sv}" data-act="tab" data-tab="ben" aria-label="Ben">${ynFoto(me||"","yn-dkf")}</button>`;
   return `<nav class="yn-dock" aria-label="Ana menü">${oda}${mid}${kart}</nav>`}
@@ -6834,7 +6834,7 @@ function ynSatirO(i,id,alt,deger,cls,ek){const p=P(id);return `<button class="yn
 function ynSezonBas(on){const y=selYr();const F=fin().filter(inYr);const L=y==="all"?0:sLenOf(y);
   const ust=esc((S.settings&&S.settings.group_name)||"Yelek")+(y==="all"?" · Tüm Zamanlar":"");
   const SZ=[...new Set([...seasonsAll(),...(curYr()>1?[curYr()]:[])])].sort((a,b)=>a-b);
-  const T=[["lig","Sıralama",'data-act="tab" data-tab="lig"'],["gecmis","Fikstür",'data-act="tab" data-tab="gecmis"'],["sezon","İstatistik",'data-act="tab" data-tab="sezon"'],["kupa","Kupa",'data-act="tab" data-tab="kupa"']];
+  const T=[["lig","Puan durumu",'data-act="tab" data-tab="lig"'],["gecmis","Fikstür",'data-act="tab" data-tab="gecmis"'],["sezon","İstatistik",'data-act="tab" data-tab="sezon"'],["kupa","Kupa",'data-act="tab" data-tab="kupa"']];
   const bas=y==="all"?"Tüm Zamanlar":y+". Sezon";const cy=curYr();
   const sec=SZ.length>1?ynSecim("yr","Sezon",[...[...SZ].reverse().map(n=>[String(n),n+". Sezon",n===cy?"bu sezon":""]),["all","Tüm Zamanlar"]],String(y),"yr"):"";
   return ynUstBar(ust,SZ.length>1?ynSecBtn("yr",bas,"yn-secb-bas"):bas,ynPayBtn())+ynSekme(T,on,"Sezon")+sec}
@@ -7207,7 +7207,7 @@ function ynTahmin(){if(!isMember()||tahminYok()){S.tab="mac";return ynAna()}cons
     let su="sikkeye göre",ssec="";if(false&&sira&&S.f.brs==="sezon"&&BET.tbl){const T=BET.tbl;const cur=+T.cur||+T.season||1;const sz=Math.max(1,Math.min(+S.f.bsz||cur,cur));
       if(cur>1){su=ynSecBtn("bsz",sz+". Sezon");ssec=ynSecim("bsz","Sezon",Array.from({length:Math.min(cur,4)},(_,i)=>cur-i).map(x=>[String(x),x+". Sezon",x===cur?"bu sezon":""]),String(sz),"bsz")}}
     if(sira&&su!=="sikkeye göre")body=body.replace(/(<div class="tz-tur yn-sek2"><div class="zhap">[\s\S]*?<\/div><\/div>)/,`$1<div class="yn-secs">${su}</div>`);
-    return `<div class="yn yn-eski yn-tz">${ynUstBar("",sira?"Tahmin":"Kuponlarım",sag,'data-act="tog1" data-k="bt" data-v="oyna"')}${seg}${segS}<div class="yn-ic">${body}</div>${ssec}${ynDock(false)}</div>`}
+    return `<div class="yn yn-eski yn-tz">${ynUstBar("","Tahmin",sag,'data-act="tog1" data-k="bt" data-v="oyna"')}${seg}${segS}<div class="yn-ic">${body}</div>${ssec}${ynDock(false)}</div>`}
   // T2 · Vitrin (19 Aralık): büyük sikke, maç kartı (1-X-2), hızlı seçimler, tüm tahminler listesi
   let h=ynUstBar("","Tahmin",`<button class="yn-pilk" data-act="tog1" data-k="bt" data-v="kupon">Kuponlarım</button>`,'data-act="zGeri"');
   if(sum)h+=`<button class="yn-t2c" data-act="betInfo" aria-label="Sikke ve kurallar"><span><small>Sikken</small><b class="num">${fJ(sum.bal)}</b></span><span class="yn-t2cs"><span><b class="num">${fJ(sum.open||0)}</b><small>açıkta</small></span><span><b class="num">${fJ(sum.won||0)}</b><small>tuttu</small></span></span></button>`;
@@ -7306,8 +7306,8 @@ function ynZil(){const bn=zYeniBildirim();return `<button class="yn-yuv yn-zil" 
 function duKadroDisi(){const me=myPid();const om=openMatch();if(!me||!om||om.state!=="takim")return false;return !sideOf(om,me)}
 // 20 Aralık renkli gruplar: Lig mor, Oyuncular yeşil, Oyun sarı, Yönetim turuncu; simge renkli dairede
 function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek,g)=>T.push(`<button class="yn-her-k yn-hg-${g}" ${at}><span class="yn-her-i">${ynI(ic,22)}</span><b>${ad}</b>${ek||""}</button>`);
-  t("Sıralama","list-numbers",'data-act="tab" data-tab="lig"',"","lig");t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"',"","lig");t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"',"","lig");
-  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"',"","lig");t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"',"","oyuncu");t("Karşılaştır","arrows-left-right",'data-act="cmpOpen" data-id=""',"","oyuncu");
+  t("Puan durumu","list-numbers",'data-act="tab" data-tab="lig"',"","lig");t("Fikstür","calendar-dots",'data-act="tab" data-tab="gecmis"',"","lig");t("İstatistik","chart-line-up",'data-act="tab" data-tab="sezon"',"","lig");
+  if(CUP())t("Kupa","trophy",'data-act="tab" data-tab="kupa"',"","lig");t("Kartlar","users-three",'data-act="tab" data-tab="kartlar"',"","oyuncu");
   if(me&&!S.fol){const du=(DU.rows||[]).filter(d=>d.s==="bekliyor"&&d.b===me).length;if(!tahminYok())t("Tahmin","coins",'data-act="tab" data-tab="iddia"',"","oyun");if(!duKadroDisi())t("Düello","sword",'data-act="zDuello"',du?`<span class="yn-say">${du}</span>`:"","oyun")}
   if(S.admin)t("Maçı yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"","yonet");
   return `<div class="yn yn-her yn-herm"><button class="yn-her-dim" data-act="herKapa" aria-label="Kapat"></button><div class="yn-her-ic"><div class="yn-her-g">${T.join("")}</div></div></div>`}
