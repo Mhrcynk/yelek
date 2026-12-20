@@ -6933,11 +6933,10 @@ function ynKupa(){let h=`<div class="yn">${ynUstBar(esc((S.settings&&S.settings.
   h+=cupPenKart(c);const me=myPid();
   const cur=Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"});const nx=cupNext(c);const heroId=cur||(nx&&nx.id);const sp=cupWin(c,"f");
   if(sp){const fm=cupMatch(c,"f");const g=cupSz(c.season);h+=`<button class="yn-hero yn-hero-altin" data-act="open" data-id="${esc(sp)}"><span class="yn-hero-y"><small>KUPA ŞAMPİYONU · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(sp)))}</em><span>${fm?"Final "+esc(fmtShort(fm.date))+(g&&g.sk?" · "+cupSkor(g):"")+(c.res.f&&c.res.f.pen?" · pen.":""):""}</span></span>${ynFoto(sp,"yn-hero-f")}</button>`}
-  else if(heroId)h+=ykSiradaki(c,heroId,cur);
-  h+=ykKut(c,heroId,sp);
+  // 20 Aralık (Mihraç): sıradaki maç kartı ve Tur/Kalan/Final kutuları yok; Ertele listedeki sıradaki maç satırında
   const tr0=heroId?cupN(c,heroId).r:sp?4:1;const tr=String(S.f.kupaTur||tr0);
   h+=`<nav class="yn-sek yk2-tur" aria-label="Turlar">${["1. tur","2. tur","Yarı final","Final"].map((t,i)=>`<button data-act="yn" data-k="kupaTur" data-v="${i+1}"${+tr===i+1?' aria-current="page" class="on"':""}>${t}</button>`).join("")}</nav>`;
-  let g=c.order.filter(id=>cupN(c,id).r===+tr).map(id=>ykMac(c,id,heroId,me)).join("");
+  let g=c.order.filter(id=>cupN(c,id).r===+tr).map(id=>ykMac(c,id,heroId,me,cur)).join("");
   if(tr==="2"&&c.bye){const bw=cupWin(c,c.bye);g+=`<div class="yk2-m yk3-m"><small class="yk3-mu">BAY · YARI FİNALDE</small><div class="yk3-mr"><span class="yk3-y">${ykHf(bw)}<b>${bw?esc(firstName(nameOf(bw))):cupGalibi(c,c.bye)}</b></span></div></div>`}
   h+=`<div class="yk2-l">${g}</div>`;
   return h+ynDock(false)+`</div>`}
@@ -6960,13 +6959,14 @@ function ykKut(c,heroId,sp){const tr=sp?4:heroId?cupN(c,heroId).r:1;const K=new 
   const k=(t,v,alt,r)=>`<div class="yn-kt yk3-kt yn-kt-${r}"><small>${t}</small><b class="num">${v}</b><span>${alt}</span></div>`;
   return `<div class="yk3-ktg">${k("Tur",tr+"/4",esc(CUP_RN[tr]),"mor")}${k("Kalan",K.size,"kaptan","yesil")}${k("Final",fd?fd.getDate():"–",fd?AYLAR[fd.getMonth()]:"",fm&&fm.state==="bitti"?"altin":"turuncu")}</div>`}
 // tur listesindeki maç kartı: iki satır (fotoğraf + ad, bitince skor), sağda tarih ya da sonuç notu
-function ykMac(c,id,heroId,me){const n=cupN(c,id),m=cupMatch(c,id),r=c.res[id]||{};const wk=cupWinK(c,id);const bit=!!(m&&m.state==="bitti"&&m.score_a!=null);
+function ykMac(c,id,heroId,me,cur){const n=cupN(c,id),m=cupMatch(c,id),r=c.res[id]||{};const wk=cupWinK(c,id);const bit=!!(m&&m.state==="bitti"&&m.score_a!=null);
   const mine=me&&(cupSide(c,n,"a")===me||cupSide(c,n,"b")===me);const on=id===heroId;
   const ust=[r.hk?"Hükmen":r.pen?"Penaltılar":ykTarih(c,id),bit||r.hk?"":on?"Sıradaki":c.bye===id?"Galibi yarı finale":mine?"Senin maçın":""].filter(Boolean).join(" · ").toLocaleUpperCase("tr");
   const yan=k=>`<span class="yk3-y${wk===k?" w":wk?" l":""}">${ykHf(cupSide(c,n,k))}<b>${ykAd(c,n,k)}</b></span>`;
   const sa=r.sa||"A";const orta=bit?`<em class="num">${sa==="A"?+m.score_a:+m.score_b}–${sa==="A"?+m.score_b:+m.score_a}</em>`:`<em>–</em>`;
   const at=m?` role="button" tabindex="0" data-act="viewm" data-id="${esc(m.id)}"`:"";
-  return `<div class="yk2-m yk3-m${on?" on":""}${mine?" ben":""}"${at}><small class="yk3-mu${mine&&!on?" ben":""}">${esc(ust)}</small><div class="yk3-mr">${yan("a")}${orta}${yan("b")}</div></div>`}
+  let ert="";if(S.admin&&cur&&cur===id&&m&&m.state!=="bitti"){const e=cupErtBtn(c,id,cupEksik(m),1);if(e)ert=`<div class="yk2-ert-d yk3-mert">${e}</div>`}
+  return `<div class="yk2-m yk3-m${on?" on":""}${mine?" ben":""}"${at}><div class="yk3-mh"><small class="yk3-mu${mine&&!on?" ben":""}">${esc(ust)}</small>${ert}</div><div class="yk3-mr">${yan("a")}${orta}${yan("b")}</div></div>`}
 // kupa ağacı: yaprak sırası finalden geriye; her kutu çocuklarının ortasında, çizgiler svg ile
 function ykAgac(c){const me=myPid();const kid=(n,k)=>{const s=n[k];return s&&s.w?cupN(c,s.w):null};const L=[];
   const yap=n=>{const a=kid(n,"a"),b=kid(n,"b");if(!a&&!b){L.push(n.id);return}if(a)yap(a);if(b)yap(b)};const f=cupN(c,"f")||c.nodes[c.nodes.length-1];yap(f);
