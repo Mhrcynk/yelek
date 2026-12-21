@@ -2824,7 +2824,7 @@ function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||i
   let cx;if(vy>0){const a=[];for(let y=Math.max(y0,vy-10);y<=vy;y++)if(n[y]>=6)a.push(cen(y));cx=a.length?med(a):A/2}else cx=A/2;
   // omuz bulunamazsa ya da oran tuhafsa baş genişliğinden tahmin et
   const r=sh>0?(sh-y0)/peak:0;if(!(r>=1.15&&r<=1.95))sh=y0+peak*1.5;
-  return{y0:y0*k,sh:sh*k,cx:cx*k}}
+  return{y0:y0*k,sh:sh*k,cx:cx*k,hw:peak*k}}
 function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,s=u*(PHL.sh-PHL.top)/(m.sh-m.y0),tx=OW/2-m.cx*s,ty=u*PHL.top-m.y0*s;
   const ih=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=OW;c.height=OH;const g=c.getContext("2d");g.imageSmoothingQuality="high";
   g.setTransform(s,0,0,s,tx,ty);g.drawImage(img,0,0);g.setTransform(1,0,0,1,0,0);
@@ -5817,21 +5817,44 @@ function phLib(){return PHC.p||(PHC.p=(async()=>{
   if(!window.ort)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/ort/ort.wasm.min.js";s.onload=ok;s.onerror=()=>no(new Error("lib"));document.head.appendChild(s)});
   ort.env.wasm.wasmPaths=new URL("vendor/ort/",location.href).href;ort.env.wasm.numThreads=1;
   return ort.InferenceSession.create(new URL("vendor/ort/u2netp.onnx",location.href).href,{executionProviders:["wasm"]})})().catch(e=>{PHC.p=null;throw e}))}
-async function phCut(img){
-  const ses=await phLib(),N=320,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,1600/Math.max(iw,ih)),W=Math.round(iw*k),H=Math.round(ih*k);
-  const wc=document.createElement("canvas");wc.width=W;wc.height=H;const wx=wc.getContext("2d");wx.imageSmoothingQuality="high";wx.drawImage(img,0,0,W,H);
-  const sc=document.createElement("canvas");sc.width=sc.height=N;const sx=sc.getContext("2d",{willReadFrequently:true});sx.imageSmoothingQuality="high";sx.drawImage(wc,0,0,N,N);
+/* arka plan silme modeli bir bölgeyi 320x320 görür; dönen maske bölge boyutunda (yalnız alfa) */
+async function phAg(ses,wc,x,y,w,h){const N=320,sc=document.createElement("canvas");sc.width=sc.height=N;const sx=sc.getContext("2d",{willReadFrequently:true});sx.imageSmoothingQuality="high";sx.drawImage(wc,x,y,w,h,0,0,N,N);
   const px=sx.getImageData(0,0,N,N).data,f=new Float32Array(3*N*N);let mx=1;for(let i=0;i<px.length;i+=4)mx=Math.max(mx,px[i],px[i+1],px[i+2]);
   const mu=[.485,.456,.406],sd=[.229,.224,.225];for(let i=0,p=0;i<N*N;i++,p+=4)for(let c=0;c<3;c++)f[c*N*N+i]=(px[p+c]/mx-mu[c])/sd[c];
   const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor("float32",f,[1,3,N,N])}),o=out[ses.outputNames[0]].data;
   let lo=1e9,hi=-1e9;for(let i=0;i<N*N;i++){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i]}
-  const md=sx.createImageData(N,N);
-  for(let i=0;i<N*N;i++){let v=(o[i]-lo)/((hi-lo)||1);v=Math.max(0,Math.min(1,(v-.3)/.55));md.data[i*4+3]=Math.round(v*255)}
-  sx.putImageData(md,0,0);
-  // maske küçük hesaplanır; büyütünce saç ve omuz kenarı bulanıklaşmasın diye geçiş daraltılır
-  const mc=document.createElement("canvas");mc.width=W;mc.height=H;const mx2=mc.getContext("2d",{willReadFrequently:true});mx2.imageSmoothingQuality="high";mx2.drawImage(sc,0,0,W,H);
-  const MD=mx2.getImageData(0,0,W,H),mdd=MD.data;for(let i=3;i<mdd.length;i+=4){const v=mdd[i];mdd[i]=v<=64?0:v>=192?255:Math.round((v-64)*255/128)}mx2.putImageData(MD,0,0);
-  wx.globalCompositeOperation="destination-in";wx.drawImage(mc,0,0);wx.globalCompositeOperation="source-over";
+  const md=sx.createImageData(N,N);for(let i=0;i<N*N;i++){let v=(o[i]-lo)/((hi-lo)||1);v=Math.max(0,Math.min(1,(v-.3)/.55));md.data[i*4+3]=Math.round(v*255)}sx.putImageData(md,0,0);
+  const mc=document.createElement("canvas");mc.width=w;mc.height=h;const g=mc.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(sc,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];return a}
+/* kenar temizliği: zemin rengi kenardan bulunur; kenar şeridinde zemine benzeyen pikseller silinir, yarı saydam saç tellerinden zemin rengi ayıklanır */
+function phTemiz(D,A,W,H){const T=Math.max(2,Math.round(Math.min(W,H)*.02)),hs=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)],S=[];
+  for(let y=0;y<H*.7;y+=2)for(let x=0;x<W;x+=2){if(x>=T&&x<W-T&&y>=T)continue;const k=(y*W+x)*4;S.push(k);for(let c=0;c<3;c++)hs[c][D[k+c]]++}
+  if(S.length<50)return;const bg=hs.map(h=>{let n=0;for(let v=0;v<256;v++){n+=h[v];if(n>=S.length/2)return v}return 255});
+  const dist=k=>Math.hypot(D[k]-bg[0],D[k+1]-bg[1],D[k+2]-bg[2]);let sp=0;for(const k of S)sp+=dist(k);if(sp/S.length>30)return;
+  // kenara yakın mı: çevresinde (R) tam dolu olmayan bir piksel varsa
+  const R=Math.max(3,Math.round(W*.02)),I=new Uint32Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=A[y*W+x]>=250?1:0;I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let a=A[i];if(!a)continue;
+    const xa=Math.max(0,x-R),xb=Math.min(W,x+R+1),ya=Math.max(0,y-R),yb=Math.min(H,y+R+1);
+    if(I[yb*(W+1)+xb]-I[ya*(W+1)+xb]-I[yb*(W+1)+xa]+I[ya*(W+1)+xa]===(xb-xa)*(yb-ya))continue;
+    const k=i*4,d=dist(k);a=Math.round(a*Math.max(0,Math.min(1,(d-16)/44)));A[i]=a;
+    if(a<80){A[i]=a>>1}else if(a<243){const f=a/255;for(let c=0;c<3;c++)D[k+c]=Math.max(0,Math.min(255,Math.round((D[k+c]-(1-f)*bg[c])/f)))}}}
+async function phCut(img){
+  const ses=await phLib(),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,1600/Math.max(iw,ih)),W=Math.round(iw*k),H=Math.round(ih*k);
+  const wc=document.createElement("canvas");wc.width=W;wc.height=H;const wx=wc.getContext("2d",{willReadFrequently:true});wx.imageSmoothingQuality="high";wx.drawImage(img,0,0,W,H);
+  const A=await phAg(ses,wc,0,0,W,H);
+  // ikinci bakış: baş ve omuz çevresi kare kırpılıp yeniden; saç kenarı 2-3 kat daha ayrıntılı çıkar
+  const ac=document.createElement("canvas");ac.width=W;ac.height=H;const ag=ac.getContext("2d");const AD=ag.createImageData(W,H);for(let i=0;i<W*H;i++)AD.data[i*4+3]=A[i];ag.putImageData(AD,0,0);
+  const m0=phOlc(ac);if(!m0)throw new Error("bos");
+  const S=Math.round(Math.min(W,H,m0.hw*2.2));if(S>=32&&S<Math.min(W,H)*.92){const x0=Math.round(Math.max(0,Math.min(W-S,m0.cx-S/2))),y0=Math.round(Math.max(0,Math.min(H-S,m0.y0-S*.12)));
+    const B=await phAg(ses,wc,x0,y0,S,S),F=Math.max(2,Math.round(S*.08));
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const e=Math.min(x,S-1-x,y,S-1-y),t=Math.min(1,e/F),i=(y0+y)*W+x0+x;A[i]=Math.round(A[i]*(1-t)+B[y*S+x]*t)}}
+  // geçişi daralt: büyütülmüş maskenin bulanık kenarı beyaz hale bırakmasın
+  for(let i=0;i<W*H;i++){const v=A[i];A[i]=v<=64?0:v>=192?255:Math.round((v-64)*255/128)}
+  // kenarı içeri çek (yaklaşık 1/600 genişlik): zeminle karışmış en dış piksel halkası kalmasın
+  {const r=Math.max(1,Math.round(W/600)),T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=255;for(let dx=-r;dx<=r;dx++){const v=A[y*W+Math.max(0,Math.min(W-1,x+dx))];if(v<m)m=v}T[y*W+x]=m}
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=255;for(let dy=-r;dy<=r;dy++){const v=T[Math.max(0,Math.min(H-1,y+dy))*W+x];if(v<m)m=v}A[y*W+x]=m}}
+  const O=wx.getImageData(0,0,W,H),D=O.data;phTemiz(D,A,W,H);for(let i=0;i<W*H;i++)D[i*4+3]=A[i];wx.putImageData(O,0,0);
   const m=phOlc(wc);if(!m)throw new Error("bos");
   return phKodla(phYerles(wc,m,768).c)}
 async function photoData(file){
