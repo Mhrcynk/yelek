@@ -1473,7 +1473,7 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhK
   const bhO=new MutationObserver(M=>{for(const m of M){if(m.type==="childList"){m.addedNodes.forEach(n=>bhK.add(n.nodeType===1?n:n.parentElement));if(m.addedNodes.length&&m.target.nodeType===1)bhK.add(m.target)}}
     if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;const K=[...bhK];bhK=new Set();bhO.disconnect();for(const k of K)if(k&&k.isConnected&&!K.some(o=>o!==k&&o&&o.contains&&o.contains(k)))bhAgac(k);bhO.observe(document.body,{childList:true,subtree:true})})});
   const bhB=()=>{bhAgac(document.body);bhO.observe(document.body,{childList:true,subtree:true})};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
-function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();navIz();ynDesteYerles()}
+function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();ftMenuTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
@@ -7822,6 +7822,15 @@ function ykGecmis(){if(!S.admin)return null;const sag='<button class="yk-kb" dat
   return ykSayfa("son değişiklikler","Değişiklik Geçmişi",h,null,sag)}
 
 /* yönetici: oyuncu düzenlemede fotoğraf temizliği. Kayıtlı fotoğraf telefonda temizlenir, önce/sonra gösterilir; Kaydet'e basılmadan değişmez */
+/* fotoğraf menüsü: düzenleme penceresinin dışında, sayfanın en üstünde çizilir; böylece ekranın altına yapışır */
+function ftMenuHtml(){const p=P(S.sheet.id);if(!p)return"";const ph=photoOf(p.id);
+  return `<div class="yw-perde" data-act="tog" data-k="ftMenu"></div><div class="yw-dlg" role="dialog" aria-label="Fotoğrafı Düzenle"><div class="tut"></div><div class="yk-et"><span>FOTOĞRAF</span><span></span></div>`+
+    `<label class="yw-dlg-r" for="phFile">${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}</label>`+
+    (ph&&S.photos[p.id]?`<button class="yw-dlg-r" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button><button class="yw-dlg-r k" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı Kaldır</button>`:"")+
+    `<button class="yw-dlg-v" data-act="tog" data-k="ftMenu">Vazgeç</button></div>`}
+function ftMenuTasi(){try{const ac=YN_ON&&S.admin&&S.f.ftMenu&&S.sheet&&S.sheet.type==="pedit";let h=document.getElementById("ftMenuH");
+  if(!ac){if(S.f.ftMenu&&!(S.sheet&&S.sheet.type==="pedit"))S.f.ftMenu=0;if(h)h.replaceChildren();return}
+  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"ftMenuH",className:"yn"}));const x=ftMenuHtml();if(h.innerHTML!==x)h.innerHTML=x}catch(_){}}
 async function ftTek(id){const d=S.photos[id];S.f.ftMenu=0;if(!S.admin||!d||S.f.ftB)return;S.f.ftB=1;S.f.ftPrev=null;render(true);
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";
     if(u)S.f.ftPrev={id,once:d,sonra:u};else toast("Temizlenecek yer bulunamadı")}catch(_){toast("Fotoğraf okunamadı")}
@@ -8250,10 +8259,6 @@ function ywKartDuz(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=pho
     return `<div class="yw-at" aria-expanded="${on}"><button data-act="tog1" data-k="agT" data-v="${on?"":k}" aria-label="${esc(full)} ayrıntıları">${esc(full)}</button><span class="yw-st"><button data-act="ywAt" data-k="${k}" data-d="-1" aria-label="${l} azalt">−</button><em class="num" id="ed_m_${k}">${v}</em><button data-act="ywAt" data-k="${k}" data-d="1" aria-label="${l} artır">+</button></span></div>`+
       (on?`<div class="yw-atl">${subs.map(([sk,sl])=>{const sv=subVal(a.attrs,k,sk);const kk=k+"_"+sk;return `<div class="yw-at"><label for="ed_${kk}">${sl}</label><span class="yw-st"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="-1" aria-label="${sl} azalt">−</button><input id="ed_${kk}" type="number" min="30" max="95" inputmode="numeric" data-attr="ed" data-k="${kk}" value="${sv}"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="1" aria-label="${sl} artır">+</button></span></div>`}).join("")}</div>`:"")}).join("");
   h+=`<div style="display:flex;gap:16px;flex-wrap:wrap"><button class="yw-sil" data-act="delPlayer">${S.f.delP===p.id?"Kadrodan çıkarmak için tekrar bas":"Oyuncuyu kadrodan çıkar"}</button></div>`;
-  if(S.f.ftMenu)h+=`<div class="yw-perde" data-act="tog" data-k="ftMenu"></div><div class="yw-dlg" role="dialog" aria-label="Fotoğrafı Düzenle"><div class="tut"></div><div class="yk-et"><span>FOTOĞRAF</span><span></span></div>`+
-    `<label class="yw-dlg-r" for="phFile">${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}</label>`+
-    (ph&&S.photos[p.id]?`<button class="yw-dlg-r" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button><button class="yw-dlg-r k" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı Kaldır</button>`:"")+
-    `<button class="yw-dlg-v" data-act="tog" data-k="ftMenu">Vazgeç</button></div>`;
   return ykSayfa(`şu anki reyting ${o0}`,esc(shortName(a.name||p.name)),h,null,`<button class="yw-kb" data-act="saveCard">Kaydet</button>`).replace('data-act="zGeri"','data-act="pback"')}
 
 /* Kurallar ve puanlama (A32): eski içerik bölümleri, çizimdeki satırlarla */
