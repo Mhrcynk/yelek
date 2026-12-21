@@ -2478,3 +2478,9 @@ html body #modal:is(.ynsh,.yneski) .sheet-bg:not(.out) .sheet{animation-fill-mod
 /* fotoğraf seçici: telefonun kendi menüsü dokunulan satırın yanında açılsın diye dosya alanı satırın üstünde, görünmez */
 #ftMenuH .ft-dos{position:relative;overflow:hidden}
 #ftMenuH .ft-dos input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+/* oyuncu kartı fotoğrafı (B): yuvarlak, seviye renginde ince ışıklı halka; paylaşım kartındaki halkayla aynı dil */
+html body .yn .yn-oyk:not(.yn-oyk-oy) .yn-kart-f{top:128px!important;width:190px!important;height:190px!important;border-radius:50%!important;border:3px solid transparent;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(color-mix(in srgb,rgb(var(--fx1,143 139 255)) 16%,#1C2036),color-mix(in srgb,rgb(var(--fx1,143 139 255)) 16%,#1C2036)) padding-box,conic-gradient(from 200deg,rgb(var(--fx1,143 139 255)),rgb(var(--fx0,201 198 255)),rgb(var(--fx1,143 139 255)),rgb(var(--fx0,201 198 255)),rgb(var(--fx1,143 139 255))) border-box!important;
+  box-shadow:0 0 22px 2px rgb(var(--fx1,143 139 255) / .45),0 0 60px 6px rgb(var(--fx1,143 139 255) / .18)}
+html body .yn .yn-oyk:not(.yn-oyk-oy) .yn-kart-f img{border-radius:50%!important;-webkit-mask-image:none!important;mask-image:none!important;object-fit:cover;object-position:50% 0;-webkit-touch-callout:none;-webkit-user-drag:none}
+html body .yn .yn-oyk:not(.yn-oyk-oy) .yn-kart-f .yn-sil{width:86%;height:86%}
