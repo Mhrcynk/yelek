@@ -7825,7 +7825,7 @@ function ykGecmis(){if(!S.admin)return null;const sag='<button class="yk-kb" dat
 /* fotoğraf menüsü: düzenleme penceresinin dışında, sayfanın en üstünde çizilir; böylece ekranın altına yapışır */
 function ftMenuHtml(){const p=P(S.sheet.id);if(!p)return"";const ph=photoOf(p.id);
   return `<div class="yw-perde" data-act="tog" data-k="ftMenu"></div><div class="yw-dlg" role="dialog" aria-label="Fotoğrafı Düzenle"><div class="tut"></div><div class="yk-et"><span>FOTOĞRAF</span><span></span></div>`+
-    `<label class="yw-dlg-r" for="phFile">${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}</label>`+
+    `<label class="yw-dlg-r ft-dos">${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}<input type="file" accept="image/*" data-photo="${esc(p.id)}" aria-label="${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}"></label>`+
     (ph&&S.photos[p.id]?`<button class="yw-dlg-r" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button><button class="yw-dlg-r k" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı Kaldır</button>`:"")+
     `<button class="yw-dlg-v" data-act="tog" data-k="ftMenu">Vazgeç</button></div>`}
 function ftMenuTasi(){try{const ac=YN_ON&&S.admin&&S.f.ftMenu&&S.sheet&&S.sheet.type==="pedit";let h=document.getElementById("ftMenuH");

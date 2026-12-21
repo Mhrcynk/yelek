@@ -2475,3 +2475,6 @@ html body .yn .yt-ku .tz-ey .tz-a-m{flex:1;height:44px;margin:4px 0 0!important;
 #ftMenuH .yw-dlg{z-index:91}
 /* yeni kabuktaki pencerelerde açılış hareketi bittikten sonra kalıcı kaydırma bırakmasın: yoksa içindeki alttan açılan menüler ekranın altına değil pencereye göre konumlanıyor */
 html body #modal:is(.ynsh,.yneski) .sheet-bg:not(.out) .sheet{animation-fill-mode:none!important}
+/* fotoğraf seçici: telefonun kendi menüsü dokunulan satırın yanında açılsın diye dosya alanı satırın üstünde, görünmez */
+#ftMenuH .ft-dos{position:relative;overflow:hidden}
+#ftMenuH .ft-dos input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
