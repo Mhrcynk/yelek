@@ -2515,9 +2515,13 @@ function pvHmac(m){if(!pvTam(m))return null;const c0=typeof CUP==="function"&&CU
     {h:hap.length*34-6,mt:16,ciz:(c,x,y,w)=>hap.forEach((t,i)=>pvHap(c,t,x+w/2,y+i*34,{px:12,hiza:"center",renk:i===2?PVR.t:PVR.ak}))}]}}
 // kim kazanır? (21 Ara, Mihraç): maç günü 15:00 anketi. İki takım; aradaki boşluk Instagram anket çıkartmasının yeri (çizgi yalnız önizlemede). Yalnız hikâye
 function pvKimKaz(m){if(!pvTam(m))return null;
-  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[pvKap(m,"A"),pvKap(m,"B")].filter(Boolean),bloklar:[pvB.baslik("Kim\nkazanır?",{px:46,renk2:PVR.al}),pvVsBlok(m,40,{mt:22}),
-    {h:120,mt:16,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+20,y,w-40,120,18);else c.rect(x+20,y,w-40,120);c.stroke();c.restore();
-      pvYaz(c,"Anket Çıkartmasının Yeri",x+w/2,y+64,{px:12,w:600,renk:PVR.gr,hiza:"center"})}},
+  // 21 Ara 14:59 (Mihraç): takım oyuncuları da olsun → kaptanların altında iki sütun, foto + ad (kaptan üstte zaten)
+  const renk={A:PVR.t,B:PVR.a},OY={A:plOf(m,"A").filter(id=>id&&P(id)&&id!==pvKap(m,"A")),B:plOf(m,"B").filter(id=>id&&P(id)&&id!==pvKap(m,"B"))},nO=Math.max(OY.A.length,OY.B.length),RH=25;
+  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[pvKap(m,"A"),pvKap(m,"B"),...OY.A,...OY.B].filter(Boolean),bloklar:[pvB.baslik("Kim\nkazanır?",{px:42,renk2:PVR.al}),pvVsBlok(m,34,{mt:16}),
+    ...(nO?[{h:nO*RH-4,mt:10,ciz:(c,x,y,w,tl)=>{const sw=w*.44;[["A",x+w*.2],["B",x+w*.8]].forEach(([k,cx],j)=>OY[k].forEach((id,i)=>{const e=pvE((tl-.4-j*.1-i*.06)/.5);if(e<=0)return;c.save();c.globalAlpha*=e;
+      const yy=y+i*RH+10,lx=cx-sw/2+14;pvHalka(c,id,lx,yy,9.5,{renk:renk[k],parla:false,hk:1.4});pvYaz(c,firstName(nameOf(id)),lx+16,yy+4.5,{px:11.5,w:700,renk:PVR.y,maxW:sw-34});c.restore()}))}}]:[]),
+    {h:104,mt:14,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+20,y,w-40,104,18);else c.rect(x+20,y,w-40,104);c.stroke();c.restore();
+      pvYaz(c,"Anket Çıkartmasının Yeri",x+w/2,y+56,{px:12,w:600,renk:PVR.gr,hiza:"center"})}},
     {h:24,mt:14,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})}]}}
 // kafa kafaya: iki takımın kâğıt üstündeki değerleri (güç, bu sezonki not ortalaması, gol, maçın adamı) ve kaptanlar
 // G yeşil, B gri, M kırmızı (uygulamadaki sonuç renkleri)
