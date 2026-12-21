@@ -5201,7 +5201,7 @@ function audAgo(t){const d=(Date.now()-new Date(t))/6e4;return d<1?"şimdi":d<60
 function adminAudit(){if(!S.admin)return"";if(!S.audit){audLoad();return `<div class="vskl"><i style="height:240px"></i></div>`}
   if(!S.audit.length)return xinfo("Henüz kayıt yok. Bundan sonra yöneticilerin yaptığı değişiklikler burada görünecek.");
   return `<section class="sgrp"><h3 class="mh3">Son Değişiklikler<button class="mref" data-act="audLoad">Yenile</button></h3><div class="sbox">${S.audit.map(r=>`<div class="setr nolink aud"><span class="setx"><b>${esc(audText(r))}</b><small>${esc(r.who||"Yönetici")} · ${audAgo(r.at)}</small></span></div>`).join("")}</div></section>`}
-const SUBT={ayar:"Ayarlar",takimy:"Takım",yardim:"Yardım",hesapy:"Hesap",destek:"Destek ve Şikâyet",sikayet:"Şikâyetler",kullanim:"Kullanım",hesap:"Hesabı Sil",sil:"Takımı Sil",platform:"Platform",gecmis:"Değişiklik Geçmişi",fototemiz:"Fotoğraf Temizliği",uyeler:"Üyeler",grup:"Ekip ve Saha",sezon:"Sezon",tel:"Telefona Ekle",pay:"Davet Linki",pin:"Yönetici Girişi"};
+const SUBT={ayar:"Ayarlar",takimy:"Takım",yardim:"Yardım",hesapy:"Hesap",destek:"Destek ve Şikâyet",sikayet:"Şikâyetler",kullanim:"Kullanım",hesap:"Hesabı Sil",sil:"Takımı Sil",platform:"Platform",gecmis:"Değişiklik Geçmişi",uyeler:"Üyeler",grup:"Ekip ve Saha",sezon:"Sezon",tel:"Telefona Ekle",pay:"Davet Linki",pin:"Yönetici Girişi"};
 const APPL=location.origin+location.pathname;
 const teamLink=k=>S.settings&&S.settings.slug?APPL+"?t="+encodeURIComponent(S.settings.slug)+(k?"&katil":""):APPL;
 function setSub(k){const url=teamLink();
@@ -5389,8 +5389,9 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"hosOk":LS.set("y_hos","1");S.sheet=null;render(true);break;
     case"ykSik":{const k=(YK_KONU.find(x=>x[0]===(S.f.dsK||"mesaj"))||YK_KONU[0])[1];const t=(S.f.dsT||"").trim();if(!t){toast("Ne olduğunu kısaca yaz");break}location.href="mailto:"+YK_POSTA+"?subject="+encodeURIComponent("Şikâyet · "+k+" · "+((S.settings&&S.settings.group_name)||""))+"&body="+encodeURIComponent(t);break}
     case"audLoad":S.audit=null;render(true);break;
-    case"ftSec":{const r=FT.rows&&FT.rows.find(x=>x.id===id);if(r&&r.sonra){r.on=!r.on;render(true)}break}
-    case"ftKaydet":ftKaydet();break;
+    case"ftTek":ftTek(id);break;
+    case"ftTekKaydet":ftTekKaydet();break;
+    case"ftTekVaz":S.f.ftPrev=null;render(true);break;
     case"oauth":signIn(el.dataset.v);break;
     case"hubJoin":{const tid=+el.dataset.id;if(!tid){toast("Takım bulunamadı");break}LS.set("y_int","katil");teamGo(tid);break}
     case"onbGo":{const sc=document.getElementById("onbSc");if(sc)sc.scrollTo({left:+el.dataset.v*sc.clientWidth,behavior:RM?"auto":"smooth"});break}
@@ -5786,7 +5787,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"reopen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f.confReopen=null;delete S.f["sd_"+id];LS.del("y_sd_"+id);sdOf(m);S.f.stTab="gol";S.f.confirmFinish=null;S.sheet={type:"stats",mid:id};render(true);break}
     case"stType":S.f.st.type=el.dataset.v;render(true);break;
     case"stOpen":S.f.stOpen=!S.f.stOpen;S.f.daIlk=S.f.stOpen?1:0;S.f.st=null;render(true);break;
-    case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
+    case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.ftPrev=null;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
     case"pback":S.sheet={type:"player",id:S.sheet.id};render(true);break;
     case"edSq":S.f.ed.yedek=el.dataset.v;render(true);break;
     case"mePos":S.f.mePos=el.dataset.v;document.querySelectorAll(".mepos button").forEach(b=>{b.classList.toggle("on",b.dataset.v===S.f.mePos);b.setAttribute("aria-selected",b.dataset.v===S.f.mePos)});meFilter($("#meQ")?.value||"");break;
@@ -7820,20 +7821,14 @@ function ykGecmis(){if(!S.admin)return null;const sag='<button class="yk-kb" dat
   const h=S.audit.length?`<div class="yk-ic">${S.audit.map(r=>`<div class="yk-kay"><b>${esc(audText(r))}</b><small>${esc(r.who||"Yönetici")} · ${audAgo(r.at)}</small></div>`).join("")}</div>`:`<p class="yk-bos">Henüz kayıt yok.</p>`;
   return ykSayfa("son değişiklikler","Değişiklik Geçmişi",h,null,sag)}
 
-/* yönetici: fotoğraf temizliği. Kayıtlı fotoğraflar telefonda temizlenir, önce/sonra gösterilir; Kaydet'e basılmadan hiçbir fotoğraf değişmez */
-const FT={rows:null,b:0,kay:0};
-async function ftHazirla(){if(FT.b)return;FT.b=1;const R=[];
-  try{const L=S.players.filter(p=>!p.guest&&!p.archived&&!p.yedek&&S.photos[p.id]).sort((a,b)=>String(a.name).localeCompare(String(b.name),"tr"));
-    for(const p of L){const d=S.photos[p.id];try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";R.push({id:p.id,once:d,sonra:u,on:!!u})}catch(_){R.push({id:p.id,once:d,sonra:"",on:false})}
-      await new Promise(r=>setTimeout(r,20))}}finally{FT.rows=R;FT.b=0;render(true)}}
-function ykFotoTemiz(){if(!S.admin)return null;
-  if(!FT.rows){ftHazirla();return ykSayfa("hazırlanıyor","Fotoğraf Temizliği",`<p class="yk-bos">Hazırlanıyor…</p>`)}
-  const on=FT.rows.filter(r=>r.on&&r.sonra).length;
-  const h=`<div class="yk-ic">${FT.rows.map(r=>`<div class="ft-s">${ykSw(esc(nameOf(r.id)),r.on,`data-act="ftSec" data-id="${esc(r.id)}"${r.sonra?"":" disabled"}`,r.kayit?"Kaydedildi":r.sonra?"":"Temizlenecek Yer Yok")}<div class="ft-ik"><span class="ft-f"><img src="${esc(blobU(r.once))}" alt=""><small>Önce</small></span><span class="ft-f${r.on?" on":""}">${r.sonra?`<img src="${esc(blobU(r.sonra))}" alt="">`:""}<small>Sonra</small></span></div></div>`).join("")}</div>`;
-  return ykSayfa(FT.rows.length+" oyuncu","Fotoğraf Temizliği",h,[ykB(FT.kay?"Kaydediliyor…":"Kaydet ("+on+")",`data-act="ftKaydet"${on&&!FT.kay?"":" disabled"}`)])}
-async function ftKaydet(){if(!S.admin||FT.kay||!FT.rows)return;const L=FT.rows.filter(r=>r.on&&r.sonra);if(!L.length)return;FT.kay=1;render(true);let n=0;
-  try{for(const r of L){try{const w=await rpc("admin_set_photo",{p_pin:S.pin||"",p_id:r.id,p_data:r.sonra});if(w&&w.ok){S.photos[r.id]=r.sonra;r.once=r.sonra;r.sonra="";r.on=false;r.kayit=1;n++}}catch(_){}}
-    idbSet("ph",{ph:S.photos,v:S.phv})}finally{FT.kay=0;toast(n+" fotoğraf kaydedildi");render(true)}}
+/* yönetici: oyuncu düzenlemede fotoğraf temizliği. Kayıtlı fotoğraf telefonda temizlenir, önce/sonra gösterilir; Kaydet'e basılmadan değişmez */
+async function ftTek(id){const d=S.photos[id];if(!S.admin||!d||S.f.ftB)return;S.f.ftB=1;S.f.ftPrev=null;render(true);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";
+    if(u)S.f.ftPrev={id,once:d,sonra:u};else toast("Temizlenecek yer bulunamadı")}catch(_){toast("Fotoğraf okunamadı")}
+  S.f.ftB=0;render(true)}
+async function ftTekKaydet(){const v=S.f.ftPrev;if(!S.admin||!v||S.f.ftB)return;S.f.ftB=1;render(true);
+  try{const w=await rpc("admin_set_photo",{p_pin:S.pin||"",p_id:v.id,p_data:v.sonra});if(w&&w.ok){S.photos[v.id]=v.sonra;idbSet("ph",{ph:S.photos,v:S.phv});S.f.ftPrev=null;toast("Fotoğraf temizlendi")}else toast("Fotoğraf kaydedilemedi, tekrar dene")}
+  catch(_){toast("Fotoğraf kaydedilemedi, tekrar dene")}S.f.ftB=0;render(true)}
 
 function ykKullanim(){if(!S.admin)return null;const ust="son 4 hafta · açılma sayısı";
   if(!S.usage){S.usage="…";rpc("admin_usage",{p_pin:S.pin||""}).then(r=>{S.usage=(r&&r.rows)||[];render(true)}).catch(()=>{S.usage=[];render(true)})}
@@ -7869,7 +7864,7 @@ function ykIzin(){const st=PUSH.st;const geri='data-act="pzinNo"';const ios=isIO
     A=[ykB(PUSH.busy?"Açılıyor…":"Bildirimlere İzin Ver",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana"),ykB("Şimdi Değil",geri,"sade")]}
   return ykSayfa("","",h,A).replace('data-act="zGeri"',geri)}
 
-var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,fototemiz:ykFotoTemiz,sikayet:ykSikayetler,sil:ykTakimSil};
+var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,sikayet:ykSikayetler,sil:ykTakimSil};
 function ykAlt(){const f=YK_ALT[S.f.setp];return f?f():null}
 
 /* ================= çizim kiti: giriş ve katılma (G1–G8) ================= */
@@ -8053,7 +8048,7 @@ function ywTakim(){const yon=S.mem&&S.mem.role==="yonetici";if(!S.memList&&yon)m
     <div class="yk-git" style="cursor:default"><span>Sıralama Barajı</span><span>en az ${REG_MIN} maç</span></div>
     ${SZ_ON?ykGit("Önizlemeyi Kapat","",'data-act="szOnTog"'):""}
     ${yon?sw("Kilitli",!!S.gate,`data-act="gateSet" data-v="${S.gate?"0":"1"}"`)+sw("Takip edilebilir",fo,`data-act="folOpen" data-v="${fo?"0":"1"}"`):""}
-    ${yon?ykGit("Değişiklik Geçmişi","",'data-act="ySet" data-v="gecmis"')+ykGit("Kullanım","",'data-act="ySet" data-v="kullanim"')+ykGit("Fotoğraf Temizliği","",'data-act="ySet" data-v="fototemiz"'):""}
+    ${yon?ykGit("Değişiklik Geçmişi","",'data-act="ySet" data-v="gecmis"')+ykGit("Kullanım","",'data-act="ySet" data-v="kullanim"'):""}
     ${ykGit("Şikâyetler",S.mem&&S.mem.reports?S.mem.reports+" açık":"",'data-act="ySet" data-v="sikayet"')}
     ${yon&&TID!==1?ykGit("Takımı Sil","",'data-act="ySet" data-v="sil"'):""}</div>`;
   return S.f.yTkBen?ykSayfa("yönetici","Takım ve Sezon",h):ywSayfa("yönetici","Takım ve Sezon",h)}
@@ -8249,10 +8244,12 @@ function ywKartDuz(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=pho
   if(+a.age>0&&+a.age<18)h+=`<p class="yk-bos">18 yaşından küçük: kart, fotoğraf ve yaş için velisinin onayını almış olmalısın.</p>`;
   if(S.f.phBusy)h+=`<p class="yk-bos">${S.f.phPrev?"Yükleniyor…":"Arka plan siliniyor… İlk seferde biraz sürebilir."}</p>`;
   if(S.f.phPrev&&S.f.phPrev.id===p.id)h+=`<div class="yk-kart"><div class="yk-ist"><span class="yk-av" style="width:64px;height:64px"><img src="${esc(S.f.phPrev.d)}" alt="Yeni fotoğrafın önizlemesi"></span><div><b>Böyle görünecek</b><small>Arka plan silindi.</small></div></div><div class="yw-cipg"><button class="yw-cip on" data-act="phUse"${S.f.phBusy?" disabled":""}>Kullan</button><label class="yw-cip" for="phFile" style="display:inline-flex;align-items:center">Başka fotoğraf</label><button class="yw-cip" data-act="phCancel">Vazgeç</button></div></div>`;
+  if(S.f.ftB&&!S.f.ftPrev)h+=`<p class="yk-bos">Fotoğraf Temizleniyor…</p>`;
+  if(S.f.ftPrev&&S.f.ftPrev.id===p.id)h+=`<div class="yk-kart ft-kart"><div class="ft-ik"><span class="ft-f"><img src="${esc(blobU(S.f.ftPrev.once))}" alt=""><small>Önce</small></span><span class="ft-f"><img src="${esc(blobU(S.f.ftPrev.sonra))}" alt=""><small>Sonra</small></span></div><div class="yw-cipg"><button class="yw-cip on" data-act="ftTekKaydet"${S.f.ftB?" disabled":""}>${S.f.ftB?"Kaydediliyor…":"Kullan"}</button><button class="yw-cip" data-act="ftTekVaz">Vazgeç</button></div></div>`;
   h+=ykEt("ÖZELLİKLER")+AS.map(([k,l,full,subs])=>{const on=op===k;const v=mainVal(a.attrs,k,a.pos);
     return `<div class="yw-at" aria-expanded="${on}"><button data-act="tog1" data-k="agT" data-v="${on?"":k}" aria-label="${esc(full)} ayrıntıları">${esc(full)}</button><span class="yw-st"><button data-act="ywAt" data-k="${k}" data-d="-1" aria-label="${l} azalt">−</button><em class="num" id="ed_m_${k}">${v}</em><button data-act="ywAt" data-k="${k}" data-d="1" aria-label="${l} artır">+</button></span></div>`+
       (on?`<div class="yw-atl">${subs.map(([sk,sl])=>{const sv=subVal(a.attrs,k,sk);const kk=k+"_"+sk;return `<div class="yw-at"><label for="ed_${kk}">${sl}</label><span class="yw-st"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="-1" aria-label="${sl} azalt">−</button><input id="ed_${kk}" type="number" min="30" max="95" inputmode="numeric" data-attr="ed" data-k="${kk}" value="${sv}"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="1" aria-label="${sl} artır">+</button></span></div>`}).join("")}</div>`:"")}).join("");
-  h+=`<div style="display:flex;gap:16px;flex-wrap:wrap">${ph?`<button class="yw-sil" style="color:#C9CCFF!important" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı kaldır</button>`:""}<button class="yw-sil" data-act="delPlayer">${S.f.delP===p.id?"Kadrodan çıkarmak için tekrar bas":"Oyuncuyu kadrodan çıkar"}</button></div>`;
+  h+=`<div style="display:flex;gap:16px;flex-wrap:wrap">${ph&&S.photos[p.id]?`<button class="yw-sil" style="color:#C9CCFF!important" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button>`:""}${ph?`<button class="yw-sil" style="color:#C9CCFF!important" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı kaldır</button>`:""}<button class="yw-sil" data-act="delPlayer">${S.f.delP===p.id?"Kadrodan çıkarmak için tekrar bas":"Oyuncuyu kadrodan çıkar"}</button></div>`;
   return ykSayfa(`şu anki reyting ${o0}`,esc(shortName(a.name||p.name)),h,null,`<button class="yw-kb" data-act="saveCard">Kaydet</button>`).replace('data-act="zGeri"','data-act="pback"')}
 
 /* Kurallar ve puanlama (A32): eski içerik bölümleri, çizimdeki satırlarla */

@@ -2462,8 +2462,9 @@ html body .yn .yt-ku .tz-ey .tz-a-m{flex:1;height:44px;margin:4px 0 0!important;
 .yn .yn-f3r.yk4 .yk4-bos{font-size:12.5px;font-weight:500;color:var(--yn-soluk);overflow-wrap:anywhere}
 .yn-f3r.yk4.bit em{color:var(--yn-soluk)}
 /* yönetici: fotoğraf temizliği (önce/sonra) */
-.ft-s{padding:2px 0 14px;border-bottom:1px solid #232841}
+.ft-kart{padding:12px}
+.ft-kart .yw-cipg{margin-top:12px}
 .ft-ik{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ft-f{position:relative;display:block;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#1C2138}
+.ft-f{position:relative;display:block;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#12162A}
 .ft-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ft-f small{position:absolute;left:10px;top:8px;font-size:12px;font-weight:600;color:#A9AEC6}
