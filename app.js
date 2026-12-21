@@ -1457,6 +1457,12 @@ function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();N
   const run=()=>{window.scrollTo(0,0);if(x.tab!=="oyun"&&S.tab==="oyun"){try{LS.set("y_pg","")}catch(_){}}S.tab=x.tab;S.view=x.view;S.f.htw=x.htw;S.f.ynMt=x.mt;S.pg=x.pg;S.f.setp=x.setp;S.f.ysub=x.ysub;S.f.ymid=x.ymid;S.teams=null;render(true);sesSave()};
   if(RM||!document.startViewTransition||Date.now()-(S._popT||0)<400){run();return true}// parmakla geri kaydırmada telefon kendi kaydırma animasyonunu oynatır: ikinci kez kaydırma, hemen çiz
   document.documentElement.dataset.pdir="l";try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)});return true}
+const BH_KUC=new Set(["ve","ile","veya","ya","da","de","ki"]);
+const bhCase=t=>t.split(/(\s+)/).map((w,i)=>{if(!w.trim()||(i>0&&BH_KUC.has(w)))return w;const m=w.match(/^([^\p{L}\p{N}]*)(\p{Ll})/u);return m?m[1]+m[2].toLocaleUpperCase("tr")+w.slice(m[0].length):w}).join("");
+const BH_SEL="h1,h2,h3,.yn-sek>button,.yn-et";
+function bhEl(el){if(el.__bh===el.textContent||el.closest("[contenteditable],textarea,input"))return;let bas=true;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n.parentElement&&n.parentElement.closest(".num,svg"))continue;const v=n.nodeValue;let r=bhCase(v);if(!bas&&/^\S/.test(v)&&!/^\s/.test(v)){/* kelime ortası: ilk harfe dokunma */const k=v.match(/^\S*/)[0];r=k+bhCase(v.slice(k.length))}if(r!==v)n.nodeValue=r;if(v.trim())bas=/\s$/.test(v)}el.__bh=el.textContent}
+function bhTara(){try{document.querySelectorAll(BH_SEL).forEach(bhEl)}catch(e){}}
+if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhZ=0;const bhO=new MutationObserver(()=>{if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;bhTara()})});const bhB=()=>{bhO.observe(document.body,{childList:true,subtree:true});bhTara()};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
 function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
@@ -7433,13 +7439,14 @@ function ytPod(top,me,f){const sira=top.length===3?[1,0,2]:top.length===2?[1,0]:
     return `<button class="yn-kt yk3-pk yn-kt-altin${i===0?" bir":""}${x.p===me?" ben":""}" ${o.at}><small class="num">${i+1}.${i===0?ynI("crown",16):""}</small><b class="num">${o.v}</b><span class="yt-pa">${o.alt}</span>${ynFoto(x.p,"yn-kt-f")}<span class="yn-kt-n">${esc(shortName(nameOf(x.p)))}</span></button>`}).join("")}</div>`}
 function ytNok(w,n){const k=Math.min(n,10);return `<span class="yt-nk" aria-hidden="true">${Array.from({length:k},(_,i)=>`<i${i<w?' class="ok"':""}></i>`).join("")}</span><small class="num">${w}/${n} tuttu</small>`}
 function ytKupon(b,mine,who){const bk=betBekle(b);const L=b.legs||[];const kb=L.length>1;const z=bk?"bek":b.z;
+  const cp=who&&b.p!==myPid()&&b.z==="acik"&&betCopyOk(b);const ac=cp&&S.f.kuAc===b.id;
   const et={kazandi:"TUTTU",kaybetti:"YATTI",acik:"AÇIK",iade:"İADE",bek:"BEKLİYOR"}[z]||"";
   const bm=(S.matches||[]).find(x=>x.id===b.m);const hw=bm?pvHafta(bm):0;
   const alt=[who?`<b>${esc(shortName(nameOf(b.p)))}</b>`:"",b.sa!=null&&(b.z!=="acik"||bk)?`<span class="num">${b.sa}–${b.sb}</span>`:"",hw?`<span>${hw}. hafta</span>`:esc(fmtShort(b.d))].filter(Boolean).join("<i>·</i>");
   const sag=z==="kazandi"?`<strong class="num yt-ar">+${fJ(b.py-b.st)}</strong>`:z==="kaybetti"?`<strong class="num yt-ek">−${fJ(b.st)}</strong>`:z==="acik"||z==="bek"?`<strong class="num yt-tu"><small>tutarsa</small>${fJ(Math.round(b.st*b.odd))}</strong>`:"";
-  return `<article class="yt-ku yt-ku-${z}" id="bk-${esc(b.id)}"><div class="yt-ku-u"><b class="yt-ku-t">${kb?`Kombine · ${L.length} seçim`:esc((L[0]||{}).l||"")}</b>${et?`<em class="yt-et">${et}</em>`:""}</div>
+  return `<article class="yt-ku yt-ku-${z}${cp?" yt-ku-cp":""}${ac?" ac":""}" id="bk-${esc(b.id)}"${cp?` data-act="tog1" data-k="kuAc" data-v="${ac?"":esc(b.id)}" role="button" tabindex="0" aria-expanded="${ac}"`:""}><div class="yt-ku-u"><b class="yt-ku-t">${kb?`Kombine · ${L.length} seçim`:esc((L[0]||{}).l||"")}</b>${et?`<em class="yt-et">${et}</em>`:""}</div>
     ${kb?`<ul class="yt-ku-l">${L.map(l=>`<li class="${l.z==="kaybetti"?"bad":l.z==="kazandi"?"ok":""}"><i aria-hidden="true">${ynI(l.z==="kaybetti"?"x":l.z==="kazandi"?"check":"minus",12)}</i><span>${esc(l.l)}</span><em class="num">${fO(l.odd)}</em></li>`).join("")}</ul>`:""}
-    <div class="yt-ku-a"><b class="num">${fJ(b.st)}</b><small>sikke</small><small class="num">×${fO(b.odd)}</small>${sag}</div><small class="yt-ku-alt">${alt}</small>${bk?`<small class="yt-ku-n">${esc(bk)}</small>`:""}${bjEylem(b,mine,who)}</article>`}
+    <div class="yt-ku-a"><b class="num">${fJ(b.st)}</b><small>sikke</small><small class="num">×${fO(b.odd)}</small>${sag}</div><small class="yt-ku-alt">${alt}${cp?`<span class="yt-ku-ok" aria-hidden="true">${ynI("caret-down",14)}</span>`:""}</small>${bk?`<small class="yt-ku-n">${esc(bk)}</small>`:""}${bjEylem(b,mine,who&&(!cp||ac))}</article>`}
 function ytAc(p,me,wk,sz){const lk=sz?p+"|"+sz:p;betLoad("list",lk);const L=BET.lists[lk];
   const inW=b=>{if(!wk)return true;const d=String(b.d||"").slice(0,10),a=String(wk).slice(0,10);const e=parseYmd(a);e.setDate(e.getDate()+6);const z=e.getFullYear()+"-"+String(e.getMonth()+1).padStart(2,"0")+"-"+String(e.getDate()).padStart(2,"0");return d>=a&&d<=z};
   const LR=L?L.rows.filter(inW):[];
