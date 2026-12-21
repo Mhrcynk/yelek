@@ -2538,3 +2538,5 @@ html body .yn-pvs{--c:#8F8BFF;display:flex;align-items:center;gap:14px;width:100
    kısalma klavyenin kalkışıyla aynı anda ve aynı yumuşaklıkta başlasın */
 html body.kbs:has(#modal .sheet-bg) :is(main,header.top,.nav,.phd,#ynDockH),html body.kb:has(#modal .sheet-bg) #ynDockH{visibility:hidden!important}
 @media (prefers-reduced-motion:no-preference){html body #modal .sheet-bg{transition:height .36s cubic-bezier(.32,.72,0,1)}html body.kbs #modal .sheet-bg{transition:height .38s cubic-bezier(.32,.72,0,1) .06s}}
+/* 21 Ara (Mihraç): gün geçince paylaşılmayan satır soluk, "Paylaşılmadı" çipi gri; geçmiş gün başlığı soluk */
+.yn-pp-r.gc{opacity:.55}.yn-pp-c.gc{background:var(--yn-kart2);color:var(--yn-soluk)}.yn-pp-gh{opacity:.6}

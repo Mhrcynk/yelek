@@ -2759,8 +2759,9 @@ function pvOkYaz(a,v){const o=pvOkYerel();if(v)o[a]=Date.now();else delete o[a];
 function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
   const at=(m,gun,saat)=>{const d=parseYmd(m.date);d.setDate(d.getDate()+gun);const[h,mi]=saat.split(":").map(Number);d.setHours(h,mi||0,0,0);return d.getTime()};
   const ekle=(k,f,ts,o)=>{o=o||{};let d=null,an=false;if(!o.bek){const v=pvVeri(k,f);if(PV_AN[k]){an=true;d=pvAnHazir(k)?v:null}else if(PV_MD[k]){if(v){an=true;d=pvMdHazir(k)?v:null}}else d=v}if(!d&&!an&&o.atla)return;const a=pvPAnah(k,f);if(G.some(x=>x.a===a))return;
-    const okx=!o.bek&&!!ok[a];if(!okx&&ts<now-30*36e5)return;// bir günden çok geçmiş, paylaşılmamış satır plandan düşer
-    G.push({k,f,ts,a,ok:okx,hazir:!!d,an,neden:d?"":(o.bek||(an&&PV_MD[k]?PV_MD[k].bos:o.neden)||"Hazır değil"),kos:o.kos||"",gun:o.gun})};
+    // 21 Ara (Mihraç): haftalık akışın bütün günleri görünür; gün geçince paylaşılmayan "Paylaşılmadı" olur, öne çıkmaz, bildirim ve şeritte yer almaz
+    const okx=!!ok[a],gec=!okx&&pvGunNo(ts)<0;
+    G.push({k,f,ts,a,ok:okx,gec,hazir:!!d&&!gec,an:an&&!gec,neden:gec?"Paylaşılmadı":d?"":(o.bek||(an&&PV_MD[k]?PV_MD[k].bos:o.neden)||"Hazır değil"),kos:o.kos||"",gun:o.gun})};
   const cup=typeof CUP==="function"&&CUP();const KB="Kadrolar Kurulunca",SK="Skor Girilince",OY="Oylama Bitince";
   // maç gecesi ve ertesi gün: maçın saatine göre (21:00 maçta 22:30 · 23:30 · 23:35 · 23:40)
   // oylamalı üçü (maçın adamı, haftanın takımı, fiyasko) maçın sonuçları açılınca hazır: oylama kapanmış ve saha verisi girilmiş (mDone)
@@ -2768,21 +2769,23 @@ function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
     // 21 Ara (Mihraç, "maç gecesi"): 21:00 maçta 22:30 Maç sonucu · 23:30 Maçın adamı · 23:35 Fiyasko · 23:40 Haftanın takımı
     ekle("skor",f,mt+90*6e4,bitti?{gun:gn}:{bek:SK,kos:"skor",gun:gn});ekle("motm",f,mt+150*6e4,{...o(OY),gun:gn});ekle("fiy",f,mt+155*6e4,{...o(OY),gun:gn,atla:acik});ekle("totw",f,mt+160*6e4,{...o(OY),gun:gn});
     ekle("kareler",f,at(m,1,"13:00"),bitti?{}:{bek:SK,kos:"skor"});ekle("golanket",f,at(m,1,"20:00"),bitti?{neden:"Video Yükle"}:{bek:SK,kos:"skor"});ekle("kurtanket",f,at(m,1,"21:30"),bitti?{neden:"Video Yükle"}:{bek:SK,kos:"skor"})};
+  // maç öncesi günler (Cmt · Paz · Pzt); es: geçmiş haftanın satırları (veri aranmaz, yalnız paylaşıldı/paylaşılmadı görünür)
+  const once=(m,f,tam,bk,kb,gn,es)=>{const mt=matchTs(m),b=x=>es?{...x,bek:es,kos:"",atla:0}:x;
+    ekle("tablo",f,at(m,-2,"13:00"),b({atla:1}));ekle("kyol",f,at(m,-2,"16:00"),b({atla:1}));ekle("hmac",f,at(m,-2,"20:00"),b({bek:bk,kos:kb}));ekle("kadro",f,at(m,-2,"20:05"),b({bek:bk,kos:kb}));
+    ekle("kafa",f,at(m,-1,"13:00"),b({bek:bk,kos:kb}));if(tam||es)ekle("gozler",f,at(m,-1,"19:00"),b({atla:1}));if(cup&&cupOfMid(cup,m.id))ekle("kupa",f,at(m,-1,"21:00"),b({bek:bk,kos:kb,atla:!bk}));
+    ekle("afis",f,Math.min(at(m,0,"12:00"),mt-2*36e5),b({bek:bk,kos:kb,gun:gn}));ekle("kimkaz",f,Math.min(at(m,0,"15:00"),mt-36e5),b({bek:bk,kos:kb,gun:gn}))};
   const m0=hkNextAny();
   if(m0&&matchTs(m0)>now-6*36e5&&matchTs(m0)<now+8*864e5){const mt=matchTs(m0),tam=pvTam(m0),bk=tam?"":KB,kb=tam?"":"kadro",f={mid:m0.id},gn=parseYmd(m0.date).toDateString();
-    ekle("tablo",f,at(m0,-2,"13:00"),{atla:1});ekle("kyol",f,at(m0,-2,"16:00"),{atla:1});ekle("hmac",f,at(m0,-2,"20:00"),{bek:bk,kos:kb});ekle("kadro",f,at(m0,-2,"20:05"),{bek:bk,kos:kb});
-    ekle("kafa",f,at(m0,-1,"13:00"),{bek:bk,kos:kb});if(tam)ekle("gozler",f,at(m0,-1,"19:00"),{atla:1});if(cup&&cupOfMid(cup,m0.id))ekle("kupa",f,at(m0,-1,"21:00"),{bek:bk,kos:kb,atla:!bk});
-    ekle("afis",f,Math.min(at(m0,0,"12:00"),mt-2*36e5),{bek:bk,kos:kb,gun:gn});ekle("kimkaz",f,Math.min(at(m0,0,"15:00"),mt-36e5),{bek:bk,kos:kb,gun:gn});
-    if(m0.state!=="bitti")sonra(m0,f,false,gn)}
+    once(m0,f,tam,bk,kb,gn,null);if(m0.state!=="bitti")sonra(m0,f,false,gn)}
   // son biten maç: skor girildiyse (oylama ya da saha verisi beklense de) maç sonrası satırları ondan
-  const s=S.matches.filter(x=>x.state==="bitti"&&!isExt(x)&&!x.archived).sort((a,b)=>matchTs(b)-matchTs(a))[0];if(s&&now-matchTs(s)<3*864e5)sonra(s,{mid:s.id},true,parseYmd(s.date).toDateString());
+  const s=S.matches.filter(x=>x.state==="bitti"&&!isExt(x)&&!x.archived).sort((a,b)=>matchTs(b)-matchTs(a))[0];if(s&&now-matchTs(s)<3*864e5){const gn=parseYmd(s.date).toDateString();if(!m0||m0.id!==s.id)once(s,{mid:s.id},true,"","",gn,"Geçti");sonra(s,{mid:s.id},true,gn)}
   return G.sort((a,b)=>a.ts-b.ts)}
 // plan sunucuya: saati gelince paylaşım ekibine bildirim gider (private.pv_bildir). Hazır olmayan satır koşuluyla yazılır (kadro, skor, oylama); bir kez yazılınca 10 dk içinde tekrar yazılmaz
 const pvEkip=()=>(PVOK.ekip||[]).map(String);// ekip sunucuda (private.pv_ekip), pv_ok_list ile gelir
 function pvBilMetin(x){if(PV_AN[x.k])return"İki videoyu seç, şablon hazırlansın";if(PV_MD[x.k])return"Fotoğrafları seç, şablon hazırlansın";if(x.k==="kimkaz")return"Anketi hikâyeye koy";return"Paylaşım hazır, Paylaş'ı aç"}
 async function pvPlanYaz(zorla){if(!S.loaded||S.fol||!myPid()||!pvEkip().includes(String(myPid()))||S._pvy)return;
   let L;try{L=pvPlan()}catch(_){return}const now=Date.now();
-  const R=L.filter(x=>!x.ok&&x.ts>now-20*36e5&&(x.hazir||x.an||x.kos)).map(x=>({a:x.a,k:x.k,ad:pvAd(x.k),mid:x.f.mid||null,ts:new Date(x.ts).toISOString(),kos:x.hazir||x.an?"":x.kos,metin:pvBilMetin(x)}));
+  const R=L.filter(x=>!x.ok&&!x.gec&&x.ts>now-20*36e5&&(x.hazir||x.an||x.kos)).map(x=>({a:x.a,k:x.k,ad:pvAd(x.k),mid:x.f.mid||null,ts:new Date(x.ts).toISOString(),kos:x.hazir||x.an?"":x.kos,metin:pvBilMetin(x)}));
   const imza=JSON.stringify(R);if(!zorla&&S._pvyI===imza&&now-(S._pvyT||0)<10*6e4)return;S._pvy=1;
   try{const r=await rpc("pv_plan_yaz",{p_rows:R});if(r&&r.ok){S._pvyI=imza;S._pvyT=now}}catch(_){}S._pvy=0}
 const pvSaat=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -2795,17 +2798,21 @@ async function pvMenuCiz(L){const ciz=(o,d)=>{const cv=document.getElementById(o
 const pvAcAt=(k,f)=>`data-act="pvAc" data-k="${k}" data-mid="${esc(f.mid||"")}" data-pid="${esc(f.pid||"")}"`;
 // 21 Ara (Mihraç): sıralama takvime göre. Önce bugün ve sonraki günler (saat sırasıyla), geçmiş günlerde kalanlar en altta; Şimdi sırada da bugünden seçilir
 const pvGunNo=ts=>{const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((d-b)/864e5)};
-function pvPlanHtml(L,th){const now=Date.now();const ileri=L.filter(x=>!x.ok&&pvGunNo(x.ts)>=0),geri=L.filter(x=>!x.ok&&pvGunNo(x.ts)<0);const sira=[...ileri,...geri],okL=L.filter(x=>x.ok);
-  const ilk=ileri.find(x=>x.hazir)||geri.slice().reverse().find(x=>x.hazir);
-  const sat=(x,i)=>{const cid="pvTh_"+i;if(x.hazir)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an;const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
-    return `<button class="yn-pp-r${x.ok?" ok":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${x.ok?pvGunY(x.ok&&pvOkL()[x.a]||x.ts)+" "+pvSaat(pvOkL()[x.a]||x.ts):pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
+function pvPlanHtml(L,th){const now=Date.now();
+  // 21 Ara (Mihraç): haftalık akış takvim sırasıyla (Cmt · Paz · Pzt · Sal); her satır kendi gününde, durumu çipte (Paylaşıldı · Paylaşılmadı · Hazır · bekleyen);
+  // Şimdi sırada yalnız bugünden ya da sonrasından; geçmiş günlerde paylaşılmayan öne çıkmaz, soluk "Paylaşılmadı" olarak kalır
+  const ilk=L.find(x=>!x.ok&&!x.gec&&x.hazir&&pvGunNo(x.ts)>=0);
+  const sat=(x,i)=>{const cid="pvTh_"+i;if(x.hazir||x.ok)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an||x.ok;
+    const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.gec?`<span class="yn-pp-c gc">Paylaşılmadı</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
+    return `<button class="yn-pp-r${x.ok?" ok":""}${x.gec?" gc":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir||x.ok?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
   let h="";
   if(ilk){th.push({cid:"pvTh_ilk",k:ilk.k,f:ilk.f});const gelmis=ilk.ts<=now;
     h+=`<h3 class="yn-et yn-pvs-h">ŞİMDİ SIRADA</h3><div class="yn-pp-s"><canvas id="pvTh_ilk" width="270" height="480" aria-hidden="true"></canvas><div class="yn-pp-sb"><b>${esc(pvAd(ilk.k))}</b><span class="yn-pp-f">${pvFmtAd(ilk.k)}</span>
       <small>Önerilen Saat</small><strong>${gelmis?"Şimdi":pvGunY(ilk.ts)+" "+pvSaat(ilk.ts)}</strong><small>Metin</small><strong>Hazır, Kopyala Yapıştır</strong><button class="yn-pp-git" ${pvAcAt(ilk.k,ilk.f)}>Hazırla</button></div></div>`}
-  const kal=sira.filter(x=>x!==ilk);
-  if(kal.length){let gun="";kal.forEach((x,i)=>{const g=pvGunY(x.ts),mg=x.gun&&new Date(x.ts).toDateString()===x.gun?" · MAÇ GÜNÜ":"";const lab=pvUp(g)+mg;if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,i)});h+=`</div>`}
-  if(okL.length)h+=`<h3 class="yn-et">PAYLAŞILDI</h3><div class="yn-pp-l">${okL.map((x,i)=>sat(x,"ok"+i)).join("")}</div>`;
+  const kal=L.filter(x=>x!==ilk).sort((a,b)=>a.ts-b.ts);
+  if(kal.length){let gun="";kal.forEach((x,i)=>{const d=new Date(x.ts),gn=pvGunNo(x.ts);const g=GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3);
+    const ek=(x.gun&&d.toDateString()===x.gun?" · MAÇ GÜNÜ":"")+(gn===0?" · BUGÜN":gn===1?" · YARIN":"");const lab=pvUp(g)+ek;
+    if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et${gn<0?" yn-pp-gh":""}">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,i)});h+=`</div>`}
   if(!L.length)h+=`<div class="yn-bos">Şu an planlı paylaşım yok. Maç kurulunca plan kendiliğinden dolar.</div>`;
   return h}
 // anket sekmesi: iki büyük kart
@@ -6990,7 +6997,7 @@ function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const
 // Paylaşıldı işaretlenene kadar Sıra sende'nin üstünde durur, işaretlenince kendiliğinden kaybolur. Önizlemeler bir kez çizilip saklanır (her çizimde yeniden çizilmez)
 const PVSR={};
 function ynPvSerit(){const me=myPid();if(!me||S.fol||!pvEkip().includes(String(me)))return"";let L;try{L=pvPlan()}catch(_){return""}const now=Date.now();
-  const D=L.filter(x=>!x.ok&&x.ts<=now&&(x.hazir||x.an)).sort((a,b)=>b.ts-a.ts);if(!D.length)return"";const x=D[0],dv=window.__pvdv||0,ciz=[];
+  const D=L.filter(x=>!x.ok&&!x.gec&&x.ts<=now&&pvGunNo(x.ts)===0&&(x.hazir||x.an)).sort((a,b)=>b.ts-a.ts);if(!D.length)return"";const x=D[0],dv=window.__pvdv||0,ciz=[];
   const kk=D.slice(0,3).map((o,i)=>{const key=o.a+"|"+dv;if(PVSR[key])return `<img class="yn-pvs-o" src="${PVSR[key]}" alt="" style="--i:${i}">`;const cid="pvSr_"+i;ciz.push({cid,key,k:o.k,f:o.f});return `<canvas id="${cid}" class="yn-pvs-o" width="108" height="192" style="--i:${i}" aria-hidden="true"></canvas>`}).join("");
   if(ciz.length)setTimeout(()=>ynPvSeritCiz(ciz),0);
   return `<button class="yn-pvs" data-act="pvSerit" data-k="${esc(x.k)}" data-mid="${esc(x.f.mid||"")}" data-pid="${esc(x.f.pid||"")}"><span class="yn-pvs-ok" style="--n:${Math.min(3,D.length)}">${kk}</span><span class="yn-pvs-t"><small>PAYLAŞIM VAKTİ</small><b>${esc(pvAd(x.k))}${D.length>1?" + "+(D.length-1):" · "+pvSaat(x.ts)}</b></span><span class="yn-pvs-d">Paylaş</span></button>`}
