@@ -2745,7 +2745,10 @@ async function pvMenuCiz(L){const ciz=(o,d)=>{const cv=document.getElementById(o
   const D=L.map(o=>{let d=null;try{d=pvVeri(o.k,o.f)}catch(_){}return d});L.forEach((o,i)=>{if(D[i])ciz(o,D[i])});
   for(let i=0;i<L.length;i++){if(!D[i])continue;try{await Promise.race([pvYukle(D[i]),new Promise(r=>setTimeout(r,4000))])}catch(_){}ciz(L[i],D[i])}}
 const pvAcAt=(k,f)=>`data-act="pvAc" data-k="${k}" data-mid="${esc(f.mid||"")}" data-pid="${esc(f.pid||"")}"`;
-function pvPlanHtml(L,th){const sira=L.filter(x=>!x.ok),okL=L.filter(x=>x.ok),ilk=sira.find(x=>x.hazir),now=Date.now();
+// 21 Ara (Mihraç): sıralama takvime göre. Önce bugün ve sonraki günler (saat sırasıyla), geçmiş günlerde kalanlar en altta; Şimdi sırada da bugünden seçilir
+const pvGunNo=ts=>{const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((d-b)/864e5)};
+function pvPlanHtml(L,th){const now=Date.now();const ileri=L.filter(x=>!x.ok&&pvGunNo(x.ts)>=0),geri=L.filter(x=>!x.ok&&pvGunNo(x.ts)<0);const sira=[...ileri,...geri],okL=L.filter(x=>x.ok);
+  const ilk=ileri.find(x=>x.hazir)||geri.slice().reverse().find(x=>x.hazir);
   const sat=(x,i)=>{const cid="pvTh_"+i;if(x.hazir)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an;const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
     return `<button class="yn-pp-r${x.ok?" ok":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${x.ok?pvGunY(x.ok&&pvOkL()[x.a]||x.ts)+" "+pvSaat(pvOkL()[x.a]||x.ts):pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
   let h="";
@@ -2753,7 +2756,7 @@ function pvPlanHtml(L,th){const sira=L.filter(x=>!x.ok),okL=L.filter(x=>x.ok),il
     h+=`<h3 class="yn-et yn-pvs-h">ŞİMDİ SIRADA</h3><div class="yn-pp-s"><canvas id="pvTh_ilk" width="270" height="480" aria-hidden="true"></canvas><div class="yn-pp-sb"><b>${esc(pvAd(ilk.k))}</b><span class="yn-pp-f">${pvFmtAd(ilk.k)}</span>
       <small>Önerilen Saat</small><strong>${gelmis?"Şimdi":pvGunY(ilk.ts)+" "+pvSaat(ilk.ts)}</strong><small>Metin</small><strong>Hazır, Kopyala Yapıştır</strong><button class="yn-pp-git" ${pvAcAt(ilk.k,ilk.f)}>Hazırla</button></div></div>`}
   const kal=sira.filter(x=>x!==ilk);
-  if(kal.length){let gun="";kal.forEach((x,i)=>{const g=pvGunY(x.ts),mg=x.gun&&new Date(x.ts).toDateString()===x.gun&&PV_ONCE.includes(x.k)?" · MAÇ GÜNÜ":"";const lab=pvUp(g)+mg;if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,i)});h+=`</div>`}
+  if(kal.length){let gun="";kal.forEach((x,i)=>{const g=pvGunY(x.ts),mg=x.gun&&new Date(x.ts).toDateString()===x.gun?" · MAÇ GÜNÜ":"";const lab=pvUp(g)+mg;if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,i)});h+=`</div>`}
   if(okL.length)h+=`<h3 class="yn-et">PAYLAŞILDI</h3><div class="yn-pp-l">${okL.map((x,i)=>sat(x,"ok"+i)).join("")}</div>`;
   if(!L.length)h+=`<div class="yn-bos">Şu an planlı paylaşım yok. Maç kurulunca plan kendiliğinden dolar.</div>`;
   return h}
