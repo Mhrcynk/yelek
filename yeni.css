@@ -2508,3 +2508,16 @@ html.ynon .iosband,html.ynon .navfade{display:none!important}
 .yn-hata b{font-size:20px;font-weight:700}
 .yn-hata span{font-size:15px;color:var(--yn-soluk)}
 .yn-hata button{margin-top:8px;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#F3F4FA;color:#0F1220;font:700 15px/1 Sora,system-ui,sans-serif}
+/* 21 Aralık: koyu yükleme iskeleti (eski açık iskelet beyaz kart olarak ekranı kaplıyordu) */
+.yn-isk{display:grid;align-content:start;gap:12px}
+.yn-isk i{display:block;border-radius:22px;background:linear-gradient(90deg,#171B2E 0%,#1F2440 45%,#171B2E 90%);background-size:300% 100%;animation:ynIsk 1.4s ease-in-out infinite}
+.yn-isk .yn-isk-u{height:28px;width:46%;border-radius:14px;margin:6px 0 8px}
+.yn-isk .yn-isk-k{height:184px;border-radius:28px;margin-bottom:6px}
+.yn-isk .yn-isk-s{height:64px}
+.yn-isk .yn-isk-kisa{width:62%}
+@keyframes ynIsk{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.yn-isk i{animation:none}}
+/* eski iskelet bir yerde yine çizilirse de koyu olsun, ekranı kaplamasın */
+html.ynon main#view:has(>.skl){align-content:start}
+html.ynon .skl{background:#171B2E!important;border-radius:22px}
+html.ynon .sk{background:linear-gradient(90deg,#1C2036 0%,#2A2F4A 40%,#1C2036 80%)!important;background-size:300% 100%!important}
