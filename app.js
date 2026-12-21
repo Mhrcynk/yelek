@@ -2583,10 +2583,11 @@ function pvAnketCiz(c,t,o,k){const s=pvAnSlot(k),son=pvSon();const a0=pvE(t/.7);
   ["A","B"].forEach(h=>{const x=s[h];const v=x&&x.el;if(!v||!v.play||o.dur)return;const son2=Math.min(v.duration||0,(x.bas||0)+15)-.05;if(v.ended||(son2>0&&v.currentTime>=son2)){try{v.currentTime=x.bas||0;v.play().catch(()=>{})}catch(_){}}});
   pvKutu(c,PV_X,60,14,3,1.5,PVR.t);pvYaz(c,pvUp((son?pvHafta(son):"")+". hafta"),PV_X+22,64.5,{px:11,w:700,renk:PVR.t,ls:.18,maxW:200});
   PV_AN[k].b.split("\n").forEach((l,i)=>pvYaz(c,pvUp(l),PV_W/2,106+i*32,{px:28,w:800,hiza:"center",maxW:PV_W-48}));
-  const bw=PV_W-2*PV_X,bh=bw*9/16,yA=160,yB=yA+bh+62;
-  [["A",yA,PVR.t],["B",yB,PVR.a]].forEach(([h,y,renk],i)=>{const e=pvE((t-.3-i*.25)/.8);if(e<=0)return;c.save();c.globalAlpha=a0*e;c.translate(0,(1-e)*14);pvAnKutu(c,s[h],PV_X,y,bw,bh,h,renk,o);c.restore()});
-  if(!o.kayit){const w=220,x=(PV_W-w)/2,y=yA+bh+10;c.save();c.strokeStyle="rgba(243,244,250,.45)";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([5,4]);c.beginPath();if(c.roundRect)c.roundRect(x,y,w,42,12);else c.rect(x,y,w,42);c.stroke();c.restore();
-    pvYaz(c,"Instagram Anketi Buraya",PV_W/2,y+25,{px:10.5,w:700,renk:"rgba(243,244,250,.7)",hiza:"center"})}
+  // 21 Ara (Mihraç): anketler Instagram anket kutusuna uygun → iki video arasında çıkartmanın gerçek boyunda yer (başlık + iki seçenek ≈ 126x90), videolar buna göre biraz küçük
+  const yA=156,ara=104,altS=580,bh=(altS-30-yA-ara)/2,bw=bh*16/9,X0=(PV_W-bw)/2,yB=yA+bh+ara;
+  [["A",yA,PVR.t],["B",yB,PVR.a]].forEach(([h,y,renk],i)=>{const e=pvE((t-.3-i*.25)/.8);if(e<=0)return;c.save();c.globalAlpha=a0*e;c.translate(0,(1-e)*14);pvAnKutu(c,s[h],X0,y,bw,bh,h,renk,o);c.restore()});
+  if(!o.kayit){const w=160,hh=ara-12,x=(PV_W-w)/2,y=yA+bh+6;c.save();c.strokeStyle="rgba(243,244,250,.45)";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([5,4]);c.beginPath();if(c.roundRect)c.roundRect(x,y,w,hh,16);else c.rect(x,y,w,hh);c.stroke();c.restore();
+    pvYaz(c,"Instagram Anketi",PV_W/2,y+hh/2-2,{px:10.5,w:700,renk:"rgba(243,244,250,.7)",hiza:"center"});pvYaz(c,"Buraya",PV_W/2,y+hh/2+13,{px:10.5,w:700,renk:"rgba(243,244,250,.7)",hiza:"center"})}
   pvYaz(c,pvUp((S.settings&&S.settings.group_name)||"Yelek"),PV_X,yB+bh+30,{px:10,w:700,renk:PVR.gr,ls:.2,maxW:200});pvYaz(c,pvUp(pvSezon()),PV_W-PV_X,yB+bh+30,{px:10,w:700,renk:PVR.gr,ls:.2,hiza:"right",maxW:100});
   c.globalAlpha=1}
 // kayıttan önce iki klip başlangıcına alınır ve birlikte oynar
@@ -5547,6 +5548,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"memMove":{const f=S.f.mem||{};const pid=f["p_"+id]||(S.memList||[]).find(m=>m.user_id===id)?.claim||null;if(!pid){toast("Önce bağlanacak kartı seç");break}await A("admin_member_move",{p_user:id,p_player:pid,p_role:f["r_"+id]?"yonetici":"uye"},"Kart taşındı, üye onaylandı");memLoad();break}
     case"memNo":{const mm=(S.memList||[]).find(m=>m.user_id===id);const bek=mm&&mm.status==="bekliyor";if(S.f.memNoA!==id){S.f.memNoA=id;toast(bek?"Reddetmek için tekrar dokun · 7 gün yeniden isteyemez":"Üyeliği kaldırmak için tekrar dokun");render(true);break}S.f.memNoA="";const r=await A("admin_member_decide",{p_user:id,p_status:"reddedildi",p_player:null,p_role:null},bek?"İstek reddedildi":"Üyelik kaldırıldı");S.f.memDel="";memLoad();break}
     case"invCopy":{const v=el.dataset.v;try{await navigator.clipboard.writeText(v);toast("Link kopyalandı")}catch(_){toast("Kopyalanamadı, linki elle seç")}break}
+    case"pvSerit":{pvOkYukle(true);S.f.pm=S.f.pm||{tab:"mac",fmt:"post"};S.f.pm.pvU=1;const f=S.f.pv||(S.f.pv={});f.sek="plan";f.k=el.dataset.k||"";f.fmt=PV_MD[f.k]&&PV_MD[f.k].fmt==="g"?"gonderi":f.fmt;f.mid=el.dataset.mid||"";f.pid=el.dataset.pid||"";PVS.vid=null;S.f.ynAc="";S.sheet={type:"pm"};render(true);ypFonts().then(()=>{if(S.sheet&&S.sheet.type==="pm")render(true)});break}
     case"pmOpen":pvOkYukle(true);S.f.pm=S.f.pm||{tab:"mac",fmt:"post"};if(S.f.pv){S.f.pv.k="";S.f.pv.sek=""}if(S.tab==="gecmis"&&S.view){const vm=S.matches.find(x=>x.id===S.view&&x.state==="bitti");if(vm){S.f.pm.tab=["mac","not"].includes(S.f.pm.tab)?S.f.pm.tab:"mac";S.f.pm.mid=vm.id}}S.sheet={type:"pm"};render(true);ypFonts().then(()=>{if(S.sheet&&S.sheet.type==="pm")render(true)});break;
     case"pmTab":S.f.pm.tab=el.dataset.v;S.f.pm.item=null;render(true);break;
     case"pmItem":if(el.dataset.t)S.f.pm.tab=el.dataset.t;S.f.pm.item=el.dataset.v;render(true);break;
@@ -6961,6 +6963,17 @@ function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const
   const dg=kur?`<span class="yn-m3k">Kadro Kuruluyor</span>`:`<button class="yn-m3d" data-act="viewm" data-id="${ynE(m.id)}">${bt?"Maçı aç":"Kadroları Gör"}</button>`;
   const hc=ynHc(m);const ut=hc?`<div class="yn-m3t">${hc}<span class="yn-m3g">${bt?ynE(ynGun(m)):ynE(GUNK[d.getDay()]+" "+String(m.time||"21:00").slice(0,5))+" · <b>"+ynKalan(matchTs(m)).replace(" kaldı","")+"</b>"}</span></div>`:`<div class="yn-m3t"><small>${ynE(ust)}</small><span>${bt?ynE(sag2||""):ynKalan(matchTs(m)).replace(" kaldı","")}</span></div>`;
   return `<section class="yn-m3">${ut}<div class="yn-m3r">${t("A")}<b class="yn-m3o${bt?" num":""}">${bt?(+m.score_a||0)+" – "+(+m.score_b||0):"VS"}</b>${t("B")}</div><div class="yn-m3b"><span class="num">${g("A")}</span>${dg}<span class="num">${g("B")}</span></div></section>`}
+// 21 Ara (Mihraç, C seçildi): paylaşım vakti şeridi. Yalnız paylaşım ekibinde (Mihraç, Yafes, Emin) görünür; plandaki saati gelmiş ve hazır paylaşım
+// Paylaşıldı işaretlenene kadar Sıra sende'nin üstünde durur, işaretlenince kendiliğinden kaybolur. Önizlemeler bir kez çizilip saklanır (her çizimde yeniden çizilmez)
+const PVSR={};
+function ynPvSerit(){const me=myPid();if(!me||S.fol||!pvEkip().includes(String(me)))return"";let L;try{L=pvPlan()}catch(_){return""}const now=Date.now();
+  const D=L.filter(x=>!x.ok&&x.ts<=now&&(x.hazir||x.an)).sort((a,b)=>b.ts-a.ts);if(!D.length)return"";const x=D[0],dv=window.__pvdv||0,ciz=[];
+  const kk=D.slice(0,3).map((o,i)=>{const key=o.a+"|"+dv;if(PVSR[key])return `<img class="yn-pvs-o" src="${PVSR[key]}" alt="" style="--i:${i}">`;const cid="pvSr_"+i;ciz.push({cid,key,k:o.k,f:o.f});return `<canvas id="${cid}" class="yn-pvs-o" width="108" height="192" style="--i:${i}" aria-hidden="true"></canvas>`}).join("");
+  if(ciz.length)setTimeout(()=>ynPvSeritCiz(ciz),0);
+  return `<button class="yn-pvs" data-act="pvSerit" data-k="${esc(x.k)}" data-mid="${esc(x.f.mid||"")}" data-pid="${esc(x.f.pid||"")}"><span class="yn-pvs-ok" style="--n:${Math.min(3,D.length)}">${kk}</span><span class="yn-pvs-t"><small>PAYLAŞIM VAKTİ</small><b>${esc(pvAd(x.k))}${D.length>1?" + "+(D.length-1):" · "+pvSaat(x.ts)}</b></span><span class="yn-pvs-d">Paylaş</span></button>`}
+async function ynPvSeritCiz(L){for(const o of L){let d=null;try{d=pvVeri(o.k,o.f)}catch(_){}if(!d)continue;try{await Promise.race([pvYukle(d),new Promise(r=>setTimeout(r,4000))])}catch(_){}
+  try{const cv=document.createElement("canvas");cv.width=108;cv.height=192;pvCiz(cv.getContext("2d"),d,6,{olcek:cv.width/PV_W,kayit:1});PVSR[o.key]=cv.toDataURL("image/jpeg",.8);
+    const el=document.getElementById(o.cid);if(el){const im=document.createElement("img");im.className="yn-pvs-o";im.src=PVSR[o.key];im.alt="";im.setAttribute("style",el.getAttribute("style")||"");el.replaceWith(im)}}catch(e){console.warn("şerit önizleme",o.k,e)}}}
 // Sıra sende kartları: oylama sarı, düello turuncu, yönetici yeşil; her iş ayrı kart, tamamı dokunulur
 function ynSiraBlok(){const O=zSiraIsler();if(!O.length)return"";
   const E={oy:["OYLAMA","yn-ss-sari","star","Oy Ver"],du:["DÜELLO","yn-ss-tur","sword","Cevapla"],yo:["YÖNETİCİ","yn-ss-yes","sliders-horizontal","Yönet"]};
@@ -6979,7 +6992,7 @@ function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMat
   {const hal=zAnaHal();if(hal==="takip")BU.push(ynLi("user-plus","var(--yn-simdi)","Bu Takımda Oynuyor musun?","Takip Ediyorsun",'data-act="folKatil"','<span class="yn-lpil">Takıma Katıl</span>'));
     else if(hal==="kartsiz")BU.push(ynLi("identification-card","var(--yn-simdi)","Kim Olduğunu Seç","Kartın Yok",'data-act="kartSec"','<span class="yn-lpil">Kartını Seç</span>'))}
   // sıra sende: 20 Aralık A · Işıklı yığın, bütün işler maç kartının üstünde ayrı ışıklı kartlar
-  const sira=ynSiraBlok();
+  const sira=ynPvSerit()+ynSiraBlok();
   if(son){const vo=vOpen(pm);let sag="";if(vo){const vs=S.vst[pm.id];vsLoad(pm.id);const pl=plAll(pm).filter(id=>P(id)&&!P(id).guest);sag=`oylama ${vs&&vs.n||0} / ${pl.length}`}else if(trkWait(pm))sag="notlar bekleniyor";
     kart=ynMacKutu3(pm,sag);
     const inf=S.mInfo[pm.id];const r=me&&inf&&inf.pts&&inf.pts[me];
