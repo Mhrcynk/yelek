@@ -2535,9 +2535,9 @@ html body .yn-pvs{--c:#8F8BFF;display:flex;align-items:center;gap:14px;width:100
 .yn-pvs-d{flex:none;height:32px;padding:0 14px;border-radius:16px;background:var(--c);color:#14111f;font-size:13px;font-weight:700;display:flex;align-items:center}
 
 /* klavye açılırken (21 Ara): pencere klavyeden önce kısalınca arkadaki sayfa ve alt düğmeler görünmesin;
-   kısalma klavyenin kalkışıyla aynı anda ve aynı yumuşaklıkta başlasın */
+   pencere klavyenin gerçek ölçüsüyle, klavyeyle aynı yumuşaklıkta kısalır */
 html body.kbs:has(#modal .sheet-bg) :is(main,header.top,.nav,.phd,#ynDockH),html body.kb:has(#modal .sheet-bg) #ynDockH{visibility:hidden!important}
-@media (prefers-reduced-motion:no-preference){html body #modal .sheet-bg{transition:height .36s cubic-bezier(.32,.72,0,1)}html body.kbs #modal .sheet-bg{transition:height .38s cubic-bezier(.32,.72,0,1) .06s}}
+@media (prefers-reduced-motion:no-preference){html body #modal .sheet-bg{transition:height .36s cubic-bezier(.32,.72,0,1)}html body.kbs #modal .sheet-bg{transition:height .38s cubic-bezier(.32,.72,0,1)}}
 /* 21 Ara (Mihraç): gün geçince paylaşılmayan satır soluk, "Paylaşılmadı" çipi gri; geçmiş gün başlığı soluk */
 .yn-pp-r.gc{opacity:.55}.yn-pp-c.gc{background:var(--yn-kart2);color:var(--yn-soluk)}.yn-pp-gh{opacity:.6}
 

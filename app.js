@@ -6649,11 +6649,16 @@ function kbDik(){return innerHeight>innerWidth}
 function kbGit(ac){if(!KB.ios||!window.visualViewport)return;const bg=document.querySelector("#modal .sheet-bg");if(!bg)return;const on=document.body.classList.contains("kb");if(ac===KB.want&&Date.now()<KB.hold)return;if(ac===on&&!(Date.now()<KB.hold))return;
   const full=kbTam(on);const hedef=ac?(KB.open&&KB.open>=full*.4&&KB.open<full*.8?KB.open:Math.round(full*.6)):full;const b=document.getElementById("odaMsgs");kbGap();
   KB.want=ac;KB.hold=Date.now()+900;document.body.classList.toggle("kbs",ac);if(!ac)document.body.classList.add("kbk");
-  bg.style.top="0px";bg.style.bottom="auto";if(!bg.style.height)bg.style.height=Math.round(bg.getBoundingClientRect().height)+"px";void bg.offsetHeight;bg.style.height=hedef+"px";
+  // yükseklik, alt kenar serbest bırakılmadan ÖNCE ölçülür: önce bottom:auto yapılınca pencere içeriği kadar (başlık + yazı kutusu)
+  // ölçülüyordu; ilk açılışta pencere bir an o boya iniyor, sonra büyüyordu (zıplama)
+  const h0=bg.style.height?"":Math.round(bg.getBoundingClientRect().height)+"px";bg.style.top="0px";bg.style.bottom="auto";if(h0)bg.style.height=h0;void bg.offsetHeight;bg.style.height=hedef+"px";
   const t0=Date.now();const tik=()=>{if(b&&b.isConnected)kbYer();if(Date.now()-t0<380)requestAnimationFrame(tik)};requestAnimationFrame(tik);
   clearTimeout(KB.tm);KB.tm=setTimeout(()=>{KB.hold=0;document.body.classList.remove("kbk");if(KB.fix)KB.fix()},950)}
 if(window.visualViewport){let kbT=0;const show=()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return;if(a.id==="odaTxt"||a.id==="betComTxt"){if(KB.gap==null)odaBottom();else kbYer();return}try{a.scrollIntoView({block:"center"})}catch(_){}};
-  const vvFix=()=>{const v=visualViewport;const kb=v.height<innerHeight*.78;document.documentElement.style.setProperty("--vvh",Math.round(v.height)+"px");document.documentElement.style.setProperty("--vvt",Math.max(0,Math.round(v.offsetTop))+"px");const was=document.body.classList.contains("kb");document.body.classList.toggle("kb",kb);if(was&&!kb&&KB.ios){setTimeout(()=>{const v2=visualViewport;if(v2&&v2.height>=innerHeight*.78){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))try{ae.blur();getSelection().removeAllRanges()}catch(_){}}},250)}
+  const vvFix=()=>{const v=visualViewport;
+    // iOS klavye kalkarken bir an çok küçük ölçü bildirebiliyor; dikeyde ekranın %40'ından kısa ölçü geçici sayılır, biraz sonra yeniden bakılır
+    if(KB.ios&&kbDik()&&v.height<innerHeight*.4){clearTimeout(vvFix.tt);vvFix.tt=setTimeout(vvFix,90);return}
+    const kb=v.height<innerHeight*.78;document.documentElement.style.setProperty("--vvh",Math.round(v.height)+"px");document.documentElement.style.setProperty("--vvt",Math.max(0,Math.round(v.offsetTop))+"px");const was=document.body.classList.contains("kb");document.body.classList.toggle("kb",kb);if(was&&!kb&&KB.ios){setTimeout(()=>{const v2=visualViewport;if(v2&&v2.height>=innerHeight*.78){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))try{ae.blur();getSelection().removeAllRanges()}catch(_){}}},250)}
     const tam=S.sheet&&(S.sheet.type==="oda"||S.sheet.type==="betCom");if(tam&&(v.offsetTop>1||scrollY>1)&&(vvFix.n=(vvFix.n||0)+1)<=4){try{window.scrollTo(0,0)}catch(_){}}
     if(kbDik()&&!(Date.now()<KB.hold&&kb!==KB.want)){const h=Math.round(v.height),ih=Math.round(innerHeight);if(kb){if(h>=ih*.4&&h<ih*.8){KB.open=h;LS.set("y_kbh",String(KB.open)+"/"+Math.round(screen.height))}}else if(h>=ih*.85)KB.full=h}
     const bek=Date.now()<KB.hold&&kb!==KB.want;if(!bek&&kb===KB.want)KB.hold=0;if(!kb&&!bek)document.body.classList.remove("kbs","kbk");
@@ -6671,7 +6676,7 @@ if(window.visualViewport){let kbT=0;const show=()=>{const a=document.activeEleme
       if(a&&a!==px&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return; // klavye zaten açık: sistem kendi geçişini yapar
       e.preventDefault();KB.hedef=t;px.inputMode=t.inputMode||(t.type==="number"?"decimal":"text");px.setAttribute("enterkeyhint",t.getAttribute("enterkeyhint")||"");px.autocapitalize=t.tagName==="TEXTAREA"?"sentences":(t.autocapitalize||"off");
       try{px.focus({preventScroll:true})}catch(_){px.focus()}kbGit(true);
-      const gec=()=>{if(document.activeElement!==px)return;let h=KB.hedef&&KB.hedef.isConnected?KB.hedef:(t.id&&document.getElementById(t.id));if(!h||!h.isConnected)return;KB.hedef=h;try{h.focus({preventScroll:true})}catch(_){h.focus()}try{const n=h.value.length;h.setSelectionRange(n,n)}catch(_){}};setTimeout(gec,330);setTimeout(gec,700)},{passive:false,capture:true})}}
+      const g0=Date.now();const gec=()=>{if(document.activeElement!==px)return;if(!document.body.classList.contains("kb")&&Date.now()-g0<1500){setTimeout(gec,80);return}let h=KB.hedef&&KB.hedef.isConnected?KB.hedef:(t.id&&document.getElementById(t.id));if(!h||!h.isConnected)return;KB.hedef=h;try{h.focus({preventScroll:true})}catch(_){h.focus()}try{const n=h.value.length;h.setSelectionRange(n,n)}catch(_){}};setTimeout(gec,330)},{passive:false,capture:true})}}
 
 const lIc=k=>{const d=DI[k]||["",""];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[0]?`<path d="${d[0]}"/>`:""}${d[1]?`<path d="${d[1]}"/>`:""}</svg>`};
 // T3 Ö5: maç bitmiş ama tahmin sonuçlanmamışsa nedeni (yoksa "")
