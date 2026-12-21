@@ -2808,17 +2808,33 @@ const MASK=[
 const maskOf=(n,o,k)=>{let i=(_fnv(n)>>>7)%MASK.length;if(o&&k==="B"&&o!==n&&((_fnv(o)>>>7)%MASK.length)===i)i=(i+1)%MASK.length;return i};
 function crest(name,k,sz,other){sz=sz||32;if(other===undefined&&typeof TEAM!=="undefined")other=name===TEAM.A?TEAM.B:name===TEAM.B?TEAM.A:"";const col=`var(--t${k==="A"?"A":"B"})`;
   return `<svg class="crest" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="32" r="30" style="fill:${col}"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><g transform="translate(9.6 9.6) scale(.7)">${MASK[maskOf(name,other,k)](col)}</g></svg>`}
-// fotoğraf hizalama: saydam kesik fotoğrafta başı bul, herkesi aynı ölçek ve konuma getir
-function photoNormC(img){const W=256,H=320;const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,W,H);
-  const d=g.getImageData(0,0,W,H).data;const row=y=>{let a=-1,b=-1,n=0;for(let x=0;x<W;x++){if(d[(y*W+x)*4+3]>60){if(a<0)a=x;b=x;n++}}return{a,b,n}};
-  let y0=-1;for(let y=0;y<H;y++){if(row(y).n>=6){y0=y;break}}if(y0<0)return null;
-  // önce kaba baş genişliği, sonra baş ortasındaki satırlardan ölçüm
-  const band=(f,t)=>{const L=[];for(let y=Math.round(y0+f);y<=Math.min(H-1,Math.round(y0+t));y++){const r=row(y);if(r.n>=6)L.push(r)}return L};
-  const med=A=>{const s=A.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0};
-  const w0=med(band(10,24).map(r=>r.b-r.a))||40;const hh=w0*1.45;
-  const B=band(hh*.30,hh*.60);if(B.length<4)return null;const hw=med(B.map(r=>r.b-r.a));const cx=med(B.map(r=>(r.a+r.b)/2));
-  // gövde başlamadan önceki en geniş baş satırını kullan: kulaklar dahil
-  if(hw<20)return null;return{y0,hw,cx}}
+/* ortak hizalama: herkesin başının üstü ve omuz çizgisi aynı yere gelir (256x320 birimiyle); yükleme ve gösterim aynı kuralı kullanır */
+const PHL={top:24,sh:212,fa:236,fb:300},PH_MAX=690000;
+function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return null;const A=256,H=Math.max(1,Math.round(A*ih/iw)),k=iw/A;
+  const c=document.createElement("canvas");c.width=A;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(img,0,0,A,H);const d=g.getImageData(0,0,A,H).data;
+  const n=new Float32Array(H),L=new Int16Array(H).fill(-1),R=new Int16Array(H).fill(-1);
+  for(let y=0;y<H;y++){let m=0;for(let x=0;x<A;x++)if(d[(y*A+x)*4+3]>127){m++;if(L[y]<0)L[y]=x;R[y]=x}n[y]=m}
+  let y0=-1,y1=-1;for(let y=0;y<H;y++)if(n[y]>=6){if(y0<0)y0=y;y1=y}if(y0<0||y1-y0<20)return null;
+  const w=y=>(n[Math.max(0,y-1)]+n[y]+n[Math.min(H-1,y+1)])/3;
+  let peak=0,past=false,val=1e9,vy=-1,sh=-1;
+  for(let y=y0;y<=y1;y++){const v=w(y);if(!past){if(v>=peak){peak=v;continue}if(v<peak*.93)past=true;else continue}
+    if(v<val){val=v;vy=y}if(v>val*1.3){sh=y;break}}
+  if(peak<20)return null;
+  const cen=y=>(L[y]+R[y])/2,med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+  let cx;if(vy>0){const a=[];for(let y=Math.max(y0,vy-10);y<=vy;y++)if(n[y]>=6)a.push(cen(y));cx=a.length?med(a):A/2}else cx=A/2;
+  // omuz bulunamazsa ya da oran tuhafsa baş genişliğinden tahmin et
+  const r=sh>0?(sh-y0)/peak:0;if(!(r>=1.15&&r<=1.95))sh=y0+peak*1.5;
+  return{y0:y0*k,sh:sh*k,cx:cx*k}}
+function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,s=u*(PHL.sh-PHL.top)/(m.sh-m.y0),tx=OW/2-m.cx*s,ty=u*PHL.top-m.y0*s;
+  const ih=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=OW;c.height=OH;const g=c.getContext("2d");g.imageSmoothingQuality="high";
+  g.setTransform(s,0,0,s,tx,ty);g.drawImage(img,0,0);g.setTransform(1,0,0,1,0,0);
+  // alt kenar yumuşak silinir; foto kısa kalırsa silinme fotoğrafın bittiği yerde biter
+  const fb=Math.min(u*PHL.fb,ty+ih*s-u*2),fa=Math.min(u*PHL.fa,fb-u*40);
+  const gr=g.createLinearGradient(0,fa,0,fb);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");g.globalCompositeOperation="destination-in";g.fillStyle=gr;g.fillRect(0,0,OW,OH);g.globalCompositeOperation="source-over";
+  return{c,s,tx,ty}}
+// görseli sınıra sığacak kalitede kodla; sığmazsa küçült
+function phKodla(c,mime){const tip=mime||"image/webp";for(const q of [.9,.84,.78,.7]){let d=c.toDataURL(tip,q);if(tip==="image/webp"&&!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");if(d.length<PH_MAX)return d}
+  if(c.width<=256)return "";const c2=document.createElement("canvas");c2.width=Math.round(c.width*2/3/4)*4;c2.height=Math.round(c2.width*c.height/c.width);const g=c2.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(c,0,0,c2.width,c2.height);return phKodla(c2,mime)}
 /* düz renkli zeminle yüklenmiş eski fotoğraflar: kenardaki tek renkli zemin şeffaf yapılır (kart üstünde dikdörtgen görünmesin) */
 function photoZemin(img){try{const W=Math.min(512,img.naturalWidth||img.width),H=Math.round(W*(img.naturalHeight||img.height)/(img.naturalWidth||img.width));if(!W||!H)return null;
   const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,W,H);const D=g.getImageData(0,0,W,H);const d=D.data;
@@ -2832,20 +2848,20 @@ function photoZemin(img){try{const W=Math.min(512,img.naturalWidth||img.width),H
   if(removed<W*H*.08)return null;
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(d[i*4+3]===0)continue;if(d[(i-1)*4+3]===0||d[(i+1)*4+3]===0||d[(i-W)*4+3]===0||d[(i+W)*4+3]===0){const e=dist(i*4);if(e<T*1.8)d[i*4+3]=Math.round(255*Math.min(1,(e-T)/(T*.8)+.25))}}
   g.putImageData(D,0,0);return c}catch(_){return null}}
-function photoNorm(src){return new Promise(ok=>{const img0=new Image();img0.onload=()=>{try{const zc=photoZemin(img0);const img=zc||img0;const m=photoNormC(img);if(!m){if(zc){let u=zc.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(u))u=zc.toDataURL("image/png");return ok({u,m:null,s:1})}return ok(null)}
-  const W=256,H=320,HW=124,TOP=24;const s=Math.max(.55,Math.min(1.9,HW/m.hw));const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.imageSmoothingQuality="high";
-  g.setTransform(s,0,0,s,W/2-m.cx*s,TOP-m.y0*s);g.drawImage(img,0,0,W,H);g.setTransform(1,0,0,1,0,0);
-  const gr=g.createLinearGradient(0,236,0,300);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");g.globalCompositeOperation="destination-in";g.fillStyle=gr;g.fillRect(0,0,W,H);
-  let u=c.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(u))u=c.toDataURL("image/png");ok({u,m,s})}catch(e){ok(null)}};img0.onerror=()=>ok(null);img0.src=src})}
+function photoNorm(src){return new Promise(ok=>{const img0=new Image();img0.onload=()=>{try{const zc=photoZemin(img0);const img=zc||img0;const m=phOlc(img);if(!m){if(zc)return ok({u:phKodla(zc),m:null,s:1});return ok(null)}
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,OW=Math.max(256,Math.min(768,iw)),r=phYerles(img,m,OW);
+  // zaten hizalı yüklenmiş fotoğraf ikinci kez sıkıştırılmaz
+  if(!zc&&iw===r.c.width&&ih===r.c.height&&Math.abs(r.s-1)<.015&&Math.abs(r.tx)<1.5&&Math.abs(r.ty)<1.5)return ok({u:src,m,s:1});
+  ok({u:phKodla(r.c),m,s:r.s})}catch(e){ok(null)}};img0.onerror=()=>ok(null);img0.src=src})}
 const PHN={};const phKey=d=>d?d.length+":"+d.slice(-32):"";
 // bütün fotoğrafları aynı ölçeğe getir; sonuç telefonda saklanır, foto değişince yeniden yapılır
 async function photoNormAll(){if(photoNormAll.b)return;photoNormAll.b=1;const swap=()=>{const sw=new Map();for(const[id,d]of Object.entries(S.photos||{})){const n=PHN[id];if(n&&n.u&&n.k===phKey(d)&&BU.has(d))sw.set(BU.get(d),blobU(n.u))}if(sw.size)document.querySelectorAll("img").forEach(im=>{const u=sw.get(im.getAttribute("src"));if(u)im.setAttribute("src",u)})};
-  try{if(!photoNormAll.c){photoNormAll.c=1;const c=await idbGet("phn");if(c&&c.v===1&&c.m)Object.assign(PHN,c.m);swap()}
+  try{if(!photoNormAll.c){photoNormAll.c=1;const c=await idbGet("phn");if(c&&c.v===2&&c.m)Object.assign(PHN,c.m);swap()}
   // eksik olanları açılışı yormadan, birer birer ve arada nefes alarak hazırla
   let ch=0,nc=0;for(const[id,d]of Object.entries(S.photos||{})){if(!/^data:image\//.test(d||""))continue;const k=phKey(d);if(PHN[id]&&PHN[id].k===k)continue;
     await new Promise(r=>setTimeout(r,ch||nc?120:1500));if((S.photos||{})[id]!==d)continue;const r=await photoNorm(d);PHN[id]={k,u:r?r.u:""};if(r)ch++;else nc=1}
   for(const id of Object.keys(PHN))if(!(S.photos||{})[id])delete PHN[id];
-  if(ch||nc)idbSet("phn",{v:1,m:PHN});if(ch)swap()}catch(_){}finally{photoNormAll.b=0}}
+  if(ch||nc)idbSet("phn",{v:2,m:PHN});if(ch)swap()}catch(_){}finally{photoNormAll.b=0}}
 // fotoğraflar sayfaya kısa blob adresiyle girer: her çizimde megabaytlarca base64 metin işlenmez, çözülmüş görsel tekrar kullanılır
 const BU=new Map();function blobU(d){if(!d)return"";let u=BU.get(d);if(u)return u;try{const i=d.indexOf(","),m=d.slice(5,d.indexOf(";")),b=atob(d.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);u=URL.createObjectURL(new Blob([a],{type:m}))}catch(_){u=d}BU.set(d,u);return u}
 const PHID={};
@@ -5802,42 +5818,29 @@ function phLib(){return PHC.p||(PHC.p=(async()=>{
   ort.env.wasm.wasmPaths=new URL("vendor/ort/",location.href).href;ort.env.wasm.numThreads=1;
   return ort.InferenceSession.create(new URL("vendor/ort/u2netp.onnx",location.href).href,{executionProviders:["wasm"]})})().catch(e=>{PHC.p=null;throw e}))}
 async function phCut(img){
-  const ses=await phLib(),N=320,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,900/Math.max(iw,ih)),W=Math.round(iw*k),H=Math.round(ih*k);
+  const ses=await phLib(),N=320,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,1600/Math.max(iw,ih)),W=Math.round(iw*k),H=Math.round(ih*k);
   const wc=document.createElement("canvas");wc.width=W;wc.height=H;const wx=wc.getContext("2d");wx.imageSmoothingQuality="high";wx.drawImage(img,0,0,W,H);
   const sc=document.createElement("canvas");sc.width=sc.height=N;const sx=sc.getContext("2d",{willReadFrequently:true});sx.imageSmoothingQuality="high";sx.drawImage(wc,0,0,N,N);
   const px=sx.getImageData(0,0,N,N).data,f=new Float32Array(3*N*N);let mx=1;for(let i=0;i<px.length;i+=4)mx=Math.max(mx,px[i],px[i+1],px[i+2]);
   const mu=[.485,.456,.406],sd=[.229,.224,.225];for(let i=0,p=0;i<N*N;i++,p+=4)for(let c=0;c<3;c++)f[c*N*N+i]=(px[p+c]/mx-mu[c])/sd[c];
   const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor("float32",f,[1,3,N,N])}),o=out[ses.outputNames[0]].data;
   let lo=1e9,hi=-1e9;for(let i=0;i<N*N;i++){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i]}
-  const md=sx.createImageData(N,N),a=new Float32Array(N*N);
-  for(let i=0;i<N*N;i++){let v=(o[i]-lo)/((hi-lo)||1);v=Math.max(0,Math.min(1,(v-.3)/.55));a[i]=v;md.data[i*4+3]=Math.round(v*255)}
-  sx.putImageData(md,0,0);wx.globalCompositeOperation="destination-in";wx.drawImage(sc,0,0,W,H);wx.globalCompositeOperation="source-over";
-  /* baş: üstten tara; en geniş yer baş, daralan yer boyun, yeniden genişleyen yer omuz */
-  const rx=W/N,ry=H/N,R=[];let y0=-1,y1=-1,bl=N,br=0,tot=0;
-  for(let y=0;y<N;y++){let n=0,s=0;for(let x=0;x<N;x++)if(a[y*N+x]>.5){n++;s+=x;if(x<bl)bl=x;if(x>br)br=x}R.push({n,c:n?s/n:0});tot+=n;if(n>=3){if(y0<0)y0=y;y1=y}}
-  if(y0<0||tot<N*N*.02)throw new Error("bos");
-  let peak=0,py=y0,val=1e9,vy=-1,found=false;
-  for(let y=y0;y<=y1;y++){const w=R[y].n*rx;
-    if(vy<0&&w>=peak){peak=w;py=y}
-    else if(w<peak*.93||vy>=0){if(w<val){val=w;vy=y}if(w>Math.max(val*1.3,peak*1.08)){found=true;break}}}
-  const hh=found?(vy-y0)*ry:0;let hw,cx;
-  if(found&&hh>peak*.8&&hh<peak*2.2){hw=peak;let s=0,n=0;for(let y=y0;y<=vy;y++){s+=R[y].c*R[y].n;n+=R[y].n}cx=s/n*rx}
-  else{hw=(br-bl+1)*rx*.45;cx=(bl+br+1)/2*rx}
-  const OW=256,OH=320,c=document.createElement("canvas");c.width=OW;c.height=OH;const g=c.getContext("2d");g.imageSmoothingQuality="high";
-  /* oyuncunun altı kartın altına otursun: gerekirse biraz yakınlaştır, kalan bosYluğu aşağı kaydırarak kapat; alt kenarda solma yok */
-  let z=OW*.47/hw,ty=24-y0*ry*z;const sh=(y1+1-y0)*ry;
-  if(ty+(y1+1)*ry*z<OH){const z2=Math.min((OH-24)/sh,z*1.35);if(z2>z){z=z2;ty=24-y0*ry*z}const bb=ty+(y1+1)*ry*z;if(bb<OH)ty+=OH-bb}
-  g.drawImage(wc,OW/2-cx*z,ty,W*z,H*z);
-  let d=c.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");
-  if(d.length>=240000){const c2=document.createElement("canvas");c2.width=192;c2.height=240;c2.getContext("2d").drawImage(c,0,0,192,240);d=c2.toDataURL("image/png")}
-  return d}
+  const md=sx.createImageData(N,N);
+  for(let i=0;i<N*N;i++){let v=(o[i]-lo)/((hi-lo)||1);v=Math.max(0,Math.min(1,(v-.3)/.55));md.data[i*4+3]=Math.round(v*255)}
+  sx.putImageData(md,0,0);
+  // maske küçük hesaplanır; büyütünce saç ve omuz kenarı bulanıklaşmasın diye geçiş daraltılır
+  const mc=document.createElement("canvas");mc.width=W;mc.height=H;const mx2=mc.getContext("2d",{willReadFrequently:true});mx2.imageSmoothingQuality="high";mx2.drawImage(sc,0,0,W,H);
+  const MD=mx2.getImageData(0,0,W,H),mdd=MD.data;for(let i=3;i<mdd.length;i+=4){const v=mdd[i];mdd[i]=v<=64?0:v>=192?255:Math.round((v-64)*255/128)}mx2.putImageData(MD,0,0);
+  wx.globalCompositeOperation="destination-in";wx.drawImage(mc,0,0);wx.globalCompositeOperation="source-over";
+  const m=phOlc(wc);if(!m)throw new Error("bos");
+  return phKodla(phYerles(wc,m,768).c)}
 async function photoData(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url});
-    const W=320,H=400,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    const W=768,H=960,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
     const r=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
     x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,Math.min(0,(H-h)*.3),w,h);
-    let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>150000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}return d}
+    return phKodla(c,"image/jpeg")}
   finally{URL.revokeObjectURL(url)}
 }
 async function uploadPhoto(id,file){
