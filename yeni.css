@@ -2540,3 +2540,64 @@ html body.kbs:has(#modal .sheet-bg) :is(main,header.top,.nav,.phd,#ynDockH),html
 @media (prefers-reduced-motion:no-preference){html body #modal .sheet-bg{transition:height .36s cubic-bezier(.32,.72,0,1)}html body.kbs #modal .sheet-bg{transition:height .38s cubic-bezier(.32,.72,0,1) .06s}}
 /* 21 Ara (Mihraç): gün geçince paylaşılmayan satır soluk, "Paylaşılmadı" çipi gri; geçmiş gün başlığı soluk */
 .yn-pp-r.gc{opacity:.55}.yn-pp-c.gc{background:var(--yn-kart2);color:var(--yn-soluk)}.yn-pp-gh{opacity:.6}
+
+/* ---- Giriş: Maç gecesi (21 Ara, Mihraç C'yi seçti). Dört sahne ve slogan 16 sn'de bir tur döner ---- */
+.yg2{display:flex;flex-direction:column;text-align:center}
+.yg2-m{display:flex;justify-content:center;margin-top:8px}
+.yg2-sah{position:relative;height:244px;margin-top:22px;border-radius:32px;background:var(--yn-kart2);overflow:hidden;isolation:isolate}
+.yg2-k{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:22px 18px 0;opacity:0}
+.yg2-k>*:not(.yg2-i){position:relative}
+.yg2-i{position:absolute;border-radius:50%;pointer-events:none}
+.yg2-ia{left:-110px;top:-20px;width:320px;height:320px;--ys:255 106 61;--ys0:255 138 92;--ya:.8}
+.yg2-ib{right:-110px;top:-20px;width:320px;height:320px;--ys:74 63 214;--ys0:143 139 255;--ya:1.2}
+.yg2-ic{left:50%;top:-40px;width:380px;height:340px;margin-left:-190px;--ys:14 159 110;--ys0:22 199 132;--ya:1}
+.yg2-id{left:50%;top:-50px;width:380px;height:340px;margin-left:-190px;--ys:214 150 40;--ys0:255 199 92;--ya:.9}
+.yg2-ie{left:-90px;top:-80px;width:360px;height:340px;--ys:74 63 214;--ys0:143 139 255;--ya:1.3}
+.yg2-et{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.2em;color:#FFE1D3}
+.yg2-k2 .yg2-et{color:#B8F2D6}.yg2-k3 .yg2-et{color:#FFE6B8}.yg2-k4 .yg2-et{color:#C9CCFF}
+.yg2-al{margin-top:4px;font-size:12px;color:#D9DBF0}
+.yg2-vs{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px}
+.yg2-vs strong{font-size:24px;font-weight:800;letter-spacing:.04em;color:#E4E6F5}
+.yg2-oy{display:flex;flex-direction:column;align-items:center;width:120px}
+.yg2-oy i{display:block;width:76px;height:76px;border-radius:50%;border:3px solid transparent;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(#232841,#232841) padding-box,conic-gradient(from 200deg,var(--r1),var(--r0),var(--r1),var(--r0),var(--r1)) border-box}
+.yg2-oy i .yn-sil{width:86%;height:86%;margin:14% auto 0;display:block;fill:#6E7391}
+.yg2-oy b{margin-top:8px;font-size:15px;font-weight:700}
+.yg2-oy small{margin-top:2px;font-size:11px;color:#D9DBF0}
+.yg2-oy.efsane{--r0:#FF6A3D;--r1:#FFC29E}.yg2-oy.yildiz{--r0:#6F63FF;--r1:#C9C2FF}.yg2-oy.ikon{--r0:#0E9F6E;--r1:#9CF5C9}
+.yg2-oy.efsane small{color:#FFD2BF}.yg2-oy.yildiz small{color:#C9CCFF}.yg2-oy.ikon small{color:#B8F2D6}
+.yg2-tek{margin-top:0}.yg2-tek i{width:92px;height:92px}
+.yg2-ta{margin-top:8px;color:#FFC75C;height:22px}
+.yg2-ku{margin-top:22px;color:#FFC75C;filter:drop-shadow(0 6px 24px rgb(255 199 92 / .45))}
+.yg2-kb{margin-top:18px;font-size:18px;font-weight:700}
+.yg2-pd{list-style:none;margin:16px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
+.yg2-pd li{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:16px;background:rgb(15 18 32 / .55)}
+.yg2-pd li.ilk{background:color-mix(in srgb,#16C784 22%,#1A2238)}
+.yg2-pd li>span{width:14px;font-size:14px;font-weight:700;color:#A9AEC6}.yg2-pd li.ilk>span{color:#B8F2D6}
+.yg2-pd li i{width:28px;height:28px;border-radius:50%;background:#2A2F4A;overflow:hidden;flex:none}.yg2-pd li.ilk i{box-shadow:0 0 0 2px #16C784}
+.yg2-pd li i .yn-sil{width:86%;height:86%;margin:14% auto 0;display:block;fill:#6E7391}
+.yg2-pd li b{flex:1;font-size:14px;font-weight:600}.yg2-pd li em{font-style:normal;font-size:15px;font-weight:700}
+.yg2-cip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.yg2-c{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:700;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent)),#1E2238;color:var(--ca)}
+.yg2-c svg{color:var(--c)}
+.yg2-c.turuncu{--c:#FF8A5C;--ca:#FFD2BF}.yg2-c.yesil{--c:#16C784;--ca:#B8F2D6}.yg2-c.altin{--c:#FFC75C;--ca:#FFE6B8}.yg2-c.mor{--c:#8F8BFF;--ca:#C9CCFF}.yg2-c.sari{--c:#FFD65C;--ca:#FFEDB8}
+.yg2-slo{position:relative;height:84px;margin-top:26px}
+.yg2-s{position:absolute;inset:0;margin:0;font-size:31px!important;font-weight:700;letter-spacing:-.03em!important;line-height:1.2;opacity:0}
+.yg2-s span{display:block}
+.yg2-s1 span{color:#FFD2BF}.yg2-s2 span{color:#B8F2D6}.yg2-s3 span{color:#FFE6B8}.yg2-s4 span{color:#C9CCFF}
+.yg2-nok{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.yg2-nok i{width:8px;height:8px;border-radius:4px;background:#2A2F4A}
+.yg2-k1,.yg2-s1{opacity:1}.yg2-nok i:first-child{width:24px;background:#8F8BFF}
+@media (prefers-reduced-motion:no-preference){
+  .yg2-k,.yg2-s{animation:yg2Sahne 16s infinite both}
+  .yg2-nok i{animation:yg2Nokta 16s infinite both}
+  .yg2-k2,.yg2-s2,.yg2-nok i:nth-child(2){animation-delay:4s}
+  .yg2-k3,.yg2-s3,.yg2-nok i:nth-child(3){animation-delay:8s}
+  .yg2-k4,.yg2-s4,.yg2-nok i:nth-child(4){animation-delay:12s}
+  .yg2-k1,.yg2-s1{animation-name:yg2Ilk}.yg2-nok i:first-child{animation-name:yg2IlkN}
+}
+@keyframes yg2Sahne{0%{opacity:0}4%,22%{opacity:1}26%,100%{opacity:0}}
+@keyframes yg2Ilk{0%,22%{opacity:1}26%,96%{opacity:0}100%{opacity:1}}
+@keyframes yg2Nokta{0%{width:8px;background:#2A2F4A}4%,22%{width:24px;background:#8F8BFF}26%,100%{width:8px;background:#2A2F4A}}
+@keyframes yg2IlkN{0%,22%{width:24px;background:#8F8BFF}26%,96%{width:8px;background:#2A2F4A}100%{width:24px;background:#8F8BFF}}

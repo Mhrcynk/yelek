@@ -8033,10 +8033,24 @@ function ygBas(ust){const c=S.tcard;if(c===undefined&&TID>0){S.tcard=null;tcardL
   const meta=c?[c.players?c.players+" oyuncu":"",((GUNLER[+c.day]||"")+" "+String(c.time||"").slice(0,5)).trim(),c.season?c.season+". Sezon":""].filter(Boolean).join(" · "):"";
   return `<div class="yg-hero"><div class="yg-av">${S.logo?`<img src="${esc(S.logo)}" alt="">`:esc(initials(nm))}</div><h1>${esc(nm)}</h1>${meta?`<p>${esc(meta)}</p>`:""}</div>`}
 const ygSayfa=(ic,alt)=>ykSayfa("","",ic,alt).replace(/<header class="yn-ub">[\s\S]*?<\/header>/,"");
-function ygGiris(){const hero=`<div class="yn-gh" aria-hidden="true"><span class="yn-gh-1"></span><span class="yn-gh-2"></span><span class="yn-gh-s1">${YN_SIL}</span><span class="yn-gh-s2">${YN_SIL}</span><b class="yn-gh-r1">78</b><b class="yn-gh-r2">81</b></div><h1 class="yn-gt">Takımının Kendi Ligi</h1><p class="yn-gp">Her maçtan sonra oyla, notunu gör, kartın büyüsün.</p>`;
-  const A=[];if(inApp()){A.push(`<a class="yk-b acik" href="${esc(extLink(curLink()))}" rel="noopener">${esc(brName())}'de aç</a>`)}else A.push(ykB(`<span class="yg-g">${G_SVG}</span>Google ile devam et`,'data-act="oauth" data-v="google"',"acik"));
+function ygGiris(){
+  /* giriş: Maç gecesi sahnesi (Mihraç 21 Ara seçti C). Adlar ve lig adı temsili, gerçek oyunculardan bağımsız. Sahneler CSS ile döner. */
+  const sil=ynI("user-dolu");const oy=(c,ad,alt,cls)=>`<span class="yg2-oy ${c}"><i>${sil}</i><b>${ad}</b>${alt?`<small>${alt}</small>`:""}</span>`;
+  const k=[
+    `<div class="yg2-k yg2-k1"><span class="yn-gh-1 yg2-i yg2-ia"></span><span class="yn-gh-1 yg2-i yg2-ib"></span><em class="yg2-et">MATCH DAY</em><small class="yg2-al">Gece Ligi · Pazartesi 21:00</small><div class="yg2-vs">${oy("efsane","Kaan","Takım Gücü 78")}<strong>VS</strong>${oy("yildiz","Arda","Takım Gücü 81")}</div></div>`,
+    `<div class="yg2-k yg2-k2"><span class="yn-gh-1 yg2-i yg2-ic"></span><em class="yg2-et">8. HAFTA</em><span class="yg2-ta">${ynI("crown",22)}</span>${oy("ikon yg2-tek","Berk","Maçın Adamı · 9 Oy")}</div>`,
+    `<div class="yg2-k yg2-k3"><span class="yn-gh-1 yg2-i yg2-id"></span><em class="yg2-et">KUPA FİNALİ</em><span class="yg2-ku">${ynI("trophy",72)}</span><b class="yg2-kb">Gece Ligi Kupası</b></div>`,
+    `<div class="yg2-k yg2-k4"><span class="yn-gh-1 yg2-i yg2-ie"></span><em class="yg2-et">PUAN DURUMU</em><ol class="yg2-pd">${[["Kaan",19],["Arda",16],["Berk",15]].map(([n,p],i)=>`<li${i?"":' class="ilk"'}><span>${i+1}</span><i>${sil}</i><b>${n}</b><em>${p}</em></li>`).join("")}</ol></div>`];
+  const sl=[["Sahada Oyna,","Burada Efsane Ol"],["Maçın Adamını","Takım Seçer"],["Kupa Gecesi","Bizim"],["Her Maç Puan,","Her Puan Sayılır"]];
+  const cip=[["turuncu","soccer-ball","Gol"],["yesil","crown","Maçın Adamı"],["altin","trophy","Kupa"],["mor","ranking","Puan Durumu"],["sari","sword","Düello"],["yesil","identification-card","Oyuncu Kartı"]];
+  const A=[];if(inApp()){A.push(`<a class="yk-b acik" href="${esc(extLink(curLink()))}" rel="noopener">${esc(brName())}'de aç</a>`)}else A.push(ykB(`<span class="yg-g">${G_SVG}</span>Google ile Devam Et`,'data-act="oauth" data-v="google"',"acik"));
   if(OTP_ON)A.push(ykB("E-postayla Devam Et",'data-act="ygEposta"'));
-  return `<div class="yn yk yn-giris" style="--yk-alt:${A.length*68-8}px"><div class="yg-wm">Yelek</div>${hero}<div class="yk-alt">${A.join("")}</div></div>`}
+  return `<div class="yn yk yn-giris yg2" style="--yk-alt:${A.length*68-8}px"><div class="yg2-m"><span class="yn-logo">${YN_LOGO}<b>YELEK</b></span></div>
+    <div class="yg2-sah" aria-hidden="true">${k.join("")}</div>
+    <div class="yg2-cip" aria-hidden="true">${cip.map(([c,i,t])=>`<span class="yg2-c ${c}">${ynI(i,16)}${t}</span>`).join("")}</div>
+    <div class="yg2-slo">${sl.map((x,i)=>`<h1 class="yg2-s yg2-s${i+1}"${i?' aria-hidden="true"':""}>${x[0]}<span>${x[1]}</span></h1>`).join("")}</div>
+    <div class="yg2-nok" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="yk-alt">${A.join("")}</div></div>`}
 function ygDavet(sess){const c=S.tcard;if(c===undefined&&TID>0){S.tcard=null;tcardLoad()}
   const A=[ykB("Evet, Oynuyorum",'data-act="intSet" data-v="katil"',"ana")];
   if(c&&c.followable)A.push(ykB("Hayır, Sadece Takip Edeceğim",`data-act="${sess?"folJoin":"folLogin"}"`));
