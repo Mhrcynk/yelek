@@ -1458,11 +1458,21 @@ function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();N
   if(RM||!document.startViewTransition||Date.now()-(S._popT||0)<400){run();return true}// parmakla geri kaydırmada telefon kendi kaydırma animasyonunu oynatır: ikinci kez kaydırma, hemen çiz
   document.documentElement.dataset.pdir="l";try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)});return true}
 const BH_KUC=new Set(["ve","ile","veya","ya","da","de","ki"]);
-const bhCase=t=>t.split(/(\s+)/).map((w,i)=>{if(!w.trim()||(i>0&&BH_KUC.has(w)))return w;const m=w.match(/^([^\p{L}\p{N}]*)(\p{Ll})/u);return m?m[1]+m[2].toLocaleUpperCase("tr")+w.slice(m[0].length):w}).join("");
-const BH_SEL="h1,h2,h3,.yn-sek>button,.yn-et";
-function bhEl(el){if(el.__bh===el.textContent||el.closest("[contenteditable],textarea,input"))return;let bas=true;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n.parentElement&&n.parentElement.closest(".num,svg"))continue;const v=n.nodeValue;let r=bhCase(v);if(!bas&&/^\S/.test(v)&&!/^\s/.test(v)){/* kelime ortası: ilk harfe dokunma */const k=v.match(/^\S*/)[0];r=k+bhCase(v.slice(k.length))}if(r!==v)n.nodeValue=r;if(v.trim())bas=/\s$/.test(v)}el.__bh=el.textContent}
-function bhTara(){try{document.querySelectorAll(BH_SEL).forEach(bhEl)}catch(e){}}
-if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhZ=0;const bhO=new MutationObserver(()=>{if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;bhTara()})});const bhB=()=>{bhO.observe(document.body,{childList:true,subtree:true});bhTara()};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
+const bhCase=t=>{let on="";return t.split(/(\s+)/).map((w,i)=>{if(!w.trim())return w;const o=on;on=w;if((i>0&&BH_KUC.has(w))||/^\d+$/.test(o))return w;const m=w.match(/^([^\p{L}\p{N}]*)(\p{Ll})/u);return m?m[1]+m[2].toLocaleUpperCase("tr")+w.slice(m[0].length):w}).join("")};
+const BH_SEL="h1,h2,h3,h4,.yn-sek>button,.yn-et";
+const BH_YOK="input,textarea,select,[contenteditable],.num,svg,.oda-mw,.oda-m,.note,.znot,.yt-drt>b,[data-bh=\"0\"]";
+const bhDT=el=>{let t="";for(const n of el.childNodes)if(n.nodeType===3)t+=n.nodeValue;return t};
+function bhYap(el,hepsi){const it=hepsi?(()=>{const A=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))A.push(n);return A})():[...el.childNodes].filter(n=>n.nodeType===3);
+  let bas=true;for(const n of it){if(n.parentElement&&n.parentElement.closest(".num,svg"))continue;const v=n.nodeValue;let r;if(!bas&&/^\S/.test(v)){const k=v.match(/^\S*/)[0];r=k+bhCase(v.slice(k.length))}else r=bhCase(v);if(r!==v)n.nodeValue=r;if(v.trim())bas=/\s$/.test(v)}}
+function bhUygun(el){const dt=bhDT(el);if(!/(^|[\s·(\/–-])\p{Ll}/u.test(dt))return false;const tc=(el.textContent||"").trim();
+  if(!tc||tc.length>44||tc.split(/\s+/).filter(w=>/\p{L}/u.test(w)&&!BH_KUC.has(w)).length>4||/[.!…]$/.test(tc)||/^[“"«]/.test(tc))return false;if(el.closest(BH_YOK))return false;
+  const cs=getComputedStyle(el);const fw=cs.fontWeight;return(/^bold/.test(fw)?700:parseInt(fw,10)||400)>=600&&cs.textTransform!=="uppercase"&&cs.display!=="none"}
+function bhAgac(k){if(!k||k.nodeType!==1)return;try{if(k.matches(BH_SEL)&&!k.closest(BH_YOK))bhYap(k,true);k.querySelectorAll(BH_SEL).forEach(e=>{if(!e.closest(BH_YOK))bhYap(e,true)});
+  const A=[k,...k.querySelectorAll("*")];for(const e of A)if(e.childNodes.length&&bhUygun(e))bhYap(e,false)}catch(x){}}
+if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhK=new Set(),bhZ=0;
+  const bhO=new MutationObserver(M=>{for(const m of M){if(m.type==="childList"){m.addedNodes.forEach(n=>bhK.add(n.nodeType===1?n:n.parentElement));if(m.addedNodes.length&&m.target.nodeType===1)bhK.add(m.target)}}
+    if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;const K=[...bhK];bhK=new Set();bhO.disconnect();for(const k of K)if(k&&k.isConnected&&!K.some(o=>o!==k&&o&&o.contains&&o.contains(k)))bhAgac(k);bhO.observe(document.body,{childList:true,subtree:true})})});
+  const bhB=()=>{bhAgac(document.body);bhO.observe(document.body,{childList:true,subtree:true})};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
 function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
