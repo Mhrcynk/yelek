@@ -2490,14 +2490,37 @@ function pvYaris(t){const{F}=hkSeason();if(!F.length)return null;const top={},ma
 function pvGunSoz(m){const d=parseYmd(m.date),b=new Date();b.setHours(0,0,0,0);d.setHours(0,0,0,0);const n=Math.round((d-b)/864e5);const sa=+String(m.time||"21:00").split(":")[0];
   return n===0?(sa>=17?"Bu Akşam":"Bugün"):n===1?"Yarın":GUNLER[d.getDay()]}
 const pvTam=m=>m&&(m.team_a||[]).length&&(m.team_b||[]).length;
-function pvAfis(m){if(!pvTam(m))return null;const renk={A:PVR.t,B:PVR.a};const T={A:plOf(m,"A"),B:plOf(m,"B")};
-  const kart=(k,j)=>({h:128,mt:12,ciz:(c,x,y,w,tl)=>{pvKutu(c,x,y,w,128,18,"rgba(23,27,46,.9)");c.beginPath();c.arc(x+18,y+22,4,0,Math.PI*2);c.fillStyle=renk[k];c.fill();
-    pvYaz(c,pvUp(nmOf(m,k)),x+28,y+26,{px:11,w:800,maxW:w-120});pvYaz(c,"güç "+fN1(pvTakimGuc(m,k)),x+w-16,y+26,{px:11,w:700,renk:renk[k],hiza:"right"});
-    const L=T[k],cw=(w-16)/Math.max(L.length,1),r=Math.max(10,Math.min(16,cw/2-6));
-    L.forEach((id,i)=>{const e=pvE((tl-.2-i*.06-j*.2)/.6);if(e<=0)return;const cx=x+8+cw*(i+.5);c.save();c.globalAlpha*=e;pvHalka(c,id,cx,y+68,r,{renk:renk[k],parla:false,hk:2.2});
-      pvYaz(c,firstName(nameOf(id)),cx,y+68+r+17,{px:9,w:700,hiza:"center",maxW:cw-3});c.restore()})}});
-  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:170,r:260,rgb:"255,138,92",al:.35}],ids:[...T.A,...T.B],bloklar:[
-    pvB.baslik("Match\nday",{px:46,renk2:PVR.t}),{h:24,mt:10,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})},kart("A",0),kart("B",1)]}}
+// MATCH DAY afişi (Mihraç): çapraz çizgi ekranı ikiye böler, turuncu takım soldan, mor takım sağdan gelir, eşit yerde durur; MATCH DAY sol üstte.
+// Yalnız saat ve saha yazar (simge yok), tarih ve gün yazmaz. Diğer oyuncular en altta soluk tek satır, takım gücü yanında.
+function pvAfisSaha(){const f=String((S.settings&&S.settings.field_name)||"").trim();if(!f)return"";return /saha/i.test(f)?f:f+" Halı Saha"}
+function pvAfisAlt(c,m,X,y,w,tl,ar){ar=ar||34;[["A",PVR.t],["B",PVR.a]].forEach(([k,r],i)=>{const e=pvE((tl-1.2-i*.15)/.6);if(e<=0)return;const yy=y+i*ar;c.save();c.globalAlpha*=e;
+  c.beginPath();c.arc(X+4,yy-4,3.5,0,Math.PI*2);c.fillStyle=r;c.fill();
+  pvYaz(c,pvUp(nmOf(m,k)),X+14,yy,{px:10,w:800,maxW:w*.6});pvYaz(c,"Takım gücü "+fN1(pvTakimGuc(m,k)),X+w,yy,{px:10,w:700,renk:r,hiza:"right"});
+  const dig=plOf(m,k).filter(id=>id&&P(id)&&id!==pvKap(m,k)).map(id=>firstName(nameOf(id))).join(" · ");
+  pvYaz(c,dig,X+14,yy+(ar<34?13:15),{px:ar<34?9:9.5,w:600,renk:PVR.gr,maxW:w-14});c.restore()})}
+function pvAfis(m){if(!pvTam(m))return null;return{ozel:true,ids:[...plOf(m,"A"),...plOf(m,"B")],ciz:(c,t,o)=>{const G=o&&o.fmt==="gonderi",H=G?450:PV_H,W=PV_W,kA=pvKap(m,"A"),kB=pvKap(m,"B");
+  // ayna düzeni: turuncu kaptan sol yarıda soldan, mor kaptan sağ yarıda sağdan gelir; ikisi aynı boyda, aynı yükseklikte, ortaya eşit uzaklıkta.
+  // çapraz çizgi tam ortadan, iki fotoğrafın arasından geçer; ekranı sol (turuncu) ve sağ (mor) diye böler. Hikâye ve gönderi (4:5) ayrı ölçülü.
+  const L=G?{yu:28,bp:38,bs:38,cy:232,R:54,d:80,l0:138,l1:312,ty:340,al:H*.84,ar:28,br:H-12}:{yu:PV_Y0-26,bp:46,bs:46,cy:330,R:62,d:90,l0:192,l1:438,ty:478,al:H*.845,ar:34,br:H-28};
+  const cx=W/2,cy=L.cy,eg=-.36,xA=y=>cx+eg*(y-cy);// çizginin y'deki x'i
+  const g=pvE(t/.8);
+  const yari=k=>{c.beginPath();if(k==="A"){c.moveTo(0,0);c.lineTo(xA(0),0);c.lineTo(xA(H),H);c.lineTo(0,H)}else{c.moveTo(xA(0),0);c.lineTo(W,0);c.lineTo(W,H);c.lineTo(xA(H),H)}c.closePath()};
+  c.save();yari("A");c.clip();c.fillStyle="rgba(255,138,92,"+(.06*g)+")";c.fillRect(0,0,W,H);pvIsikCiz(c,cx-L.d,cy,280,"255,138,92",.5*g);c.restore();
+  c.save();yari("B");c.clip();c.fillStyle="rgba(143,139,255,"+(.06*g)+")";c.fillRect(0,0,W,H);pvIsikCiz(c,cx+L.d,cy,280,"143,139,255",.5*g);c.restore();
+  const q1=[xA(L.l1),L.l1],q0=[xA(L.l0),L.l0],e0=pvE((t-.2)/.7);
+  const lg=c.createLinearGradient(...q1,...q0);lg.addColorStop(0,"rgba(255,138,92,0)");lg.addColorStop(.12,"rgba(255,138,92,1)");lg.addColorStop(.5,"rgba(255,232,180,1)");lg.addColorStop(.88,"rgba(143,139,255,1)");lg.addColorStop(1,"rgba(143,139,255,0)");
+  c.save();c.shadowColor="rgba(255,199,92,.7)";c.shadowBlur=14;c.strokeStyle=lg;c.lineWidth=3;c.beginPath();c.moveTo(...q1);c.lineTo(q1[0]+(q0[0]-q1[0])*e0,q1[1]+(q0[1]-q1[1])*e0);c.stroke();c.restore();
+  // sol üst: hafta ve MATCH DAY (Mihraç: eski yerinde)
+  const Yu=L.yu;pvKutu(c,PV_X,Yu+.5,14,3,1.5,PVR.t);pvYaz(c,pvUp(pvHafta(m)+". hafta"),PV_X+22,Yu+5,{px:11,w:700,renk:PVR.t,ls:.18});
+  const eT=pvE((t-.1)/.6);c.save();c.globalAlpha=eT;pvYaz(c,"MATCH",PV_X,Yu+L.bp+6,{px:L.bs,w:800});pvYaz(c,"DAY",PV_X,Yu+2*L.bp+6,{px:L.bs,w:800,renk:PVR.t});c.restore();
+  const eA=pvE((t-.4)/.8),eB=pvE((t-.4)/.8),R=L.R;
+  c.save();c.globalAlpha=eA;pvHalka(c,kA,cx-L.d-(1-eA)*170,cy,R,{renk:PVR.t,parla:true,rgb:"255,138,92",hk:3.5});c.restore();
+  c.save();c.globalAlpha=eB;pvHalka(c,kB,cx+L.d+(1-eB)*170,cy,R,{renk:PVR.a,parla:true,rgb:"143,139,255",hk:3.5});c.restore();
+  const eV=pvE((t-1)/.5),vr=G?19:21;c.save();c.globalAlpha=eV;c.beginPath();c.arc(cx,cy,vr,0,Math.PI*2);c.fillStyle=PVR.z;c.fill();c.lineWidth=2;c.strokeStyle=PVR.g;c.stroke();pvYaz(c,"VS",cx,cy+5,{px:G?14:15,w:800,hiza:"center",renk:PVR.g});c.restore();
+  const sh=pvAfisSaha();c.save();c.globalAlpha=eV;pvYaz(c,String(m.time||"21:00").slice(0,5),cx,L.ty,{px:G?30:38,w:800,renk:PVR.g,hiza:"center"});
+  if(sh)pvYaz(c,pvUp(sh),cx,L.ty+(G?18:22),{px:10,w:700,renk:PVR.ak,ls:.12,hiza:"center",maxW:W-2*PV_X});c.restore();
+  pvAfisAlt(c,m,PV_X,L.al,W-2*PV_X,t,L.ar);
+  pvYaz(c,pvUp((S.settings&&S.settings.group_name)||"Yelek"),PV_X,L.br,{px:10,w:700,renk:PVR.gr,ls:.2,maxW:200});pvYaz(c,pvUp(pvSezon()),W-PV_X,L.br,{px:10,w:700,renk:PVR.gr,ls:.2,hiza:"right",maxW:100})}}}
 // gözler onda: maç kadrosunda son 3 maçı en iyi giden oyuncu (gol, asist, not). Uygun kimse yoksa paylaşım çıkmaz
 function pvGozFor(id){const L=fin().filter(x=>S.mInfo[x.id]&&S.mInfo[x.id].pts&&S.mInfo[x.id].pts[id]).slice(-3);let g=0,a=0,t=0,nn=0;
   L.forEach(x=>{const r=S.mInfo[x.id].pts[id];g+=r.g||0;a+=r.a||0;if(r.pts!=null){t+=r.pts;nn++}});return{n:L.length,g,a,ort:nn?t/nn:0}}
