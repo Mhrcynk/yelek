@@ -2442,3 +2442,13 @@ html body .yn .yt-ku .yt-ku-t{color:#FFC75C}
 .yt-ku-ok{margin-left:auto;display:inline-flex;color:var(--yn-soluk);transition:transform .2s}
 .yt-ku-cp.ac .yt-ku-ok{transform:rotate(180deg)}
 html body .yn .yt-ku .tz-ey .tz-a-m{flex:1;height:44px;margin:4px 0 0!important;border-radius:22px;background:#FFC75C!important;color:#0F1220!important;font-size:14.5px;font-weight:700;border:0!important;justify-content:center}
+
+/* 21 Aralık · hafta ve kupa turu çipleri (maç kartı, biten maç; fikstürde yalnız hafta) */
+.yn-hc{display:inline-flex;flex-wrap:wrap;gap:6px;min-width:0}
+.yn-hc>span{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--yn-cizgi2);color:var(--yn-yazi)}
+.yn-hc>span svg{flex:none}
+.yn-hc>.r1{background:rgba(143,139,255,.22);color:#B9B6FF}.yn-hc>.r2{background:rgba(123,224,176,.2);color:#9DECC8}.yn-hc>.r3{background:rgba(255,138,92,.22);color:#FFB48F}.yn-hc>.r4{background:rgba(255,199,92,.2);color:#FFC75C}
+.yn-m3t .yn-m3g{font-size:12px;font-weight:600;color:var(--yn-soluk)}.yn-m3t .yn-m3g b{font-weight:700;color:var(--yn-simdi)}
+.yn-hcw{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.yn-hcw small{font-size:12px;font-weight:500;color:var(--yn-soluk)}
+.yn-m3t:has(.yn-hc){flex-wrap:wrap;row-gap:6px}
+.yn .yn-bek{margin-top:28px}
