@@ -2843,19 +2843,16 @@ function pvPlanHtml(L,th){const now=Date.now();
   if(gec.length)h+=`<h3 class="yn-et yn-pp-gh">GEÇMİŞ</h3><div class="yn-pp-l">${gec.map((x,i)=>sat(x,"p"+i,true)).join("")}</div>`;
   if(!L.length)h+=`<div class="yn-bos">Şu an planlı paylaşım yok. Maç kurulunca plan kendiliğinden dolar.</div>`;
   return h}
-// anket sekmesi: iki büyük kart
-function pvAnketHtml(L,th){const sn=k=>{const x=L.find(y=>y.k===k);if(!x)return"";if(x.ok)return"Bu hafta paylaşıldı";return pvGunY(x.ts)+" "+pvSaat(x.ts)+" için planlı"};
-  return `<h2 class="yn-pp-h">Maçın en güzel anlarını oylat</h2><p class="yn-pp-p">İki video seç, şablon hazırlansın. Anket çıkartmasını Instagram'da eklersin.</p>`+["golanket","kurtanket"].map(k=>{const cid="pvTa_"+k;th.push({cid,k,f:{}});const hz=pvAnHazir(k),pl=sn(k);
-    return `<div class="yn-pp-ak"><canvas id="${cid}" width="180" height="320" aria-hidden="true"></canvas><div class="yn-pp-akb"><b>${esc(pvAd(k))}</b>${pl?`<small>${esc(pl)}</small>`:""}<small>2 Video · 16:9 · En Çok 15 sn</small><button class="yn-pp-git" ${pvAcAt(k,{})}>${hz?"Devam et":"Video Seç"}</button></div></div>`}).join("")}
 // şablonlar sekmesi: gruplu, önizlemeli ızgara
 function pvTum(th){const ok=new Set(PV_L.map(x=>x[0]).filter(k=>pvVeri(k,{})));if(!ok.size)return `<div class="yn-bos">Paylaşılacak Bir Şey Yok</div>`;
   const grup=([g,L])=>{let mv=false;const B=L.filter(k=>{if(!ok.has(k))return false;if(PV_MV.includes(k)){if(mv)return false;mv=true}return true});if(!B.length)return"";
     return `<h3 class="yn-et">${g}</h3><div class="yn-pp-g">${B.map(k=>{const cid="pvTg_"+k;th.push({cid,k,f:{}});return `<button class="yn-pp-gi" ${pvAcAt(k,{})}><canvas id="${cid}" width="180" height="320" aria-hidden="true"></canvas><b>${esc(PV_MV.includes(k)?"Mevki ödülleri":pvAd(k))}</b></button>`}).join("")}</div>`};
   return PV_G.map(grup).join("")}
 // paylaş ana ekranı: Plan · Anket · Şablonlar sekmeleri (B · 20 Aralık)
-function pvAna(f){const sek=["anket","tum"].includes(f.sek)?f.sek:"plan";const L=pvPlan(),th=[];const anNokta=L.some(x=>x.an&&!x.ok);
-  const body=sek==="anket"?pvAnketHtml(L,th):sek==="tum"?pvTum(th):pvPlanHtml(L,th);setTimeout(()=>pvMenuCiz(th),0);
-  return `<div class="yn yn-pen yn-pp">${ynUstBar("","Paylaş","",'data-act="close"')}${ynBolme([["plan","Plan"],["anket","Anket"+(anNokta?'<i class="yn-pp-n" aria-label="planlı anket var"></i>':"")],["tum","Şablonlar"]],sek,"pv_sek","Paylaşım Bölümleri","yn-pp-sek")}${body}</div>`}
+// 21 Ara (Mihraç): "Anket sekmesini iptal et". Sekmeler yalnız Plan · Şablonlar; anketler Plan satırından ve Şablonlar'dan açılır
+function pvAna(f){const sek=f.sek==="tum"?"tum":"plan";const L=pvPlan(),th=[];
+  const body=sek==="tum"?pvTum(th):pvPlanHtml(L,th);setTimeout(()=>pvMenuCiz(th),0);
+  return `<div class="yn yn-pen yn-pp">${ynUstBar("","Paylaş","",'data-act="close"')}${ynBolme([["plan","Plan"],["tum","Şablonlar"]],sek,"pv_sek","Paylaşım Bölümleri","yn-pp-sek")}${body}</div>`}
 // paylaşım metni: kısa açıklama + etiketler (kopyala yapıştır)
 function pvMetin(k,f){try{const ms=fin().filter(x=>!isExt(x)).sort((a,b)=>matchTs(b)-matchTs(a));const m=S.matches.find(x=>x.id===f.mid&&x.state==="bitti")||ms[0];const nx=hkNext();const ad=id=>shortName(nameOf(id));
   const lig=String((S.settings&&S.settings.group_name)||"Yelek").split(/\s+/).filter(Boolean).map(w=>w[0].toLocaleUpperCase("tr")+w.slice(1)).join("");const tg="\n\n#"+lig+" #halısaha";const inf=m&&S.mInfo[m.id]||{};
