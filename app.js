@@ -2503,6 +2503,8 @@ function pvSahaOrt(id){let n=0,t=0;fin().forEach(m=>{const r=trkOf(m,id);const v
 function pvTakimForm(m,k){const V=plOf(m,k).filter(id=>P(id)&&!P(id).guest).map(id=>S.stats[id]&&S.stats[id].form).filter(v=>v!=null&&isFinite(v));return V.length?V.reduce((s,v)=>s+v,0)/V.length:null}
 // son 5 maç (21 Ara, Mihraç: önce 3, sonra 5; "sadece Emin'le Yunus'u baz al, diğerlerini katmadan"): yalnız takım kaptanının kendi son 5 maçının sonucu (G/B/M)
 function pvTakimGBM(m,k){const o={G:0,B:0,M:0,n:0};[pvKap(m,k)].filter(id=>id&&P(id)).forEach(id=>{const H=((S.stats[id]||{}).hist||[]).filter(h=>h.r&&h.r.res).slice(-5);H.forEach(h=>{if(o[h.r.res]!=null){o[h.r.res]++;o.n++}})});return o.n?o:null}
+// 21 Ara 14:19 (Mihraç): Maçın adamı yerine Yunus ve Emin'in son 5 maçının reyting notu ortalaması (yalnız kaptan)
+function pvKapNot(m,k){const id=pvKap(m,k);if(!id||!P(id))return null;const H=((S.stats[id]||{}).hist||[]).filter(h=>h.r&&h.r.pts!=null&&isFinite(h.r.pts)).slice(-5);return H.length?H.reduce((q,h)=>q+h.r.pts,0)/H.length:null}
 function pvTakimSaha(m,k){const V=plOf(m,k).filter(id=>P(id)&&!P(id).guest).map(pvSahaOrt).filter(v=>v!=null);return V.length?V.reduce((s,v)=>s+v,0)/V.length:null}
 // haftanın maçı (21 Ara, Mihraç): cumartesi kadrolardan hemen önce. İki kaptan, VS, takım adları; altında gün, saat, saha; kupa haftasıysa tur. Kadro yok
 function pvVsBlok(m,r,o){o=o||{};const renk={A:PVR.t,B:PVR.a};return{h:2*r+58,mt:o.mt==null?18:o.mt,ciz:(c,x,y,w,tl)=>{[["A",x+w*.2],["B",x+w*.8]].forEach(([k,cx],i)=>{const id=pvKap(m,k);const e=pvE((tl-.1-i*.15)/.7);c.save();c.globalAlpha*=e;if(id)pvHalka(c,id,cx,y+r+4,r,{renk:renk[k],parla:false,hk:3});
@@ -2523,20 +2525,21 @@ function pvGBMYaz(c,o,x,y,hiza){const P3=[[o.G+"G",PVR.n],[o.B+"B",PVR.s],[o.M+"
   P3.forEach(([t,r],i)=>{pvYaz(c,t,sx,y,{px:14,w:800,renk:r});sx+=ws[i]+gap})}
 function pvKafa(m){if(!pvTam(m))return null;const{F}=hkSeason();const renk={A:PVR.t,B:PVR.a};
   const tk=k=>{const L=plOf(m,k).filter(id=>P(id)&&!P(id).guest);let mo=0;L.forEach(id=>{mo+=F.filter(x=>S.mInfo[x.id]&&S.mInfo[x.id].motm===id).length});
-    return{guc:pvTakimGuc(m,k),form:pvTakimForm(m,k),gbm:pvTakimGBM(m,k),mo,kap:pvKap(m,k)}};
+    return{guc:pvTakimGuc(m,k),form:pvTakimForm(m,k),gbm:pvTakimGBM(m,k),not:pvKapNot(m,k),mo,kap:pvKap(m,k)}};
   // 21 Ara (Mihraç): "Ortalama not" ve "Sezon golleri" yerine ortalama Yelek reytingi ve altında ortalama saha reytingi; gerisi aynı
   // 21 Ara 13:55 (Mihraç): Ortalama Yelek reytingi yerine son üç maçın form durumu; satırda yalnız "Form durumu" yazar
   const A=tk("A"),B=tk("B");const R=[["Takım gücü",A.guc,B.guc,1]];if(A.form!=null&&B.form!=null)R.push(["Form durumu",A.form,B.form,1]);// 21 Ara 13:58 (Mihraç): Ortalama saha reytingi yerine oyuncuların son 5 maçındaki galibiyet, beraberlik, mağlubiyet sayısı
-  if(F.length)R.push(["Maçın adamı",A.mo,B.mo,0]);
   // 21 Ara 14:16 (Mihraç): takım ve oyuncu verileri ayrı anlaşılsın → satırlar "Takım" ve "Kaptanlar" başlıkları altında
-  const RK=[];if(A.gbm&&B.gbm)RK.push(["Son 5 maç",A.gbm,B.gbm,2]);
-  const GR=[["Takım",R],["Kaptanlar",RK]].filter(g=>g[1].length);const n=R.length+RK.length,BH=26;
+  // 21 Ara 14:19 (Mihraç): Maçın adamı satırı yok, yerine kaptanların son 5 maç reyting notu; kaptanlar bölümü altın
+  const RK=[];if(A.gbm&&B.gbm)RK.push(["Son 5 maç",A.gbm,B.gbm,2]);if(A.not!=null&&B.not!=null)RK.push(["Reyting notu",A.not,B.not,1]);
+  const GR=[["Takım",R,0],["Kaptanlar",RK,1]].filter(g=>g[1].length);const n=R.length+RK.length,BH=26;
   return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),ids:[A.kap,B.kap].filter(Boolean),bloklar:[pvB.baslik("Kâğıt üstünde\nkim önde?",{px:28}),
     {h:108,mt:16,ciz:(c,x,y,w,tl)=>{[["A",x+w*.2,A],["B",x+w*.8,B]].forEach(([k,cx,o],i)=>{const e=pvE((tl-.1-i*.15)/.7);c.save();c.globalAlpha*=e;if(o.kap)pvHalka(c,o.kap,cx,y+38,32,{renk:renk[k],parla:false,hk:3});
       pvYaz(c,pvUp(nmOf(m,k)),cx,y+100,{px:11,w:800,hiza:"center",maxW:w*.42});c.restore()});pvYaz(c,"VS",x+w/2,y+46,{px:18,w:800,renk:PVR.gr,hiza:"center"})}},
     {h:n*52-6+GR.length*BH,mt:8,ciz:(c,x,y,w,tl)=>{let yy0=y,i=0;
-      GR.forEach(([gb,L])=>{const eb=pvE((tl-.25-i*.1)/.6);if(eb>0){c.save();c.globalAlpha*=eb;pvYaz(c,pvUp(gb),x+w/2,yy0+16,{px:10,w:700,renk:PVR.gr,ls:.18,hiza:"center",maxW:w*.6});c.restore()}yy0+=BH;
-        L.map(([l,a,b,o])=>o===2?[l,a,b]:[l,o?fN1(a):String(a),o?fN1(b):String(b),a>b?renk.A:PVR.y,b>a?renk.B:PVR.y]).forEach(([l,a,b,ra,rb])=>{const e=pvE((tl-.3-i*.1)/.6);i++;const yb=yy0;yy0+=52;if(e<=0)return;const yy=yb+(1-e)*8;c.save();c.globalAlpha*=e;pvKutu(c,x,yy,w,46,14,"rgba(23,27,46,.9)");
+      GR.forEach(([gb,L,al])=>{const eb=pvE((tl-.25-i*.1)/.6);if(eb>0){c.save();c.globalAlpha*=eb;pvYaz(c,pvUp(gb),x+w/2,yy0+16,{px:10,w:700,renk:al?PVR.al:PVR.gr,ls:.18,hiza:"center",maxW:w*.6});c.restore()}yy0+=BH;
+        L.map(([l,a,b,o])=>o===2?[l,a,b]:[l,o?fN1(a):String(a),o?fN1(b):String(b),a>b?(al?PVR.al:renk.A):PVR.y,b>a?(al?PVR.al:renk.B):PVR.y]).forEach(([l,a,b,ra,rb])=>{const e=pvE((tl-.3-i*.1)/.6);i++;const yb=yy0;yy0+=52;if(e<=0)return;const yy=yb+(1-e)*8;c.save();c.globalAlpha*=e;pvKutu(c,x,yy,w,46,14,al?"rgba(42,36,30,.9)":"rgba(23,27,46,.9)");
+        if(al){c.save();c.strokeStyle="rgba(255,199,92,.55)";c.lineWidth=1.2;c.beginPath();if(c.roundRect)c.roundRect(x+.6,yy+.6,w-1.2,44.8,13.4);else c.rect(x+.6,yy+.6,w-1.2,44.8);c.stroke();c.restore()}
         if(typeof a==="object"){pvGBMYaz(c,a,x+16,yy+29,"left");pvGBMYaz(c,b,x+w-16,yy+29,"right")}else{pvYaz(c,a,x+16,yy+29,{px:15,w:800,renk:ra,maxW:w*.3});pvYaz(c,b,x+w-16,yy+29,{px:15,w:800,renk:rb,hiza:"right",maxW:w*.3})}pvYaz(c,l,x+w/2,yy+28,{px:10.5,w:600,renk:PVR.s,hiza:"center",maxW:w*.36});c.restore()})})}}]}}
 // ---- anket (20 Aralık): "Hangi gol daha güzel?", "Hangi kurtarış daha güzel?". İki 16:9 video, arada Instagram anket çıkartmasının yeri. Yalnız hikâye ----
 const PV_AN={golanket:{b:"Hangi gol\ndaha güzel?",s:"golü"},kurtanket:{b:"Hangi kurtarış\ndaha güzel?",s:"kurtarışı"}};
