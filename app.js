@@ -215,16 +215,16 @@ const zAlt=ic=>`<div class="za">${ic}</div>`;
 const zBos=(ic,t,dug)=>`<section class="zbos">${ic?`<span class="zbos-i">${ic}</span>`:""}<b>${t}</b>${dug||""}</section>`;
 // eğik hap avatar: fotoğraf varsa hap içinde kırpılır; yoksa baş harfler
 // 3B (17 Aralık, Mihraç): oyuncu arka planı her yerde kart rengine göre (takımın kendi sıralamasındaki dört dilim)
-const ZAV_SEV={alt:["#0E1A12","#D9FF4A"],yes:["#0F7A45","#FFFFFF"],gum:["#CDEBD6","#0B5C33"],bro:["#E3EEE2","#33433A"]};
+const ZAV_SEV={ikon:["#0B3D2A","#9CF5C9"],alt:["#0E1A12","#D9FF4A"],yes:["#0F7A45","#FFFFFF"],gum:["#CDEBD6","#0B5C33"],bro:["#E3EEE2","#33433A"]};
 function zAvRenk(p,renk){if(p&&p.id&&!p.guest&&S.players&&S.players.some(x=>x.id===p.id)){try{return ZAV_SEV[fcSev(ovrOf(p.id))]}catch(_){}}return ZAV_SEV.bro}
 function zAv(id,boy,renk){const p=typeof id==="object"?id:P(id);const s=boy||44;const nm=p?p.name:"?";const ph=p&&p.id?photoOf(p.id):"";
   const [bg,fg]=zAvRenk(p,renk);
   return `<span class="zav" style="width:${s}px;height:${s}px;--zb:${bg};--zf:${fg};font-size:${Math.max(11,Math.round(s*.32))}px"><span class="zav-p">${ph?`<img src="${esc(ph)}" alt="">`:YN_ON?String(YN_SIL):`<i>${esc(initials(nm))}</i>`}</span></span>`}
 // FC tarzı oyuncu kartı (kalkan). o={r, ond, mev, tk, ad, ini, foto, ozl:[[ad,değer],...] (6), boy:"k"|"o"|"b"}
-const fcSev=r=>{r=Math.floor(+r||0);const c=tierCuts();return r>=c[0]?"alt":r>=c[1]?"yes":r>=c[2]?"gum":"bro"};// takımın kendi dağılımına göre dört dilim (eski sistem gibi)
+const fcSev=r=>{r=Math.floor(+r||0);const c=tierCuts();return r>=80?"ikon":r>=c[0]?"alt":r>=c[1]?"yes":r>=c[2]?"gum":"bro"};// takımın kendi dağılımına göre dört dilim (eski sistem gibi)
 // 3B · koleksiyon kartı (17 Aralık, Mihraç onayı): metal çerçeve, folyo zemin, desen ve parıltı; dört dilim dört malzeme
-const FX_AD={alt:"SİYAH FOLYO",yes:"ZÜMRÜT",gum:"İNCİ",bro:"TAŞ"};
-const FX_M={alt:["#F6FFD0","#8FAE1C","#E9FF8A","#2E3B22","#1B2418","#0A0F09"],yes:["#FFFFFF","#7FD3A2","#E6FFF0","#16A05C","#0F7A45","#0A5A33"],gum:["#E9F7EE","#9CC9AE","#FFFFFF","#FFFFFF","#EAF6EE","#B9DCC6"],bro:["#E6ECE7","#A9B5AC","#FFFFFF","#F8FAF8","#EEF3EE","#C9D3CB"]};
+const FX_AD={ikon:"İKON",alt:"SİYAH FOLYO",yes:"ZÜMRÜT",gum:"İNCİ",bro:"TAŞ"};
+const FX_M={ikon:["#E8FFF4","#3FBF8A","#C9FBE3","#0E9F6E","#0B7A55","#064A34"],alt:["#F6FFD0","#8FAE1C","#E9FF8A","#2E3B22","#1B2418","#0A0F09"],yes:["#FFFFFF","#7FD3A2","#E6FFF0","#16A05C","#0F7A45","#0A5A33"],gum:["#E9F7EE","#9CC9AE","#FFFFFF","#FFFFFF","#EAF6EE","#B9DCC6"],bro:["#E6ECE7","#A9B5AC","#FFFFFF","#F8FAF8","#EEF3EE","#C9D3CB"]};
 function fxDefs(){if(document.getElementById("fxDefs"))return;const g=Object.entries(FX_M).map(([k,c])=>`<linearGradient id="fxR-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient><linearGradient id="fxF-${k}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>`).join("");
   document.body.insertAdjacentHTML("beforeend",`<svg id="fxDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${g}<clipPath id="fxClip" clipPathUnits="objectBoundingBox"><path d="M.5 .01 C.636 .036 .793 .031 .936 .005 L.986 .046 L.986 .796 C.986 .878 .764 .949 .5 .995 C.236 .949 .014 .878 .014 .796 L.014 .046 L.064 .005 C.207 .031 .364 .036 .5 .01Z"/></clipPath></defs></svg>`)}
 function fcKart(o){const b=o.boy||"o";const sev=fcSev(o.r);const rv=o.ond?fN(o.r):String(Math.floor(+o.r||0));try{fxDefs()}catch(_){}
@@ -1002,7 +1002,7 @@ const vsOf=(a,b)=>{const o=(S.vs||{})[pairKey(a,b)]||{n:0,d:0,w:{}};return{n:o.n
 let TQ=null;function tierCuts(){if(TQ&&TQ.s===S.stats&&TQ.n===S.players.length)return TQ.c;const v=S.players.filter(p=>!p.guest&&!p.archived).map(p=>Math.floor(+ovrOf(p.id)||0)).sort((a,b)=>b-a);const n=v.length;
   const c=n<4?[80,75,70]:[v[Math.ceil(n/4)-1],v[Math.ceil(n/2)-1],v[Math.ceil(3*n/4)-1]];TQ={s:S.stats,n:S.players.length,c};return c}
 // 3B (17 Aralık): seviye sınıfları FC kartı seviyeleriyle aynı eşikte (fcSev): t1 altın 80+, t5 yeşil 75–79, t2 gümüş 70–74, t3 bronz
-const tierOf=o=>({alt:"t1",yes:"t5",gum:"t2",bro:"t3"})[fcSev(o)];
+const tierOf=o=>({ikon:"t1",alt:"t1",yes:"t5",gum:"t2",bro:"t3"})[fcSev(o)];
 
 /* ================= Veri ================= */
 async function load(force){
@@ -1603,10 +1603,10 @@ const ypTx=(t,max,wd,o={})=>{const s=TRU(t);return `<span style="font-size:${ypF
 const ypAv=(id,cls,st)=>{const ph=id&&photoOf(id);cls=String(cls||"").split(" ").filter(Boolean).map(c=>"yp-"+c).join(" ");const p=id&&P(id);
   return `<div class="yp-av ${cls}"${st?` style="${st}"`:""} data-b><span class="yp-avp">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${esc(initials(p?p.name:"?"))}</i>`}</span></div>`};
 // 3B: FC tarzı kalkan kart (paylaşım görselleri). Boyutu kutusundan alır (cqh); kalkan SVG, yazılar HTML (html2canvas clip-path çizmez)
-const YP_KS={alt:["#E4FF7A","#B6E03A","#D9FF4A","#EFFFB0"],yes:["#1F9A5C","#0B5C33","#FFFFFF","#E6FFF0"],gum:["#F4F7F4","#C3CDC6","#0B5C33","#1E6B44"],bro:["#E6AE84","#B4703F","#33433A","#4A5A50"]};
+const YP_KS={ikon:["#1FD08A","#0E9F6E","#FFFFFF","#E6FFF0"],alt:["#E4FF7A","#B6E03A","#D9FF4A","#EFFFB0"],yes:["#1F9A5C","#0B5C33","#FFFFFF","#E6FFF0"],gum:["#F4F7F4","#C3CDC6","#0B5C33","#1E6B44"],bro:["#E6AE84","#B4703F","#33433A","#4A5A50"]};
 // 3B · paylaşımda da koleksiyon kartı (17 Aralık): metal çerçeve, folyo zemin, desen ve parıltı. SVG içinde CSS değişkeni yok (html2canvas)
 function ypKart(id,st,ek){const p=P(id);const r=p&&p.guest?null:ovrOf(id);const sv=r==null?"gum":fcSev(r);const [,,ink,mut]=YP_KS[sv];const c=FX_M[sv];const ph=id&&photoOf(id);
-  const g="ypx"+sv+Math.random().toString(36).slice(2,7);const ad=TRU(p?firstName(p.name):"?");const pt=sv==="alt"?"#D9FF4A":sv==="yes"?"#FFFFFF":sv==="gum"?"#0B5C33":"#33433A";
+  const g="ypx"+sv+Math.random().toString(36).slice(2,7);const ad=TRU(p?firstName(p.name):"?");const pt=sv==="ikon"?"#9CF5C9":sv==="alt"?"#D9FF4A":sv==="yes"?"#FFFFFF":sv==="gum"?"#0B5C33":"#33433A";
   return `<div class="yp-cut yp-kc yp-kx" style="color:${ink};${st||""}" data-b data-zemin="${c[4]}"><svg class="yp-kcs" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><defs>
 <linearGradient id="${g}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>
 <linearGradient id="${g}f" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>
@@ -2206,15 +2206,19 @@ function pvSezonOy(id,F){let n=0,g=0,a=0,top=0,nn=0;F.forEach(m=>{const r=S.mInf
 const pvKap=(m,k)=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:plOf(m,k)[0]};
 function pvTakimGuc(m,k){const L=plOf(m,k).filter(id=>P(id)&&!P(id).guest);return L.length?L.reduce((s,id)=>s+ovrOf(id),0)/L.length:0}
 // seviye halkası: uygulamadaki renkler (Efsane turuncu ve parlar, Yıldız mor, Parlayan açık mor, Yükselen gri)
-const PV_SEV={alt:"#FF8A5C",yes:"#8F8BFF",gum:"#C9CCFF",bro:"#5D6283"};
+const PV_SEV={ikon:"#16C784",alt:"#FF8A5C",yes:"#8F8BFF",gum:"#C9CCFF",bro:"#5D6283"};
 const pvSv=id=>{try{return fcSev(ovrOf(id))}catch(_){return"bro"}};
 // tam tarih: "Pazartesi, 21 Aralık · 22:00" (kısaltma yok)
 const pvTarih=m=>{if(!m||!m.date)return"";const d=parseYmd(m.date);return GUNLER[d.getDay()]+", "+d.getDate()+" "+AYLAR[d.getMonth()]+(m.time?" · "+String(m.time).slice(0,5):"")};
 const pvSezon=()=>{try{return curYr()+". Sezon"}catch(_){return""}};
 // halka fotoğraf: renk verilmezse seviye rengi; parla = arkasında ışık
-function pvHalka(c,id,cx,cy,r,o){o=o||{};const sv=pvSv(id);const renk=o.renk||PV_SEV[sv];const parla=o.parla!=null?o.parla:sv==="alt";
-  if(parla){const rgb=o.rgb||"255,138,92";pvIsikCiz(c,cx,cy,r*2.3,rgb,.55)}
-  pvAv(c,PVS.im(id),cx,cy,r,{zemin:o.zemin,soluk:o.soluk});c.beginPath();c.arc(cx,cy,r+(o.hk||Math.max(2.5,r*.07))/2+1.5,0,Math.PI*2);c.strokeStyle=renk;c.lineWidth=o.hk||Math.max(2.5,r*.07);c.stroke()}
+function pvHalka(c,id,cx,cy,r,o){o=o||{};const sv=pvSv(id);const renk=o.renk||PV_SEV[sv];const parla=o.parla!=null?o.parla:(sv==="alt"||sv==="ikon");
+  if(parla){const rgb=o.rgb||PV_RGB[sv]||"255,138,92";pvIsikCiz(c,cx,cy,r*2.3,rgb,.55)}
+  pvAv(c,PVS.im(id),cx,cy,r,{zemin:o.zemin,soluk:o.soluk});const hr=r+(o.hk||Math.max(2.5,r*.07))/2+1.5;c.beginPath();c.arc(cx,cy,hr,0,Math.PI*2);c.strokeStyle=pvHalkaBoya(c,cx,cy,hr,renk,o.renk?null:PV_GEC[sv]);c.lineWidth=o.hk||Math.max(2.5,r*.07);c.stroke()}
+// 21 Ara: seviye halkası iki tonlu geçiş (kartla aynı)
+const PV_RGB={ikon:"22,199,132",alt:"255,138,92",yes:"143,139,255",gum:"201,204,255",bro:"110,115,145"};
+const PV_GEC={ikon:["#0E9F6E","#9CF5C9"],alt:["#FF6A3D","#FFC29E"],yes:["#6F63FF","#C9C2FF"],gum:["#A9B0F5","#F2F3FF"],bro:["#474C6B","#A3A8C4"]};
+function pvHalkaBoya(c,cx,cy,r,renk,g){if(!g)return renk;try{let k;if(c.createConicGradient){k=c.createConicGradient(Math.PI*200/180-Math.PI/2,cx,cy);[0,.25,.5,.75,1].forEach((t,i)=>k.addColorStop(t,g[i%2]))}else{k=c.createLinearGradient(cx-r,cy-r,cx+r,cy+r);k.addColorStop(0,g[0]);k.addColorStop(.5,g[1]);k.addColorStop(1,g[0])}return k}catch(_){return renk}}
 // küçük hap: yazı + koyu zemin
 function pvHap(c,t,x,y,o){o=o||{};const px=o.px||12;c.font=pvF(o.w||700,px);const w=c.measureText(t).width+px*1.8,h=px*2.1;const sx=o.hiza==="center"?x-w/2:o.hiza==="right"?x-w:x;
   pvKutu(c,sx,y,w,h,h/2,o.zemin||PVR.c);pvYaz(c,t,sx+px*.9,y+h*.68,{px,w:o.w||700,renk:o.renk||PVR.y});return w}
@@ -2354,14 +2358,14 @@ function pvFinal(){const n=[...seasonsAll()].reverse().find(x=>seasonDone(x));if
     pvB.yazi(w.champ.p+" puan · "+so.n+" maç",{px:13,mt:4}),
     {h:74,mt:18,ciz:(c,x,y,w2,tl)=>{const g=8,cw=(w2-g*(kare.length-1))/kare.length;kare.forEach(([l,v,alt,renk],i)=>{const cx=x+i*(cw+g);pvKutu(c,cx,y,cw,74,16,PVR.k);
       pvYaz(c,pvUp(l),cx+cw/2,y+18,{px:9,w:700,renk:PVR.s,ls:.08,hiza:"center",maxW:cw-8});pvYaz(c,pvSay(v,tl,0,.3+i*.15),cx+cw/2,y+46,{px:24,w:800,renk,hiza:"center"});if(alt)pvYaz(c,alt,cx+cw/2,y+63,{px:9,w:600,renk:PVR.s,hiza:"center",maxW:cw-8})})}}]}}
-const PV_SEVAD={alt:"EFSANE",yes:"YILDIZ",gum:"PARLAYAN",bro:"YÜKSELEN"};
+const PV_SEVAD={ikon:"İKON",alt:"EFSANE",yes:"YILDIZ",gum:"PARLAYAN",bro:"YÜKSELEN"};
 const pvMevkiAd=p=>{const e=eposOf(p);return(typeof EPOS!=="undefined"&&EPOS[e])?EPOS[e][1]:({KL:"Kaleci",DF:"Defans",OS:"Orta saha",FV:"Forvet"})[e]||e||""};
-function pvKart(p){const o=ovrOf(p.id);const A=fcOzl(p.id).slice(0,6);const sv=pvSv(p.id),renk=PV_SEV[sv];const rgb=sv==="alt"?"255,138,92":sv==="bro"?"110,115,145":"143,139,255";
+function pvKart(p){const o=ovrOf(p.id);const A=fcOzl(p.id).slice(0,6);const sv=pvSv(p.id),renk=PV_SEV[sv];const rgb=PV_RGB[sv]||"143,139,255";
   return{ey:"Kartını Tanı",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:300,r:300,rgb,al:.45}],ids:[p.id],bloklar:[{h:372,ciz:(c,x,y,w,tl)=>{pvKutu(c,x,y,w,372,26,PVR.k);c.save();c.beginPath();if(c.roundRect)c.roundRect(x,y,w,372,26);else c.rect(x,y,w,372);c.clip();pvIsikCiz(c,x+w/2,y+150,220,rgb,.55);c.restore();
     c.strokeStyle=renk;c.lineWidth=2.5;c.beginPath();if(c.roundRect)c.roundRect(x+1,y+1,w-2,370,25);else c.rect(x,y,w,372);c.stroke();
     pvYaz(c,pvSay(o,tl),x+22,y+70,{px:64,w:800,renk});pvYaz(c,eposOf(p),x+24,y+90,{px:13,w:800,ls:.14});
     pvHap(c,PV_SEVAD[sv],x+w-18,y+22,{px:11,hiza:"right",zemin:renk,renk:PVR.z});pvHap(c,fN1(mvOf(p.id))+" M€",x+w-18,y+54,{px:11,hiza:"right"});
-    const e=pvE((tl-.4)/.8);c.save();c.globalAlpha*=e;c.translate(x+w/2,y+168);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,p.id,0,0,62,{renk,parla:sv==="alt",hk:3.5});c.restore();
+    const e=pvE((tl-.4)/.8);c.save();c.globalAlpha*=e;c.translate(x+w/2,y+168);c.scale(.6+.4*e,.6+.4*e);pvHalka(c,p.id,0,0,62,{parla:sv==="alt"||sv==="ikon",hk:3.5});c.restore();
     pvYaz(c,pvUp(shortName(p.name)),x+w/2,y+264,{px:26,w:800,hiza:"center",maxW:w-30});pvAyrac(c,x+24,y+280,w-48);
     const cw=(w-40)/3;A.forEach(([l,v],i)=>{const cx=x+20+(i%3)*cw+cw/2,cy=y+310+Math.floor(i/3)*40;pvYaz(c,pvSay(+v||0,tl,0,.6+i*.08),cx,cy,{px:20,w:800,hiza:"center"});pvYaz(c,l,cx,cy+14,{px:10,w:700,renk:PVR.s,hiza:"center",ls:.08})})}}]}}
 function pvYeni(p){return{ey:"Yeni Oyuncu",eyR:PVR.n,br:pvSezon(),isik:[{x:180,y:300,r:280,rgb:"123,224,176",al:.45}],ids:[p.id],bloklar:[pvB.baslik("Aramıza\nhoş geldin",{px:44,renk2:PVR.n}),
@@ -6775,7 +6779,7 @@ try{document.documentElement.classList.toggle("ynon",YN_ON)}catch(_){}
 // 19 Aralık · Y1: yeni arayüzde yenileme göstergesi Yelek logosu (çektikçe mor dolar, yüklenirken parlar)
 try{if(YN_ON){const pm=document.querySelector("#ptr .ptm");const sh='<path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z"/>';if(pm)pm.innerHTML=`<svg class="ptlogo" viewBox="106 70 300 376" aria-hidden="true"><g class="ptl0">${sh}</g><g class="ptl1">${sh}</g><path class="ptly" d="M186 176l70 92 70-92M256 268v96"/></svg>`}}catch(_){}
 // soyunma odası avatarları: çizimdeki açık renkler
-try{if(YN_ON&&typeof ZAV_SEV==="object"){const Z={alt:["#FFE3A8","#0F1220"],yes:["#B9E6FF","#0F1220"],gum:["#D8D5FF","#0F1220"],bro:["#FFC9B5","#0F1220"]};for(const k in ZAV_SEV)ZAV_SEV[k]=Z[k]||Z.bro}}catch(_){}
+try{if(YN_ON&&typeof ZAV_SEV==="object"){const Z={ikon:["#B5F5D6","#0F1220"],alt:["#FFE3A8","#0F1220"],yes:["#B9E6FF","#0F1220"],gum:["#D8D5FF","#0F1220"],bro:["#FFC9B5","#0F1220"]};for(const k in ZAV_SEV)ZAV_SEV[k]=Z[k]||Z.bro}}catch(_){}
 
 const ynE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // ikonlar: Phosphor (vendor/phosphor, ikonlar.js) · elle çizilmiş ikon yok
@@ -7138,9 +7142,9 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   return h+ynDock(false)+`</div>`}
 
 /* ---- Oyuncu kartı (pencere, tam ekran) ---- */
-const YN_FX={alt:"yn-fx-alt",yes:"yn-fx-yes",gum:"yn-fx-gum",bro:"yn-fx-bro"};
+const YN_FX={ikon:"yn-fx-ikon",alt:"yn-fx-alt",yes:"yn-fx-yes",gum:"yn-fx-gum",bro:"yn-fx-bro"};
 // 19 Aralık: kart seviyeleri (takımın çeyreklerine göre) · R2 renkleri
-const YN_SEV={alt:"Efsane",yes:"Yıldız",gum:"Parlayan",bro:"Yükselen"};const ynSevE=(sev,cls)=>`<em class="yn-sev yn-sev-${sev}${cls?" "+cls:""}">${YN_SEV[sev]||""}</em>`;
+const YN_SEV={ikon:"İkon",alt:"Efsane",yes:"Yıldız",gum:"Parlayan",bro:"Yükselen"};const ynSevE=(sev,cls)=>`<em class="yn-sev yn-sev-${sev}${cls?" "+cls:""}">${YN_SEV[sev]||""}</em>`;
 var ynDurumAlt="";
 function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";if(S.sheet.bas){const r=rzSayfa(p);return `<div class="yn yn-pen yr">${r.h}</div>${r.alt}`}const s=S.stats[p.id]||{};const ben=p.id===myPid();const o=ovrOf(p.id);const sev=fcSev(o);const st=stOf(p);const x=STATUS[st];
   const m=mvInfo(p.id)||{v:0};const d=mvSon(p.id);

@@ -6864,3 +6864,8 @@ html .yp.yp-z .yp-iki .yp-av.yp-ta .yp-avp{background:#D9FF4A!important}html .yp
 html .yp.yp-z .yp-iki .yp-av.yp-tb .yp-avp{background:#BFE3FF!important}html .yp.yp-z .yp-iki .yp-av.yp-tb{color:#0B2E4A!important}
 html .yp.yp-z .yp-tile .yp-av{color:#0E1A12!important}
 .ksok{display:inline-block;width:2.4em;text-align:center}
+/* 21 Ara: İkon seviyesi (80+) eski kart sınıfları */
+.fc-ikon{--fcz:#0E9F6E;--fcs:rgba(255,255,255,.14);--fci:#FFFFFF;--fcm:#E6FFF0}
+.fc.fx.fc-ikon{--fb:#0E9F6E;--fi:#FFFFFF;--fs:#E6FFF0;--fp:rgba(255,255,255,.08);--fg:rgba(205,255,230,.45)}
+.zpe-ikon{--fcz:#16C784;color:#06261A!important}
+
