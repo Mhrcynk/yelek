@@ -2822,20 +2822,25 @@ const pvAcAt=(k,f)=>`data-act="pvAc" data-k="${k}" data-mid="${esc(f.mid||"")}" 
 // 21 Ara (Mihraç): sıralama takvime göre. Önce bugün ve sonraki günler (saat sırasıyla), geçmiş günlerde kalanlar en altta; Şimdi sırada da bugünden seçilir
 const pvGunNo=ts=>{const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((d-b)/864e5)};
 function pvPlanHtml(L,th){const now=Date.now();
-  // 21 Ara (Mihraç): haftalık akış takvim sırasıyla (Cmt · Paz · Pzt · Sal); her satır kendi gününde, durumu çipte (Paylaşıldı · Paylaşılmadı · Hazır · bekleyen);
-  // Şimdi sırada yalnız bugünden ya da sonrasından; geçmiş günlerde paylaşılmayan öne çıkmaz, soluk "Paylaşılmadı" olarak kalır
-  const ilk=L.find(x=>!x.ok&&!x.gec&&x.hazir&&pvGunNo(x.ts)>=0);
-  const sat=(x,i)=>{const cid="pvTh_"+i;if(x.hazir||x.ok)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an||x.ok;
+  // 21 Ara (Mihraç): "Sırada ne varsa en üstte olsun". Sıra: ŞİMDİ SIRADA (paylaşılmamış, günü geçmemiş en yakın paylaşım),
+  // ardından sonrakiler saat sırasıyla gün başlıklarıyla; paylaşılanlar ve günü geçip paylaşılmayanlar en altta "Geçmiş" altında, yeniden eskiye.
+  const gel=L.filter(x=>!x.ok&&!x.gec).sort((a,b)=>a.ts-b.ts),gec=L.filter(x=>x.ok||x.gec).sort((a,b)=>b.ts-a.ts);
+  const ilk=gel[0];
+  const gunAd=ts=>{const d=new Date(ts);return GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
+  const sat=(x,i,gunlu)=>{const cid="pvTh_"+i;if(x.hazir||x.ok)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an||x.ok;
     const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.gec?`<span class="yn-pp-c gc">Paylaşılmadı</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
-    return `<button class="yn-pp-r${x.ok?" ok":""}${x.gec?" gc":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir||x.ok?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
+    return `<button class="yn-pp-r${x.ok?" ok":""}${x.gec?" gc":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir||x.ok?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${(gunlu?(d=>d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" ")(new Date(x.ts)):"")+pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
   let h="";
-  if(ilk){th.push({cid:"pvTh_ilk",k:ilk.k,f:ilk.f});const gelmis=ilk.ts<=now;
-    h+=`<h3 class="yn-et yn-pvs-h">ŞİMDİ SIRADA</h3><div class="yn-pp-s"><canvas id="pvTh_ilk" width="270" height="480" aria-hidden="true"></canvas><div class="yn-pp-sb"><b>${esc(pvAd(ilk.k))}</b><span class="yn-pp-f">${pvFmtAd(ilk.k)}</span>
+  if(ilk){h+=`<h3 class="yn-et yn-pvs-h">ŞİMDİ SIRADA</h3>`;
+    if(ilk.hazir){th.push({cid:"pvTh_ilk",k:ilk.k,f:ilk.f});const gelmis=ilk.ts<=now;
+      h+=`<div class="yn-pp-s"><canvas id="pvTh_ilk" width="270" height="480" aria-hidden="true"></canvas><div class="yn-pp-sb"><b>${esc(pvAd(ilk.k))}</b><span class="yn-pp-f">${pvFmtAd(ilk.k)}</span>
       <small>Önerilen Saat</small><strong>${gelmis?"Şimdi":pvGunY(ilk.ts)+" "+pvSaat(ilk.ts)}</strong><small>Metin</small><strong>Hazır, Kopyala Yapıştır</strong><button class="yn-pp-git" ${pvAcAt(ilk.k,ilk.f)}>Hazırla</button></div></div>`}
-  const kal=L.filter(x=>x!==ilk).sort((a,b)=>a.ts-b.ts);
-  if(kal.length){let gun="";kal.forEach((x,i)=>{const d=new Date(x.ts),gn=pvGunNo(x.ts);const g=GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3);
-    const ek=(x.gun&&d.toDateString()===x.gun?" · MAÇ GÜNÜ":"")+(gn===0?" · BUGÜN":gn===1?" · YARIN":"");const lab=pvUp(g)+ek;
-    if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et${gn<0?" yn-pp-gh":""}">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,i)});h+=`</div>`}
+    else h+=`<div class="yn-pp-l">${sat(ilk,"s0",pvGunNo(ilk.ts)!==0)}</div>`}
+  const kal=gel.slice(1);
+  if(kal.length){let gun="";kal.forEach((x,i)=>{const d=new Date(x.ts),gn=pvGunNo(x.ts);
+    const ek=(x.gun&&d.toDateString()===x.gun?" · MAÇ GÜNÜ":"")+(gn===0?" · BUGÜN":gn===1?" · YARIN":"");const lab=pvUp(gunAd(x.ts))+ek;
+    if(lab!==gun){if(gun)h+=`</div>`;gun=lab;h+=`<h3 class="yn-et">${esc(lab)}</h3><div class="yn-pp-l">`}h+=sat(x,"g"+i)});h+=`</div>`}
+  if(gec.length)h+=`<h3 class="yn-et yn-pp-gh">GEÇMİŞ</h3><div class="yn-pp-l">${gec.map((x,i)=>sat(x,"p"+i,true)).join("")}</div>`;
   if(!L.length)h+=`<div class="yn-bos">Şu an planlı paylaşım yok. Maç kurulunca plan kendiliğinden dolar.</div>`;
   return h}
 // anket sekmesi: iki büyük kart
