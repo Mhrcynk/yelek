@@ -2493,12 +2493,16 @@ function pvGozler(m){if(!pvTam(m))return null;const o=pvGozSec(m);if(!o)return n
     {h:84,mt:12,ciz:(c,x,y,w,tl)=>{const cw=(w-20)/3;K.forEach(([v,l,ond],i)=>{const cx=x+i*(cw+10);pvKutu(c,cx,y,cw,84,16,"rgba(23,27,46,.9)");
       pvYaz(c,pvSay(v,tl,ond,.3+i*.15),cx+cw/2,y+46,{px:28,w:800,renk:v?[PVR.t,PVR.a,PVR.y][i]:PVR.y,hiza:"center"});pvYaz(c,l,cx+cw/2,y+68,{px:10,w:600,renk:PVR.s,hiza:"center"})})}},
     {h:24,mt:14,ciz:(c,x,y,w)=>pvHap(c,pvGunSoz(m)+" · "+nmOf(m,o.k),x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})}]}}
+// saha reytingi: oyuncunun Akıllı Saha verisi olan bütün maçlarının ortalaması; takımda verisi olan (misafir olmayan) oyuncuların ortalaması
+function pvSahaOrt(id){let n=0,t=0;fin().forEach(m=>{const r=trkOf(m,id);const v=r&&+r.rt;if(v&&isFinite(v)){n++;t+=v}});return n?t/n:null}
+function pvTakimSaha(m,k){const V=plOf(m,k).filter(id=>P(id)&&!P(id).guest).map(pvSahaOrt).filter(v=>v!=null);return V.length?V.reduce((s,v)=>s+v,0)/V.length:null}
 // kafa kafaya: iki takımın kâğıt üstündeki değerleri (güç, bu sezonki not ortalaması, gol, maçın adamı) ve kaptanlar
 function pvKafa(m){if(!pvTam(m))return null;const{F}=hkSeason();const renk={A:PVR.t,B:PVR.a};
-  const tk=k=>{const L=plOf(m,k).filter(id=>P(id)&&!P(id).guest);let gol=0,mo=0,ot=0,on=0;L.forEach(id=>{const s=pvSezonOy(id,F);gol+=s.g;if(s.n&&s.ort){ot+=s.ort;on++}mo+=F.filter(x=>S.mInfo[x.id]&&S.mInfo[x.id].motm===id).length});
-    return{guc:pvTakimGuc(m,k),ort:on?ot/on:0,gol,mo,kap:pvKap(m,k)}};
-  const A=tk("A"),B=tk("B");const R=[["Takım gücü",A.guc,B.guc,1]];if(F.length){if(A.ort&&B.ort)R.push(["Ortalama not",A.ort,B.ort,1]);R.push(["Sezon golleri",A.gol,B.gol,0],["Maçın adamı",A.mo,B.mo,0])}
-  const kap=A.kap&&B.kap;const n=R.length+(kap?1:0);
+  const tk=k=>{const L=plOf(m,k).filter(id=>P(id)&&!P(id).guest);let mo=0;L.forEach(id=>{mo+=F.filter(x=>S.mInfo[x.id]&&S.mInfo[x.id].motm===id).length});
+    return{guc:pvTakimGuc(m,k),saha:pvTakimSaha(m,k),mo,kap:pvKap(m,k)}};
+  // 21 Ara (Mihraç): "Ortalama not" ve "Sezon golleri" yerine ortalama Yelek reytingi ve altında ortalama saha reytingi; gerisi aynı
+  const A=tk("A"),B=tk("B");const R=[["Takım gücü",A.guc,B.guc,1],["Ortalama Yelek reytingi",A.guc,B.guc,1]];if(A.saha!=null&&B.saha!=null)R.push(["Ortalama saha reytingi",A.saha,B.saha,1]);if(F.length)R.push(["Maçın adamı",A.mo,B.mo,0])
+  const kap=false;const n=R.length;// 21 Ara (Mihraç): kaptan satırı yok
   return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),ids:[A.kap,B.kap].filter(Boolean),bloklar:[pvB.baslik("Kâğıt üstünde\nkim önde?",{px:28}),
     {h:108,mt:16,ciz:(c,x,y,w,tl)=>{[["A",x+w*.2,A],["B",x+w*.8,B]].forEach(([k,cx,o],i)=>{const e=pvE((tl-.1-i*.15)/.7);c.save();c.globalAlpha*=e;if(o.kap)pvHalka(c,o.kap,cx,y+38,32,{renk:renk[k],parla:false,hk:3});
       pvYaz(c,pvUp(nmOf(m,k)),cx,y+100,{px:11,w:800,hiza:"center",maxW:w*.42});c.restore()});pvYaz(c,"VS",x+w/2,y+46,{px:18,w:800,renk:PVR.gr,hiza:"center"})}},
