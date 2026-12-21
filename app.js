@@ -2521,22 +2521,23 @@ function pvKimKaz(m){if(!pvTam(m))return null;
   const renk={A:PVR.t,B:PVR.a},kap={A:pvKap(m,"A"),B:pvKap(m,"B")};
   const yer=k=>{const PS=posArr(m,k);const L=lineupOf(m,k).filter(Boolean);const ids=(L.length?L:plOf(m,k)).filter(id=>P(id));return ids.map((id,i)=>{const sl=PS[i];return{id,x:sl?sl[0]/100:.5,r:sl?ynSira3(sl[1])/3:2/3}})};
   const T={A:yer("A"),B:yer("B")};
-  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[],bloklar:[pvB.baslik("Kim\nkazanır?",{px:26,renk2:PVR.al}),
+  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[...T.A.map(t=>t.id),...T.B.map(t=>t.id)],bloklar:[pvB.baslik("Kim\nkazanır?",{px:24,renk2:PVR.al}),
     {h:30,mt:6,ciz:(c,x,y,w)=>{const sw=(w-12)/2;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);c.beginPath();c.arc(sx+5,y+8,4,0,Math.PI*2);c.fillStyle=renk[k];c.fill();
       pvYaz(c,pvUp(nmOf(m,k)),sx+14,y+12,{px:10.5,w:800,maxW:sw-16});pvYaz(c,"Takım gücü "+fN1(pvTakimGuc(m,k)),sx+14,y+27,{px:9.5,w:700,renk:renk[k],maxW:sw-16})})}},
-    {dol:240,mt:6,ciz:(c,x,y,w,tl,h)=>{const sw=(w-12)/2,R=10,pad=22,ust=y+R+10,alt=y+h-R-15;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);pvSaha1(c,sx,y,sw,h);
+    {dol:250,mt:6,ciz:(c,x,y,w,tl,h)=>{const sw=(w-12)/2,R=9,pad=18,ust=y+R+9,alt=y+h-R-14;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);pvSaha1(c,sx,y,sw,h);
       // saha yüksekliği, yarım sıra aralığı bir oyuncunun (daire + ad) boyundan az olmayacak şekilde ayrıldı: alt alta binme olmaz
       const L=T[k].map(t=>({...t,cx:sx+pad+t.x*(sw-2*pad),cy:alt-t.r*(alt-ust)}));
       L.forEach((t,i)=>{const e=pvE((tl-.3-i*.07-j*.05)/.6);if(e<=0)return;
         const yak=L.filter(o=>o!==t&&Math.abs(o.cy-t.cy)<R*2+12).reduce((mn,o)=>Math.min(mn,Math.abs(o.cx-t.cx)),99);
-        const ad=firstName(nameOf(t.id));c.font=pvF(700,8);const nw=Math.min(52,yak-6,c.measureText(ad).width+2);const ax=Math.max(sx+3+nw/2,Math.min(sx+sw-3-nw/2,t.cx));
-        c.save();c.globalAlpha*=e;c.save();c.translate(t.cx,t.cy);c.scale(.7+.3*e,.7+.3*e);c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fillStyle=renk[k];c.fill();c.lineWidth=1.5;c.strokeStyle="rgba(15,18,32,.9)";c.stroke();
-        pvYaz(c,String(Math.floor(ovrOf(t.id))),0,3.8,{px:10.5,w:800,renk:PVR.z,hiza:"center"});
-        if(t.id===kap[k]){c.beginPath();c.arc(R*.8,-R*.8,5,0,Math.PI*2);c.fillStyle=PVR.g;c.fill();pvYaz(c,"K",R*.8,-R*.8+2.8,{px:7,w:800,renk:PVR.z,hiza:"center"})}c.restore();
-        pvYaz(c,ad,ax,t.cy+R+10,{px:8,w:700,hiza:"center",maxW:nw});c.restore()})})}},
-    {h:56,mt:8,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+20,y,w-40,56,18);else c.rect(x+20,y,w-40,56);c.stroke();c.restore();
-      pvYaz(c,"Anket Çıkartmasının Yeri",x+w/2,y+32,{px:12,w:600,renk:PVR.gr,hiza:"center"})}},
-    {h:20,mt:8,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:10.5,hiza:"center",renk:PVR.ak})}]}}
+        const ad=firstName(nameOf(t.id));c.font=pvF(700,7.5);const nw=Math.min(60,yak-3,c.measureText(ad+" 00").width+4);const ax=Math.max(sx+3+nw/2,Math.min(sx+sw-3-nw/2,t.cx));
+        // 21 Ara 15:09 (Mihraç): oyuncu fotoğrafı olacak → daire fotoğraflı (takım renginde halka), reyting adın yanında aynı satırda; boy değişmediği için binme yok
+        c.save();c.globalAlpha*=e;c.save();c.translate(t.cx,t.cy);c.scale(.7+.3*e,.7+.3*e);pvHalka(c,t.id,0,0,R,{renk:renk[k],parla:false,hk:1.6});
+        if(t.id===kap[k]){c.beginPath();c.arc(R*.9,-R*.9,4.6,0,Math.PI*2);c.fillStyle=PVR.g;c.fill();pvYaz(c,"K",R*.9,-R*.9+2.6,{px:6.5,w:800,renk:PVR.z,hiza:"center"})}c.restore();
+        const rt=String(Math.floor(ovrOf(t.id)));c.font=pvF(700,7.5);const w1=c.measureText(ad).width;c.font=pvF(800,7.5);const w2=c.measureText(rt).width;const fs=7.5*Math.min(1,nw/(w1+w2+3)),k2=fs/7.5,bas=ax-(w1+w2+3)*k2/2;
+        pvYaz(c,ad,bas,t.cy+R+9.5,{px:fs,w:700});pvYaz(c,rt,bas+(w1+3)*k2,t.cy+R+9.5,{px:fs,w:800,renk:renk[k]});c.restore()})})}},
+    {h:52,mt:8,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+20,y,w-40,52,18);else c.rect(x+20,y,w-40,52);c.stroke();c.restore();
+      pvYaz(c,"Anket Çıkartmasının Yeri",x+w/2,y+30,{px:12,w:600,renk:PVR.gr,hiza:"center"})}},
+    {h:20,mt:6,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:10.5,hiza:"center",renk:PVR.ak})}]}}
 // kafa kafaya: iki takımın kâğıt üstündeki değerleri (güç, bu sezonki not ortalaması, gol, maçın adamı) ve kaptanlar
 // G yeşil, B gri, M kırmızı (uygulamadaki sonuç renkleri)
 function pvGBMYaz(c,o,x,y,hiza){const P3=[[o.G+"G",PVR.n],[o.B+"B",PVR.s],[o.M+"M",PVR.r]];c.font=pvF(800,14);const ws=P3.map(([t])=>c.measureText(t).width),gap=6;const tw=ws.reduce((s,v)=>s+v,0)+gap*2;let sx=hiza==="right"?x-tw:x;
