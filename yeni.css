@@ -2452,3 +2452,12 @@ html body .yn .yt-ku .tz-ey .tz-a-m{flex:1;height:44px;margin:4px 0 0!important;
 .yn-hcw{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.yn-hcw small{font-size:12px;font-weight:500;color:var(--yn-soluk)}
 .yn-m3t:has(.yn-hc){flex-wrap:wrap;row-gap:6px}
 .yn .yn-bek{margin-top:28px}
+/* 21 Aralık · Kupa > Maçlar satırları Lig fikstürü gibi: fotoğraf + ad, kazanan yeşil halka, kaybeden soluk */
+.yk4-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}.yk4-h>.yk3-mert{flex:none;margin:0!important}
+.yn-f3s .yk4-y{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:normal}.yn-f3s .yk4-yb{justify-content:flex-end}
+.yk4-y>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn .yk4-y .yk4-f{width:24px;height:24px}
+.yn .yn-f3r.yk4 .yk4-y.w{color:var(--yn-yazi);font-weight:700}.yn .yk4-y.w .yk4-f{box-shadow:0 0 0 2px #7BE0B0}
+.yn .yn-f3r.yk4 .yk4-y.l{color:var(--yn-soluk)}.yn .yk4-y.l .yk4-f{opacity:.45;filter:grayscale(1)}
+.yn .yn-f3r.yk4 .yk4-bos{font-size:12.5px;font-weight:500;color:var(--yn-soluk);overflow-wrap:anywhere}
+.yn-f3r.yk4.bit em{color:var(--yn-soluk)}
