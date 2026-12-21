@@ -5787,7 +5787,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"reopen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f.confReopen=null;delete S.f["sd_"+id];LS.del("y_sd_"+id);sdOf(m);S.f.stTab="gol";S.f.confirmFinish=null;S.sheet={type:"stats",mid:id};render(true);break}
     case"stType":S.f.st.type=el.dataset.v;render(true);break;
     case"stOpen":S.f.stOpen=!S.f.stOpen;S.f.daIlk=S.f.stOpen?1:0;S.f.st=null;render(true);break;
-    case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.ftPrev=null;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
+    case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.ftPrev=null;S.f.ftMenu=0;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
     case"pback":S.sheet={type:"player",id:S.sheet.id};render(true);break;
     case"edSq":S.f.ed.yedek=el.dataset.v;render(true);break;
     case"mePos":S.f.mePos=el.dataset.v;document.querySelectorAll(".mepos button").forEach(b=>{b.classList.toggle("on",b.dataset.v===S.f.mePos);b.setAttribute("aria-selected",b.dataset.v===S.f.mePos)});meFilter($("#meQ")?.value||"");break;
@@ -5817,7 +5817,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"kfrT":LS.set("y_kfr",kfrOn()?"0":"1");render(true);break;
     case"mailCopy":try{await navigator.clipboard.writeText("yelek.destek@gmail.com");toast("Adres kopyalandı")}catch(_){toast("yelek.destek@gmail.com")}break;
     case"delLogo":{const r=await A("admin_set_logo",{p_data:""},"Logo kaldırıldı");if(r){S.logo="";S.logoV=0;S.settings.logo_v=(+S.settings.logo_v||0)+1;idbSet("lg","");phdRender();render(true)}break}
-    case"delPhoto":{const r=await A("admin_set_photo",{p_id:id,p_data:""},"Fotoğraf kaldırıldı");if(r){delete S.photos[id];render(true)}break}
+    case"delPhoto":{S.f.ftMenu=0;const r=await A("admin_set_photo",{p_id:id,p_data:""},"Fotoğraf kaldırıldı");if(r){delete S.photos[id];render(true)}break}
     case"rulesSheet":S.sheet={type:"rules"};render(true);break;
   }
 });
@@ -5892,7 +5892,7 @@ async function photoData(file){
     return phKodla(c,"image/jpeg")}
   finally{URL.revokeObjectURL(url)}
 }
-async function uploadPhoto(id,file){
+async function uploadPhoto(id,file){S.f.ftMenu=0;
   if(!/^image\//.test(file.type||"image/")){toast("Lütfen bir fotoğraf seç");return}
   S.f.phPrev=null;S.f.phBusy=true;render(true);
   try{const url=URL.createObjectURL(file);let d="";
@@ -7822,7 +7822,7 @@ function ykGecmis(){if(!S.admin)return null;const sag='<button class="yk-kb" dat
   return ykSayfa("son değişiklikler","Değişiklik Geçmişi",h,null,sag)}
 
 /* yönetici: oyuncu düzenlemede fotoğraf temizliği. Kayıtlı fotoğraf telefonda temizlenir, önce/sonra gösterilir; Kaydet'e basılmadan değişmez */
-async function ftTek(id){const d=S.photos[id];if(!S.admin||!d||S.f.ftB)return;S.f.ftB=1;S.f.ftPrev=null;render(true);
+async function ftTek(id){const d=S.photos[id];S.f.ftMenu=0;if(!S.admin||!d||S.f.ftB)return;S.f.ftB=1;S.f.ftPrev=null;render(true);
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";
     if(u)S.f.ftPrev={id,once:d,sonra:u};else toast("Temizlenecek yer bulunamadı")}catch(_){toast("Fotoğraf okunamadı")}
   S.f.ftB=0;render(true)}
@@ -8237,7 +8237,7 @@ function ywKartDuz(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=pho
   const a=S.f.ed||(S.f.ed={name:p.name,pos:p.pos,epos:eposOf(p),alt:altOf(p),yedek:p.yedek?"1":"",age:p.age!=null?String(p.age):"",attrs:{...(p.attrs||{})}});
   const o0=ovrOf(p.id);const AS=attrSet(a.pos);const op=S.f.agT;
   const fld=(l,ic)=>`<label class="yw-pf"><small>${l}</small>${ic}</label>`;const posAd=k=>k&&EPOS[k]?EPOS[k][1]:"Yok";
-  let h=`<div class="yw-pe"><label class="yw-pe-f" for="phFile" aria-label="Fotoğrafı değiştir">${ph?`<img src="${esc(ph)}" alt="">`:YN_SIL}</label><input class="vh" id="phFile" type="file" accept="image/*" data-photo="${esc(p.id)}"><div>
+  let h=`<div class="yw-pe"><span class="yw-pe-k"><span class="yw-pe-f">${ph?`<img src="${esc(ph)}" alt="" draggable="false">`:YN_SIL}</span><button class="yw-pe-d" data-act="tog" data-k="ftMenu" aria-haspopup="dialog">Fotoğrafı Düzenle</button></span><input class="vh" id="phFile" type="file" accept="image/*" data-photo="${esc(p.id)}"><div>
     ${fld("Ad",`<input type="text" data-bind="ed.name" value="${esc(a.name)}" maxlength="40">`)}${fld("Yaş",`<input type="number" inputmode="numeric" min="13" max="80" data-bind="ed.age" value="${esc(a.age??"")}" placeholder="–">`)}
     ${fld("Mevki",`<b>${esc(posAd(a.epos))}</b>${ykPos("ed.epos",a.epos)}`)}${fld("Alternatif",`<b>${esc(posAd(a.alt))}</b>${ykPos("ed.alt",a.alt,true,a.epos)}`)}</div></div>`;
   if(String(a.age??"").trim()==="")h+=`<p class="yk-bos">Yaş bosY: bu oyuncu Tahmin oynayamaz.</p>`;
@@ -8249,7 +8249,11 @@ function ywKartDuz(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=pho
   h+=ykEt("ÖZELLİKLER")+AS.map(([k,l,full,subs])=>{const on=op===k;const v=mainVal(a.attrs,k,a.pos);
     return `<div class="yw-at" aria-expanded="${on}"><button data-act="tog1" data-k="agT" data-v="${on?"":k}" aria-label="${esc(full)} ayrıntıları">${esc(full)}</button><span class="yw-st"><button data-act="ywAt" data-k="${k}" data-d="-1" aria-label="${l} azalt">−</button><em class="num" id="ed_m_${k}">${v}</em><button data-act="ywAt" data-k="${k}" data-d="1" aria-label="${l} artır">+</button></span></div>`+
       (on?`<div class="yw-atl">${subs.map(([sk,sl])=>{const sv=subVal(a.attrs,k,sk);const kk=k+"_"+sk;return `<div class="yw-at"><label for="ed_${kk}">${sl}</label><span class="yw-st"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="-1" aria-label="${sl} azalt">−</button><input id="ed_${kk}" type="number" min="30" max="95" inputmode="numeric" data-attr="ed" data-k="${kk}" value="${sv}"><button data-act="atStep" data-p="ed" data-k="${kk}" data-d="1" aria-label="${sl} artır">+</button></span></div>`}).join("")}</div>`:"")}).join("");
-  h+=`<div style="display:flex;gap:16px;flex-wrap:wrap">${ph&&S.photos[p.id]?`<button class="yw-sil" style="color:#C9CCFF!important" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button>`:""}${ph?`<button class="yw-sil" style="color:#C9CCFF!important" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı kaldır</button>`:""}<button class="yw-sil" data-act="delPlayer">${S.f.delP===p.id?"Kadrodan çıkarmak için tekrar bas":"Oyuncuyu kadrodan çıkar"}</button></div>`;
+  h+=`<div style="display:flex;gap:16px;flex-wrap:wrap"><button class="yw-sil" data-act="delPlayer">${S.f.delP===p.id?"Kadrodan çıkarmak için tekrar bas":"Oyuncuyu kadrodan çıkar"}</button></div>`;
+  if(S.f.ftMenu)h+=`<div class="yw-perde" data-act="tog" data-k="ftMenu"></div><div class="yw-dlg" role="dialog" aria-label="Fotoğrafı Düzenle"><div class="tut"></div><div class="yk-et"><span>FOTOĞRAF</span><span></span></div>`+
+    `<label class="yw-dlg-r" for="phFile">${ph?"Fotoğrafı Değiştir":"Fotoğraf Yükle"}</label>`+
+    (ph&&S.photos[p.id]?`<button class="yw-dlg-r" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button><button class="yw-dlg-r k" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı Kaldır</button>`:"")+
+    `<button class="yw-dlg-v" data-act="tog" data-k="ftMenu">Vazgeç</button></div>`;
   return ykSayfa(`şu anki reyting ${o0}`,esc(shortName(a.name||p.name)),h,null,`<button class="yw-kb" data-act="saveCard">Kaydet</button>`).replace('data-act="zGeri"','data-act="pback"')}
 
 /* Kurallar ve puanlama (A32): eski içerik bölümleri, çizimdeki satırlarla */
