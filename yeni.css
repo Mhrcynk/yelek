@@ -2521,3 +2521,5 @@ html.ynon .iosband,html.ynon .navfade{display:none!important}
 html.ynon main#view:has(>.skl){align-content:start}
 html.ynon .skl{background:#171B2E!important;border-radius:22px}
 html.ynon .sk{background:linear-gradient(90deg,#1C2036 0%,#2A2F4A 40%,#1C2036 80%)!important;background-size:300% 100%!important}
+/* 21 Aralık: menü açıkken içerik yenilenince düğmeler yeniden belirmesin (gidip gelme) */
+#ynHerH .yn-herm.sabit:not(.kap) .yn-her-k,#ynHerH .yn-herm.sabit:not(.kap) .yn-her-dim{animation:none!important}

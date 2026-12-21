@@ -7708,8 +7708,13 @@ function ynHerMenu(){const me=myPid();const T=[];const t=(ad,ic,at,ek,g)=>T.push
   if(S.admin)t("Maçı Yönet","sliders-horizontal",'data-act="tab" data-tab="yonet"',yStep()?'<span class="yn-nokta"></span>':"","yonet");
   return `<div class="yn yn-her yn-herm"><button class="yn-her-dim" data-act="herKapa" aria-label="Kapat"></button><div class="yn-her-ic"><div class="yn-her-g">${T.join("")}</div></div></div>`}
 function ynHerTasi(){try{const ac=YN_ON&&S.f.herAc&&S.tab==="mac"&&!S.view&&!S.sheet&&!S.pg;if(!ac)S.f.herAc=0;let h=document.getElementById("ynHerH");
-  if(!ac){if(h)h.replaceChildren();document.documentElement.classList.remove("yn-herac");return}
-  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"ynHerH"}));const x=ynHerMenu();if(h.innerHTML!==x)h.innerHTML=x;document.documentElement.classList.add("yn-herac")}catch(_){}}
+  if(!ac){if(h){h.replaceChildren();h._yx=""}document.documentElement.classList.remove("yn-herac");return}
+  // 21 Aralık: her çizimde menü baştan kurulup açılış hareketi yeniden oynuyordu (tarayıcı kodu farklı yazdığı için karşılaştırma hep "farklı" çıkıyordu): son çizilen metinle karşılaştır;
+  // menü açıkken içeriği değişirse (veri yeni geldi) yalnız düğmeler yenilenir, açılış hareketi tekrar oynamaz
+  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"ynHerH"}));const x=ynHerMenu();
+  if(h._yx!==x){const m=h.querySelector(".yn-herm");const g=m&&!m.classList.contains("kap")&&m.querySelector(".yn-her-g");
+    if(g){const t=document.createElement("div");t.innerHTML=x;const g2=t.querySelector(".yn-her-g");if(g2){m.classList.add("sabit");g.innerHTML=g2.innerHTML}else h.innerHTML=x}else h.innerHTML=x;h._yx=x}
+  document.documentElement.classList.add("yn-herac")}catch(_){}}
 /* ---- Her şey ---- */
 
 /* ================= çizim kiti: Ben alt sayfaları (P2–P11, Y15–Y19) ================= */
@@ -7845,8 +7850,8 @@ function ftMenuHtml(){const p=P(S.sheet.id);if(!p)return"";const ph=photoOf(p.id
     (ph&&S.photos[p.id]?`<button class="yw-dlg-r" data-act="ftTek" data-id="${esc(p.id)}"${S.f.ftB?" disabled":""}>Fotoğrafı Temizle</button><button class="yw-dlg-r k" data-act="delPhoto" data-id="${esc(p.id)}">Fotoğrafı Kaldır</button>`:"")+
     `<button class="yw-dlg-v" data-act="tog" data-k="ftMenu">Vazgeç</button></div>`}
 function ftMenuTasi(){try{const ac=YN_ON&&S.admin&&S.f.ftMenu&&S.sheet&&S.sheet.type==="pedit";let h=document.getElementById("ftMenuH");
-  if(!ac){if(S.f.ftMenu&&!(S.sheet&&S.sheet.type==="pedit"))S.f.ftMenu=0;if(h)h.replaceChildren();return}
-  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"ftMenuH",className:"yn"}));const x=ftMenuHtml();if(h.innerHTML!==x)h.innerHTML=x}catch(_){}}
+  if(!ac){if(S.f.ftMenu&&!(S.sheet&&S.sheet.type==="pedit"))S.f.ftMenu=0;if(h){h.replaceChildren();h._yx=""}return}
+  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"ftMenuH",className:"yn"}));const x=ftMenuHtml();if(h._yx!==x){h.innerHTML=x;h._yx=x}}catch(_){}}
 async function ftTek(id){const d=S.photos[id];S.f.ftMenu=0;if(!S.admin||!d||S.f.ftB)return;S.f.ftB=1;S.f.ftPrev=null;render(true);
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";
     if(u)S.f.ftPrev={id,once:d,sonra:u};else toast("Temizlenecek yer bulunamadı")}catch(_){toast("Fotoğraf okunamadı")}
