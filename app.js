@@ -2832,6 +2832,29 @@ function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,s=u*
   const fb=Math.min(u*PHL.fb,ty+ih*s-u*2),fa=Math.min(u*PHL.fa,fb-u*40);
   const gr=g.createLinearGradient(0,fa,0,fb);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");g.globalCompositeOperation="destination-in";g.fillStyle=gr;g.fillRect(0,0,OW,OH);g.globalCompositeOperation="source-over";
   return{c,s,tx,ty}}
+/* kayıtlı kesik fotoğrafta kalan zemin artığını temizler (zemin rengi artık bilinmez; açık renkli ve renksiz pikseller zemin sayılır) */
+function phArtik(img){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0);
+  const O=g.getImageData(0,0,W,H),D=O.data,N=W*H,R=Math.max(4,Math.round(W*.04));
+  const L=i=>(D[i*4]*.299+D[i*4+1]*.587+D[i*4+2]*.114),sat=i=>Math.max(D[i*4],D[i*4+1],D[i*4+2])-Math.min(D[i*4],D[i*4+1],D[i*4+2]);
+  const zem=i=>L(i)>=168&&sat(i)<=34;
+  // saydam bölgeye uzaklık (R'ye kadar), iki geçişli yaklaşık uzaklık
+  const dist=new Uint16Array(N).fill(65535);for(let i=0;i<N;i++)if(D[i*4+3]<40)dist[i]=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let d=dist[i];if(x)d=Math.min(d,dist[i-1]+1);if(y)d=Math.min(d,dist[i-W]+1);dist[i]=d}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let d=dist[i];if(x<W-1)d=Math.min(d,dist[i+1]+1);if(y<H-1)d=Math.min(d,dist[i+W]+1);dist[i]=d}
+  // saydam bölgeye bağlı zemin renkli pikselleri sil (saç arası, kenar halesi)
+  const Q=[],sil=new Uint8Array(N);let n=0,br=0,bg=0,bb=0;
+  for(let i=0;i<N;i++)if(dist[i]===1&&zem(i)){sil[i]=1;Q.push(i)}
+  while(Q.length){const i=Q.pop();n++;br+=D[i*4];bg+=D[i*4+1];bb+=D[i*4+2];const x=i%W,y=(i/W)|0;
+    for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!sil[j]&&D[j*4+3]>=40&&dist[j]<=R&&zem(j)){sil[j]=1;Q.push(j)}}
+  // saçın içinde kapalı kalmış açık beyaz parçalar (kenara yakın, çok açık)
+  for(let i=0;i<N;i++)if(!sil[i]&&D[i*4+3]>=40&&dist[i]<=R&&L(i)>=205&&sat(i)<=24){sil[i]=1;n++;br+=D[i*4];bg+=D[i*4+1];bb+=D[i*4+2]}
+  const Z=n?[br/n,bg/n,bb/n]:[238,238,236];
+  for(let i=0;i<N;i++)if(sil[i])D[i*4+3]=0;
+  // kenardaki yarı saydam ve açık piksellerden zemin rengini ayıkla, en dış açık halkayı soy
+  for(let k=0;k<2;k++){const A=new Uint8Array(N);for(let i=0;i<N;i++)A[i]=D[i*4+3];
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(A[i]<40)continue;
+      if(A[i-1]<40||A[i+1]<40||A[i-W]<40||A[i+W]<40){if(L(i)>=150&&sat(i)<=40)D[i*4+3]=0;else if(A[i]<250&&k===0){const f=A[i]/255;for(let c=0;c<3;c++)D[i*4+c]=Math.max(0,Math.min(255,Math.round((D[i*4+c]-(1-f)*Z[c])/f)))}}}}
+  g.putImageData(O,0,0);return{c,n}}
 // görseli sınıra sığacak kalitede kodla; sığmazsa küçült
 function phKodla(c,mime){const tip=mime||"image/webp";for(const q of [.9,.84,.78,.7]){let d=c.toDataURL(tip,q);if(tip==="image/webp"&&!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");if(d.length<PH_MAX)return d}
   if(c.width<=256)return "";const c2=document.createElement("canvas");c2.width=Math.round(c.width*2/3/4)*4;c2.height=Math.round(c2.width*c.height/c.width);const g=c2.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(c,0,0,c2.width,c2.height);return phKodla(c2,mime)}
@@ -5178,7 +5201,7 @@ function audAgo(t){const d=(Date.now()-new Date(t))/6e4;return d<1?"şimdi":d<60
 function adminAudit(){if(!S.admin)return"";if(!S.audit){audLoad();return `<div class="vskl"><i style="height:240px"></i></div>`}
   if(!S.audit.length)return xinfo("Henüz kayıt yok. Bundan sonra yöneticilerin yaptığı değişiklikler burada görünecek.");
   return `<section class="sgrp"><h3 class="mh3">Son Değişiklikler<button class="mref" data-act="audLoad">Yenile</button></h3><div class="sbox">${S.audit.map(r=>`<div class="setr nolink aud"><span class="setx"><b>${esc(audText(r))}</b><small>${esc(r.who||"Yönetici")} · ${audAgo(r.at)}</small></span></div>`).join("")}</div></section>`}
-const SUBT={ayar:"Ayarlar",takimy:"Takım",yardim:"Yardım",hesapy:"Hesap",destek:"Destek ve Şikâyet",sikayet:"Şikâyetler",kullanim:"Kullanım",hesap:"Hesabı Sil",sil:"Takımı Sil",platform:"Platform",gecmis:"Değişiklik Geçmişi",uyeler:"Üyeler",grup:"Ekip ve Saha",sezon:"Sezon",tel:"Telefona Ekle",pay:"Davet Linki",pin:"Yönetici Girişi"};
+const SUBT={ayar:"Ayarlar",takimy:"Takım",yardim:"Yardım",hesapy:"Hesap",destek:"Destek ve Şikâyet",sikayet:"Şikâyetler",kullanim:"Kullanım",hesap:"Hesabı Sil",sil:"Takımı Sil",platform:"Platform",gecmis:"Değişiklik Geçmişi",fototemiz:"Fotoğraf Temizliği",uyeler:"Üyeler",grup:"Ekip ve Saha",sezon:"Sezon",tel:"Telefona Ekle",pay:"Davet Linki",pin:"Yönetici Girişi"};
 const APPL=location.origin+location.pathname;
 const teamLink=k=>S.settings&&S.settings.slug?APPL+"?t="+encodeURIComponent(S.settings.slug)+(k?"&katil":""):APPL;
 function setSub(k){const url=teamLink();
@@ -5366,6 +5389,8 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"hosOk":LS.set("y_hos","1");S.sheet=null;render(true);break;
     case"ykSik":{const k=(YK_KONU.find(x=>x[0]===(S.f.dsK||"mesaj"))||YK_KONU[0])[1];const t=(S.f.dsT||"").trim();if(!t){toast("Ne olduğunu kısaca yaz");break}location.href="mailto:"+YK_POSTA+"?subject="+encodeURIComponent("Şikâyet · "+k+" · "+((S.settings&&S.settings.group_name)||""))+"&body="+encodeURIComponent(t);break}
     case"audLoad":S.audit=null;render(true);break;
+    case"ftSec":{const r=FT.rows&&FT.rows.find(x=>x.id===id);if(r&&r.sonra){r.on=!r.on;render(true)}break}
+    case"ftKaydet":ftKaydet();break;
     case"oauth":signIn(el.dataset.v);break;
     case"hubJoin":{const tid=+el.dataset.id;if(!tid){toast("Takım bulunamadı");break}LS.set("y_int","katil");teamGo(tid);break}
     case"onbGo":{const sc=document.getElementById("onbSc");if(sc)sc.scrollTo({left:+el.dataset.v*sc.clientWidth,behavior:RM?"auto":"smooth"});break}
@@ -7795,6 +7820,21 @@ function ykGecmis(){if(!S.admin)return null;const sag='<button class="yk-kb" dat
   const h=S.audit.length?`<div class="yk-ic">${S.audit.map(r=>`<div class="yk-kay"><b>${esc(audText(r))}</b><small>${esc(r.who||"Yönetici")} · ${audAgo(r.at)}</small></div>`).join("")}</div>`:`<p class="yk-bos">Henüz kayıt yok.</p>`;
   return ykSayfa("son değişiklikler","Değişiklik Geçmişi",h,null,sag)}
 
+/* yönetici: fotoğraf temizliği. Kayıtlı fotoğraflar telefonda temizlenir, önce/sonra gösterilir; Kaydet'e basılmadan hiçbir fotoğraf değişmez */
+const FT={rows:null,b:0,kay:0};
+async function ftHazirla(){if(FT.b)return;FT.b=1;const R=[];
+  try{const L=S.players.filter(p=>!p.guest&&!p.archived&&!p.yedek&&S.photos[p.id]).sort((a,b)=>String(a.name).localeCompare(String(b.name),"tr"));
+    for(const p of L){const d=S.photos[p.id];try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d});const r=phArtik(img);const u=r.n?phKodla(r.c):"";R.push({id:p.id,once:d,sonra:u,on:!!u})}catch(_){R.push({id:p.id,once:d,sonra:"",on:false})}
+      await new Promise(r=>setTimeout(r,20))}}finally{FT.rows=R;FT.b=0;render(true)}}
+function ykFotoTemiz(){if(!S.admin)return null;
+  if(!FT.rows){ftHazirla();return ykSayfa("hazırlanıyor","Fotoğraf Temizliği",`<p class="yk-bos">Hazırlanıyor…</p>`)}
+  const on=FT.rows.filter(r=>r.on&&r.sonra).length;
+  const h=`<div class="yk-ic">${FT.rows.map(r=>`<div class="ft-s">${ykSw(esc(nameOf(r.id)),r.on,`data-act="ftSec" data-id="${esc(r.id)}"${r.sonra?"":" disabled"}`,r.kayit?"Kaydedildi":r.sonra?"":"Temizlenecek Yer Yok")}<div class="ft-ik"><span class="ft-f"><img src="${esc(blobU(r.once))}" alt=""><small>Önce</small></span><span class="ft-f${r.on?" on":""}">${r.sonra?`<img src="${esc(blobU(r.sonra))}" alt="">`:""}<small>Sonra</small></span></div></div>`).join("")}</div>`;
+  return ykSayfa(FT.rows.length+" oyuncu","Fotoğraf Temizliği",h,[ykB(FT.kay?"Kaydediliyor…":"Kaydet ("+on+")",`data-act="ftKaydet"${on&&!FT.kay?"":" disabled"}`)])}
+async function ftKaydet(){if(!S.admin||FT.kay||!FT.rows)return;const L=FT.rows.filter(r=>r.on&&r.sonra);if(!L.length)return;FT.kay=1;render(true);let n=0;
+  try{for(const r of L){try{const w=await rpc("admin_set_photo",{p_pin:S.pin||"",p_id:r.id,p_data:r.sonra});if(w&&w.ok){S.photos[r.id]=r.sonra;r.once=r.sonra;r.sonra="";r.on=false;r.kayit=1;n++}}catch(_){}}
+    idbSet("ph",{ph:S.photos,v:S.phv})}finally{FT.kay=0;toast(n+" fotoğraf kaydedildi");render(true)}}
+
 function ykKullanim(){if(!S.admin)return null;const ust="son 4 hafta · açılma sayısı";
   if(!S.usage){S.usage="…";rpc("admin_usage",{p_pin:S.pin||""}).then(r=>{S.usage=(r&&r.rows)||[];render(true)}).catch(()=>{S.usage=[];render(true)})}
   if(S.usage==="…")return ykSayfa(ust,"Kullanım",`<p class="yk-bos">Yükleniyor…</p>`);
@@ -7829,7 +7869,7 @@ function ykIzin(){const st=PUSH.st;const geri='data-act="pzinNo"';const ios=isIO
     A=[ykB(PUSH.busy?"Açılıyor…":"Bildirimlere İzin Ver",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana"),ykB("Şimdi Değil",geri,"sade")]}
   return ykSayfa("","",h,A).replace('data-act="zGeri"',geri)}
 
-var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,sikayet:ykSikayetler,sil:ykTakimSil};
+var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,fototemiz:ykFotoTemiz,sikayet:ykSikayetler,sil:ykTakimSil};
 function ykAlt(){const f=YK_ALT[S.f.setp];return f?f():null}
 
 /* ================= çizim kiti: giriş ve katılma (G1–G8) ================= */
@@ -8013,7 +8053,7 @@ function ywTakim(){const yon=S.mem&&S.mem.role==="yonetici";if(!S.memList&&yon)m
     <div class="yk-git" style="cursor:default"><span>Sıralama Barajı</span><span>en az ${REG_MIN} maç</span></div>
     ${SZ_ON?ykGit("Önizlemeyi Kapat","",'data-act="szOnTog"'):""}
     ${yon?sw("Kilitli",!!S.gate,`data-act="gateSet" data-v="${S.gate?"0":"1"}"`)+sw("Takip edilebilir",fo,`data-act="folOpen" data-v="${fo?"0":"1"}"`):""}
-    ${yon?ykGit("Değişiklik Geçmişi","",'data-act="ySet" data-v="gecmis"')+ykGit("Kullanım","",'data-act="ySet" data-v="kullanim"'):""}
+    ${yon?ykGit("Değişiklik Geçmişi","",'data-act="ySet" data-v="gecmis"')+ykGit("Kullanım","",'data-act="ySet" data-v="kullanim"')+ykGit("Fotoğraf Temizliği","",'data-act="ySet" data-v="fototemiz"'):""}
     ${ykGit("Şikâyetler",S.mem&&S.mem.reports?S.mem.reports+" açık":"",'data-act="ySet" data-v="sikayet"')}
     ${yon&&TID!==1?ykGit("Takımı Sil","",'data-act="ySet" data-v="sil"'):""}</div>`;
   return S.f.yTkBen?ykSayfa("yönetici","Takım ve Sezon",h):ywSayfa("yönetici","Takım ve Sezon",h)}
