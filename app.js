@@ -2171,7 +2171,7 @@ const pvSay=(v,tl,ond,gec)=>{const e=pvE((tl-(gec==null?.2:gec))/1.1);const x=v*
 /* ---- çizim: üst etiket, ışıklar, ortalanmış bloklar, alt imza ---- */
 // d = {ey, eyR, br, isik:[{x,y,r,rgb,al}], sus(c,t), bloklar:[{h|dol, mt, ciz(c,x,y,w,tl)}]}
 // o.fmt="gonderi": 4:5 gönderi (360×450); etiket ve imza kenarlara yaklaşır, bloklar sığacak kadar küçülür
-function pvCiz(c,d,t,o){o=o||{};PVS._o=o;const S3=o.olcek||3;const G4=o.fmt==="gonderi",H0=G4?450:PV_H,Y0=G4?36:PV_Y0,Y1=G4?426:PV_Y1,yk=H0/PV_H;c.setTransform(S3,0,0,S3,0,0);c.globalAlpha=1;c.fillStyle=PVR.z;c.fillRect(0,0,PV_W,H0);
+function pvCiz(c,d,t,o){o=o||{};PVS._o=o;const S3=o.olcek||3;const G4=o.fmt==="gonderi",H0=G4?450:PV_H,Y0=G4?36:PV_Y0,Y1=G4?426:(d.y1||PV_Y1),yk=H0/PV_H;c.setTransform(S3,0,0,S3,0,0);c.globalAlpha=1;c.fillStyle=PVR.z;c.fillRect(0,0,PV_W,H0);
   // arka plan: süzülen iki yumuşak ışık (10 sn boyunca hiç durmaz; metin okunur kalsın diye düşük parlaklık)
   {const vr=(d.isik&&d.isik[0]&&d.isik[0].rgb)||"255,138,92";const r2=vr==="143,139,255"?"123,224,176":vr;const u=t/PV_T*Math.PI*2,g=pvE(t/1.2);
    c.save();c.globalAlpha=g;pvIsikCiz(c,180+95*Math.cos(u),(210+120*Math.sin(u))*yk,250,"143,139,255",.34);pvIsikCiz(c,180-95*Math.cos(u*.8+1),(450-110*Math.sin(u*.8+1))*yk,240,r2,.3);c.restore()}
@@ -2521,10 +2521,10 @@ function pvKimKaz(m){if(!pvTam(m))return null;
   const renk={A:PVR.t,B:PVR.a},kap={A:pvKap(m,"A"),B:pvKap(m,"B")};
   const yer=k=>{const PS=posArr(m,k);const L=lineupOf(m,k).filter(Boolean);const ids=(L.length?L:plOf(m,k)).filter(id=>P(id));return ids.map((id,i)=>{const sl=PS[i];return{id,x:sl?sl[0]/100:.5,r:sl?ynSira3(sl[1])/3:2/3}})};
   const T={A:yer("A"),B:yer("B")};
-  return{ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[...T.A.map(t=>t.id),...T.B.map(t=>t.id)],bloklar:[pvB.baslik("Kim\nkazanır?",{px:24,renk2:PVR.al}),
+  return{y1:548,ey:pvHafta(m)+". hafta",eyR:PVR.t,br:pvSezon(),isik:[{x:180,y:200,r:260,rgb:"255,199,92",al:.3}],ids:[...T.A.map(t=>t.id),...T.B.map(t=>t.id)],bloklar:[pvB.baslik("Kim\nkazanır?",{px:24,renk2:PVR.al}),
     {h:30,mt:6,ciz:(c,x,y,w)=>{const sw=(w-12)/2;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);c.beginPath();c.arc(sx+5,y+8,4,0,Math.PI*2);c.fillStyle=renk[k];c.fill();
       pvYaz(c,pvUp(nmOf(m,k)),sx+14,y+12,{px:10.5,w:800,maxW:sw-16});pvYaz(c,"Takım gücü "+fN1(pvTakimGuc(m,k)),sx+14,y+27,{px:9.5,w:700,renk:renk[k],maxW:sw-16})})}},
-    {dol:250,mt:6,ciz:(c,x,y,w,tl,h)=>{const sw=(w-12)/2,R=9,pad=18,ust=y+R+9,alt=y+h-R-14;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);pvSaha1(c,sx,y,sw,h);
+    {dol:236,mt:6,ciz:(c,x,y,w,tl,h)=>{const sw=(w-12)/2,R=9,pad=18,ust=y+R+9,alt=y+h-R-14;["A","B"].forEach((k,j)=>{const sx=x+j*(sw+12);pvSaha1(c,sx,y,sw,h);
       // saha yüksekliği, yarım sıra aralığı bir oyuncunun (daire + ad) boyundan az olmayacak şekilde ayrıldı: alt alta binme olmaz
       const L=T[k].map(t=>({...t,cx:sx+pad+t.x*(sw-2*pad),cy:alt-t.r*(alt-ust)}));
       L.forEach((t,i)=>{const e=pvE((tl-.3-i*.07-j*.05)/.6);if(e<=0)return;
@@ -2535,8 +2535,9 @@ function pvKimKaz(m){if(!pvTam(m))return null;
         if(t.id===kap[k]){c.beginPath();c.arc(R*.9,-R*.9,4.6,0,Math.PI*2);c.fillStyle=PVR.g;c.fill();pvYaz(c,"K",R*.9,-R*.9+2.6,{px:6.5,w:800,renk:PVR.z,hiza:"center"})}c.restore();
         const rt=String(Math.floor(ovrOf(t.id)));c.font=pvF(700,7.5);const w1=c.measureText(ad).width;c.font=pvF(800,7.5);const w2=c.measureText(rt).width;const fs=7.5*Math.min(1,nw/(w1+w2+3)),k2=fs/7.5,bas=ax-(w1+w2+3)*k2/2;
         pvYaz(c,ad,bas,t.cy+R+9.5,{px:fs,w:700});pvYaz(c,rt,bas+(w1+3)*k2,t.cy+R+9.5,{px:fs,w:800,renk:renk[k]});c.restore()})})}},
-    {h:52,mt:8,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+20,y,w-40,52,18);else c.rect(x+20,y,w-40,52);c.stroke();c.restore();
-      pvYaz(c,"Anket Çıkartmasının Yeri",x+w/2,y+30,{px:12,w:600,renk:PVR.gr,hiza:"center"})}},
+    // 21 Ara 15:17 (Mihraç): Instagram anketi çerçeveye oturmadı → yer, çıkartmanın gerçek boyuna göre (başlık + iki seçenek, ~%35 genişlik); kesik çizgi yalnız önizlemede
+    {h:116,mt:10,ciz:(c,x,y,w)=>{if((PVS._o||{}).kayit)return;c.save();c.strokeStyle="#2E3455";c.lineWidth=1.5;c.setLineDash&&c.setLineDash([6,5]);c.beginPath();if(c.roundRect)c.roundRect(x+w/2-80,y,160,116,18);else c.rect(x+w/2-80,y,160,116);c.stroke();c.restore();
+      pvYaz(c,"Anket Çıkartmasının",x+w/2,y+55,{px:11,w:600,renk:PVR.gr,hiza:"center"});pvYaz(c,"Yeri",x+w/2,y+70,{px:11,w:600,renk:PVR.gr,hiza:"center"})}},
     {h:20,mt:6,ciz:(c,x,y,w)=>pvHap(c,pvTarih(m),x+w/2,y,{px:10.5,hiza:"center",renk:PVR.ak})}]}}
 // kafa kafaya: iki takımın kâğıt üstündeki değerleri (güç, bu sezonki not ortalaması, gol, maçın adamı) ve kaptanlar
 // G yeşil, B gri, M kırmızı (uygulamadaki sonuç renkleri)
