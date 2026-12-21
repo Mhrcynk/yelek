@@ -4368,6 +4368,12 @@ function shHist(){try{const on=!!S.sheet||!!S.view||S.tab==="oyun"||(YN_ON&&S.lo
 // içerik kısalınca kaydırma yeri korunsun diye eklenen bosYluk, kullanıcı yukarı kaydırdıkça kırpılır: sayfa son içerikte biter
 addEventListener("scroll",()=>{const v=document.getElementById("view");if(!v||!v.style.paddingBottom)return;const ex=document.documentElement.scrollHeight-(scrollY+innerHeight);if(ex<=0)return;
   const pb=parseFloat(v.style.paddingBottom)||0,b0=+v.dataset.pb0||0;const nw=pb-ex;if(nw<=b0)v.style.paddingBottom="";else v.style.paddingBottom=Math.round(nw)+"px"},{passive:true});
+// iPhone'da parmakla geri kaydırınca Safari bırakılan anda eski kaydın ekran görüntüsünü (çoğu zaman Ana) üstte tutar; sayfa yeniden boyanana kadar
+// görünen bu resimdir ama dokunuşlar alttaki gerçek ekrana gider (21 Aralık: Ana görünürken menü düğmesine basınca alttaki Oyuncular listesinden bir oyuncu açılıyordu).
+// Geri adımından sonra birkaç kez görünmez küçük bir değişiklik yapılır: sayfa yeniden boyanır, eski görüntü kalkar, ekranda gerçek sayfa görünür
+function popBoya(){try{let el=document.getElementById("popBoya");
+  if(!el){el=document.createElement("div");el.id="popBoya";el.setAttribute("aria-hidden","true");el.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;z-index:2147483647;background:rgba(0,0,0,.02);contain:strict";document.body.appendChild(el)}
+  clearTimeout(popBoya.t);let i=0;const A=[40,120,250,450,700,1000,1400,1900];const adim=()=>{el.style.width=(i%2?1:2)+"px";el.style.transform="translateZ(0) translateX("+(i%2)+"px)";if(++i<A.length)popBoya.t=setTimeout(adim,A[i]-A[i-1])};popBoya.t=setTimeout(adim,A[0])}catch(_){}}
 addEventListener("popstate",()=>{S._popT=Date.now();if(shHist.b){shHist.b=0;try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}return}
   if(S.sheet){const c=document.querySelector('#modal [data-act="close"]');if(c)c.click();else shHist()}
   else if(S.tab==="oyun"){const c=document.querySelector('.gpg [data-act="duBack"]');if(c)c.click();else pgBack()}
@@ -4375,6 +4381,7 @@ addEventListener("popstate",()=>{S._popT=Date.now();if(shHist.b){shHist.b=0;try{
   else if(YN_ON&&S.view&&document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]')){document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]').click()}
   else if(S.view){const c=document.querySelector('[data-act="back"]');if(c)c.click();else{S.view=null;render(true)}}
   else if(YN_ON&&!ynKokte()){const c=document.querySelector('#view [data-act="zGeri"]');if(c)c.click();else if(!navGeri())goTab("mac")}
+  popBoya();
   // adres çubuğu bulunulan sekmeyi göstersin (kaydırma eski kaydın adresine dönmüş olabilir)
   setTimeout(()=>{try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}},0)});
 
