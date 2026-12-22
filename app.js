@@ -3743,8 +3743,8 @@ function gkCounts(){const c={};for(const m of S.matches){const a=(m.lineup_a||[]
 function pickGk(ids){const kl=ids.filter(id=>posOf(P(id))==="KL");if(kl.length)return kl.sort((a,b)=>genOf(b)-genOf(a))[0];const c=gkCounts();
   return [...ids].sort((a,b)=>(c[a]||0)-(c[b]||0)||ovrOf(a)-ovrOf(b))[0]||null}
 /* ---- dengeli kadro (22 Aralık): kart ortalaması tek başına yetmiyor ----
-   Kesin: kaptanlar ayrı · kaleciler ayrı · sayılar eşit (tekse fark 1). Kalan bütün bölünmeler denenir, en az cezalı seçilir:
-   güç (kart + maç notu), gol, gol + asist, en iyi üç oyuncu, savunma, mevki sayısı, hep aynı takımda kalan ikililer, sezon boyu şans */
+   Kesin: kaptanlar ayrı · kaleciler ayrı · sayılar eşit (tekse fark 1) · iki takım aynı diziliş. Kalan bütün bölünmeler denenir, en az cezalı
+   seçilir (dengeCeza). güç = kart + maç notu; tog = ikililerin birlikteliği; cum = sezon boyu şans */
 const DNG_ON={KL:[.1,.1],DF:[.4,.6],OS:[.8,.8],FV:[1.8,1.2]};// maçı az olanın beklenen gol, asist sayısı
 function dengeVeri(ids,mid){const F=fin().filter(m=>m.id!==mid).slice(-16);const V={},tog={},cum={},gm={};
   for(const id of ids){const g=cardGrp(P(id)),o=DNG_ON[g]||DNG_ON.OS;V[id]={g,kart:genOf(id),n:0,gol:0,as:0,nn:0,nt:0,o}}
@@ -3755,39 +3755,55 @@ function dengeVeri(ids,mid){const F=fin().filter(m=>m.id!==mid).slice(-16);const
   for(const id of ids){const v=V[id],z=v.n+2;v.gol=(v.gol+2*v.o[0])/z;v.kat=v.gol+.7*(v.as+2*v.o[1])/z;v.guc=v.kart+1.5*((v.nt+14)/(v.nn+2)-7)}
   const av=L=>L.length?L.reduce((s,x)=>s+genOf(x),0)/L.length:0;
   for(const m of F){if(+m.season!==curYr())continue;const a=plOf(m,"A"),b=plOf(m,"B"),d=av(a)-av(b);for(const p of a){cum[p]=(cum[p]||0)+d;gm[p]=(gm[p]||0)+1}for(const p of b){cum[p]=(cum[p]||0)-d;gm[p]=(gm[p]||0)+1}}
-  return{V,tog,cum,gm}}
-function dengeCeza(A,B,D){const{V}=D,h=(A.length+B.length)/2;const ort=(T,k)=>T.reduce((s,p)=>s+V[p][k],0)/T.length;const fark=k=>(ort(A,k)-ort(B,k))*h;
-  const say=(T,g)=>T.reduce((s,p)=>s+(V[p].g===g?1:0),0);const ust=T=>T.map(p=>V[p].guc).sort((x,y)=>y-x).slice(0,3).reduce((s,x)=>s+x,0);
-  const sav=T=>{const L=T.filter(p=>V[p].g==="DF");return L.length?ort(L,"guc"):null};
-  let c=.15*fark("guc")**2+.1*fark("kart")**2+.5*fark("kat")**2+.5*fark("gol")**2+.1*(ust(A)-ust(B))**2;
-  const sa=sav(A),sb=sav(B);if(sa!=null&&sb!=null)c+=.25*(sa-sb)**2;
-  for(const g of["DF","OS","FV"])c+=.4*(say(A,g)-say(B,g))**2;
+  return{V,tog,cum,gm,yer:new Map()}}
+/* İki takım aynı dizilişle kurulur; herkes yerine en az mevki kaybıyla oturtulur (kaleci hariç 6 yer) */
+const DNG_ROW={SLK:0,SNT:0,"SĞK":0,MOO:1,SLO:2,MO:2,"SĞO":2,DOS:3,SLB:4,STP:4,"SĞB":4};
+const DNG_YAN=k=>/^(SL|SĞ)/.test(k)?k.slice(0,2):"",DNG_DER=k=>({K:0,O:1,B:2})[k[2]];
+/* yer kaybı: kendi yeri 0; aynı kanatta bir hat ileri geri az, forvetin savunmaya inmesi çok; yedek mevki yarım puan geriden gelir */
+function dengeYer(id,c){const p=P(id);const f=x=>x===c?0:DNG_YAN(x)&&DNG_YAN(x)===DNG_YAN(c)?.3+.5*Math.abs(DNG_DER(x)-DNG_DER(c)):(YP_GRP[x]===YP_GRP[c]?.4:.8)+.7*Math.abs((DNG_ROW[x]??2)-(DNG_ROW[c]??2));
+  const a=altOf(p);return Math.min(f(eposOf(p)),a?.5+f(a):9)}
+function dengeOturt(T,fk,D){const key=fk+T.slice().sort().join();const h=D.yer.get(key);if(h)return h;const V=D.V;
+  const S6=FORMS[fk].slots.slice(1).map(s=>slotPos(s[0],s[1],s[2])),Z=S6.length;
+  const kl=pickGk(T),L=T.filter(x=>x!==kl),n=L.length;
+  // golcü kaleden uzaklaşırsa kayıp daha büyük; yer yetmezse güçlü olan sahada
+  const Y=L.map(id=>S6.map(c=>dengeYer(id,c)*(1+V[id].gol/2))),art=L.map(id=>n>Z?.3*(V[id].guc-60):0);
+  let dp=new Map([[0,[0,null]]]);
+  for(let i=0;i<Z;i++){const y=new Map();for(const[mask,st]of dp){const koy=(k,c,j)=>{const o=y.get(k);if(!o||c<o[0])y.set(k,[c,{j,p:st}])};
+      if(n<Z)koy(mask,st[0]+50,-1);for(let j=0;j<n;j++)if(!(mask>>j&1))koy(mask|1<<j,st[0]+Y[j][i]-art[j],j)}dp=y}
+  let st=null;for(const v of dp.values())if(!st||v[0]<st[0])st=v;
+  const dz=Array(Z).fill(null),hat={DF:[],OS:[],FV:[]};let kayip=0;for(let i=Z-1;i>=0;i--){const{j,p}=st[1];if(j>=0){dz[i]=L[j];kayip+=Y[j][i];hat[YP_GRP[S6[i]]].push(V[L[j]].guc-Y[j][i])}st=p}
+  const o={hat,kayip,L:[kl,...dz]};D.yer.set(key,o);return o}
+/* Birebir eşitleme (22 Aralık, Mihraç: "en düşük reytingli 2 oyuncu bir takımda" olmasın): ortalama değil, sıralı karşılaştırma.
+   En iyi en iyiyle, en zayıf en zayıfla; her hat karşı takımın aynı hattıyla; sonra toplam güç, gol ve asist. */
+function dengeCeza(A,B,D,fk){const{V}=D,h=(A.length+B.length)/2;const ort=(T,k)=>T.reduce((s,p)=>s+V[p][k],0)/T.length;const fark=k=>(ort(A,k)-ort(B,k))*h;
+  const oy=T=>T.filter(p=>V[p].g!=="KL").map(p=>V[p].kart).sort((x,y)=>x-y);const a=oy(A),b=oy(B),n=Math.min(a.length,b.length);let c=0;
+  for(let i=0;i<n;i++){c+=(i<2?.7:.4)*Math.abs(a[i]-b[i]);if(i<2)c+=.4*Math.abs(a[a.length-1-i]-b[b.length-1-i])}
+  if(D.alt.length>1&&(D.alt.every(p=>A.includes(p))||D.alt.every(p=>B.includes(p))))c+=12;// en düşük iki oyuncu ayrı
+  const x=dengeOturt(A,fk,D),y=dengeOturt(B,fk,D);c+=1.1*(x.kayip+y.kayip)+.5*Math.abs(x.kayip-y.kayip);
+  for(const g of["DF","OS","FV"]){const p=x.hat[g].sort((q,w)=>q-w),r=y.hat[g].sort((q,w)=>q-w),k=Math.min(p.length,r.length);if(!k)continue;const o=L=>L.reduce((s,z)=>s+z,0)/L.length;c+=.6*Math.abs(o(p)-o(r))}
+  c+=.2*fark("guc")**2+.1*fark("kart")**2+.35*fark("kat")**2+.35*fark("gol")**2;
   for(const T of[A,B])for(const p of T)for(const q of T)if(p<q){const t=D.tog[p+"|"+q];if(t)c+=.02*t*t}
-  const d=ort(A,"kart")-ort(B,"kart");for(const[T,y]of[[A,1],[B,-1]])for(const p of T)if(D.gm[p])c+=.1*((D.cum[p]+y*d)/(D.gm[p]+1))**2;
+  const d=ort(A,"kart")-ort(B,"kart");for(const[T,yn]of[[A,1],[B,-1]])for(const p of T)if(D.gm[p])c+=.1*((D.cum[p]+yn*d)/(D.gm[p]+1))**2;
   return c}
 function dengeKur(ids,ca,cb,mid){ids=[...new Set(ids)];const n=ids.length;if(n<2)return[];const D=dengeVeri(ids,mid);const kl=ids.filter(x=>D.V[x].g==="KL");
+  D.alt=ids.filter(x=>D.V[x].g!=="KL").sort((x,y)=>D.V[x].kart-D.V[y].kart).slice(0,2);
   const fa=ca?[ca]:[ids[0]],fb=cb?[cb]:[],free=ids.filter(x=>!fa.includes(x)&&!fb.includes(x)),res=[];let say=0;
   for(const na of n%2?[(n+1)/2,(n-1)/2]:[n/2]){const need=na-fa.length;if(need<0||need>free.length)continue;const pick=[];
-    const go=st=>{if(say>150000)return;if(pick.length===need){const A=[...fa,...pick],B=ids.filter(x=>!A.includes(x));if(!B.length)return;
-        if(kl.length>1&&(kl.every(k=>A.includes(k))||kl.every(k=>B.includes(k))))return;say++;res.push({c:dengeCeza(A,B,D),A,B});return}
+    const go=st=>{if(say>7000)return;if(pick.length===need){const A=[...fa,...pick],B=ids.filter(x=>!A.includes(x));if(!B.length)return;
+        if(kl.length>1&&(kl.every(k=>A.includes(k))||kl.every(k=>B.includes(k))))return;say++;let e=null;
+        for(const f of["2-3-1","3-2-1"]){const c=dengeCeza(A,B,D,f);if(!e||c<e.c)e={c,A,B,f}}res.push(e);return}
       for(let i=st;i<=free.length-(need-pick.length);i++){pick.push(free[i]);go(i+1);pick.pop()}};go(0)}
   return res.sort((x,y)=>x.c-y.c)}
-// üç savunmacı düşen takım 3-2-1, diğeri 2-3-1; elle seçilmiş başka diziliş korunur
-const dengeDiz=(T,f)=>f&&f!=="2-3-1"&&f!=="3-2-1"?f:T.filter(p=>cardGrp(P(p))==="DF").length>2?"3-2-1":"2-3-1";
-function balanceIds(ids,mid){const R=dengeKur(ids,null,null,mid);if(!R.length)return{A:ids,B:[]};
-  const near=R.filter(r=>r.c<=R[0].c+.4).slice(0,8),p=near[Math.floor(Math.random()*near.length)];return Math.random()<.5?{A:p.A,B:p.B}:{A:p.B,B:p.A}}
-function autoLineup(ids,fk){
-  const slots=FORMS[fk].slots;const out=new Array(slots.length).fill(null);let pool=[...ids];
-  const gk=pickGk(pool);if(gk){out[0]=gk;pool=pool.filter(x=>x!==gk)}
-  const byO=arr=>arr.sort((a,b)=>genOf(b)-genOf(a));
-  const sg=i=>YP_GRP[slotPos(slots[i][0],slots[i][1],slots[i][2])]||slots[i][2];// yerin grubu (ör. sol kanat → Hücum)
-  for(let i=1;i<slots.length;i++){const c=byO(pool.filter(id=>cardGrp(P(id))===sg(i)))[0];if(c){out[i]=c;pool=pool.filter(x=>x!==c)}}
-  const near={DF:["OS","FV","KL"],OS:["DF","FV","KL"],FV:["OS","DF","KL"]};
-  for(let i=1;i<slots.length;i++){if(out[i])continue;let c=null;for(const r of near[sg(i)]){c=byO(pool.filter(id=>cardGrp(P(id))===r))[0];if(c)break}
-    if(!c)c=byO(pool)[0];if(c){out[i]=c;pool=pool.filter(x=>x!==c)}}
-  return alignTo(out,slotsOf(fk),fk).L;// hat içinde sol, orta, sağ da mevkisine göre (22 Aralık)
-}
-const genOf=id=>S.stats[id]?.genX??ovrOf(id);const sumAvg=ids=>ids.length?flo(ids.reduce((s,x)=>s+genOf(x),0)/ids.length):0;
+/* üç öneri: en dengeli bölünme ve ondan en az iki oyuncu farklı, dengesi yakın iki bölünme. Dengele'ye her basışta sıradaki gelir */
+function dengeOneri(ids,ca,cb,mid){const R=dengeKur(ids,ca,cb,mid),O=[];const ay=(p,q)=>{const n=p.A.filter(x=>q.A.includes(x)).length;return Math.max(n,ca?0:p.A.length-n)};
+  for(const r of R){if(r.c>R[0].c+4||O.length===3)break;if(O.every(o=>ay(r,o)<=r.A.length-2))O.push(r)}return O}
+const dengeSira=(O,t)=>{if(!t||!t.A)return 0;const i=O.findIndex(o=>[t.A,t.B].some(T=>T.length===o.A.length&&T.every(x=>o.A.includes(x))));return i<0?0:(i+1)%O.length};
+/* takımları kurar; t verilirse (Dengele) sahadakinden sonraki öneriye geçer */
+function dengeYaz(mid,ids,t){const ck=cupKap(mid),O=dengeOneri(ids,ck&&ck.A,ck&&ck.B,mid);if(!O.length){toast("Kadro kurulamadı");return}
+  const i=dengeSira(O,t),r=O[i];startEditor(mid,r.A,r.B,r.f,r.f);if(ck){S.teams.ca=ck.A;S.teams.cb=ck.B}render(true);toast(O.length>1?`Dengeli kadro · öneri ${i+1} / ${O.length}`:"Dengeli kadro hazır")}
+function autoLineup(ids,fk){return ids.length?dengeOturt(ids,fk,dengeVeri(ids)).L:new Array(TEAM_SIZE).fill(null)}
+const genOf=id=>S.stats[id]?.genX??ovrOf(id);const sumAvg=ids=>ids.length?Math.floor(ids.reduce((s,x)=>s+genOf(x),0)/ids.length*10+1e-6)/10:0;// takım gücü tek ondalıkla: 73,9 ile 74,1 arası 73 – 74 gibi görünmesin (22 Aralık)
+
 const slotsOf=fk=>FORMS[fk].slots.map(s=>[...s]);
 /* Dizilişe hizala: kaleci yerinde kalır, diğerleri en yakın ve aynı mevkideki yere oturur */
 function alignTo(L,PS,fk){const T=slotsOf(fk);const ez=i=>slotPos(T[i][0],T[i][1],T[i][2]);const old=i=>PS[i]?slotPos(PS[i][0],PS[i][1],PS[i][2]):null;
@@ -3902,7 +3918,7 @@ function viewSeg(mode,act,both){
 function roleGroups(L,PS){const g={ATT:[],MID:[],DEF:[]};L.forEach((id,i)=>{if(!id)return;const r=i===0?"KL":(PS[i]?.[2]||"OS");(r==="KL"||r==="DF"?g.DEF:r==="OS"?g.MID:g.ATT).push(id)});return g}
 function strengthHtml(A,B,la,pa,lb,pb){
   const a=roleGroups(la,pa),b=roleGroups(lb,pb);
-  const row=(l,x,y)=>{const w=v=>v?Math.max(6,(v-40)/59*100):0;return `<div class="sr"><b class="num${x>y?" hi":""}">${x||"–"}</b><span class="bar l"><i style="width:${w(x)}%"></i></span><span class="lbl">${l}</span><span class="bar r"><i style="width:${w(y)}%"></i></span><b class="num${y>x?" hi":""}">${y||"–"}</b></div>`};
+  const row=(l,x,y)=>{const w=v=>v?Math.max(6,(v-40)/59*100):0;return `<div class="sr"><b class="num${x>y?" hi":""}">${x?fN(x):"–"}</b><span class="bar l"><i style="width:${w(x)}%"></i></span><span class="lbl">${l}</span><span class="bar r"><i style="width:${w(y)}%"></i></span><b class="num${y>x?" hi":""}">${y?fN(y):"–"}</b></div>`};
   return `<div class="str"><div class="eyebrow">Güç Karşılaştırması</div>${row("Genel",sumAvg(A),sumAvg(B))}${row("Hücum",sumAvg(a.ATT),sumAvg(b.ATT))}${row("Oyun Kurucu",sumAvg(a.MID),sumAvg(b.MID))}${row("Savunma",sumAvg(a.DEF),sumAvg(b.DEF))}</div>`;
 }
 function teamsView(m,noShare){
@@ -3953,7 +3969,7 @@ function editorPanel(m){
      <div class="grp">Misafir Ekle</div>
      <form data-form="addGuest" class="guestf"><input id="guestName" type="text" maxlength="40" placeholder="Misafirin adı" autocomplete="off" data-bind="guestName" value="${esc(S.f.guestName||"")}"><button class="btn sm" type="submit">${dot(k)}${esc(TEAM[k])} · ekle</button></form>
      </div></details>
-   <div class="ked-t">${["A","B"].map(x=>{const lx=x.toLowerCase();return `<button data-act="tview" data-v="${x}" class="t${lx}${k===x?" on":""}" aria-pressed="${k===x}"><span class="ked-d"></span><span class="ked-x"><b>${esc(TEAM[x])}</b><small>${t[x].length} kişi · ${esc(formText(t["f"+lx],t["p"+lx]))}</small></span><b class="num">${sumAvg(t[x])||"–"}</b></button>`}).join("")}</div>
+   <div class="ked-t">${["A","B"].map(x=>{const lx=x.toLowerCase();return `<button data-act="tview" data-v="${x}" class="t${lx}${k===x?" on":""}" aria-pressed="${k===x}"><span class="ked-d"></span><span class="ked-x"><b>${esc(TEAM[x])}</b><small>${t[x].length} kişi · ${esc(formText(t["f"+lx],t["p"+lx]))}</small></span><b class="num">${sumAvg(t[x])?fN(sumAvg(t[x])):"–"}</b></button>`}).join("")}</div>
    ${fp}
    <div class="lineup">${fieldHtml(k,t.pa,t.pb,t.la,t.lb,true,t.sel,capsOf(t))}
    <div style="display:grid;gap:12px;align-content:start;min-width:0">
@@ -4364,7 +4380,7 @@ function _resultPanel(m,only){
     const rows=[["Gol",sa,sb],["Asist",sum("A",id=>+stt[id]?.a||0),sum("B",id=>+stt[id]?.a||0)],
       ["Gol Katkısı Veren",cnt("A",id=>(+stt[id]?.g||0)+(+stt[id]?.a||0)>0),cnt("B",id=>(+stt[id]?.g||0)+(+stt[id]?.a||0)>0)],
       ["Ortalama Not",avgN("A"),avgN("B"),fN],["En yüksek not",Math.max(0,...T("A").map(id=>inf.pts[id]?.pts||0)),Math.max(0,...T("B").map(id=>inf.pts[id]?.pts||0)),fN],
-      ["Ortalama Kart",sumAvg(T("A")),sumAvg(T("B"))],["Haftanın Takımı",cnt("A",id=>inf.totw.includes(id)),cnt("B",id=>inf.totw.includes(id))],
+      ["Ortalama Kart",sumAvg(T("A")),sumAvg(T("B")),fN],["Haftanın Takımı",cnt("A",id=>inf.totw.includes(id)),cnt("B",id=>inf.totw.includes(id))],
       ["Çok İyi + İyi",cnt("A",id=>[1,2].includes(+stt[id]?.k)),cnt("B",id=>[1,2].includes(+stt[id]?.k))],
       ["Çizgiden Çıkarma",sum("A",id=>+stt[id]?.cl||0),sum("B",id=>+stt[id]?.cl||0)],["Penaltı golü",sum("A",id=>Math.min(+stt[id]?.pg||0,+stt[id]?.g||0)),sum("B",id=>Math.min(+stt[id]?.pg||0,+stt[id]?.g||0))],["Penaltı kaçırma",sum("A",id=>+stt[id]?.pm||0),sum("B",id=>+stt[id]?.pm||0)],["Penaltı kurtarma",sum("A",id=>+stt[id]?.ps||0),sum("B",id=>+stt[id]?.ps||0)],["Penaltı yaptırma",sum("A",id=>+stt[id]?.pen||0),sum("B",id=>+stt[id]?.pen||0)],
       ["Kendi Kalesine",sum("A",id=>+stt[id]?.og||0),sum("B",id=>+stt[id]?.og||0)]];
@@ -4779,8 +4795,6 @@ function cupKura(){const A=asList().map(p=>p.id);if(A.length!==14)return{err:"Ku
   const gecmis=cupGecmisL().filter(g=>+g.season!==curYr());
   return{cup:{v:1,season:curYr(),at:new Date().toISOString(),nodes,order,res,bye,...(gecmis.length?{gecmis}:{})},om:fix?om:null}}
 async function cupSave(c,msg){const r=await A("admin_cup_save",{p_cup:c},msg);if(r)S.settings.cup=c;return r}
-// kupa maçında iki kaptan karşı takımlarda; kalanı dengeKur böler
-function cupTeams(ids,ca,cb,mid){const r=dengeKur(ids,ca,cb,mid)[0];return r?{A:r.A,B:r.B,gA:sumAvg(r.A),gB:sumAvg(r.B)}:null}
 // A4 Kupa: maç bitince Bu hafta başlığında kupa sonucu (Haberler kalktığı için; kullanıcı kararı 16 Aralık)
 function cupSonucSatir(m){const c=CUP();const n=cupOfMid(c,m&&m.id);if(!n||!m||m.state!=="bitti"||m.score_a==null)return"";const r=c.res[n.id]||{};
   const wk=cupWinK(c,n.id);let t;
@@ -5020,7 +5034,7 @@ function viewKurallar(inSheet){
    <div class="rules">${row("Gol","bitiricilik ve pozisyon alma; hat-trick şut gücü")}${row("Asist","kısa pas ve vizyon; 2+ asist uzun pas")}${row("Defansta Yenilen Gol ve Galibiyet","savunma bilinci, top kesme ve müdahaleye eşit")}${row("Kalecide Yenilen Gol","refleks ve yer tutma")}${row("Galibiyet (Diğer Mevkiler)","mevkinin oyun zekâsı: forvette pozisyon alma, orta sahada vizyon, kalecide yer tutma")}${row("Saha verisi","koşu, hız, pas, top kapma gibi veriler ilgili özelliğe")}${row("Kart Düşerken","maçta yapılan iş düşüşten korunmaz ama ayrıca da düşmez; düşüş kartın geneline yayılır")}</div>
    <div class="rules">${row("Kurallar Değişirse","sezon başından yeniden hesaplanır")}${row("Maç Düzeltilirse","o maç ve sonraki maçlar yeniden hesaplanır")}${row("Maça Gelmeyen","kartı değişmez")}${row("Reyting","listelerde tam sayı (74,99 → 74), kartı açınca ondalıklı görünür")}${row("Bir özellik başlangıçtan en fazla","±8")}${row("Eski maçların etkisi her maç","%5 azalır")}</div>
    <p class="muted small">Haftanın Takımı, form ve ortalamalar da maç notuna göre hesaplanır.</p></details>
-  <details class="card rdet"><summary>${zRIc("yelek")}<h2>Sezon ve Ödüller</h2></summary><div class="rules">${row("Sezon",sLen()+" maç (1. Sezon 8 maçtı); puan durumu ve istatistikler her sezon sıfırlanır, reyting devam eder")}${row("Puan durumu","galibiyet 3, beraberlik 1 puan. Sıralamaya girmek için sezonda en az "+REG_MIN+" maç gerekir; kalan maçlarla "+REG_MIN+"'ye yetişemeyen tablonun altında \"Sıralama dışı\" görünür (1. Sezonda 6. maçtan sonra en az 3 maç)")}${row("Sıralama","puan → ikili averaj → averaj → reyting. İkili averaj: puanı eşit oyuncuların birbirine rakip olduğu maçlarda kazandığı eksi kaybettiği. Tabloda İA işaretine dokununca görünür")}${row("Yedekler","puan tablosunun altında \"Yedekler · sıralamaya girmez\" başlığıyla görünür; şampiyon olamaz, krallık, mevki, Sezonun oyuncusu ve En çok gelişen ödüllerine girmez")}${row("Şampiyon","puan durumunda birinci")}${row("Yelek Kupası (2. Sezondan)","14 as oyuncu kurayla eşleşir, tek eleme: 1. tur 7 maç, 2. tur 3 maç (kurayla biri bay geçer), yarı final, final; toplam 13 hafta. Her hafta oynanan maç hem lig hem kupa maçıdır, o haftanın iki kaptanı kupada karşılaşır ve takımlar onların adını taşır. Kadroyu sistem o hafta gelenlerle adil kurar: kaptanlar ve kaleciler ayrı takımda, güç, gol katkısı ve mevki dengeli, sezon boyu kimse hep zayıf tarafta kalmaz. Berabere maçta ligde herkese 1 puan, kupada penaltıları kazanan tur atlar. Kaptan gelemezse eşleşme sonraki haftaya kayar")}${row("En çok gelişen","sezon başından sonuna reytingi en çok artan; 2. Sezondan en az "+REG_MIN+" maç")}${row("Kupa şampiyonu","kupayı kazanan kaptan; finali kazanan takımdakiler madalya alır. Şampiyonluk kupa dolabına ve piyasa değerine öteki ödüller gibi girer (madalya piyasa değerine eklenmez). Final berabere biterse ödül töreni penaltı sonucu girilince açılır")}${row("Gol ve asist kralı","en çok gol / asist; eşitlikte daha az maçta yapan")}
+  <details class="card rdet"><summary>${zRIc("yelek")}<h2>Sezon ve Ödüller</h2></summary><div class="rules">${row("Sezon",sLen()+" maç (1. Sezon 8 maçtı); puan durumu ve istatistikler her sezon sıfırlanır, reyting devam eder")}${row("Puan durumu","galibiyet 3, beraberlik 1 puan. Sıralamaya girmek için sezonda en az "+REG_MIN+" maç gerekir; kalan maçlarla "+REG_MIN+"'ye yetişemeyen tablonun altında \"Sıralama dışı\" görünür (1. Sezonda 6. maçtan sonra en az 3 maç)")}${row("Sıralama","puan → ikili averaj → averaj → reyting. İkili averaj: puanı eşit oyuncuların birbirine rakip olduğu maçlarda kazandığı eksi kaybettiği. Tabloda İA işaretine dokununca görünür")}${row("Yedekler","puan tablosunun altında \"Yedekler · sıralamaya girmez\" başlığıyla görünür; şampiyon olamaz, krallık, mevki, Sezonun oyuncusu ve En çok gelişen ödüllerine girmez")}${row("Şampiyon","puan durumunda birinci")}${row("Yelek Kupası (2. Sezondan)","14 as oyuncu kurayla eşleşir, tek eleme: 1. tur 7 maç, 2. tur 3 maç (kurayla biri bay geçer), yarı final, final; toplam 13 hafta. Her hafta oynanan maç hem lig hem kupa maçıdır, o haftanın iki kaptanı kupada karşılaşır ve takımlar onların adını taşır. Kadroyu sistem o hafta gelenlerle adil kurar: kaptanlar ve kaleciler ayrı takımda, en iyiler ve en düşük reytingliler iki takıma dağılır, güç, gol katkısı ve mevki dengeli, sezon boyu kimse hep zayıf tarafta kalmaz. Berabere maçta ligde herkese 1 puan, kupada penaltıları kazanan tur atlar. Kaptan gelemezse eşleşme sonraki haftaya kayar")}${row("En çok gelişen","sezon başından sonuna reytingi en çok artan; 2. Sezondan en az "+REG_MIN+" maç")}${row("Kupa şampiyonu","kupayı kazanan kaptan; finali kazanan takımdakiler madalya alır. Şampiyonluk kupa dolabına ve piyasa değerine öteki ödüller gibi girer (madalya piyasa değerine eklenmez). Final berabere biterse ödül töreni penaltı sonucu girilince açılır")}${row("Gol ve asist kralı","en çok gol / asist; eşitlikte daha az maçta yapan")}
    ${row("Sezonun oyuncusu","1. Sezon: mevki fark etmeksizin en çok Yelek puanı toplayan. 2. Sezondan: her maçta notun, kart mevkinin grubunun sezon ortalamasından farkı; bu farkların ortalaması, oynanan her maç için +0,03 eklenerek en yüksek olan. En az "+REG_MIN+" maç gerekir; sezon içinde o ana kadar oynanan maçların "+REG_MIN+"/"+sLen()+"'"+(sLen()===13?"ü":"si")+" kadar maçı olan ve "+REG_MIN+"'ye yetişebilen sıralanır")}${row("Mevki Ödülleri","Yelek puanı: her maçta mevkinin en iyi 3 notu 3-2-1 puan (6 altı puan almaz); gol forvette +1, orta sahada +1,25, defansta +1,5; asist forvette +0,5, orta sahada +0,75, defans ve kalecide +1; kaleci ve defans, maç notundaki gol yeme aralığına göre puan alır: ortalamanın 3 gol altı kaleci +1,6 / defans +1,3, 1 gol altı +1 / +0,8, ortalama civarı +0,3 / +0,2. 1. Sezonda puanın hepsi sezonda en çok oynanan mevkide sayıldı. 2. Sezondan gol ve asist Yelek puanına ayrıca eklenmez, yalnız maç notu üzerinden sayılır")}${row("Mevki yarışı (2. Sezondan)","dört grup: Kaleci · Defans (bek, stoper, ön libero) · Orta saha (merkez, on numara, sol/sağ orta saha) · Forvet (sol/sağ kanat, santrfor). Herkes kart mevkisinin grubunda yarışır: nerede oynarsan oyna maç notun kart mevkinin kriterleriyle hesaplanır ve bu yarışa yazılır. Sıralama, notunun grubun ortalamasından farkı; sezonda oynanan her maç +0,03 ekler (maça gelen ödüllendirilir, hangi mevkide oynadığı fark etmez). Yarışa girmek için en az "+REG_MIN+" maç gerekir (sezon içinde o ana kadar oynanan maçların "+REG_MIN+"/"+sLen()+"'"+(sLen()===13?"ü":"si")+" kadar). Gol, asist ve gol yeme yalnız maç notunda sayılır. Kart mevkisi ön libero olan ön libero gibi, sol/sağ kanat olan forvet gibi, sol/sağ orta saha olan orta saha gibi puanlanır. Kaleci sahada ya da saha oyuncusu kalede oynarsa o maçın notu oynadığı yerin kriterleriyle hesaplanır, yine kendi yarışına yazılır. Kart mevkisini yönetici belirler; reyting bundan etkilenmez")}
    ${row("Düzeltilmiş Ortalama","her oyuncuya 3 maç ekip ortalaması eklenmiş gibi hesaplanır; az maçla gelen tek parlak not öne geçemez")}</div></details>`;
 }
@@ -5840,7 +5854,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"delMatch":if(S.f.delMatch!==id){S.f.delMatch=id;render(true);break}S.f.delMatch=null;if(S.sheet&&S.sheet.type==="mng")S.sheet=null;S.teams=null;S.view=null;delete S.f["sd_"+id];LS.del("y_sd_"+id);await A("admin_archive_match",{p_id:id},"Maç silindi, tüm etkileri geri alındı");break;
     case"copy":{const tx=el.dataset.txt;try{await navigator.clipboard.writeText(tx);toast("Kopyalandı")}catch(_){toast("Kopyalanamadı, metni elle seç")}break}
     case"balance":{const ids=t?[...t.A,...t.B]:[];if(ids.length<4){toast("Önce en az 4 oyuncu seç");break}
-      {const ck=cupKap(id);if(ck){if(!ids.includes(ck.A)||!ids.includes(ck.B)){toast("Önce iki kupa kaptanını da takıma ekle");break}const r=cupTeams(ids,ck.A,ck.B,id);if(!r){toast("Kadro kurulamadı");break}startEditor(id,r.A,r.B,dengeDiz(r.A,t?.fa),dengeDiz(r.B,t?.fb));render(true);toast(`Adil kadro · güç ${fN(r.gA)} – ${fN(r.gB)}`);break}}const r=balanceIds(ids,id);startEditor(id,r.A,r.B,dengeDiz(r.A,t?.fa),dengeDiz(r.B,t?.fb));render(true);break}
+      {const ck=cupKap(id);if(ck&&(!ids.includes(ck.A)||!ids.includes(ck.B))){toast("Önce iki kupa kaptanını da takıma ekle");break}}dengeYaz(id,ids,t);break}
     case"editTeams":{const m=S.matches.find(x=>x.id===id);startEditor(id,m.team_a||[],m.team_b||[],m.form_a,m.form_b,m.lineup_a,m.lineup_b,m.pos_a,m.pos_b);render(true);break}
     case"ligAvg":S.f.ligAvg=el.dataset.v==="1";render(true);break;
     case"kTog":{if(!S.admin||el.disabled)break;const m=S.matches.find(x=>x.id===el.dataset.m);if(!m)break;const v=(m.rsvp||{})[el.dataset.p]==="g"?"n":"g";
@@ -5873,8 +5887,8 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"autoKadro":{const m=S.matches.find(x=>x.id===id);if(!m)break;const ids=rsvpLists(m).kadro.map(p=>p.id);if(ids.length<4){toast("Önce en az 4 oyuncu işaretle");break}
       {const c=CUP(),cn=cupOfMid(c,id);if(cn){const r0=c.res[cn.id];const pa=cupSide(c,cn,(r0.sa||"A")==="A"?"a":"b"),pb=cupSide(c,cn,(r0.sa||"A")==="A"?"b":"a");
         const yok=[pa,pb].filter(x=>!ids.includes(x));if(yok.length){toast(shortName(nameOf(yok[0]))+" işaretli değil · yukarıdaki kupa kartından ertele");render(true);break}
-        const r=cupTeams(ids,pa,pb,id);if(!r){toast("Kadro kurulamadı");break}startEditor(id,r.A,r.B,dengeDiz(r.A),dengeDiz(r.B));S.teams.ca=pa;S.teams.cb=pb;render(true);toast(`Adil kadro hazır · güç ${fN(r.gA)} – ${fN(r.gB)}`);break}}
-      const r=balanceIds(ids,id);startEditor(id,r.A,r.B,dengeDiz(r.A),dengeDiz(r.B));render(true);toast("Dengeli takımlar hazır");break}
+        }}
+      dengeYaz(id,ids);break}
     case"manual":{const m=S.matches.find(x=>x.id===id);if(m.team_a&&m.team_a.length)startEditor(id,m.team_a,m.team_b,m.form_a,m.form_b,m.lineup_a,m.lineup_b,m.pos_a,m.pos_b);else startEditor(id,[],[],t?.fa,t?.fb);S.teams.poolOpen=true;render(true);break}
     case"backRsvp":if(S.f.rsvpAsk!==id){S.f.rsvpAsk=id;render(true);break}S.f.rsvpAsk=null;await A("admin_set_state",{p_id:id,p_state:"kayit"},"Kim geliyor listesi yeniden açıldı");break;
     case"rsvpNo":S.f.rsvpAsk=null;render(true);break;
@@ -6333,7 +6347,7 @@ async function shareImg(m){await fontsOk();
   const nA=nmOf(m,"A"),nB=nmOf(m,"B");const A0=m.team_a||[],B0=m.team_b||[];
   x.textAlign="right";x.fillStyle="#fff";fitFont(x,nA,64,34,900,SD,W/2-140);x.fillText(nA,W/2-70,290);x.textAlign="left";fitFont(x,nB,64,34,900,SD,W/2-140);x.fillText(nB,W/2+70,290);
   x.textAlign="center";x.font=`900 ${fin?56:44}px ${SD}`;x.fillStyle=fin?"#fff":"rgba(255,255,255,.55)";x.fillText(fin?`${sa}–${sb}`:"vs",W/2,286);
-  x.font=`600 26px ${SF}`;x.fillStyle="rgba(255,255,255,.88)";x.textAlign="right";x.fillText(`${formText(formOf(m,"A"),posArr(m,"A"))} · ort. ${sumAvg(A0)}`,W/2-70,340);x.textAlign="left";x.fillText(`${formText(formOf(m,"B"),posArr(m,"B"))} · ort. ${sumAvg(B0)}`,W/2+70,340);
+  x.font=`600 26px ${SF}`;x.fillStyle="rgba(255,255,255,.88)";x.textAlign="right";x.fillText(`${formText(formOf(m,"A"),posArr(m,"A"))} · ort. ${fN(sumAvg(A0))}`,W/2-70,340);x.textAlign="left";x.fillText(`${formText(formOf(m,"B"),posArr(m,"B"))} · ort. ${fN(sumAvg(B0))}`,W/2+70,340);
   rr(x,W/2-70-80,356,80,8,4);x.fillStyle=C_TA;x.fill();rr(x,W/2+70,356,80,8,4);x.fillStyle=C_TB;x.fill();
   const ph=1380,pw=Math.round(ph*68/140),px=Math.round((W-pw)/2),py=410;cPitch(x,px,py,pw,ph);
   const pa=posArr(m,"A"),pb=posArr(m,"B"),la=pad7(lineupOf(m,"A"),A0),lb=pad7(lineupOf(m,"B"),B0);
