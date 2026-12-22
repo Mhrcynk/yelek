@@ -1281,7 +1281,18 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhK
   const bhO=new MutationObserver(M=>{for(const m of M){if(m.type==="childList"){m.addedNodes.forEach(n=>bhK.add(n.nodeType===1?n:n.parentElement));if(m.addedNodes.length&&m.target.nodeType===1)bhK.add(m.target)}}
     if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;const K=[...bhK];bhK=new Set();bhO.disconnect();for(const k of K)if(k&&k.isConnected&&!K.some(o=>o!==k&&o&&o.contains&&o.contains(k)))bhAgac(k);bhO.observe(document.body,{childList:true,subtree:true})})});
   const bhB=()=>{bhAgac(document.body);bhO.observe(document.body,{childList:true,subtree:true})};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
-function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;const alt=altBul(),sek=sekBul();render0(force);sekKay(sek);ynHerTasi();ynDockTasi();ftMenuTasi();altHar(alt);buTasi();navIz();ynDesteYerles()}
+/* Puan Durumu: yeni sonuçtan sonra ilk açılışta oyuncular son maçtan önceki yerlerinden yeni sıralarına kayar. Cihazda maç başına bir kez, yalnız süren sezonda ve son 7 günün maçında. */
+const SIRA={bek:450,sure:700};
+function siraKay(){try{if(RM||document.hidden||S.tab!=="lig"||S.sheet||S.view||selYr()!==curYr())return;const R=[...document.querySelectorAll("#view .yn-tablo>.yn-tr[data-id]")];if(R.length<2||!R[0].animate)return;
+  let a=S._sira;const simdi=Date.now();
+  if(!a||simdi>a.t+SIRA.bek+SIRA.sure){const F=fin().filter(inYr);if(bosSez(F))return;const son=F[F.length-1];if(!son||simdi-matchTs(son)>7*864e5)return;
+    const an="y_sira_"+TID;if(LS.get(an)===son.id)return;LS.set(an,son.id);
+    const once=F.slice(0,-1),L=bosSez(once)?asList():ligTable(once,false,false).filter(o=>!o.yd&&!o.dis);
+    const Y=R.map(r=>r.dataset.id),V=new Set(Y),es=L.map(o=>o.id).filter(i=>V.has(i));Y.forEach(i=>{if(!es.includes(i))es.push(i)});a=S._sira={t:simdi,es}}
+  if(R[0]._sira===a.t)return;R[0]._sira=a.t;const T=R.map(r=>r.offsetTop),o={duration:SIRA.sure,delay:SIRA.bek-(simdi-a.t),easing:HZ.gir,fill:"backwards"};
+  // sıra numarası, satırın ışığı ve çizgisi yerinde kalır; yalnız oyuncunun bilgileri kayar
+  R.forEach((r,i)=>{const e=a.es.indexOf(r.dataset.id);if(e<0||e===i||e>=T.length)return;const k=[{transform:`translateY(${T[e]-T[i]}px)`},{transform:"none"}];[...r.children].slice(1).forEach(c=>c.animate(k,o))})}catch(_){}}
+function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;const alt=altBul(),sek=sekBul();render0(force);sekKay(sek);siraKay();ynHerTasi();ynDockTasi();ftMenuTasi();altHar(alt);buTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
