@@ -7025,7 +7025,7 @@ function ynPick(){if(!YN_V)return null;if(YN_ON&&S.loaded&&!gated()&&!YN_V[S.tab
 const ynGun=m=>{const d=parseYmd(m.date);return GUNK[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
 // sıradaki maç kutusu (Ana ve Fikstür): iki kaptan, ortada VS, tek düğme
 function ynMacKutu(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
-  const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?`<small class="num">güç ${fN(v)}</small>`:""};
+  const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?`<small class="num">Güç ${fN(v)}</small>`:""};
   const t=k=>{const c=kp(k);return `<div class="yn-mk-t">${ynFoto(c,"yn-mk-f yn-mk-"+k.toLowerCase())}<b>${ynE(nmOf(m,k))}</b>${g(k)}</div>`};
   return `<section class="yn-mk"><div class="yn-mk-u"><span>${ynE(GUNK[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" · "+String(m.time||"21:00").slice(0,5))}</span><span>${bt?ynE(sag2||"bitti"):ynKalan(matchTs(m))}</span></div><div class="yn-mk-vs">${t("A")}<span class="yn-mk-o${bt?" num yn-mk-sk":""}">${bt?(+m.score_a||0)+" – "+(+m.score_b||0):"VS"}</span>${t("B")}</div>${kur?`<div class="yn-mk-bos">Kadro Kuruluyor</div>`:`<button class="yn-mk-dg" data-act="viewm" data-id="${ynE(m.id)}">${bt?"Maçı aç":"Kadroları Gör"}</button>`}</section>`}
 function ynKalan(ts){const ms=ts-Date.now();if(ms<=0)return"başladı";const g=Math.floor(ms/864e5);if(g>=1)return g+" gün kaldı";const s=Math.floor(ms/36e5);if(s>=1)return s+" saat kaldı";return Math.max(1,Math.floor(ms/6e4))+" dk kaldı"}
@@ -7062,7 +7062,7 @@ const ynLi=(ic,renk,t,alt,at,sag)=>`<${at?"button":"div"} class="yn-li" style="-
 // 21 Aralık (Mihraç, A · Çipler): maç kartında ve biten maç sayfasında "n. Hafta" + kupa maçıysa "Kupa n. Tur"
 function ynHc(m){if(!m||isExt(m))return"";const x=cupOfM(m);const r=x&&x.n&&x.n.r;return `<span class="yn-hc" data-bh="0"><span>${pvHafta(m)}. Hafta</span>${r?`<span class="r${r}">${ynI("trophy",13)}Kupa ${esc(bhCase(CUP_RN[r]))}</span>`:""}</span>`}
 function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
-  const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?"güç "+fN(v):""};
+  const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?"Güç "+fN(v):""};
   const ust=(bt?"MAÇ BİTTİ · ":"SIRADAKİ MAÇ · ")+GUNK[d.getDay()].toLocaleUpperCase("tr")+" "+(bt?d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3).toLocaleUpperCase("tr"):String(m.time||"21:00").slice(0,5));
   // iki takım adı aynı düzende: biri iki kelimeyse ikisi de son boşluktan iki satıra bölünür
   const NA=nmOf(m,"A"),NB=nmOf(m,"B");const iki=/\s/.test(String(NA).trim())||/\s/.test(String(NB).trim());const ad=n=>{n=String(n).trim();const i=n.lastIndexOf(" ");return iki&&i>0?ynE(n.slice(0,i))+"<br>"+ynE(n.slice(i+1)):ynE(n)};
@@ -8445,7 +8445,7 @@ function ywEdit(m){const t=S.teams;const sel=t.sel;const caps=capsOf(t);let H=60
   const fs=k=>{const f=t["f"+k.toLowerCase()];const ok=samePos(t["p"+k.toLowerCase()],f);
     return `<label class="yw-fs"><span>${ok?esc(f):"Özel"}</span>${ynI("caret-down",14)}<select data-act-change="ywForm" data-k="${k}" aria-label="${esc(TEAM[k])} dizilişi">${ok?"":`<option value="" selected>Özel</option>`}${Object.keys(FORMS).map(x=>`<option value="${esc(x)}"${ok&&x===f?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`};
   const th=(k,g)=>{const n=t["l"+k.toLowerCase()].filter(Boolean).length;
-    return `<div class="yw-th"><i style="background:${YW_TR[k]}"></i><b>${esc(TEAM[k])}</b><small>${g?"güç "+fN(g):""}${n<TEAM_SIZE?(g?" · ":"")+n+"/"+TEAM_SIZE:""}</small>${fs(k)}</div>`};
+    return `<div class="yw-th"><i style="background:${YW_TR[k]}"></i><b>${esc(TEAM[k])}</b><small>${g?"Güç "+fN(g):""}${n<TEAM_SIZE?(g?" · ":"")+n+"/"+TEAM_SIZE:""}</small>${fs(k)}</div>`};
   const KA=ywSahaKoy(t.pa),KB=ywSahaKoy(t.pb);H=2*(10+YW_TH+8+Math.max(3*YW_BIR,KA.n,KB.n));
   let toks="";for(const[k,K]of[["B",KB],["A",KA]]){const PS=t["p"+k.toLowerCase()];PS.forEach((_,i)=>{const[x,d]=K.o[i];toks+=tok(k,i,{x,y:k==="B"?10+d:H-10-YW_TH-d})})}
   let h=th("B",gB)+`<div class="yn-saha yn-sahah yw-sahab" style="height:${H}px"><svg aria-hidden="true" viewBox="0 0 350 ${H}" preserveAspectRatio="none"><rect x="12" y="12" width="326" height="${H-24}" rx="18"/><path d="M12 ${H/2}h326"/><circle cx="175" cy="${H/2}" r="40"/><path d="M110 12v40h130V12M110 ${H-12}v-40h130v40"/></svg>${toks}</div>`+th("A",gA);

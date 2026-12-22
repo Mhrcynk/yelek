@@ -75,7 +75,7 @@ Yeni ekran ya da değişiklik bu ölçülere uysun; `node tests/okunur.js` küç
 | Tablo / liste sütun başlığı (`.yn-th`, `.yn-nth`) | 11px | 700 | BÜYÜK HARF, en çok 5 harf: PUAN, MAÇ, NOT, KART, O G B M AV P |
 | Liste satırı adı (Kartlar, oyuncu listeleri) | 15px | 600 | Her Kelime Büyük |
 | Sıralama satırı (Lig, Düello) | ad 13px, değer 15px, fotoğraf 28px, satır 46px | 600 / 700 | Her Kelime Büyük |
-| İkincil yazı (`small`) | 12px; sıralama satırında 11px | 500 | Her Kelime Büyük |
+| İkincil yazı (`small`) | 12px; sıralama satırında 11px | 500 | Etiket ve ad: Her Kelime Büyük; cümle: cümle düzeni |
 | En küçük yazı | 11px | | |
 
 Kurallar:
