@@ -4810,6 +4810,11 @@ function cupGalibi(c,id){const n=cupN(c,id);if(!n)return"?";const a=cupSide(c,n,
 function cupWkTarih(c,id){const m=cupMatch(c,id);if(m)return m.date;const f0=cupMatch(c,c.order[0]);if(!f0)return null;const d=parseYmd(f0.date);d.setDate(d.getDate()+7*c.order.indexOf(id));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const cupWkEt=(c,id)=>{const t=cupWkTarih(c,id);return (c.order.indexOf(id)+1)+". Hafta"+(t?" · "+fmtShort(t):"")};
+// kaydedilmiş kupa penaltısını düzeltme (22 Aralık): sonraki tur maçı oynanmadıysa kazanan değiştirilebilir; yeni kazanan iki dokunuşla kaydolur
+function cupPenDuzL(c){if(!S.admin||!c)return[];return c.order.filter(id=>{const m=cupMatch(c,id),r=c.res[id];if(!(m&&m.state==="bitti"&&+m.score_a===+m.score_b&&r.pen&&!r.hk))return false;const d=cupDuz(m,{a:+m.score_a,b:+m.score_b,kp:r.pen==="B"?"A":"B"});return !(d&&d.blok)})}
+function cupPenDuzKart(c){const id=S.f.cupPenAc;if(!id||!cupPenDuzL(c).includes(id))return"";const n=cupN(c,id),m=cupMatch(c,id),r=c.res[id];
+  const d=cupDuz(m,{a:+m.score_a,b:+m.score_b,kp:r.pen==="B"?"A":"B"});
+  return `<section class="yn-pen">${ynEtiket("KUPA · "+CUP_RN[n.r].toLocaleUpperCase("tr")+" · BERABERE "+(+m.score_a)+"–"+(+m.score_b))}<h2>Penaltıları Kim Kazandı?</h2>${d?`<p>Kazanan değişirse ${esc(fmtShort(d.dm.date))} maçının adı ve kaptanı da güncellenir${d.dm.state==="takim"?", kadrosu yeniden kurulur":""}.</p>`:""}<div class="yn-dg">${["A","B"].map(k=>r.pen===k?`<button class="yn-d yn-d-sec" disabled aria-pressed="true">${esc(nmOf(m,k))}</button>`:`<button class="yn-d ${S.f.cupPenOk===id+k?"yn-d-ana":"yn-d-gri"}" data-act="cupPen" data-id="${esc(id)}" data-v="${k}">${S.f.cupPenOk===id+k?"Emin misin?":esc(nmOf(m,k))}</button>`).join("")}</div><button class="yn-pen-v" data-act="cupPenAc" data-id="">Vazgeç</button></section>`}
 function cupPenKart(c){if(!S.admin||!c)return"";const L=c.order.filter(id=>cupBerabere(c,id));if(!L.length)return"";
   if(YN_ON)return L.map(id=>{const n=cupN(c,id),m=cupMatch(c,id);return `<section class="yn-pen">${ynEtiket("KUPA · "+CUP_RN[n.r].toLocaleUpperCase("tr")+" · BERABERE "+(+m.score_a)+"–"+(+m.score_b))}<h2>Penaltıları Kim Kazandı?</h2><div class="yn-dg">${["A","B"].map(k=>`<button class="yn-d ${S.f.cupPenOk===id+k?"yn-d-ana":"yn-d-gri"}" data-act="cupPen" data-id="${esc(id)}" data-v="${k}">${S.f.cupPenOk===id+k?"Emin misin?":esc(nmOf(m,k))}</button>`).join("")}</div></section>`}).join("");// yeni dilde penaltı kartı
   return L.map(id=>{const n=cupN(c,id),m=cupMatch(c,id);return `<section class="card cupk"><div class="eyebrow">Kupa · ${CUP_RN[n.r]} · berabere ${+m.score_a}–${+m.score_b}</div><h3 style="margin:4px 0 10px">Penaltıları Kim Kazandı?</h3><div class="grid2">${["A","B"].map(k=>`<button class="btn" data-act="cupPen" data-id="${esc(id)}" data-v="${k}">${esc(nmOf(m,k))}</button>`).join("")}</div></section>`}).join("")}
@@ -5838,7 +5843,11 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"cupKura":{if(!S.admin)break;if(!S.f.cupKuraOk){S.f.cupKuraOk=1;render(true);break}S.f.cupKuraOk=0;const k=cupKura();if(k.err){toast(k.err);break}
       if(k.om){const a=k.om.cap_a,b=k.om.cap_b;await A("admin_set_names",{p_id:k.om.id,p_a:cupTakim(a),p_b:cupTakim(b)})}
       if(await cupSave(k.cup,"Kura çekildi · Yelek Kupası başladı")){await load(true);render(true);window.scrollTo(0,0)}break}
-    case"cupPen":{const c=CUP();if(!S.admin||!c||!c.res[id])break;const pk=id+(el.dataset.v==="B"?"B":"A");if(S.f.cupPenOk!==pk){S.f.cupPenOk=pk;render(true);break}S.f.cupPenOk="";const c2=JSON.parse(JSON.stringify(c));c2.res[id].pen=el.dataset.v==="B"?"B":"A";if(await cupSave(c2,"Penaltı sonucu kaydedildi"))render(true);break}
+    case"cupPen":{const c=CUP();if(!S.admin||!c||!c.res[id])break;const pk=id+(el.dataset.v==="B"?"B":"A");if(S.f.cupPenOk!==pk){S.f.cupPenOk=pk;render(true);break}S.f.cupPenOk="";
+      if(c.res[id].pen){const m=cupMatch(c,id),k=el.dataset.v==="B"?"B":"A";if(!cupPenDuzL(c).includes(id)||c.res[id].pen===k)break;const sd={a:+m.score_a,b:+m.score_b,kp:k};const cd=cupDuz(m,sd);await cupFin(m.id,sd,cd);
+        const ok=CUP().res[id].pen===k;if(ok){S.f.cupPenAc="";if(!cd)toast("Penaltı sonucu düzeltildi");else await load(true)}render(true);break}
+      const c2=JSON.parse(JSON.stringify(c));c2.res[id].pen=el.dataset.v==="B"?"B":"A";if(await cupSave(c2,"Penaltı sonucu kaydedildi"))render(true);break}
+    case"cupPenAc":S.f.cupPenAc=id||"";S.f.cupPenOk="";render(true);if(id)window.scrollTo(0,0);break;
     case"cupErt":{const c=CUP();if(!S.admin||!c)break;if(S.f.cupErt!==id){S.f.cupErt=id;render(true);break}S.f.cupErt=null;
       const r0=c.res[id];const m=cupMatch(c,id);if(!r0||!m||m.state==="bitti")break;const i0=c.order.indexOf(id);
       const y=cupErtY(c,id);
@@ -8264,10 +8273,11 @@ function ywHafta(om){const L=yAdimlar();const at=a=>a.act?` data-act="${a.act}"$
   return h}
 function ywKok(){const om=openMatch(),lm=lastFinM();const tn=(S.settings&&S.settings.group_name)||"Yelek";
   const ust=om?[yGunAd(om),yKupaAd(om)||(fin().filter(m=>(+m.season||1)===curYr()).length+(om.state==="bitti"?0:1))+(yKupaAd(om)?"":". hafta")].filter(Boolean).join(" · "):tn;
-  let h=cupPenKart(CUP())||"";
+  let h=(cupPenKart(CUP())||"")+cupPenDuzKart(CUP());
   h+=yRehberAcik()?ywEski(yRehber()):ywHafta(om);
   let R="";
   if(lm&&!lm.archived&&!(om&&om.state==="bitti"))R+=ykGit("Son Maçı Düzelt",esc([finalMi(lm)?"Final":"",fmtShort(lm.date),(+lm.score_a||0)+"–"+(+lm.score_b||0)].filter(Boolean).join(" · ")),`data-act="mngOpen" data-id="${esc(lm.id)}"`);
+  cupPenDuzL(CUP()).slice(-2).forEach(i=>{const c=CUP(),m=cupMatch(c,i);R+=ykGit("Kupa Penaltısını Düzelt",esc(cupTakim(cupWin(c,i))),`data-act="cupPenAc" data-id="${esc(i)}"`)});
   {const n=S.players.filter(p=>!p.guest&&!p.archived).length;R+=ykGit("Oyuncular",String(n),'data-act="ySub" data-v="oyuncu"')}
   // 19 Aralık: Takım ve sezon Ben > HESAP altına taşındı (yalnız yönetici); Kupa satırı kaldırıldı (Kupa Lig içinden açılır, kura düğmesi orada)
   return ykSayfa(esc(ust),yRehberAcik()?"Hoş Geldin":"Maçı Yönet",h+`<div style="margin-top:22px">${ykEt("TAKIM")}</div><div class="yk-ic">${R}</div>`).replace('data-act="zGeri"','data-act="tab" data-tab="hersey"')}

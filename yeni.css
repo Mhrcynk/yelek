@@ -2681,3 +2681,12 @@ html body .yn .yp-ki.mer{background:none!important;box-shadow:none!important;bor
 .yp-ki .yn-foto{width:40px;height:40px;flex:none}.yp-ki>span+span{flex:1;min-width:0}
 .yp-ki b{display:block;font-size:15px;font-weight:600}.yp-ki small{display:block;margin-top:2px;font-size:12px;color:var(--yn-soluk)}
 .yp-ki.on b,.yp-ki>svg{color:var(--yn-ana)}
+/* 22 Aralık: kişi listeleri her yerde aynı: kutu değil, ince çizgili satır (puan durumu ve Oyuncular gibi) */
+html body .yn .yk3-sl{gap:0;margin-top:12px}
+html body .yn .yk3-sr,html body .yn .yk3-sr.ben,html body .yn .yt-sr,html body .yn .yt-sr.ben{background:none!important;box-shadow:none!important;border-radius:0!important;padding:8px 0!important;border-bottom:1px solid var(--yn-cizgi)!important;min-height:62px}
+html body .yn .yk3-sr.ben>span.num,html body .yn .yk3-sr.ben .yk2-ky>b{color:var(--yn-ana)}
+html body .yn .yn-oys{background:none!important;border-radius:0!important;margin-top:0;padding:10px 0!important;min-height:68px;border-bottom:1px solid var(--yn-cizgi)!important}
+html body .yn .yw-trk{margin-top:0;background:none!important;border-radius:0;padding:14px 0;border-bottom:1px solid var(--yn-cizgi)}
+section.yn-pen .yn-d-sec{background:var(--yn-yazi)!important;color:var(--yn-zemin)!important;opacity:1}
+section.yn-pen .yn-pen-v{display:block;width:100%;min-height:44px;margin:6px 0 -8px;font-size:14px;font-weight:600;color:var(--yn-soluk)!important}
+html body section.yn-pen .yn-et{margin-top:0}
