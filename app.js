@@ -7236,7 +7236,7 @@ function ynKapsul(L,on,k,aria){return `<div class="yn-kap" role="group" aria-lab
 function ynBolme(L,on,k,aria,cls){return `<div class="yn-seg${cls?" "+cls:""}" role="group" aria-label="${aria}">${L.map(([v,l])=>{const sec=String(v)===String(on);return `<button class="${sec?"on":""}" data-act="ynSec" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${sec}">${l}</button>`}).join("")}</div>`}
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.ynAra)return;S.f.ynAra=t.value;const p=t.closest(".yn-secp");if(p)ynSecSuz(p,trq(t.value.trim()))});
 const ynHap=(L,on,k)=>`<div class="yn-hap" role="tablist">${L.map(([v,t])=>`<button role="tab" aria-selected="${v===on}" class="${v===on?"on":""}" data-act="yn" data-k="${k}" data-v="${esc(v)}">${t}</button>`).join("")}</div>`;
-function ynSatirO(i,id,alt,deger,cls,ek){const p=P(id);return `<button class="yn-os ${cls||""}${id===myPid()?" ben":""}" data-act="open" data-id="${esc(id)}"><span class="yn-os-k num">${i}</span>${ynFoto(id)}<span class="yn-os-n"><b>${esc(shortName(p?p.name:"?"))}${duTac(id)}</b>${alt?`<small>${alt}</small>`:""}</span>${ek||""}<b class="yn-os-v num">${deger}</b></button>`}
+function ynSatirO(i,id,alt,deger,cls,ek){const p=P(id);return `<button class="yn-os ${cls||""}${id===myPid()?" ben":""}" data-act="open" data-id="${esc(id)}"><span class="yn-os-k num">${i}</span>${ynFoto(id)}<span class="yn-os-n"><b>${esc(shortName(p?p.name:"?"))}${duTac(id)}</b>${alt?(alt.startsWith("<small")?alt:`<small>${alt}</small>`):""}</span>${ek||""}<b class="yn-os-v num">${deger}</b></button>`}
 
 /* ---- Sezon grubu: Sıralama · Fikstür · İstatistik · Kupa ---- */
 function ynSezonBas(on){const y=selYr();const F=fin().filter(inYr);const L=y==="all"?0:sLenOf(y);
@@ -7426,6 +7426,39 @@ function ykSans(c){const me=myPid();const K=[];for(const n of c.nodes.filter(x=>
 
 
 /* ---- Kartlar: liste, filtre paneli ---- */
+/* ---- Oyuncu etiketi (22 Aralık, Mihraç: "güzel komik kötü etiketler", son maça göre; adın altında, sebebiyle) ----
+   Son sonuçlanan maçta (fin: oylama kapanmış, saha verisi girilmiş) oynayan herkese en çok bir etiket; ilk tutan kural geçer. "En" etiketleri yalnız gerçek sahibine gider, sıradakine kaymaz.
+   Tür: i iyi · k komik · o kötü. Yalnız oyunla ilgili. Dönüş: {id:[tür, ad, sebep]} */
+function etkHesap(m){const I=m&&S.mInfo[m.id];if(!I)return{};const pts=I.pts,ids=plAll(m).filter(id=>P(id)&&pts[id]);
+  const kal={},gr={},T={};for(const id of ids){kal[id]=trkKale(m,id);gr[id]=grpIn(m,id);T[id]=trkOf(m,id)}
+  const sah=ids.filter(id=>!kal[id]&&T[id]),yet=sah.length>=TRK_MIN;
+  const uc=(L,f,az)=>{const v=L.map(id=>[id,f(id)]).filter(x=>x[1]!=null&&isFinite(x[1]));if(!v.length)return[];const e=(az?Math.min:Math.max)(...v.map(x=>x[1]));return v.filter(x=>x[1]===e).map(x=>x[0])};
+  const V=k=>id=>trkV(T[id],k);const en=(k,az,L)=>yet?uc(L||sah,V(k),az):[];
+  const km=en("km"),kmAz=en("km",true),hiz=en("hiz"),isa=en("isa",true,sah.filter(id=>(T[id].pas||0)>=10));
+  const df=uc(ids.filter(id=>gr[id]==="DF"&&!kal[id]),id=>pts[id].pts);
+  const o={};for(const id of ids){const r=pts[id],s=(m.stats||{})[id]||{},g=+r.g||0,a=+r.a||0,n=r.pts,sd=sideOf(m,id),yed=+(sd==="A"?m.score_b:m.score_a)||0,fark=((+m.score_a||0)-(+m.score_b||0))*(sd==="A"?1:-1);const not=n==null?"":fN(n)+" not";
+    const son=((S.stats[id]||{}).hist||[]).filter(h=>h.kind==="oynadi"&&h.r).slice(-3);
+    o[id]=+s.og>0?["o","Rakibin Golcüsü",s.og+" gol"]
+      :+s.pm>0?["o","Penaltıyı Dağa Yolladı",""]
+      :I.motm===id?["i","Şov Yaptı",g?g+" gol":a?a+" asist":not]
+      :g>=3?["i","Dükkânı Açtı",g+" gol"]
+      :n!=null&&n<5?["o","Uçak Modunda",not]
+      :kal[id]&&fark>0?["i","Sağlam Eldiven",yed+" yedi"]
+      :kal[id]&&fark<0?["o","Kapı Açık Kaldı",yed+" yedi"]
+      :a>=2?["i","Postacı",a+" asist"]
+      :km.includes(id)?["i","Üç Ciğerli",fTrk("km",V("km")(id))+" km"]
+      :df.includes(id)&&n>=7.5?["i","Duvar",not]
+      :hiz.includes(id)?["i","Radara Yakalandı",fTrk("hiz",V("hiz")(id))+" km/s"]
+      :yet&&!kal[id]&&V("spr")(id)===0?["k","El Freni Çekik","0 sprint"]
+      :kmAz.includes(id)?["k","Yürüyüşe Çıktı",fTrk("km",V("km")(id))+" km"]
+      :isa.includes(id)&&V("isa")(id)<80?["o","Yanlış Adres",fTrk("isa",V("isa")(id))+" pas"]
+      :g&&fark<0?["k","Golü Güme Gitti",g+" gol"]
+      :g?["i","Ağları Salladı",g+" gol"]
+      :gr[id]==="FV"&&son.length===3&&son.every(h=>!(+h.r.g>0))?["k","Gol Orucunda","3 maç"]
+      :null}
+  return o}
+function etkOf(id){const F=fin(),m=F[F.length-1],I=m&&S.mInfo[m.id];if(!I)return null;return(I.etk||(I.etk=etkHesap(m)))[id]||null}
+const etkHtml=e=>e?`<small class="yn-etk yn-etk-${e[0]}"><b>${esc(e[1])}</b>${e[2]?` <i>· ${esc(e[2])}</i>`:""}</small>`:"";
 function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   if(!["ovr","form","mv"].includes(sort))S.f.sort="ovr";const so=["ovr","form","mv"].includes(sort)?sort:"ovr";
   const MVL=[["all","Hepsi"],["Kaleci","Kaleci"],["Defans","Defans"],["Orta saha","Orta Saha"],["Forvet","Forvet"]],SRL=[["ovr","Reyting"],["form","Form"],["mv","Değer"]];
@@ -7437,13 +7470,14 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
     return h+ynDock(false)+`</div>`}
   h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm Mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${S.fol?"":ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}${S.players.some(p=>p.yedek&&!p.guest&&!p.archived)?ynSecBtn("ksq",S.f.sq==="yedek"?"Yedekler":"As Kadro"):""}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
+    const etk=S.fol||so==="mv"||(st!=="hazir"&&x)?"":etkHtml(etkOf(p.id));// sakat, izinli gibi durumda durum yazar, espri yapılmaz; Değer sırasında yer dar
     // sıralamaya göre: büyük sayı + son maçın ona etkisi
     const sx=S.stats[p.id]||{};let ana=so==="mv"||so==="form"?o:`<span class="yn-sevr yn-sev-${fcSev(o)}">${o}</span>`,dd=0;
     if(so==="mv"){ana=fN1(mvOf(p.id))+" M€";dd=mvSon(p.id)}
     else if(so==="form"){const P2=(sx.hist||[]).filter(h=>h.kind==="oynadi"&&h.r&&h.r.pts!=null);const av=L=>L.length?L.reduce((q,h)=>q+h.r.pts,0)/L.length:null;const fn=av(P2.slice(-3)),fo=av(P2.slice(-4,-1));ana=fn!=null?fN(fn):"–";dd=fn!=null&&fo!=null&&P2.length>1?Math.round((fn-fo)*10)/10:0}
     else dd=Math.round((sx.lastD||0)*10)/10;
     const ek=S.fol?"":`<span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fA(dd):"–"}</span>`;if(S.fol)ana="";// takipçiye reyting ve değer gelmez (follow_data); yanlış sayı göstermeyelim
-    return ynSatirO(i+1,p.id,esc(alt),ana,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b"+(so==="mv"?" yn-os-mv":""),ek)}).join("")}</div>`;
+    return ynSatirO(i+1,p.id,etk||esc(alt),ana,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b"+(so==="mv"?" yn-os-mv":""),ek)}).join("")}</div>`;
   h+=ynSecim("kmv","Mevki",MVL,fv,"filter")+ynSecim("ksr","Sırala",SRL.map(([v,l])=>[v,l,{ovr:"Kart Reytingi",form:"Son 3 Maçın Not Ortalaması",mv:"Piyasa Değeri"}[v]]),so,"sort")+ynSecim("ksq","Kadro",[["as","As Kadro"],["yedek","Yedekler"]],S.f.sq==="yedek"?"yedek":"as","sq");
   if(S.f.ynKf&&S.admin){h+=`<div class="yn-perde" data-act="yn" data-k="ynKf" data-v=""></div><section class="yn-panel" role="dialog" aria-label="Kadro işlemleri"><span class="yn-tut" aria-hidden="true"></span>
       ${ynEtiket("YÖNETİCİ")}<button class="yn-her-s yn-her-k" data-act="sqMode"><span>As / Yedek seç</span><small>${YN_IC.ok}</small></button><button class="yn-her-s yn-her-k" data-act="addSheet"><span>Oyuncu Ekle</span><small>${YN_IC.ok}</small></button>${S.all.some(p=>p.archived&&!p.guest)?`<button class="yn-her-s yn-her-k" data-act="archList"><span>Çıkarılan Oyuncular</span><small>${YN_IC.ok}</small></button>`:""}</section>`}
