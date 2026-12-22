@@ -70,17 +70,17 @@ Yeni ekran ya da değişiklik bu ölçülere uysun; `node tests/okunur.js` küç
 
 | Ne | Boyut | Kalınlık | Harf |
 |---|---|---|---|
-| Sayfa başlığı (`.yn-ub h1`) | 17px | 600 | Cümle düzeni; sezon başlığı CSS ile büyük harf |
+| Sayfa başlığı (`.yn-ub h1`) | 17px | 600 | BÜYÜK HARF (CSS ile) |
 | Bölüm etiketi (`ynEtiket`) | 11px | 700 | BÜYÜK HARF, harf aralığı .1em |
 | Tablo / liste sütun başlığı (`.yn-th`, `.yn-nth`) | 11px | 700 | BÜYÜK HARF, en çok 5 harf: PUAN, MAÇ, NOT, KART, O G B M AV P |
-| Liste satırı adı (Kartlar, oyuncu listeleri) | 15px | 600 | Cümle düzeni |
-| Sıralama satırı (Lig, Düello) | ad 13px, değer 15px, fotoğraf 28px, satır 46px | 600 / 700 | Cümle düzeni |
-| İkincil yazı (`small`) | 12px; sıralama satırında 11px | 500 | Cümle düzeni |
+| Liste satırı adı (Kartlar, oyuncu listeleri) | 15px | 600 | Her Kelime Büyük |
+| Sıralama satırı (Lig, Düello) | ad 13px, değer 15px, fotoğraf 28px, satır 46px | 600 / 700 | Her Kelime Büyük |
+| İkincil yazı (`small`) | 12px; sıralama satırında 11px | 500 | Her Kelime Büyük |
 | En küçük yazı | 11px | | |
 
 Kurallar:
 
-- Cümle düzeni: yalnız ilk harf büyük ("Maç sonucu", "Oyuncu ekle").
+- Başlık, düğme, etiket ve kısa yazılarda her kelimenin ilk harfi büyük ("Maç Sonucu", "Oyuncu Ekle"); "ve, ile, veya, ya da, de, ki", soru eki ve sayıdan sonraki kelime küçük. Boş ekran yazısı da böyle, sonunda nokta yok. Uzun cümleler, sohbet ve notlar cümle düzeninde.
 - Adlar büyük harfle başlar: "2. Sezon", "Tüm Zamanlar", "Yelek Kupası", "Maçın Adamı".
 - Sütun başlığı sütuna sığmalı; sığmıyorsa kısaltılır (GALİBİYET yerine PUAN), asla kesilmez.
 - Ad ve başlıklar tek satırdır; sığmazsa "…" ile kesilir.
