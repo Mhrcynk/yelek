@@ -41,6 +41,8 @@ with m as (
   union all select 'binlik nokta', private.sikke_fmt(15066) = '15.066'
   union all select 'liste: A, B ve C', private.liste_ve(array['Yunus','Fatih','Ali']) = 'Yunus, Fatih ve Ali'
   union all select 'ek: Yunus D.’nin', private.iyelik('Yunus D.') = 'Yunus D.’nin'
+  union all select 'kadro günü: pazartesi maçından önceki çarşamba 12:30', private.kadro_ts('2026-12-28') = '2026-12-23 12:30+03'::timestamptz
+  union all select 'kadro günü: çarşamba maçında bir hafta öncesi', private.kadro_ts('2026-12-30') = '2026-12-23 12:30+03'::timestamptz
   union all select 'sonuç yedeği notları bekler', pg_get_functiondef('private.push_sonuc_fallback()'::regprocedure) ~ 'x.notes is not null --'
 )
 select adim, coalesce(ok, false) as ok from t;
