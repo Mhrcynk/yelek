@@ -31,7 +31,8 @@ with m as (
   union all select 'yerin adı esas: y=38 OS', private.duel_grp((select x from m), 'a3') = 'OS'
   union all select 'kaleci: dizilişte ilk', private.duel_grp((select x from m), 'b0') = 'KL'
   union all select 'saha oyuncusu → kaleci: gol atarım, 2 gol, maç', private.duel_kinds((select x from m), 'a1', 'b0') = array['kl1','kl2','tm']
-  union all select 'kaleci → kaleci: az gol yerim', private.duel_kinds((select x from m), 'a0', 'b0') = array['kk','isa','pas']
+  union all select 'kaleci → kaleci: az gol yerim', private.duel_kinds((select x from m), 'a0', 'b0') = array['kk']
+  union all select 'kaleci kendi takımıyla pas düellosu yapmaz', cardinality(private.duel_kinds((select x from m), 'a0', 'a4')) = 0 and cardinality(private.duel_kinds((select x from m), 'a4', 'a0')) = 0
   union all select 'kaleciye koşu düellosu yok', not ('km' = any(private.duel_kinds((select x from m), 'a4', 'b0')))
   union all select 'defans → forvet: gol attırmam', 'df0' = any(private.duel_kinds((select x from m), 'a1', 'b6'))
   union all select 'orta saha → forvet: gol attırmam yok', not ('df0' = any(private.duel_kinds((select x from m), 'a3', 'b6')))
