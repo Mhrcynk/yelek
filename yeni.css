@@ -2793,3 +2793,13 @@ html body .yn .yn-tkm-l .ben .yn-foto{box-shadow:0 0 0 2px rgb(var(--tk))}.yn-tk
 @media (prefers-reduced-motion:no-preference){#buH:not(.sabit):not(.kap) .bu-p{animation:buGel .32s cubic-bezier(.2,.8,.2,1)}#buH:not(.sabit):not(.kap) .bu-pr{animation:buSol .25s ease}}
 @keyframes buGel{from{transform:translateY(100%)}to{transform:none}}
 @keyframes buSol{from{opacity:0}to{opacity:1}}
+/* OYUNCU FOTOĞRAFI: her ekranda aynı kesim (adresi #p ile biten her görsel oyuncu fotoğrafıdır) ve kişi satırlarında tek boy. Yeni bir yerde boy verme, --pf kullan. */
+html.ynon{--pf:36px;--pfb:64px}
+html.ynon body img[src*="#p"]:not(#_){object-fit:cover!important;object-position:50% 0!important}
+html.ynon body :is(.yn-os,.yn-mv,.yn-tkm-l,.yn-sen,.yn-sen4>button,.yn-tt>button,.yn-secli,.yn-tz .tz-r,.yn-htw,.yn-cikr,.yn-m3,.yn-ps,.yn-bn,.yp-ki,.oda-nf,.yn-ht,.yn-tkh,.yw-hf,.yw-ek):not(#_)>.yn-foto,html.ynon body :is(.yn-m3f,.yn-trf,.yk4-f,.yn-dkf,.yn-seclf,.yn-psf,.yn-nff,.yn-tk-f,.yw-ek-f,.yn-ss-f,.yn-mv-d,.yw-hf):not(#_),html.ynon body :is(.yk-kisi,.yw-oyr,.yw-oyc,.yw-sec,.yg-kart,.yn-oys):not(#_)>.yk-av,html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav){width:var(--pf)!important;height:var(--pf)!important;min-width:var(--pf)!important}
+html.ynon body .yn-mv>.yn-mv-d:not(#_){flex-basis:var(--pf)!important}
+html.ynon body :is(.yn-kt-f,.yn-mk-f):not(#_),html.ynon body :is(.yn-vs,.yn-kime):not(#_)>.yn-foto,html.ynon body .yw-dlg-u:not(#_) .yk-av{width:var(--pfb)!important;height:var(--pfb)!important}
+html.ynon body .yn .yn-tr .yn-foto.yn-trf:not(#_){margin:0 -4px 0 -6px}html.ynon body .yn .yn-tr .yn-trn:not(#_){gap:4px}
+html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav)>.zav-p{width:100%!important;height:100%!important}
+html.ynon body .yk2-ak .yk2-af:not(#_){width:20px;height:20px}
+html.ynon body .yn-tkh .yn-tk-r:not(#_){margin-top:-3px}

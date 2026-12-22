@@ -2188,7 +2188,7 @@ function pvFotoYukle(id){const u=id&&photoOf(id);if(!u)return Promise.resolve(nu
   const p=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u});PV_IMG.set(u,p);return p}
 function pvAv(c,im,cx,cy,r,o){o=o||{};c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.closePath();c.fillStyle=o.zemin||PVR.c2;c.fill();c.clip();
   if(im&&im.naturalWidth){const ar=im.naturalWidth/im.naturalHeight;let w=2*r,h=2*r;if(ar>1)w=h*ar;else h=w/ar;
-    if(o.soluk)c.globalAlpha*=.8;c.drawImage(im,cx-w/2,cy-r-(h-2*r)*.2,w,h)}
+    if(o.soluk)c.globalAlpha*=.8;c.drawImage(im,cx-w/2,cy-r,w,h)}
   else{c.fillStyle=PVR.gr;c.beginPath();c.arc(cx,cy-r*.16,r*.36,0,Math.PI*2);c.fill();c.beginPath();c.ellipse(cx,cy+r*.8,r*.72,r*.56,0,0,Math.PI*2);c.fill()}
   c.restore();if(o.halka){c.beginPath();c.arc(cx,cy,r+(o.hk||3)/2,0,Math.PI*2);c.strokeStyle=o.halka;c.lineWidth=o.hk||3;c.stroke()}}
 // sayarak gelen sayı
@@ -3015,8 +3015,8 @@ const MASK=[
 const maskOf=(n,o,k)=>{let i=(_fnv(n)>>>7)%MASK.length;if(o&&k==="B"&&o!==n&&((_fnv(o)>>>7)%MASK.length)===i)i=(i+1)%MASK.length;return i};
 function crest(name,k,sz,other){sz=sz||32;if(other===undefined&&typeof TEAM!=="undefined")other=name===TEAM.A?TEAM.B:name===TEAM.B?TEAM.A:"";const col=`var(--t${k==="A"?"A":"B"})`;
   return `<svg class="crest" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="32" r="30" style="fill:${col}"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><g transform="translate(9.6 9.6) scale(.7)">${MASK[maskOf(name,other,k)](col)}</g></svg>`}
-/* ortak hizalama: herkesin başının üstü ve omuz çizgisi aynı yere gelir (256x320 birimiyle); yükleme ve gösterim aynı kuralı kullanır */
-const PHL={top:24,sh:212,fa:236,fb:300},PH_MAX=690000;
+/* ortak hizalama: herkesin başı aynı büyüklükte ve aynı yükseklikte durur (256x320 birimiyle); yükleme ve gösterim aynı kuralı kullanır */
+const PHL={top:24,cen:205,gen:131,fa:236,fb:300},PH_MAX=690000;
 function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return null;const A=256,H=Math.max(1,Math.round(A*ih/iw)),k=iw/A;
   const c=document.createElement("canvas");c.width=A;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(img,0,0,A,H);const d=g.getImageData(0,0,A,H).data;
   const n=new Float32Array(H),L=new Int16Array(H).fill(-1),R=new Int16Array(H).fill(-1);
@@ -3031,14 +3031,25 @@ function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||i
   let cx;if(vy>0){const a=[];for(let y=Math.max(y0,vy-10);y<=vy;y++)if(n[y]>=6)a.push(cen(y));cx=a.length?med(a):A/2}else cx=A/2;
   // omuz bulunamazsa ya da oran tuhafsa baş genişliğinden tahmin et
   const r=sh>0?(sh-y0)/peak:0;if(!(r>=1.15&&r<=1.95))sh=y0+peak*1.5;
-  return{y0:y0*k,sh:sh*k,cx:cx*k,hw:peak*k}}
-function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,s=u*(PHL.sh-PHL.top)/(m.sh-m.y0),tx=OW/2-m.cx*s,ty=u*PHL.top-m.y0*s;
+  // çene: boyun dış çizgide görünmez; yüz ortasında koyudan açığa geçilen satır (sakal ya da çene gölgesi), omuza ve yanağın bitişine göre beklenen yerin yakınında aranır
+  const bu=(sh-y0)/188;let hw=0,yp=y0;for(let y=y0;y<Math.min(H,y0+146*bu);y++){const v=w(y);if(v>=hw){hw=v;yp=y}}
+  let vl=1e9;for(let y=yp;y<Math.min(H,y0+201*bu);y++)vl=Math.min(vl,w(y));let yq=yp;while(yq<y1&&w(yq)>vl+(hw-vl)*.2)yq++;
+  const hx=[];for(let y=Math.round(y0+45*bu);y<Math.min(H,y0+130*bu);y++)if(n[y]>=6)hx.push(cen(y));const hc=hx.length?med(hx):cx;
+  const pr=y0+(yq-y0)*1.08+28*bu,e=Math.round(14*bu),q=[];
+  for(let y=0;y<H;y++){let t=0,m=0;for(let x=Math.max(0,Math.round(hc)-e);x<=Math.min(A-1,Math.round(hc)+e);x++){const i=(y*A+x)*4;if(d[i+3]>200){t+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;m++}}q[y]=m>e?t/m:-1}
+  const gz=Math.max(3,Math.round(9*bu)),ort=(a,b)=>{let t=0;for(let y=a;y<b;y++){if(!(q[y]>=0))return-1;t+=q[y]}return t/(b-a)};
+  let ce=pr,en=4;for(let y=Math.round(y0+146*bu);y<=Math.min(H-gz-2,y0+226*bu);y++){const a1=ort(y+1,y+1+gz),a0=ort(y-gz,y);if(a1<0||a0<0)continue;const v=(a1-a0)*Math.exp(-(((y-pr)/(20*bu))**2)/2);if(v>en){en=v;ce=y}}
+  return{y0:y0*k,sh:sh*k,cx:hc*k,hw:hw*k,ce:ce*k}}
+// ölçek: başın boyu ve eni birlikte (saç kabarıklığı ya da uzun boyun yüzü küçültmesin); başın ortası herkeste aynı yükseklikte
+const PHB={h:.6,o:.5};function phOlcek(m,u){const h=m.ce-m.y0,s=u*Math.pow((PHL.cen-PHL.top)/h,PHB.h)*Math.pow(PHL.gen/m.hw,1-PHB.h),f=(PHL.cen-PHL.top)*u-h*s;return{s,ty:u*PHL.top+f*PHB.o-m.y0*s}}
+function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,{s,ty}=phOlcek(m,u),tx=OW/2-m.cx*s;
   const ih=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=OW;c.height=OH;const g=c.getContext("2d");g.imageSmoothingQuality="high";
   g.setTransform(s,0,0,s,tx,ty);g.drawImage(img,0,0);g.setTransform(1,0,0,1,0,0);
   // alt kenar yumuşak silinir; foto kısa kalırsa silinme fotoğrafın bittiği yerde biter
   const fb=Math.min(u*PHL.fb,ty+ih*s-u*2),fa=Math.min(u*PHL.fa,fb-u*40);
-  const gr=g.createLinearGradient(0,fa,0,fb);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");g.globalCompositeOperation="destination-in";g.fillStyle=gr;g.fillRect(0,0,OW,OH);g.globalCompositeOperation="source-over";
-  return{c,s,tx,ty}}
+  const gr=g.createLinearGradient(0,fa,0,fb);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");g.globalCompositeOperation="destination-in";g.fillStyle=gr;g.fillRect(0,0,OW,OH);// omuzların yanı da herkeste aynı yerde biter (dar kadrajlı fotoğrafta dik kesik görünmesin)
+  const gy=g.createLinearGradient(0,0,OW,0);[[0,0],[.055,0],[.17,1],[.83,1],[.945,0],[1,0]].forEach(([p,v])=>gy.addColorStop(p,`rgba(0,0,0,${v})`));g.fillStyle=gy;g.fillRect(0,0,OW,OH);
+  g.globalCompositeOperation="source-over";return{c,s,tx,ty}}
 /* kayıtlı kesik fotoğrafta kalan zemin artığını temizler (zemin rengi artık bilinmez; açık renkli ve renksiz pikseller zemin sayılır) */
 function phArtik(img){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0);
   const O=g.getImageData(0,0,W,H),D=O.data,N=W*H,R=Math.max(4,Math.round(W*.04));
@@ -3081,17 +3092,17 @@ function photoZemin(img){try{const W=Math.min(512,img.naturalWidth||img.width),H
 function photoNorm(src){return new Promise(ok=>{const img0=new Image();img0.onload=()=>{try{const zc=photoZemin(img0);const img=zc||img0;const m=phOlc(img);if(!m){if(zc)return ok({u:phKodla(zc),m:null,s:1});return ok(null)}
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,OW=Math.max(256,Math.min(768,iw)),r=phYerles(img,m,OW);
   // zaten hizalı yüklenmiş fotoğraf ikinci kez sıkıştırılmaz
-  if(!zc&&iw===r.c.width&&ih===r.c.height&&Math.abs(r.s-1)<.015&&Math.abs(r.tx)<1.5&&Math.abs(r.ty)<1.5)return ok({u:src,m,s:1});
+  if(!zc&&iw===r.c.width&&ih===r.c.height&&Math.abs(r.s-1)<.02&&Math.abs(r.tx)<OW/128&&Math.abs(r.ty)<OW/128)return ok({u:src,m,s:1});
   ok({u:phKodla(r.c),m,s:r.s})}catch(e){ok(null)}};img0.onerror=()=>ok(null);img0.src=src})}
 const PHN={};const phKey=d=>d?d.length+":"+d.slice(-32):"";
 // bütün fotoğrafları aynı ölçeğe getir; sonuç telefonda saklanır, foto değişince yeniden yapılır
-async function photoNormAll(){if(photoNormAll.b)return;photoNormAll.b=1;const swap=()=>{const sw=new Map();for(const[id,d]of Object.entries(S.photos||{})){const n=PHN[id];if(n&&n.u&&n.k===phKey(d)&&BU.has(d))sw.set(BU.get(d),blobU(n.u))}if(sw.size)document.querySelectorAll("img").forEach(im=>{const u=sw.get(im.getAttribute("src"));if(u)im.setAttribute("src",u)})};
-  try{if(!photoNormAll.c){photoNormAll.c=1;const c=await idbGet("phn");if(c&&c.v===2&&c.m)Object.assign(PHN,c.m);swap()}
+async function photoNormAll(){if(photoNormAll.b)return;photoNormAll.b=1;const swap=()=>{const sw=new Map();for(const[id,d]of Object.entries(S.photos||{})){const n=PHN[id];if(n&&n.u&&n.k===phKey(d)&&BU.has(d))sw.set(BU.get(d),blobU(n.u))}if(sw.size)document.querySelectorAll("img").forEach(im=>{const q=(im.getAttribute("src")||"").split("#"),u=sw.get(q[0]);if(u)im.setAttribute("src",u+(q[1]?"#"+q[1]:""))})};
+  try{if(!photoNormAll.c){photoNormAll.c=1;const c=await idbGet("phn");if(c&&c.v===3&&c.m)Object.assign(PHN,c.m);swap()}
   // eksik olanları açılışı yormadan, birer birer ve arada nefes alarak hazırla
   let ch=0,nc=0;for(const[id,d]of Object.entries(S.photos||{})){if(!/^data:image\//.test(d||""))continue;const k=phKey(d);if(PHN[id]&&PHN[id].k===k)continue;
     await new Promise(r=>setTimeout(r,ch||nc?120:1500));if((S.photos||{})[id]!==d)continue;const r=await photoNorm(d);PHN[id]={k,u:r?r.u:""};if(r)ch++;else nc=1}
   for(const id of Object.keys(PHN))if(!(S.photos||{})[id])delete PHN[id];
-  if(ch||nc)idbSet("phn",{v:2,m:PHN});if(ch)swap()}catch(_){}finally{photoNormAll.b=0}}
+  if(ch||nc)idbSet("phn",{v:3,m:PHN});if(ch)swap()}catch(_){}finally{photoNormAll.b=0}}
 // fotoğraflar sayfaya kısa blob adresiyle girer: her çizimde megabaytlarca base64 metin işlenmez, çözülmüş görsel tekrar kullanılır
 const BU=new Map();function blobU(d){if(!d)return"";let u=BU.get(d);if(u)return u;try{const i=d.indexOf(","),m=d.slice(5,d.indexOf(";")),b=atob(d.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);u=URL.createObjectURL(new Blob([a],{type:m}))}catch(_){u=d}BU.set(d,u);return u}
 const PHID={};
@@ -6401,7 +6412,7 @@ function noteBadge(x,v,cx,cy,fs,motm){x.font=`900 ${fs}px ${SD}`;const t=(motm?"
 function drawAv(x,id,cx,cy,R,team,im){x.save();x.shadowColor=team==="B"?"rgba(95,227,245,.6)":team==="A"?"rgba(255,62,165,.6)":"rgba(0,0,0,.45)";x.shadowBlur=R*.6;x.beginPath();x.arc(cx,cy,R+Math.max(3,R*.07),0,Math.PI*2);x.fillStyle=team==="B"?C_TB:team==="A"?C_TA:"rgba(255,255,255,.9)";x.fill();x.restore();
   x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fillStyle=zAvRenk(P(id)||{id})[0];x.fill();
   x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();
-  if(im){const pS=R*2,sc=Math.max(pS/im.width,pS/im.height);x.drawImage(im,cx-R+(pS-im.width*sc)/2,cy-R-(im.height*sc-pS)*.2,im.width*sc,im.height*sc)}
+  if(im){const pS=R*2,sc=Math.max(pS/im.width,pS/im.height);x.drawImage(im,cx-R+(pS-im.width*sc)/2,cy-R,im.width*sc,im.height*sc)}
   else{x.fillStyle="#fff";x.font=`900 ${Math.round(R*.7)}px ${SD}`;x.textAlign="center";x.textBaseline="middle";x.fillText(initials(nameOf(id)),cx,cy+2)}
   x.restore();x.textBaseline="alphabetic"}
 function cPitch(x,px,py,pw,ph){x.save();x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=40;x.shadowOffsetY=12;rr(x,px,py,pw,ph,32);const g=x.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,"#2A1B66");g.addColorStop(1,"#1E1442");x.fillStyle=g;x.fill();x.restore();
@@ -6494,7 +6505,7 @@ async function shareImg(m){await fontsOk();
   x.textAlign="center";x.fillStyle=C_MUT;x.font=`600 26px ${SF}`;if(bench.length)x.fillText("Yedek: "+bench.map(id=>shortName(nameOf(id))).join(", "),W/2,py+ph+40,W-120);
   storyFoot(x,W,H);shareCanvas(c,"kadrolar.png","Kadrolar");
 }
-function drawPhoto(x,im,X,Y,w,h,r){x.save();rr(x,X,Y,w,h,r);x.clip();if(im){const sc=Math.max(w/im.width,h/im.height);x.drawImage(im,X+(w-im.width*sc)/2,Y+(h-im.height*sc)*.2,im.width*sc,im.height*sc)}x.restore()}
+function drawPhoto(x,im,X,Y,w,h,r){x.save();rr(x,X,Y,w,h,r);x.clip();if(im){const sc=Math.max(w/im.width,h/im.height);x.drawImage(im,X+(w-im.width*sc)/2,Y,im.width*sc,im.height*sc)}x.restore()}
 const TIER_COL={t1:["#FFD400","#B4570A","#2A1300"],t5:["#F2702E","#9A300C","#FFFFFF"],t2:["#FF8A5C","#B3261E","#FFFFFF"],t3:["#0B5C33","#3A1A9E","#FFFFFF"],t4:["#3A2C78","#22164A","#FFFFFF"]};
 
 // büyük FUT kartı (700×1000 taban ölçü, cw'ye göre ölçeklenir)
