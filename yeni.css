@@ -2713,8 +2713,9 @@ html body section.yn-pen .yn-et{margin-top:0}
 .yd-e{min-height:50px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #232841}
 .yd-k{flex:1;min-width:0}
 .yd-k b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yd-k small{display:block;margin-top:1px;font-size:12px;color:var(--yn-soluk)}
+.yd-k small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;font-size:12px;color:var(--yn-soluk)}
 .yd-k small em{margin-left:4px;font-style:normal;font-weight:700}
+.yd-k small i{margin-left:6px;font-style:normal;color:#C9CCFF}
 .yd-k small em.arti{color:#7BE0B0}
 .yd-k small em.eksi{color:#FF8A8A}
 .yd-k.s{text-align:right}

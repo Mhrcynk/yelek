@@ -3744,20 +3744,39 @@ function pickGk(ids){const kl=ids.filter(id=>posOf(P(id))==="KL");if(kl.length)r
   return [...ids].sort((a,b)=>(c[a]||0)-(c[b]||0)||ovrOf(a)-ovrOf(b))[0]||null}
 /* ---- dengeli kadro (22 Aralık, Mihraç: eşleşme mevkiyle, "reyting + maç performansı") ----
    Kesin: kaptanlar ayrı · kaleciler ayrı · sayılar eşit (tekse fark 1). Bir takımda üç savunmacı varsa iki takım da 3-2-1, yoksa 2-3-1.
-   Oyuncunun gücü = kart reytingi + performans: maç notları (son maçlar ağır), mevkisine göre gol + asist katkısı ve öğrenilen pay.
+   Oyuncunun gücü = kart reytingi + performans: maç notları (son maçlar ağır), mevkisine göre gol + asist katkısı, saha verisi (koşu, hız, pas, top kazanma) ve öğrenilen pay.
+   Bu dört saha ölçüsü ayrıca iki takıma eşit dağıtılır.
    Öğrenme: her biten maçta güçlerin beklettiği fark gerçek farkla karşılaştırılır, sapma oyuncuların payına yazılır (sunucuya kayıt yok, maçlardan hesaplanır). */
 const DNG_ON={KL:[.1,.1],DF:[.4,.6],OS:[.8,.8],FV:[1.8,1.2]};// maçı az olanın beklenen gol, asist sayısı
-const DNG={not:2.2,katki:.6,ogren:.15,ogrenMax:2,max:6};
+/* saha verisi (Mihraç, 22 Aralık: "kimin çok koştuğunu kimin hızlı olduğu kimin isabetli pas attığını"): [ad, karnedeki birim, oyuncu etiketi, iyi fark, uzak fark]; mevkiye göre ağırlık */
+const DNG_SV={km:["Koşu"," · km","Çok Koşan",.2,.4],hiz:["Hız"," · km/s","Hızlı",1,2],isa:["Pas İsabeti","","İsabetli Pas",3,6],top:["Top Kazanma","","Top Kapan",2,4]};
+const DNG_SW={DF:{km:.15,hiz:.2,isa:.25,top:.4},OS:{km:.3,hiz:.15,isa:.35,top:.2},FV:{km:.2,hiz:.35,isa:.2,top:.25}};
+const DNG={not:2.2,katki:.6,saha:1.2,esS:5,ogren:.15,ogrenMax:2,max:6};
+/* Oyuncunun saha verisi: her maçta o maçın saha oyuncularıyla kıyaslanır, son maçlar ağır basar, verisi az olan ortaya yakın kalır; kalede oynanan maç sayılmaz.
+   sz: kıyas (0 = ortalama), sv: gerçek ortalama, sp: mevkidaşlarına göre güç payı, se: öne çıktığı yön */
+function dengeSaha(F,V,hep){const K=Object.keys(DNG_SV);const T={};
+  F.forEach((m,i)=>{if(!trkHas(m))return;const w=.9**(F.length-1-i);const L=plAll(m).filter(id=>V[id]&&grpIn(m,id)!=="KL").map(id=>[id,trkOf(m,id)]).filter(x=>x[1]);if(L.length<TRK_MIN)return;
+    const sy=(t,k)=>t[k]==null||!isFinite(+t[k])?null:+t[k];const D={km:t=>sy(t,"km"),hiz:t=>sy(t,"hiz"),spr:t=>sy(t,"spr"),isa:t=>(t.pas??10)<5?null:sy(t,"isa"),dp:t=>sy(t,"pas")==null||sy(t,"isa")==null?null:t.pas*t.isa/100,top:t=>sy(t,"tk")==null&&sy(t,"pa")==null?null:(+t.tk||0)+(+t.pa||0)};
+    const Z={};for(const k in D){const v=L.map(x=>D[k](x[1])),d=v.filter(x=>x!=null);if(d.length<TRK_MIN){Z[k]=v.map(()=>null);continue}const o=d.reduce((a,b)=>a+b,0)/d.length,s=Math.max(Math.sqrt(d.reduce((a,b)=>a+(b-o)**2,0)/d.length),o*.03,.01);Z[k]=v.map(x=>x==null?null:clamp((x-o)/s,-2,2))}
+    const kar=(a,b,p)=>a==null?b:b==null?a:p*a+(1-p)*b;
+    L.forEach(([id,t],j)=>{const o=T[id]=T[id]||{};const z={km:Z.km[j],hiz:kar(Z.hiz[j],Z.spr[j],.6),isa:kar(Z.isa[j],Z.dp[j],.5),top:Z.top[j]};
+      for(const k of K){const g=D[k](t);if(z[k]==null)continue;const q=o[k]=o[k]||{w:0,z:0,gw:0,g:0};q.w+=w;q.z+=w*z[k];if(g!=null){const u=k==="isa"?w*(+t.pas||1):w;q.gw+=u;q.g+=u*g}}})});
+  for(const id of hep){const v=V[id];v.sz=null;v.sv=null;v.sp=0;v.se="";if(v.g==="KL"||!T[id])continue;v.sz={};v.sv={};for(const k of K){const q=T[id][k];if(!q)continue;v.sz[k]=q.z/(q.w+1);if(q.gw)v.sv[k]=q.g/q.gw}
+    const mx=Math.max(...K.map(k=>v.sz[k]??-9));if(mx>=.3)v.se=K.find(k=>v.sz[k]>=mx-.15)||""}
+  for(const g of["DF","OS","FV"]){const L=hep.filter(id=>V[id].g===g&&V[id].sz);if(L.length<2)continue;for(const k of K){const X=L.filter(id=>V[id].sz[k]!=null);const o=X.reduce((s,id)=>s+V[id].sz[k],0)/(X.length||1);for(const id of X)V[id].sp+=DNG_SW[g][k]*(V[id].sz[k]-o)}}}
+/* takımın saha ortalaması (verisi olan saha oyuncuları); f: "sz" kıyas, "sv" gerçek değer */
+const dengeSahaT=(T,V,k,f)=>{const L=T.filter(p=>V[p]&&V[p][f]&&V[p][f][k]!=null);return L.length?L.reduce((s,p)=>s+V[p][f][k],0)/L.length:null};
 function dengeVeri(ids,mid){const F=fin().filter(m=>m.id!==mid).slice(-16);const V={},tog={},cum={},gm={};
   const hep=[...new Set([...ids,...F.flatMap(plAll)])].filter(P);let nT=0,nN=0;
   for(const id of hep){const g=cardGrp(P(id)),o=DNG_ON[g]||DNG_ON.OS;V[id]={g,o,kart:genOf(id),n:0,gol:0,as:0,nn:0,nt:0,og:0}}
+  dengeSaha(F,V,hep);
   F.forEach((m,i)=>{const T={A:plOf(m,"A"),B:plOf(m,"B")},yk=.75**(F.length-1-i),yn=.9**(F.length-1-i);// ikililerde ve notta son haftalar ağır basar
     for(const k of["A","B"]){const my=T[k].filter(x=>V[x]);
       for(const p of my){const v=V[p],s=(m.stats||{})[p]||{},n=((m.notes||{})[p]||{}).n;v.n++;v.gol+=+s.g||0;v.as+=+s.a||0;if(n!=null){v.nn+=yn;v.nt+=yn*n;nT+=yn*n;nN+=yn}
         for(const q of my)if(p<q)tog[p+"|"+q]=(tog[p+"|"+q]||0)+yk}}});
   const no=nN?nT/nN:7;
   for(const id of hep){const v=V[id],z=v.n+2,bk=v.o[0]+.7*v.o[1];v.gol=(v.gol+2*v.o[0])/z;v.kat=v.gol+.7*(v.as+2*v.o[1])/z;
-    v.pf=DNG.not*((v.nt+2*no)/(v.nn+2)-no)+DNG.katki*(v.kat-bk)}
+    v.pf=DNG.not*((v.nt+2*no)/(v.nn+2)-no)+DNG.katki*(v.kat-bk)+DNG.saha*v.sp}
   const av=(L,f)=>L.length?L.reduce((s,x)=>s+f(x),0)/L.length:0;
   for(const m of F){const a=plOf(m,"A").filter(x=>V[x]),b=plOf(m,"B").filter(x=>V[x]);if(!a.length||!b.length||m.score_a==null)continue;
     const gu=x=>V[x].kart+V[x].pf+V[x].og,s=clamp((m.score_a-m.score_b)-(av(a,gu)-av(b,gu)),-4,4)*DNG.ogren;
@@ -3792,6 +3811,7 @@ function dengeCeza(A,B,D,fk){const{V}=D,h=(A.length+B.length)/2;const ort=(T,k)=
   const say=(T,g)=>T.reduce((s,p)=>s+(V[p].g===g?1:0),0);for(const g of["DF","OS","FV"]){const f=Math.abs(say(A,g)-say(B,g));c+=f>1?4*(f-1):0}
   if(D.alt.length>1&&(D.alt.every(p=>A.includes(p))||D.alt.every(p=>B.includes(p))))c+=8;// en düşük reytingli iki oyuncu ayrı
   c+=.2*fark("guc")**2+.08*fark("kart")**2+.3*fark("kat")**2+.3*fark("gol")**2;
+  for(const k in DNG_SV){const p=dengeSahaT(A,V,k,"sz"),r=dengeSahaT(B,V,k,"sz");if(p!=null&&r!=null){const f=Math.abs(p-r);c+=DNG.esS*(f+1.6*f*f)}}// koşu, hız, pas ve top kazanma iki takıma eşit dağılsın
   for(const T of[A,B])for(const p of T)for(const q of T)if(p<q){const t=D.tog[p+"|"+q];if(t)c+=.02*t*t}
   const d=ort(A,"kart")-ort(B,"kart");for(const[T,yn]of[[A,1],[B,-1]])for(const p of T)if(D.gm[p])c+=.1*((D.cum[p]+yn*d)/(D.gm[p]+1))**2;
   return c}
@@ -8569,11 +8589,13 @@ function dengeKarne(t){const L=[...t.la,...t.lb].filter(Boolean);if(L.length<4)r
   const oran=(ad,x,y,cls)=>{if(!x||!y)return"";const f=r1(Math.abs(x-y)),p=clamp(50+(x-y)*5,14,86);
     return `<div class="yd-o${cls||""}"><b class="num">${fN(x)}</b><span><small>${ad}</small><i class="${sinif(f)}"><u style="width:${p.toFixed(1)}%"></u></i></span><b class="num">${fN(y)}</b></div>`};
   const kisi=(id,sg)=>{if(!id)return `<span class="yd-k${sg?" s":""} bos">Boş</span>`;const pf=Math.round(g(id))-Math.floor(V[id].kart);
-    return `<span class="yd-k${sg?" s":""}"><b>${esc(firstName(shortName(nameOf(id))))}</b><small class="num">${Math.floor(V[id].kart)}${pf?`<em class="${pf>0?"arti":"eksi"}">${pf>0?"+":"−"}${Math.abs(pf)}</em>`:""}</small></span>`};
+    return `<span class="yd-k${sg?" s":""}"><b>${esc(firstName(shortName(nameOf(id))))}</b><small class="num">${Math.floor(V[id].kart)}${pf?`<em class="${pf>0?"arti":"eksi"}">${pf>0?"+":"−"}${Math.abs(pf)}</em>`:""}${V[id].se?`<i>${DNG_SV[V[id].se][2]}</i>`:""}</small></span>`};
+  const T1=t.la.filter(Boolean),T2=t.lb.filter(Boolean);const saha=Object.keys(DNG_SV).map(k=>{const[ad,br,,iy,uz]=DNG_SV[k],x=dengeSahaT(T2,V,k,"sv"),y=dengeSahaT(T1,V,k,"sv");if(x==null||y==null)return"";const f=Math.abs(x-y),y1=v=>k==="isa"?"%"+Math.round(v):fN1(v);
+    return `<div class="yd-o"><b class="num">${y1(x)}</b><span><small>${ad}${br}</small><i class="${f<iy?"iyi":f<uz?"":"uz"}"><u style="width:${clamp(50+(x-y)/uz*18,14,86).toFixed(1)}%"></u></i></span><b class="num">${y1(y)}</b></div>`}).join("");
   const es=k=>{const n=Math.max(a[k].length,b[k].length);let h="";for(let i=0;i<n;i++){const x=b[k][i],y=a[k][i];const f=x&&y?r1(Math.abs(g(x)-g(y))):null;
       h+=`<div class="yd-e">${kisi(x)}<em class="num">${x?Math.round(g(x)):"–"}</em><i class="${f==null?"uz":sinif(f)}" aria-hidden="true"></i><em class="num">${y?Math.round(g(y)):"–"}</em>${kisi(y,1)}</div>`}return h?`<div class="yd-h">${DK_AD[k]}</div>`+h:""};
   return `<section class="yd" aria-label="Denge karnesi">${ykEt("DENGE KARNESİ")}<div class="yd-t"><span><i style="background:${YW_TR.B}"></i>${esc(TEAM.B)}</span><span>${esc(TEAM.A)}<i style="background:${YW_TR.A}"></i></span></div>
-    ${oran("Genel",ort(t.lb.filter(Boolean)),ort(t.la.filter(Boolean))," g")}${["DF","OS","FV"].map(k=>oran(DK_AD[k],ort(b[k]),ort(a[k]))).join("")}${["KL","DF","OS","FV"].map(es).join("")}</section>`}
+    ${oran("Genel",ort(t.lb.filter(Boolean)),ort(t.la.filter(Boolean))," g")}${["DF","OS","FV"].map(k=>oran(DK_AD[k],ort(b[k]),ort(a[k]))).join("")}${saha?`<div class="yd-h">Saha Verisi</div>`+saha:""}${["KL","DF","OS","FV"].map(es).join("")}</section>`}
 /* Kaptan seçmesi (22 Aralık): iki kaptan aynı telefonda sırayla oyuncu seçer. Güçsüz kaptan başlar, sıra 1-2-2-1 döner; iki kaleci ayrı takımlara gider */
 function dsSira(d){const n=d.ids.length-2,s=[];for(let i=0;i<n;i++)s.push(i%4===0||i%4===3?0:1);return s.map(x=>x?(d.ilk==="A"?"B":"A"):d.ilk)}
 function dsDurum(d){const sira=dsSira(d),i=d.A.length+d.B.length-2,k=sira[i]||null;const kalan=d.ids.filter(x=>!d.A.includes(x)&&!d.B.includes(x));if(!k)return{k:null,kalan,ok:()=>false};
@@ -8581,7 +8603,7 @@ function dsDurum(d){const sira=dsSira(d),i=d.A.length+d.B.length-2,k=sira[i]||nu
   return{k,kalan,ok:x=>kl(x)?!(var_&&!karsi):!(son&&!var_&&kk.length)}}
 function dsBasla(mid,ids,a,b){const V=dengeVeri(ids,mid).V;S.f.ds={mid,ids:[...ids],A:[a],B:[b],ilk:V[a].guc<=V[b].guc?"A":"B",gec:[]}}
 function ywSecme(m){const d=S.f.ds,V=dengeVeri(d.ids,d.mid).V;const ad=x=>esc(firstName(shortName(nameOf(x))));const X=h=>h.replace(ywGeri,'data-act="dsCik"');
-  const satir=(id,act,ok,on)=>`<button class="yw-sec" data-act="${act}" data-id="${esc(id)}"${ok?"":" disabled"}${on==null?"":` aria-pressed="${on}"`}>${ywHF(id)}<span><b>${esc(shortName(nameOf(id)))}</b><small>${esc(EPOS[eposOf(P(id))][1])}</small></span><em class="yw-rz sv-${ywSv(id)} num">${Math.round(V[id].guc)}</em></button>`;
+  const satir=(id,act,ok,on)=>`<button class="yw-sec" data-act="${act}" data-id="${esc(id)}"${ok?"":" disabled"}${on==null?"":` aria-pressed="${on}"`}>${ywHF(id)}<span><b>${esc(shortName(nameOf(id)))}</b><small>${esc(EPOS[eposOf(P(id))][1])}${V[id].se?" · "+DNG_SV[V[id].se][2]:""}</small></span><em class="yw-rz sv-${ywSv(id)} num">${Math.round(V[id].guc)}</em></button>`;
   const grup=(L,f)=>["KL","DF","OS","FV"].map(g=>{const x=L.filter(i=>V[i].g===g).sort((p,q)=>V[q].guc-V[p].guc);return x.length?ykEt({KL:"KALECİ",DF:"DEFANS",OS:"ORTA SAHA",FV:"FORVET"}[g],x.length)+x.map(f).join(""):""}).join("");
   if(!d.A.length){const n=d.kap.length;return X(ywSayfa(n+" / 2 kaptan","İki Kaptanı Seç",`<div style="margin-top:4px">${grup(d.ids,i=>satir(i,"dsKap",true,d.kap.includes(i)))}</div>`,[ykB("Seçmeye Başla",`data-act="dsBas"${n===2?"":" disabled"}`,"ana")]))}
   const z=dsDurum(d);const tak=k=>`<div class="ds-t${!z.k||z.k===k?" on":""}"><b><i style="background:${YW_TR[k]}"></i>${esc(cupTakim(d[k][0]))}</b><small class="num">${fN(d[k].reduce((s,x)=>s+V[x].guc,0)/d[k].length)}</small><p>${d[k].map((x,i)=>`<span${i?"":' class="k"'}>${ad(x)}</span>`).join("")}</p></div>`;
