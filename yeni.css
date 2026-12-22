@@ -2786,3 +2786,6 @@ html.ynon body .yn .yn-oys .yn-rn:not(#_){margin-left:auto;font-size:16px;font-w
 .yn-sahah .yn-sht{position:absolute;left:26px;max-width:23%;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.25;text-wrap:balance;pointer-events:none}
 .yn-sahah .yn-sht.a{bottom:24px;color:var(--yn-simdi)}
 .yn-sahah .yn-sht.b{top:24px;color:var(--yn-ana2)}
+/* Alttan açılan pencere ya da liste açıkken arkadaki sayfa kaymaz (parmak hareketi app.js'te UST) */
+html:has(:is(.csel-w,.yn-perde,.yw-perde,.yn-da-ort)),html:has(:is(.csel-w,.yn-perde,.yw-perde,.yn-da-ort)) body{overflow:hidden}
+:is(.yn-panel,.yw-dlg,.yn-da){overscroll-behavior:contain}
