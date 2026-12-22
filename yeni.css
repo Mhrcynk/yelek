@@ -103,7 +103,9 @@ body.ynv main#view{max-width:520px;margin:0 auto;padding:0!important;min-height:
 .yn-sek{margin-top:10px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .yn-sek::-webkit-scrollbar{display:none}
 .yn-sek button{flex:1 0 auto;height:44px;padding:0 14px!important;border-radius:99px;font-size:var(--yf3);font-weight:600;color:var(--yn-soluk)!important;white-space:nowrap}
-.yn-sek button.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)!important}
+.yn-sek button.on{color:var(--yn-zemin)!important}
+/* seçili hap düğmenin arkasında ayrı katman: sekme değişince app.js sekKay ile kayar; yazılar hep üstte */
+.yn-sek,.yn-seg{isolation:isolate}:is(.yn-sek,.yn-seg) button.on{position:relative}:is(.yn-sek,.yn-seg) button.on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:99px;background:var(--yn-yazi);transform-origin:0 50%}
 .yn-hap{margin-top:12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .yn-hap::-webkit-scrollbar{display:none}
 .yn-hap button{flex:none;height:44px;padding:0 16px!important;border-radius:99px;background:var(--yn-kart2)!important;font-size:var(--yf2);font-weight:600;white-space:nowrap}
@@ -1478,7 +1480,6 @@ html body .yn-segs{display:flex;gap:8px;margin:2px 0 8px}
 html body .yn-seg{display:flex;padding:3px;border-radius:99px;background:var(--yn-kart)}
 html body .yn-seg-g{flex:1}
 html body .yn-seg button{flex:1;min-height:40px;padding:0 14px!important;border:0!important;border-radius:99px;background:none!important;color:var(--yn-soluk)!important;font:600 var(--yf2) Sora,system-ui,sans-serif;white-space:nowrap}
-html body .yn-seg button.on{background:var(--yn-kart2)!important;color:var(--yn-ana)!important;box-shadow:inset 0 0 0 1.5px var(--yn-ana)}
 html body .yn-secc{padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 20px)}
 html body .yn-secbas{margin:10px 0 12px;font:700 var(--yf4) Sora,system-ui,sans-serif;color:var(--yn-yazi)}
 html body .yn-secara{display:flex;align-items:center;gap:10px;height:44px;margin:0 0 12px;padding:0 16px;border-radius:99px;background:var(--yn-kart);color:var(--yn-soluk);box-sizing:border-box}
@@ -2602,7 +2603,7 @@ html body .yn .yk2-df.dn{color:var(--yn-soluk)}
 html body .yn .yw-trk-a input{border:0!important;border-radius:0;background:transparent!important;color:var(--yn-yazi)!important;box-shadow:none!important}
 html body .yn :is(.yk-lab,.yn-alan) :is(input,select,textarea){border-radius:var(--yk3)}
 /* Seçili sekme ve hap: Paylaş ve Başarılar da ötekiler gibi beyaz */
-html body .yn-seg button.on,html body .yn-kap button.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)!important;box-shadow:none}
+html body .yn-kap button.on{background:var(--yn-yazi)!important}html body .yn-seg button.on,html body .yn-kap button.on{color:var(--yn-zemin)!important;box-shadow:none}
 /* Oylama Sonucu: ödül renkleri Özet sekmesiyle aynı */
 html body .yn-oys small.mo{color:#7BE0B0}
 html body .yn-oys small.go{color:#FFB48F}
@@ -2788,3 +2789,9 @@ html:has(:is(.csel-w,.yn-perde,.yw-perde,.yn-da-ort)),html:has(:is(.csel-w,.yn-p
 
 /* kapanırken aşağı inen pencere (app.js altHar) ve seçim listesi: dokunuş arkaya geçer */
 .alt-iz{position:absolute}.alt-iz,.csel-w.kap{pointer-events:none!important}
+/* Kaydet tiki ve eksik alan (app.js kayTik, eksik) */
+html body button.kay-ok:not(#_){padding:0!important;text-align:center!important;justify-content:center!important;background:#7BE0B0!important;color:#0F1220!important;pointer-events:none;opacity:1!important}
+html body button.kay-ok:not(#_) svg{width:22px;height:22px;display:inline-block;vertical-align:middle;color:#0F1220}
+html body .eksik:not(#_){outline:2px solid #FF8A8A!important;outline-offset:0}
+@media (prefers-reduced-motion:no-preference){button.kay-ok svg{animation:kayGel var(--hz3) var(--yum) both}}
+@keyframes kayGel{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
