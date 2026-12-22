@@ -1884,7 +1884,7 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-trk-u>b{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yw-trk-ok{width:20px;height:20px;border-radius:50%;background:#7FD8A6;color:#0F1220;display:flex;align-items:center;justify-content:center;flex:none}
 .yn .yw-trk-u>button{width:36px;height:32px;border-radius:10px;background:#1C2036;color:#C9CCFF;font-size:13px;font-weight:700;flex:none}
-.yw-trk-a{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.yw-trk-a{margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .yw-trk-a>label{display:flex;align-items:center;gap:6px;height:40px;padding:0 4px 0 10px;border-radius:12px;background:#1C2036}
 .yw-trk-a>label>span{font-size:11px;color:#A9AEC6;white-space:nowrap}
 .yw-trk-a input{flex:1;min-width:0;width:100%;height:100%;border:0;background:transparent;color:#F3F4FA;font:inherit;font-size:15px;font-weight:700;text-align:right;outline:none;padding-right:6px}
