@@ -3026,7 +3026,7 @@ function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||i
   let peak=0,past=false,val=1e9,vy=-1,sh=-1;
   for(let y=y0;y<=y1;y++){const v=w(y);if(!past){if(v>=peak){peak=v;continue}if(v<peak*.93)past=true;else continue}
     if(v<val){val=v;vy=y}if(v>val*1.3){sh=y;break}}
-  if(peak<20)return null;
+  if(peak<20||peak>A*.95||(y0<=1&&w(y0)>A*.8))return null;// zemini silinmemiş (dolu) fotoğraf ölçülemez
   const cen=y=>(L[y]+R[y])/2,med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
   let cx;if(vy>0){const a=[];for(let y=Math.max(y0,vy-10);y<=vy;y++)if(n[y]>=6)a.push(cen(y));cx=a.length?med(a):A/2}else cx=A/2;
   // omuz bulunamazsa ya da oran tuhafsa baş genişliğinden tahmin et
@@ -3038,10 +3038,14 @@ function phOlc(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||i
   const pr=y0+(yq-y0)*1.08+28*bu,e=Math.round(14*bu),q=[];
   for(let y=0;y<H;y++){let t=0,m=0;for(let x=Math.max(0,Math.round(hc)-e);x<=Math.min(A-1,Math.round(hc)+e);x++){const i=(y*A+x)*4;if(d[i+3]>200){t+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;m++}}q[y]=m>e?t/m:-1}
   const gz=Math.max(3,Math.round(9*bu)),ort=(a,b)=>{let t=0;for(let y=a;y<b;y++){if(!(q[y]>=0))return-1;t+=q[y]}return t/(b-a)};
-  let ce=pr,en=4;for(let y=Math.round(y0+146*bu);y<=Math.min(H-gz-2,y0+226*bu);y++){const a1=ort(y+1,y+1+gz),a0=ort(y-gz,y);if(a1<0||a0<0)continue;const v=(a1-a0)*Math.exp(-(((y-pr)/(20*bu))**2)/2);if(v>en){en=v;ce=y}}
+  let ce=pr,en=4;const ca=Math.max(y0+146*bu,y0+hw*1.12),cb=Math.min(H-gz-2,sh+28*bu,y0+hw*1.75);if(ce>cb)ce=cb;if(ce<ca)ce=ca;const G=y=>{const a1=ort(y+1,y+1+gz),a0=ort(y-gz,y);return a1<0||a0<0?-1e3:a1-a0};
+  // yalnız gerçek tepe: aralığın ucuna doğru sürekli artan açıklık (yaka, silinen kenar) çene sayılmaz
+  for(let y=Math.round(ca);y<=cb;y++){const g0=G(y);if(g0<G(y-2)||g0<G(y+2))continue;const v=g0*Math.exp(-(((y-pr)/(20*bu))**2)/2);if(v>en){en=v;ce=y}}
   return{y0:y0*k,sh:sh*k,cx:hc*k,hw:hw*k,ce:ce*k}}
 // ölçek: başın boyu ve eni birlikte (saç kabarıklığı ya da uzun boyun yüzü küçültmesin); başın ortası herkeste aynı yükseklikte
 const PHB={h:.6,o:.5};function phOlcek(m,u){const h=m.ce-m.y0,s=u*Math.pow((PHL.cen-PHL.top)/h,PHB.h)*Math.pow(PHL.gen/m.hw,1-PHB.h),f=(PHL.cen-PHL.top)*u-h*s;return{s,ty:u*PHL.top+f*PHB.o-m.y0*s}}
+// yüklenen fotoğraf gerçekten ortak ölçüye oturdu mu: baş üstü, çene ve genişlik beklenen yerde mi
+function phUygun(c){const m=phOlc(c);if(!m)return false;const k=256/c.width;return Math.abs(m.y0*k-PHL.top)<16&&Math.abs(m.ce*k-PHL.cen)<18&&m.hw*k>95&&m.hw*k<168}
 function phYerles(img,m,OW){OW=Math.round(OW/4)*4;const OH=OW*1.25,u=OW/256,{s,ty}=phOlcek(m,u),tx=OW/2-m.cx*s;
   const ih=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=OW;c.height=OH;const g=c.getContext("2d");g.imageSmoothingQuality="high";
   g.setTransform(s,0,0,s,tx,ty);g.drawImage(img,0,0);g.setTransform(1,0,0,1,0,0);
@@ -6159,7 +6163,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
         if(ok&&nv!==cur){if(nv!=null&&(!Number.isInteger(nv)||nv<13||nv>80))toast("Yaş 13 ile 80 arasında olmalı");else await A("admin_set_age",{p_id:p.id,p_age:nv},"Yaş kaydedildi")}}
       if(ok&&!!a2.yedek!==!!p.yedek)await A("admin_set_yedek",{p_id:p.id,p_yedek:!!a2.yedek},a2.yedek?"Yedek kadroya alındı":"As kadroya alındı");S.f.ed=null;if(ok)S.sheet={type:"player",id:p.id};render(true);break}
     case"delPlayer":{const p=P(S.sheet.id);if(S.f.delP!==p.id){S.f.delP=p.id;render(true);break}const r=await A("admin_archive_player",{p_id:p.id},"Oyuncu kadrodan çıkarıldı");if(r){S.sheet=null;render(true)}break}
-    case"phUse":await phSave(false);break;
+    case"phUse":await phSave();break;
     case"phCancel":S.f.phPrev=null;render(true);break;
     case"repAsk":if(S.sheet){S.sheet.rep=String(S.sheet.rep)===String(el.dataset.v)?null:(el.dataset.v||null);modPatch()}break;
     case"repSend":{let r=null;try{r=await rpc("report_add",{p_kind:el.dataset.k,p_ref:el.dataset.ref||null,p_target:id||null,p_reason:el.dataset.v,p_snap:el.dataset.s||null})}catch(_){}
@@ -6235,30 +6239,21 @@ async function phCut(img){
   {const r=Math.max(1,Math.round(W/600)),T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=255;for(let dx=-r;dx<=r;dx++){const v=A[y*W+Math.max(0,Math.min(W-1,x+dx))];if(v<m)m=v}T[y*W+x]=m}
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=255;for(let dy=-r;dy<=r;dy++){const v=T[Math.max(0,Math.min(H-1,y+dy))*W+x];if(v<m)m=v}A[y*W+x]=m}}
   const O=wx.getImageData(0,0,W,H),D=O.data;phTemiz(D,A,W,H);for(let i=0;i<W*H;i++)D[i*4+3]=A[i];wx.putImageData(O,0,0);
-  const m=phOlc(wc);if(!m)throw new Error("bos");
-  return phKodla(phYerles(wc,m,768).c)}
-async function photoData(file){
-  const url=URL.createObjectURL(file);
-  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url});
-    const W=768,H=960,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-    const r=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
-    x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,Math.min(0,(H-h)*.3),w,h);
-    return phKodla(c,"image/jpeg")}
-  finally{URL.revokeObjectURL(url)}
-}
+  const m=phOlc(wc);if(!m)throw new Error("bos");const c=phYerles(wc,m,768).c;if(!phUygun(c))throw new Error("olcu");
+  return phKodla(c)}
 async function uploadPhoto(id,file){S.f.ftMenu=0;
   if(!/^image\//.test(file.type||"image/")){toast("Lütfen bir fotoğraf seç");return}
   S.f.phPrev=null;S.f.phBusy=true;render(true);
   try{const url=URL.createObjectURL(file);let d="";
-    try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url});d=await phCut(img)}
-    catch(e){console.warn(e)}finally{URL.revokeObjectURL(url)}
-    if(d)S.f.phPrev={id,d,file};
-    else{const raw=await photoData(file);const r=await A("admin_set_photo",{p_id:id,p_data:raw},"Arka plan silinemedi, fotoğraf olduğu gibi yüklendi");if(r)S.photos[id]=raw}}
+    let ne="";try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url});d=await phCut(img)}
+    catch(e){console.warn(e);ne=String(e&&e.message||"")}finally{URL.revokeObjectURL(url)}
+    // ölçüye oturmayan fotoğraf kaydedilmez: herkes aynı boyda kalsın
+    if(d)S.f.phPrev={id,d};else toast(ne==="bos"||ne==="olcu"?"Yüz ölçülemedi, başı ve omuzları görünen bir fotoğraf dene":ne==="img"?"Fotoğraf okunamadı, başka bir fotoğraf dene":"Arka plan silinemedi, fotoğraf kaydedilmedi. Bağlantını kontrol edip tekrar dene")}
   catch(_){toast("Fotoğraf okunamadı, başka bir fotoğraf dene")}
   S.f.phBusy=false;render(true);
 }
-async function phSave(raw){const v=S.f.phPrev;if(!v||S.f.phBusy)return;S.f.phBusy=true;render(true);
-  try{const d=raw?await photoData(v.file):v.d;const r=await A("admin_set_photo",{p_id:v.id,p_data:d},"Fotoğraf yüklendi");if(r){S.photos[v.id]=d;S.f.phPrev=null}}
+async function phSave(){const v=S.f.phPrev;if(!v||S.f.phBusy)return;S.f.phBusy=true;render(true);
+  try{const d=v.d;const r=await A("admin_set_photo",{p_id:v.id,p_data:d},"Fotoğraf yüklendi");if(r){S.photos[v.id]=d;S.f.phPrev=null}}
   catch(_){toast("Fotoğraf yüklenemedi, tekrar dene")}
   S.f.phBusy=false;render(true)}
 function cleanAttrs(pos,a){const o={};for(const[k,,,subs]of attrSet(pos)){for(const[sk]of subs)o[k+"_"+sk]=clamp(subVal(a,k,sk),30,95);o[k]=mainVal(o,k,pos)}return o}
@@ -8868,7 +8863,9 @@ function ywKartDuz(){const p=P(S.sheet.id);if(!p||!S.admin)return"";const ph=pho
   if(String(a.age??"").trim()==="")h+=`<p class="yk-bos">Yaş boş: bu oyuncu Tahmin oynayamaz.</p>`;
   if(+a.age>0&&+a.age<18)h+=`<p class="yk-bos">18 yaşından küçük: kart, fotoğraf ve yaş için velisinin onayını almış olmalısın.</p>`;
   if(S.f.phBusy)h+=`<p class="yk-bos">${S.f.phPrev?"Yükleniyor…":"Arka plan siliniyor… İlk seferde biraz sürebilir."}</p>`;
-  if(S.f.phPrev&&S.f.phPrev.id===p.id)h+=`<div class="yk-kart"><div class="yk-ist"><span class="yk-av" style="width:64px;height:64px"><img src="${esc(S.f.phPrev.d)}" alt="Yeni fotoğrafın önizlemesi"></span><div><b>Böyle görünecek</b><small>Arka plan silindi.</small></div></div><div class="yw-cipg"><button class="yw-cip on" data-act="phUse"${S.f.phBusy?" disabled":""}>Kullan</button><label class="yw-cip" for="phFile" style="display:inline-flex;align-items:center">Başka fotoğraf</label><button class="yw-cip" data-act="phCancel">Vazgeç</button></div></div>`;
+  if(S.f.phPrev&&S.f.phPrev.id===p.id){// yeni fotoğraf iki takım arkadaşının arasında: boyu aynı mı, kaydetmeden görünür
+    const ko=S.players.filter(x=>x.id!==p.id&&!x.guest&&!x.yedek&&photoOf(x.id)).slice(0,2);const kf=(u,ad,y)=>`<span class="ph-yk${y?" y":""}"><span class="yk-av"><img src="${esc(u)}" alt=""></span><b>${esc(ad)}</b></span>`;
+    h+=`<div class="yk-kart ph-on">${ykEt("BÖYLE GÖRÜNECEK")}<div class="ph-yy">${ko[0]?kf(photoOf(ko[0].id),firstName(ko[0].name)):""}${kf(S.f.phPrev.d+"#pyeni",firstName(p.name),1)}${ko[1]?kf(photoOf(ko[1].id),firstName(ko[1].name)):""}</div><div class="yw-cipg"><button class="yw-cip on" data-act="phUse"${S.f.phBusy?" disabled":""}>Kullan</button><label class="yw-cip" for="phFile" style="display:inline-flex;align-items:center">Başka Fotoğraf</label><button class="yw-cip" data-act="phCancel">Vazgeç</button></div></div>`}
   if(S.f.ftB&&!S.f.ftPrev)h+=`<p class="yk-bos">Fotoğraf Temizleniyor…</p>`;
   if(S.f.ftPrev&&S.f.ftPrev.id===p.id)h+=`<div class="yk-kart ft-kart"><div class="ft-ik"><span class="ft-f"><img src="${esc(blobU(S.f.ftPrev.once))}" alt=""><small>Önce</small></span><span class="ft-f"><img src="${esc(blobU(S.f.ftPrev.sonra))}" alt=""><small>Sonra</small></span></div><div class="yw-cipg"><button class="yw-cip on" data-act="ftTekKaydet"${S.f.ftB?" disabled":""}>${S.f.ftB?"Kaydediliyor…":"Kullan"}</button><button class="yw-cip" data-act="ftTekVaz">Vazgeç</button></div></div>`;
   h+=ykEt("ÖZELLİKLER")+AS.map(([k,l,full,subs])=>{const on=op===k;const v=mainVal(a.attrs,k,a.pos);
