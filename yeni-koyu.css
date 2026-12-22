@@ -1,6 +1,5 @@
 /* tools/koyu.py ile üretildi; elle düzenleme */
 html body .yn-eski .btn.wa,html body #modal.yneski .btn.wa{color:#A9AEC6!important;color:#F3F4FA!important}
-html body .yn-eski .hero,html body #modal.yneski .hero{color:#F3F4FA!important}
 html body .yn-eski .va b,html body #modal.yneski .va b{color:#F3F4FA!important}
 html body .yn-eski .rb,html body #modal.yneski .rb{color:#F3F4FA!important}
 html body .yn-eski .av.star,html body #modal.yneski .av.star{color:#F3F4FA!important}
@@ -20,7 +19,6 @@ html body .yn-eski .gbtn.b,html body #modal.yneski .gbtn.b{color:#F3F4FA!importa
 html body .yn-eski .pkt.on,html body #modal.yneski .pkt.on{color:#F3F4FA!important}
 html body .yn-eski .pfc.p1,html body #modal.yneski .pfc.p1{color:#F3F4FA!important}
 html body .yn-eski .pfc.p4,html body #modal.yneski .pfc.p4{color:#F3F4FA!important}
-html body .yn-eski .sqrow .vtog button.on,html body #modal.yneski .sqrow .vtog button.on{color:#F3F4FA!important}
 html body .yn-eski .fut .flag,html body #modal.yneski .fut .flag{color:#F3F4FA!important}
 html body .yn-eski .fut .sq,html body #modal.yneski .fut .sq{color:#F3F4FA!important}
 html body .yn-eski .fut.star .up,html body #modal.yneski .fut.star .up{color:#A9AEC6!important}
@@ -103,23 +101,16 @@ html body .yn-eski .fut.gold .at .ad.up,html body #modal.yneski .fut.gold .at .a
 html body .yn-eski .fut.gold .at .ad.dn,html body #modal.yneski .fut.gold .at .ad.dn{color:#A9AEC6!important}
 html body .yn-eski .gearBtn,html body #modal.yneski .gearBtn{color:#F3F4FA!important}
 html body .yn-eski .sprt b,html body #modal.yneski .sprt b{color:#F3F4FA!important}
-html body .yn-eski .tcase,html body #modal.yneski .tcase{color:#F3F4FA!important}
-html body .yn-eski .tcase h3,html body #modal.yneski .tcase h3{color:#F3F4FA!important}
 html body .yn-eski .fut .trend.up,html body #modal.yneski .fut .trend.up,html body .yn-eski .fut .at .ad.up,html body #modal.yneski .fut .at .ad.up{color:#A9AEC6!important}
 html body .yn-eski .fut .trend.down,html body #modal.yneski .fut .trend.down,html body .yn-eski .fut .at .ad.dn,html body #modal.yneski .fut .at .ad.dn{color:#A9AEC6!important}
 html body .yn-eski .av.pl,html body #modal.yneski .av.pl,html body .yn-eski .lth.pl,html body #modal.yneski .lth.pl{color:#F3F4FA!important}
-html body .yn-eski .kpills button.on,html body #modal.yneski .kpills button.on{color:#F3F4FA!important}
 html body .yn-eski .fnts i,html body #modal.yneski .fnts i{color:#F3F4FA!important}
-html body .yn-eski .ysr .hi,html body #modal.yneski .ysr .hi{color:#F3F4FA!important}
-html body .yn-eski .ysr .no,html body #modal.yneski .ysr .no{color:#A9AEC6!important}
-html body .yn-eski .ysr .zr,html body #modal.yneski .ysr .zr{color:#A9AEC6!important}
 html body .yn-eski .pmBtn,html body #modal.yneski .pmBtn{color:#F3F4FA!important}
 html body .yn-eski .pmi button.on,html body #modal.yneski .pmi button.on{color:#F3F4FA!important}
 html body .yn-eski .pak4 .z b,html body #modal.yneski .pak4 .z b{color:#A9AEC6!important}
 html body .yn-eski .patm.x .t,html body #modal.yneski .patm.x .t{color:#A9AEC6!important}
 html body .yn-eski .patm .n,html body #modal.yneski .patm .n{color:#F3F4FA!important}
 html body .yn-eski .pabd i,html body #modal.yneski .pabd i{color:#F3F4FA!important}
-html body .yn-eski .setc,html body #modal.yneski .setc{color:#A9AEC6!important}
 html body .yn-eski .vhero,html body #modal.yneski .vhero{color:#F3F4FA!important}
 html body .yn-eski .vhero h1,html body #modal.yneski .vhero h1{color:#F3F4FA!important;color:#F3F4FA!important}
 html body .yn-eski .hstep>i,html body #modal.yneski .hstep>i{color:#F3F4FA!important}
@@ -129,10 +120,6 @@ html body .yn-eski .maf *,html body #modal.yneski .maf *{color:#F3F4FA!important
 html body .yn-eski .mafh span,html body #modal.yneski .mafh span{color:#A9AEC6!important}
 html body .yn-eski .maft small,html body #modal.yneski .maft small{color:#A9AEC6!important}
 html body .yn-eski .mafc span,html body #modal.yneski .mafc span{color:#A9AEC6!important}
-html body .yn-eski .xsb,html body #modal.yneski .xsb{color:#F3F4FA!important}
-html body .yn-eski .xsbn,html body #modal.yneski .xsbn{color:#F3F4FA!important}
-html body .yn-eski .xsbt>b,html body #modal.yneski .xsbt>b{color:#F3F4FA!important}
-html body .yn-eski .xsbp button,html body #modal.yneski .xsbp button{color:#F3F4FA!important}
 html body .yn-eski .tcl,html body #modal.yneski .tcl{color:#F3F4FA!important}
 html body .yn-eski .tcl small,html body #modal.yneski .tcl small{color:#A9AEC6!important}
 html body .yn-eski .tcs span,html body #modal.yneski .tcs span{color:#F3F4FA!important}
@@ -149,7 +136,6 @@ html body .yn-eski .msb .r i,html body #modal.yneski .msb .r i{background:#23284
 html body .yn-eski .fut .at .ad.dn,html body #modal.yneski .fut .at .ad.dn{color:#A9AEC6!important}
 html body .yn-eski .up,html body #modal.yneski .up{color:#A9AEC6!important}
 html body .yn-eski .down,html body #modal.yneski .down{color:#A9AEC6!important}
-html body .yn-eski .badge i,html body #modal.yneski .badge i{color:#F3F4FA!important}
 html body .yn-eski .board li:first-child .rk,html body #modal.yneski .board li:first-child .rk{color:#F3F4FA!important}
 html body .yn-eski .rb.g.on,html body #modal.yneski .rb.g.on{color:#F3F4FA!important}
 html body .yn-eski .rb.n.on,html body #modal.yneski .rb.n.on{color:#F3F4FA!important}
@@ -157,7 +143,7 @@ html body .yn-eski .ms button.on.g,html body #modal.yneski .ms button.on.g{color
 html body .yn-eski .ms button.on.n,html body #modal.yneski .ms button.on.n{color:#F3F4FA!important}
 html body .yn-eski .btn.light,html body #modal.yneski .btn.light{color:#F3F4FA!important}
 html body .yn-eski .btn.turf,html body #modal.yneski .btn.turf{color:#F3F4FA!important}
-html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .vtog,html body #modal.yneski .vtog,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#232841!important}
+html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#232841!important}
 html body .yn-eski .bh-st .mid,html body #modal.yneski .bh-st .mid{background:#232841!important}
 html body .yn-eski .bh-st .mid b,html body #modal.yneski .bh-st .mid b{color:#A9AEC6!important}
 html body .yn-eski .sbbar,html body #modal.yneski .sbbar{background:#232841!important}
@@ -190,11 +176,7 @@ html body .yn-eski .fut.t4 .at .ad.dn,html body #modal.yneski .fut.t4 .at .ad.dn
 html body .yn-eski .fut.t1 .at .ad.up,html body #modal.yneski .fut.t1 .at .ad.up{color:#F3F4FA!important}
 html body .yn-eski .fut.t1 .at .ad.dn,html body #modal.yneski .fut.t1 .at .ad.dn{color:#A9AEC6!important}
 html body .yn-eski .kmenu i,html body #modal.yneski .kmenu i{color:#A9AEC6!important}
-html body .yn-eski .sqbar,html body #modal.yneski .sqbar{background:#232841!important}
 html body .yn-eski .mer.on,html body #modal.yneski .mer.on{background:#232841!important}
-html body .yn-eski .ysr .on,html body #modal.yneski .ysr .on{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .ysr .no,html body #modal.yneski .ysr .no{background:#232841!important}
-html body .yn-eski .ysr .zr,html body #modal.yneski .ysr .zr{background:#232841!important}
 html body .yn-eski .mvd.up,html body #modal.yneski .mvd.up{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .mvd.dn,html body #modal.yneski .mvd.dn{background:#232841!important}
 html body .yn-eski .mvt,html body #modal.yneski .mvt{color:#A9AEC6!important;background:#232841!important}
@@ -212,9 +194,7 @@ html body .yn-eski .mav,html body #modal.yneski .mav{background:#232841!importan
 html body .yn-eski .mtag,html body #modal.yneski .mtag{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .seti,html body #modal.yneski .seti{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .sw,html body #modal.yneski .sw{background:#232841!important}
-html body .yn-eski .sback,html body #modal.yneski .sback{color:#A9AEC6!important}
 html body .yn-eski .vskl i,html body #modal.yneski .vskl i{background:#232841!important}
-html body .yn-eski .sback,html body #modal.yneski .sback{background:#232841!important}
 html body .yn-eski .mcl,html body #modal.yneski .mcl{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .mref,html body #modal.yneski .mref{color:#A9AEC6!important}
 html body .yn-eski .mme,html body #modal.yneski .mme{background:#232841!important}
@@ -232,20 +212,14 @@ html body .yn-eski .plx,html body #modal.yneski .plx{background:#232841!importan
 html body .yn-eski .plr small,html body #modal.yneski .plr small{color:#A9AEC6!important}
 html body .yn-eski .hrow,html body #modal.yneski .hrow{background:#232841!important}
 html body .yn-eski .hrow.cur,html body #modal.yneski .hrow.cur{background:#232841!important}
-html body .yn-eski .hx,html body #modal.yneski .hx{color:#A9AEC6!important}
 html body .yn-eski .htag,html body #modal.yneski .htag{color:#A9AEC6!important;background:#232841!important}
 html body .yn-eski .htag.off,html body #modal.yneski .htag.off{background:#232841!important}
 html body .yn-eski .lnkd,html body #modal.yneski .lnkd{color:#A9AEC6!important}
 html body .yn-eski .bkl code,html body #modal.yneski .bkl code{background:#232841!important}
-html body .yn-eski .kchip.khi,html body #modal.yneski .kchip.khi{color:#A9AEC6!important;background:#232841!important}
-html body .yn-eski .kchip.kmd,html body #modal.yneski .kchip.kmd{color:#A9AEC6!important;background:#232841!important}
-html body .yn-eski .kchip.klo,html body #modal.yneski .kchip.klo{color:#A9AEC6!important;background:#232841!important}
 html body .yn-eski .gdl li.now,html body #modal.yneski .gdl li.now{background:#232841!important}
 html body .yn-eski .gdc,html body #modal.yneski .gdc{background:#232841!important}
 html body .yn-eski .iab,html body #modal.yneski .iab{background:#232841!important}
 html body .yn-eski .mtk,html body #modal.yneski .mtk{background:#232841!important}
-html body .yn-eski .pillk.up,html body #modal.yneski .pillk.up{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .pillk.dn,html body #modal.yneski .pillk.dn{background:#232841!important}
 html body .yn-eski .flh small,html body #modal.yneski .flh small{color:#A9AEC6!important}
 html body .yn-eski .flh b,html body #modal.yneski .flh b{color:#F3F4FA!important}
 html body .yn-eski .fst li:not(:first-child):before,html body #modal.yneski .fst li:not(:first-child):before{background:#232841!important}
@@ -262,7 +236,6 @@ html body .yn-eski .fbox.no,html body #modal.yneski .fbox.no{background:#232841!
 html body .yn-eski .fbox.no .fwi,html body #modal.yneski .fbox.no .fwi{color:#A9AEC6!important}
 html body .yn-eski .fnew,html body #modal.yneski .fnew{color:#F3F4FA!important}
 html body .yn-eski .fni,html body #modal.yneski .fni{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .otph b,html body #modal.yneski .otph b{color:#F3F4FA!important}
 html body .yn-eski .fdet summary,html body #modal.yneski .fdet summary{color:#A9AEC6!important}
 html body .yn-eski .mzh-ey em,html body #modal.yneski .mzh-ey em{color:#F3F4FA!important}
 html body .yn-eski .mzb.w,html body #modal.yneski .mzb.w{color:#F3F4FA!important}
@@ -273,17 +246,14 @@ html body .yn-eski .pv-tabs button.on,html body #modal.yneski .pv-tabs button.on
 html body .yn-eski html .at-g button.on,html body #modal.yneski html .at-g button.on{color:#F3F4FA!important}
 html body .yn-eski html .at-g button.on,html body #modal.yneski html .at-g button.on,html body .yn-eski html .at-g button.on *,html body #modal.yneski html .at-g button.on *,html body .yn-eski html .ia-g button.on,html body #modal.yneski html .ia-g button.on,html body .yn-eski html .ia-g button.on *,html body #modal.yneski html .ia-g button.on *{color:#F3F4FA!important}
 html body .yn-eski .card .card,html body #modal.yneski .card .card{background:#232841!important}
-html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .vtog,html body #modal.yneski .vtog,html body .yn-eski .mtabs,html body #modal.yneski .mtabs,html body .yn-eski .oyt2,html body #modal.yneski .oyt2{background:#1C2036!important}
-html body .yn-eski .seg3 button.on,html body #modal.yneski .seg3 button.on,html body .yn-eski .vtog button.on,html body #modal.yneski .vtog button.on,html body .yn-eski .mtabs button.on,html body #modal.yneski .mtabs button.on{background:#232841!important;color:#F3F4FA!important}
+html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .mtabs,html body #modal.yneski .mtabs,html body .yn-eski .oyt2,html body #modal.yneski .oyt2{background:#1C2036!important}
+html body .yn-eski .seg3 button.on,html body #modal.yneski .seg3 button.on,html body .yn-eski .mtabs button.on,html body #modal.yneski .mtabs button.on{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .nav button[aria-current],html body #modal.yneski .nav button[aria-current]{color:#F3F4FA!important}
 html body .yn-eski .lgr.me,html body #modal.yneski .lgr.me{background:#232841!important}
 html body .yn-eski input,html body #modal.yneski input,html body .yn-eski select,html body #modal.yneski select,html body .yn-eski textarea,html body #modal.yneski textarea{background:#1C2036!important}
 html body .yn-eski .hrow,html body #modal.yneski .hrow,html body .yn-eski .plx,html body #modal.yneski .plx{background:#232841!important}
 html body .yn-eski .hrow.cur,html body #modal.yneski .hrow.cur{background:#232841!important}
 html body .yn-eski .gdl li.now,html body #modal.yneski .gdl li.now{background:#232841!important}
-html body .yn-eski .kchip.khi,html body #modal.yneski .kchip.khi{color:#A9AEC6!important;background:#232841!important}
-html body .yn-eski .kchip.kmd,html body #modal.yneski .kchip.kmd{color:#A9AEC6!important;background:#232841!important}
-html body .yn-eski .kchip.klo,html body #modal.yneski .kchip.klo{color:#A9AEC6!important;background:#232841!important}
 html body .yn-eski .bkl code,html body #modal.yneski .bkl code,html body .yn-eski .htag,html body #modal.yneski .htag{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .pabd i,html body #modal.yneski .pabd i{color:#F3F4FA!important}
 html body .yn-eski .setr.danger .seti,html body #modal.yneski .setr.danger .seti{background:#232841!important;color:#A9AEC6!important}
@@ -291,7 +261,6 @@ html body .yn-eski .setr.danger b,html body #modal.yneski .setr.danger b{color:#
 html body .yn-eski .pmprev,html body #modal.yneski .pmprev{background:#1C2036!important}
 html body .yn-eski .vhero,html body #modal.yneski .vhero{color:#F3F4FA!important}
 html body .yn-eski .vhero .vbtn,html body #modal.yneski .vhero .vbtn{color:#F3F4FA!important}
-html body .yn-eski .vdist span.h,html body #modal.yneski .vdist span.h{color:#F3F4FA!important}
 html body .yn-eski .nav .in button[aria-current="page"],html body #modal.yneski .nav .in button[aria-current="page"]{color:#F3F4FA!important}
 html body .yn-eski .fst li.ok i,html body #modal.yneski .fst li.ok i{color:#F3F4FA!important}
 html body .yn-eski .fst li.on i,html body #modal.yneski .fst li.on i{background:#232841!important;color:#F3F4FA!important}
@@ -301,7 +270,7 @@ html body .yn-eski .fnew>i,html body #modal.yneski .fnew>i{color:#A9AEC6!importa
 html body .yn-eski body,html body #modal.yneski body{color:#F3F4FA!important}
 html body .yn-eski .nav button[aria-current="page"],html body #modal.yneski .nav button[aria-current="page"],html body .yn-eski .nav button.ctr[aria-current="page"],html body #modal.yneski .nav button.ctr[aria-current="page"]{color:#F3F4FA!important}
 html body .yn-eski .btn.primary,html body #modal.yneski .btn.primary{color:#F3F4FA!important}
-html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .vtog,html body #modal.yneski .vtog,html body .yn-eski .mtabs,html body #modal.yneski .mtabs,html body .yn-eski .oyt2,html body #modal.yneski .oyt2{background:#1C2036!important}
+html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .mtabs,html body #modal.yneski .mtabs,html body .yn-eski .oyt2,html body #modal.yneski .oyt2{background:#1C2036!important}
 html body .yn-eski .chips button.on,html body #modal.yneski .chips button.on{color:#F3F4FA!important}
 html body .yn-eski .pmBtn,html body #modal.yneski .pmBtn,html body .yn-eski .gearBtn,html body #modal.yneski .gearBtn{color:#F3F4FA!important}
 html body .yn-eski .meBtn,html body #modal.yneski .meBtn{color:#F3F4FA!important}
@@ -342,28 +311,19 @@ html body .yn-eski .pv-c,html body #modal.yneski .pv-c{color:#F3F4FA!important}
 html body .yn-eski .pv-n,html body #modal.yneski .pv-n{color:#F3F4FA!important}
 html body .yn-eski .pv-tabs button.on,html body #modal.yneski .pv-tabs button.on{color:#F3F4FA!important}
 html body .yn-eski .pv-d,html body #modal.yneski .pv-d,html body .yn-eski .pv-k,html body #modal.yneski .pv-k{color:#F3F4FA!important}
-html body .yn-eski .pv-sc button.on,html body #modal.yneski .pv-sc button.on{color:#F3F4FA!important}
 html body .yn-eski .rthh .eyebrow,html body #modal.yneski .rthh .eyebrow{color:#F3F4FA!important}
-html body .yn-eski .pv-ad button,html body #modal.yneski .pv-ad button{color:#F3F4FA!important}
 html body .yn-eski .pe-c,html body #modal.yneski .pe-c{color:#F3F4FA!important}
 html body .yn-eski .pe-x>b,html body #modal.yneski .pe-x>b{color:#F3F4FA!important}
 html body .yn-eski .pe-x small b,html body #modal.yneski .pe-x small b{color:#F3F4FA!important}
 html body .yn-eski .pe-r input,html body #modal.yneski .pe-r input,html body .yn-eski .pe-r select,html body #modal.yneski .pe-r select{color:#F3F4FA!important}
-html body .yn-eski .pe-del,html body #modal.yneski .pe-del{color:#A9AEC6!important}
 html body .yn-eski .at-g button,html body #modal.yneski .at-g button{color:#F3F4FA!important}
-html body .yn-eski .at-r label,html body #modal.yneski .at-r label{color:#F3F4FA!important}
-html body .yn-eski .at-r button,html body #modal.yneski .at-r button{color:#F3F4FA!important}
-html body .yn-eski .at-r input,html body #modal.yneski .at-r input{color:#F3F4FA!important}
 html body .yn-eski .cv-s,html body #modal.yneski .cv-s{color:#F3F4FA!important}
-html body .yn-eski .cv-sum,html body #modal.yneski .cv-sum{color:#F3F4FA!important}
 html body .yn-eski .cv-r>b.w,html body #modal.yneski .cv-r>b.w{color:#F3F4FA!important}
 html body .yn-eski .pe-r input,html body #modal.yneski .pe-r input,html body .yn-eski .pe-r select,html body #modal.yneski .pe-r select{color:#F3F4FA!important}
 html body .yn-eski .mecp,html body #modal.yneski .mecp{color:#F3F4FA!important}
 html body .yn-eski .mer.met,html body #modal.yneski .mer.met{color:#F3F4FA!important}
-html body .yn-eski .ked-t button,html body #modal.yneski .ked-t button{color:#F3F4FA!important}
 html body .yn-eski .form-pick button.on,html body #modal.yneski .form-pick button.on{color:#F3F4FA!important}
 html body .yn-eski .sr b.hi,html body #modal.yneski .sr b.hi{color:#F3F4FA!important}
-html body .yn-eski .ked-bar button,html body #modal.yneski .ked-bar button{color:#F3F4FA!important}
 html body .yn-eski .mg-r,html body #modal.yneski .mg-r{color:#F3F4FA!important}
 html body .yn-eski .mg-k button,html body #modal.yneski .mg-k button{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .ldc,html body #modal.yneski .ldc{color:#F3F4FA!important}
@@ -380,20 +340,14 @@ html body .yn-eski .mzic,html body #modal.yneski .mzic{color:#F3F4FA!important}
 html body .yn-eski .sheet button.x:not(.patm),html body #modal.yneski .sheet button.x:not(.patm),html body .yn-eski .sheet [data-act="close"]:not(.btn):not(.mzic):not(.grab),html body #modal.yneski .sheet [data-act="close"]:not(.btn):not(.mzic):not(.grab){color:#F3F4FA!important}
 html body .yn-eski .btn:not(.primary):not(.ghost):not(.danger):not(.wa):not(.turf):not(.light):not(.gbtn),html body #modal.yneski .btn:not(.primary):not(.ghost):not(.danger):not(.wa):not(.turf):not(.light):not(.gbtn){color:#F3F4FA!important}
 html body .yn-eski .btn.ghost:not(.danger),html body #modal.yneski .btn.ghost:not(.danger){color:#F3F4FA!important}
-html body .yn-eski .pv-sc button,html body #modal.yneski .pv-sc button{color:#F3F4FA!important}
 html body .yn-eski .nav button[aria-current="page"],html body #modal.yneski .nav button[aria-current="page"],html body .yn-eski .nav button.ctr[aria-current="page"],html body #modal.yneski .nav button.ctr[aria-current="page"]{color:#F3F4FA!important}
 html body .yn-eski .tsb .tsh,html body #modal.yneski .tsb .tsh{color:#F3F4FA!important}
 html body .yn-eski .tsb .tsv,html body #modal.yneski .tsb .tsv{color:#F3F4FA!important}
-html body .yn-eski .ysr .on,html body #modal.yneski .ysr .on{color:#F3F4FA!important}
-html body .yn-eski .ysr .hi,html body #modal.yneski .ysr .hi{color:#F3F4FA!important}
-html body .yn-eski .ysr .fu,html body #modal.yneski .ysr .fu{background:#1C2036!important}
-html body .yn-eski .yl-r,html body #modal.yneski .yl-r{color:#F3F4FA!important}
 html body .yn-eski .pr-s button.on,html body #modal.yneski .pr-s button.on{color:#F3F4FA!important}
 html body .yn-eski .pr-r,html body #modal.yneski .pr-r{color:#F3F4FA!important}
 html body .yn-eski .pr-w i.hi em,html body #modal.yneski .pr-w i.hi em{color:#F3F4FA!important}
 html body .yn-eski .nxs-x small,html body #modal.yneski .nxs-x small{color:#A9AEC6!important}
 html body .yn-eski .nxs-x b,html body #modal.yneski .nxs-x b{color:#F3F4FA!important}
-html body .yn-eski .why,html body #modal.yneski .why{color:#F3F4FA!important}
 html body .yn-eski .fnew.xadd,html body #modal.yneski .fnew.xadd{color:#F3F4FA!important}
 html body .yn-eski .empty.emp2 h3,html body #modal.yneski .empty.emp2 h3{color:#F3F4FA!important}
 html body .yn-eski .kmenu .kmh button,html body #modal.yneski .kmenu .kmh button{color:#F3F4FA!important}
@@ -402,7 +356,6 @@ html body .yn-eski .pk.on,html body #modal.yneski .pk.on{color:#F3F4FA!important
 html body .yn-eski .pr-s button.on,html body #modal.yneski .pr-s button.on{color:#F3F4FA!important}
 html body .yn-eski .csel button,html body #modal.yneski .csel button{color:#F3F4FA!important}
 html body .yn-eski body[data-fs=B] .mzh-vs i,html body #modal.yneski body[data-fs=B] .mzh-vs i{color:#A9AEC6!important}
-html body .yn-eski .x7-xi b,html body #modal.yneski .x7-xi b{color:#F3F4FA!important}
 html body .yn-eski .neg,html body #modal.yneski .neg{color:#A9AEC6!important}
 html body .yn-eski .bo button,html body #modal.yneski .bo button{color:#F3F4FA!important}
 html body .yn-eski .bo button b,html body #modal.yneski .bo button b{color:#A9AEC6!important}
@@ -428,7 +381,7 @@ html body .yn-eski body.tg,html body #modal.yneski body.tg{background:#1C2036!im
 html body .yn-eski .btn.primary,html body #modal.yneski .btn.primary{color:#A9AEC6!important}
 html body .yn-eski .nav button[data-tab="iddia"],html body #modal.yneski .nav button[data-tab="iddia"]{color:#A9AEC6!important}
 html body .yn-eski html:has(body.tg),html body #modal.yneski html:has(body.tg){background:#1C2036!important}
-html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .vtog,html body #modal.yneski .vtog,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#232841!important}
+html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#232841!important}
 html body .yn-eski .sheet,html body #modal.yneski .sheet{background:#232841!important}
 html body .yn-eski input[type=text],html body #modal.yneski input[type=text],html body .yn-eski input[type=number],html body #modal.yneski input[type=number],html body .yn-eski select,html body #modal.yneski select,html body .yn-eski textarea,html body #modal.yneski textarea{background:#1C2036!important}
 html body .yn-eski .bk-h .bk-t b,html body #modal.yneski .bk-h .bk-t b{color:#F3F4FA!important}
@@ -487,11 +440,9 @@ html body .yn-eski .oda-ok,html body #modal.yneski .oda-ok{color:#F3F4FA!importa
 html body .yn-eski .oda-ok.on,html body #modal.yneski .oda-ok.on{color:#A9AEC6!important;color:#A9AEC6!important}
 html body .yn-eski .oda-okl,html body #modal.yneski .oda-okl{color:#A9AEC6!important}
 html body .yn-eski .oda-tq button:last-child,html body #modal.yneski .oda-tq button:last-child{color:#F3F4FA!important}
-html body .yn-eski .krl .eyebrow,html body #modal.yneski .krl .eyebrow,html body .yn-eski .krl-t,html body #modal.yneski .krl-t,html body .yn-eski .krl-n,html body #modal.yneski .krl-n,html body .yn-eski .krl-l em,html body #modal.yneski .krl-l em{color:#A9AEC6!important}
+html body .yn-eski .krl .eyebrow,html body #modal.yneski .krl .eyebrow{color:#A9AEC6!important}
 html body .yn-eski .thk-b,html body #modal.yneski .thk-b{background:#1C2036!important;color:#F3F4FA!important}
 html body .yn-eski .thk-x small,html body #modal.yneski .thk-x small{color:#F3F4FA!important}
-html body .yn-eski .sback,html body #modal.yneski .sback{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .vtl.bos.on,html body #modal.yneski .vtl.bos.on{color:#F3F4FA!important}
 html body .yn-eski .mth b.pos,html body #modal.yneski .mth b.pos{color:#A9AEC6!important}
 html body .yn-eski .mth b.neg,html body #modal.yneski .mth b.neg{color:#A9AEC6!important}
 html body .yn-eski .mtr em,html body #modal.yneski .mtr em{color:#A9AEC6!important}
@@ -511,19 +462,16 @@ html body .yn-eski .vhero .vbtn,html body #modal.yneski .vhero .vbtn{background:
 html body .yn-eski .vhero.ok,html body #modal.yneski .vhero.ok{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .vhero.ok .vbtn,html body #modal.yneski .vhero.ok .vbtn{background:#232841!important}
 html body .yn-eski .nxs,html body #modal.yneski .nxs{background:#232841!important}
-html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .vtog,html body #modal.yneski .vtog,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#1C2036!important}
+html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .mtabs,html body #modal.yneski .mtabs{background:#1C2036!important}
 html body .yn-eski .card,html body #modal.yneski .card{background:#1C2036!important}
 html body .yn-eski .iddia .bm,html body #modal.yneski .iddia .bm{background:#1C2036!important}
 html body .yn-eski .iddia .bo button,html body #modal.yneski .iddia .bo button{background:#1C2036!important}
 html body .yn-eski .iddia .bo button span,html body #modal.yneski .iddia .bo button span{color:#F3F4FA!important}
 html body .yn-eski .iddia .bo button b,html body #modal.yneski .iddia .bo button b{color:#F3F4FA!important}
 html body .yn-eski .mzme,html body #modal.yneski .mzme{background:#1C2036!important;color:#F3F4FA!important}
-html body .yn-eski .vg4 button,html body #modal.yneski .vg4 button{background:#232841!important}
-html body .yn-eski .vtl,html body #modal.yneski .vtl{background:#1C2036!important}
 html body .yn-eski .oda-hd,html body #modal.yneski .oda-hd{background:#1C2036!important}
 html body .yn-eski .oda .oda-tb button.on,html body #modal.yneski .oda .oda-tb button.on{color:#F3F4FA!important}
 html body .yn-eski .oda-hd,html body #modal.yneski .oda-hd{background:#1C2036!important}
-html body .yn-eski .vg4 button,html body #modal.yneski .vg4 button{background:#1C2036!important}
 html body .yn-eski .iddia .bk,html body #modal.yneski .iddia .bk{background:#1C2036!important}
 html body .yn-eski .bk-z.bad,html body #modal.yneski .bk-z.bad{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .bk-l2,html body #modal.yneski .bk-l2{color:#F3F4FA!important}
@@ -553,10 +501,8 @@ html body .yn-eski .iosband,html body #modal.yneski .iosband{background:#1C2036!
 html body .yn-eski .ymf,html body #modal.yneski .ymf{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .ymf small,html body #modal.yneski .ymf small{color:#A9AEC6!important}
 html body .yn-eski .ymf i,html body #modal.yneski .ymf i{color:#A9AEC6!important}
-html body .yn-eski .krl-o b,html body #modal.yneski .krl-o b{background:#1C2036!important;color:#A9AEC6!important}
 html body .yn-eski .kro,html body #modal.yneski .kro{background:#1C2036!important;color:#F3F4FA!important}
 html body .yn-eski .kro b,html body #modal.yneski .kro b{color:#A9AEC6!important}
-html body .yn-eski .krl .krl-o b,html body #modal.yneski .krl .krl-o b{background:#1C2036!important;color:#A9AEC6!important}
 html body .yn-eski .gold,html body #modal.yneski .gold{color:#A9AEC6!important}
 html body .yn-eski .rkf,html body #modal.yneski .rkf{color:#F3F4FA!important}
 html body .yn-eski .rk-b,html body #modal.yneski .rk-b{color:#F3F4FA!important}
@@ -582,7 +528,6 @@ html body .yn-eski .th2-r .th2-g>div,html body #modal.yneski .th2-r .th2-g>div{b
 html body .yn-eski .th2-r .th2-g small,html body #modal.yneski .th2-r .th2-g small{color:#A9AEC6!important}
 html body .yn-eski .th2-r .th2-g b,html body #modal.yneski .th2-r .th2-g b{color:#F3F4FA!important}
 html body .yn-eski .kq-t i,html body #modal.yneski .kq-t i{color:#F3F4FA!important}
-html body .yn-eski .mg-ask b,html body #modal.yneski .mg-ask b{color:#F3F4FA!important}
 html body .yn-eski .mcd-r b,html body #modal.yneski .mcd-r b{color:#F3F4FA!important}
 html body .yn-eski .mcd-b,html body #modal.yneski .mcd-b{background:#232841!important}
 html body .yn-eski .mzg span,html body #modal.yneski .mzg span{background:#232841!important;color:#F3F4FA!important}
@@ -623,12 +568,6 @@ html body .yn-eski .thk.th2.thP,html body #modal.yneski .thk.th2.thP{background:
 html body .yn-eski .th2.thP .th2-p,html body #modal.yneski .th2.thP .th2-p{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .th2.thP .th2-r .th2-g>div,html body #modal.yneski .th2.thP .th2-r .th2-g>div{background:#232841!important}
 html body .yn-eski .th2.thP .th2-r .th2-g small,html body #modal.yneski .th2.thP .th2-r .th2-g small{color:#A9AEC6!important}
-html body .yn-eski .osrf span,html body #modal.yneski .osrf span{background:#1C2036!important}
-html body .yn-eski .osrf b,html body #modal.yneski .osrf b{color:#F3F4FA!important}
-html body .yn-eski .osrl .rw,html body #modal.yneski .osrl .rw{background:#1C2036!important}
-html body .yn-eski .osrl .rw i,html body #modal.yneski .osrl .rw i{color:#A9AEC6!important}
-html body .yn-eski .osrl .rw b.nm,html body #modal.yneski .osrl .rw b.nm{color:#F3F4FA!important}
-html body .yn-eski .osrl .nt,html body #modal.yneski .osrl .nt{color:#F3F4FA!important}
 html body .yn-eski .oda-ro,html body #modal.yneski .oda-ro{color:#A9AEC6!important}
 html body .yn-eski .thk.th2.thC,html body #modal.yneski .thk.th2.thC{background:#232841!important}
 html body .yn-eski .th2.thC .th2-p,html body #modal.yneski .th2.thC .th2-p{background:#1C2036!important;color:#A9AEC6!important}
@@ -641,7 +580,6 @@ html body .yn-eski .th2.thN .th2-r .th2-g>div,html body #modal.yneski .th2.thN .
 html body .yn-eski .th2.thN .th2-r .th2-g small,html body #modal.yneski .th2.thN .th2-r .th2-g small{color:#A9AEC6!important}
 html body .yn-eski .duw-n,html body #modal.yneski .duw-n{color:#A9AEC6!important}
 html body .yn-eski .istc,html body #modal.yneski .istc{color:#F3F4FA!important}
-html body .yn-eski .sback,html body #modal.yneski .sback{color:#F3F4FA!important}
 html body .yn-eski .thk.th2,html body #modal.yneski .thk.th2,html body .yn-eski .thk.th2.thG,html body #modal.yneski .thk.th2.thG,html body .yn-eski .thk.th2.thP,html body #modal.yneski .thk.th2.thP,html body .yn-eski .thk.th2.thC,html body #modal.yneski .thk.th2.thC,html body .yn-eski .thk.th2.thN,html body #modal.yneski .thk.th2.thN{background:#232841!important}
 html body .yn-eski .th2 .th2-p,html body #modal.yneski .th2 .th2-p{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .th2 .th2-r .th2-g>div,html body #modal.yneski .th2 .th2-r .th2-g>div{background:#232841!important}
@@ -651,9 +589,6 @@ html body .yn-eski .kq-pv>.card,html body #modal.yneski .kq-pv>.card{background:
 html body .yn-eski .kq-pv .eyebrow,html body #modal.yneski .kq-pv .eyebrow,html body .yn-eski .kq-pv .eyebrow,html body #modal.yneski .kq-pv .eyebrow{color:#A9AEC6!important}
 html body .yn-eski .dsr button,html body #modal.yneski .dsr button{color:#F3F4FA!important}
 html body .yn-eski .dsr em,html body #modal.yneski .dsr em{color:#A9AEC6!important}
-html body .yn-eski .ezl-r b,html body #modal.yneski .ezl-r b{color:#F3F4FA!important}
-html body .yn-eski .ezl-r small,html body #modal.yneski .ezl-r small{color:#A9AEC6!important}
-html body .yn-eski .ezl-r i,html body #modal.yneski .ezl-r i{color:#A9AEC6!important}
 html body .yn-eski .stkv div.w b,html body #modal.yneski .stkv div.w b{color:#A9AEC6!important}
 html body .yn-eski .ymf.ymf-on,html body #modal.yneski .ymf.ymf-on{background:#232841!important}
 html body .yn-eski .ymf-on small,html body #modal.yneski .ymf-on small{color:#A9AEC6!important}
@@ -663,19 +598,8 @@ html body .yn-eski .ia-g button>i.dn,html body #modal.yneski .ia-g button>i.dn{c
 html body .yn-eski .ia-g button.on>i,html body #modal.yneski .ia-g button.on>i{color:#F3F4FA!important}
 html body .yn-eski .gz-s,html body #modal.yneski .gz-s{background:#232841!important}
 html body .yn-eski .gz-s>b,html body #modal.yneski .gz-s>b{color:#F3F4FA!important}
-html body .yn-eski .bsx .sgrp>h3,html body #modal.yneski .bsx .sgrp>h3{color:#A9AEC6!important}
-html body .yn-eski .bsx .sgrp .setr.danger .seti.seti,html body #modal.yneski .bsx .sgrp .setr.danger .seti.seti{color:#A9AEC6!important}
 html body .yn-eski .bsx .setr.danger .setx b,html body #modal.yneski .bsx .setr.danger .setx b{color:#A9AEC6!important}
 html body .yn-eski .bsx .setx b,html body #modal.yneski .bsx .setx b{color:#F3F4FA!important}
-html body .yn-eski .xinf>span,html body #modal.yneski .xinf>span{color:#A9AEC6!important}
-html body .yn-eski .bsx .xsel,html body #modal.yneski .bsx .xsel{color:#F3F4FA!important}
-html body .yn-eski .xhero small,html body #modal.yneski .xhero small{color:#A9AEC6!important}
-html body .yn-eski .xhero b,html body #modal.yneski .xhero b{color:#F3F4FA!important}
-html body .yn-eski .xhero em,html body #modal.yneski .xhero em{color:#A9AEC6!important}
-html body .yn-eski .xbar,html body #modal.yneski .xbar{background:#232841!important}
-html body .yn-eski .xbr span,html body #modal.yneski .xbr span{color:#F3F4FA!important}
-html body .yn-eski .xbr b,html body #modal.yneski .xbr b{color:#F3F4FA!important}
-html body .yn-eski .bsx .szx>b,html body #modal.yneski .bsx .szx>b{color:#F3F4FA!important}
 html body .yn-eski .rzs>small,html body #modal.yneski .rzs>small{color:#A9AEC6!important}
 html body .yn-eski .rzs>b,html body #modal.yneski .rzs>b{color:#F3F4FA!important}
 html body .yn-eski .bht button.on,html body #modal.yneski .bht button.on{color:#F3F4FA!important}
@@ -693,13 +617,11 @@ html body .yn-eski .btn.sm:not(.primary),html body #modal.yneski .btn.sm:not(.pr
 html body .yn-eski .btn.primary,html body #modal.yneski .btn.primary{color:#A9AEC6!important}
 html body .yn-eski .eyebrow,html body #modal.yneski .eyebrow,html body .yn-eski .gpg p.muted,html body #modal.yneski .gpg p.muted{color:#A9AEC6!important}
 html body .yn-eski .iosband,html body #modal.yneski .iosband{background:#1C2036!important}
-html body .yn-eski .xu-h,html body #modal.yneski .xu-h{color:#F3F4FA!important}
 html body .yn-eski .mzw-o,html body #modal.yneski .mzw-o{color:#A9AEC6!important}
 html body .yn-eski .lia,html body #modal.yneski .lia{color:#A9AEC6!important}
 html body .yn-eski .mzfin,html body #modal.yneski .mzfin{color:#F3F4FA!important}
 html body .yn-eski .mzfin b,html body #modal.yneski .mzfin b{color:#A9AEC6!important}
 html body .yn-eski .mzfin i,html body #modal.yneski .mzfin i{color:#A9AEC6!important}
-html body .yn-eski .pv-chmp,html body #modal.yneski .pv-chmp{color:#A9AEC6!important}
 html body .yn-eski .note.kmuaf,html body #modal.yneski .note.kmuaf{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .mzgun .mcd-r small,html body #modal.yneski .mzgun .mcd-r small{color:#A9AEC6!important}
 html body .yn-eski .mzgun .mcd-r b,html body #modal.yneski .mzgun .mcd-r b{color:#F3F4FA!important}
@@ -707,12 +629,7 @@ html body .yn-eski .ymf.yhint,html body #modal.yneski .ymf.yhint{background:#232
 html body .yn-eski .yhint small,html body #modal.yneski .yhint small,html body .yn-eski .yhint i,html body #modal.yneski .yhint i{color:#A9AEC6!important}
 html body .yn-eski .cupet,html body #modal.yneski .cupet{color:#A9AEC6!important}
 html body .yn-eski .mzh-cp.tB,html body #modal.yneski .mzh-cp.tB{color:#A9AEC6!important}
-html body .yn-eski .pr-uy,html body #modal.yneski .pr-uy{color:#F3F4FA!important}
 html body .yn-eski .stPen>span,html body #modal.yneski .stPen>span{color:#F3F4FA!important}
-html body .yn-eski .xchip.kk-c,html body #modal.yneski .xchip.kk-c{color:#F3F4FA!important}
-html body .yn-eski .cyol-s b,html body #modal.yneski .cyol-s b{color:#F3F4FA!important}
-html body .yn-eski .cyol-r.w small,html body #modal.yneski .cyol-r.w small{color:#A9AEC6!important}
-html body .yn-eski .cyol-r.l small,html body #modal.yneski .cyol-r.l small{color:#A9AEC6!important}
 html body .yn-eski .zd-beyaz,html body #modal.yneski .zd-beyaz{background:#1C2036!important}
 html body .yn-eski .ze-kirmizi,html body #modal.yneski .ze-kirmizi{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .nav,html body #modal.yneski .nav,html body .yn-eski .nav,html body #modal.yneski .nav{background:#1C2036!important}
@@ -720,16 +637,8 @@ html body .yn-eski .zd-sil,html body #modal.yneski .zd-sil{color:#A9AEC6!importa
 html body .yn-eski .yad-ok .yad-n,html body #modal.yneski .yad-ok .yad-n,html body .yn-eski .yad-sira .yad-n,html body #modal.yneski .yad-sira .yad-n{background:#1C2036!important}
 html body .yn-eski .yad-ok .yad-t small,html body #modal.yneski .yad-ok .yad-t small{color:#A9AEC6!important}
 html body .yn-eski .yad-sira .yad-t small,html body #modal.yneski .yad-sira .yad-t small{color:#A9AEC6!important}
-html body .yn-eski .ysil .zs-t b,html body #modal.yneski .ysil .zs-t b{color:#A9AEC6!important}
-html body .yn-eski .mdo-f,html body #modal.yneski .mdo-f{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .znr-k.dn,html body #modal.yneski .znr-k.dn{color:#A9AEC6!important}
-html body .yn-eski .zmd .msb .r i,html body #modal.yneski .zmd .msb .r i{background:#232841!important}
 html body .yn-eski .yb .setr.danger .seti,html body #modal.yneski .yb .setr.danger .seti{color:#A9AEC6!important}
 html body .yn-eski .yb .setr.danger b,html body #modal.yneski .yb .setr.danger b{color:#A9AEC6!important}
-html body .yn-eski .bsx.yb .sgrp .setr.danger .seti.seti,html body #modal.yneski .bsx.yb .sgrp .setr.danger .seti.seti{color:#A9AEC6!important}
-html body .yn-eski .tz-bifr em.neg,html body #modal.yneski .tz-bifr em.neg{color:#A9AEC6!important}
-html body .yn-eski .tz-krl .krl-l em.neg,html body #modal.yneski .tz-krl .krl-l em.neg{color:#A9AEC6!important}
-html body .yn-eski .tz-krl .krl-l em.neg,html body #modal.yneski .tz-krl .krl-l em.neg{color:#A9AEC6!important}
 html body .yn-eski .zpm-d i,html body #modal.yneski .zpm-d i{background:#232841!important}
 html body .yn-eski .oda .oda-b,html body #modal.yneski .oda .oda-b{background:#1C2036!important}
 html body .yn-eski .oda .oda-m li.cap .oda-b,html body #modal.yneski .oda .oda-m li.cap .oda-b,html body .yn-eski .oda .oda-m li.at .oda-b,html body #modal.yneski .oda .oda-m li.at .oda-b{background:#1C2036!important}
@@ -742,22 +651,14 @@ html body .yn-eski .oda .oda-pf,html body #modal.yneski .oda .oda-pf{background:
 html body .yn-eski .oda .oda-dn,html body #modal.yneski .oda .oda-dn{background:#1C2036!important}
 html body .yn-eski .oda .oda-best,html body #modal.yneski .oda .oda-best{background:#1C2036!important}
 html body .yn-eski #odaMenu .oda-mn,html body #modal.yneski #odaMenu .oda-mn{background:#1C2036!important}
-html body .yn-eski .ldd.hz-dt i,html body #modal.yneski .ldd.hz-dt i{background:#232841!important}
-html body .yn-eski .hz-g,html body #modal.yneski .hz-g{background:#1C2036!important}
 html body .yn-eski .hz-red,html body #modal.yneski .hz-red,html body .yn-eski .hz-red .zs-t b,html body #modal.yneski .hz-red .zs-t b,html body .yn-eski button.zlnk.hz-red,html body #modal.yneski button.zlnk.hz-red{color:#A9AEC6!important}
 html body .yn-eski .dz3-sira li.me .zs,html body #modal.yneski .dz3-sira li.me .zs{background:#1C2036!important}
 html body .yn-eski .dz3-ri.on,html body #modal.yneski .dz3-ri.on{background:#1C2036!important}
 html body .yn-eski .duw-n,html body #modal.yneski .duw-n{color:#F3F4FA!important}
 html body .yn-eski .dsr em,html body #modal.yneski .dsr em{color:#F3F4FA!important}
 html body .yn-eski .sheet .grab,html body #modal.yneski .sheet .grab{background:#232841!important}
-html body .yn-eski .zor-fy,html body #modal.yneski .zor-fy{background:#232841!important;color:#A9AEC6!important}
-html body .yn-eski .zon-k.dn,html body #modal.yneski .zon-k.dn{color:#A9AEC6!important}
 html body .yn-eski .zpr em.dn,html body #modal.yneski .zpr em.dn{color:#A9AEC6!important}
 html body .yn-eski .zpb i,html body #modal.yneski .zpb i{background:#232841!important}
-html body .yn-eski .zmr-k.dn,html body #modal.yneski .zmr-k.dn{color:#A9AEC6!important}
-html body .yn-eski .zrzm .rzm.lk,html body #modal.yneski .zrzm .rzm.lk,html body .yn-eski .zrl .rzm.lk,html body #modal.yneski .zrl .rzm.lk{background:#232841!important}
-html body .yn-eski .zrk.sh,html body #modal.yneski .zrk.sh{background:#1C2036!important}
-html body .yn-eski .sheet-bg.zsf .cyol-r small,html body #modal.yneski .sheet-bg.zsf .cyol-r small,html body .yn-eski .sheet-bg.zsf .cyol-t,html body #modal.yneski .sheet-bg.zsf .cyol-t{color:#A9AEC6!important}
 html body .yn-eski .zpe-alt,html body #modal.yneski .zpe-alt{color:#F3F4FA!important}
 html body .yn-eski .zpe-gum,html body #modal.yneski .zpe-gum{color:#F3F4FA!important}
 html body .yn-eski .zpe-bro,html body #modal.yneski .zpe-bro{color:#F3F4FA!important}
@@ -768,7 +669,6 @@ html body .yn-eski .field .ptk.b .ptk-o,html body #modal.yneski .field .ptk.b .p
 html body .yn-eski .field .ptk-n,html body #modal.yneski .field .ptk-n{background:#1C2036!important;color:#F3F4FA!important}
 html body .yn-eski .seg3,html body #modal.yneski .seg3,html body .yn-eski .seg3,html body #modal.yneski .seg3{background:#1C2036!important}
 html body .yn-eski .seg3 button,html body #modal.yneski .seg3 button,html body .yn-eski .seg3 button,html body #modal.yneski .seg3 button{color:#F3F4FA!important}
-html body .yn-eski .ked-t button,html body #modal.yneski .ked-t button{background:#1C2036!important;color:#F3F4FA!important}
 html body .yn-eski .form-pick button,html body #modal.yneski .form-pick button{background:#1C2036!important;color:#F3F4FA!important}
 html body .yn-eski .zkl,html body #modal.yneski .zkl{background:#1C2036!important}
 html body .yn-eski .zkl-r.me,html body #modal.yneski .zkl-r.me{background:#232841!important}

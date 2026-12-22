@@ -2805,3 +2805,4 @@ html.ynon body .yk2-ak .yk2-af:not(#_){width:20px;height:20px}
 html.ynon body .yn-tkh .yn-tk-r:not(#_){margin-top:-3px}
 .ph-yy{display:flex;justify-content:center;gap:18px;margin:12px 0 14px}.ph-yk{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 76px;width:76px;color:var(--yn-soluk)}.ph-yk b{font-size:13px;font-weight:600}.ph-yk .yk-av{width:72px;height:72px}.ph-yk.y{color:var(--yn-yazi)}.ph-yk.y .yk-av{box-shadow:0 0 0 2px var(--yn-kart),0 0 0 4.5px var(--yn-ana)}
 .ph-on .yw-cipg{justify-content:center}
+.yk-kr{margin:0;padding:9px 0;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45}.yk-kr+.yk-kr{border-top:1px solid #232841}.yk-kr b{font-weight:600;color:var(--yn-yazi)}.yk-kr span{color:var(--yn-soluk)}.yk-kr.n{flex-direction:row;justify-content:space-between}.yk-kr.n span{color:var(--yn-yazi);font-weight:600}
