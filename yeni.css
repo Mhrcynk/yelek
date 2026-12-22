@@ -2643,3 +2643,23 @@ html body .yn .yn-guc-u b{font-size:18px;text-wrap:balance}
 html body .yn .yk-git{gap:12px}
 html body .yn .yk-git>span:first-child{min-width:0}
 html body .yn .yk-git>span+span{flex:none;max-width:55%;min-width:0;text-align:right}
+html body .yn .yn-ss-p .num{white-space:nowrap}
+/* Dar telefonlar: puan durumunda isimler kesilmesin */
+@media (max-width:389px){
+html body .yn :is(.yn-th,.yn-tr){grid-template-columns:18px minmax(0,1fr) 17px 17px 17px 17px 26px 24px 34px!important;gap:3px}
+html body .yn-dtablo :is(.yn-th,.yn-tr){grid-template-columns:18px minmax(0,1fr) 22px 22px 38px!important}
+html body .yn .yn-tr .yn-trn{gap:6px}
+html body .yn .yn-tr .yn-foto.yn-trf{width:24px;height:24px}
+}
+@media (max-width:374px){
+html body .yn .yn-ky{padding:0 9px!important;gap:4px;font-size:13px}
+html body .yn .yn-ky-s{gap:5px}
+html body .yn .yn-ktg .yn-kt>b{font-size:26px}
+html body .yn .yt-ktg .yk3-kt>b.uz{font-size:16px}
+}
+@media (max-width:339px){
+html body .yn .yn-tr .yn-foto.yn-trf{display:none}
+html body .yn .yn-ky-s em{display:none}
+html body .yn-m3 .yn-m3f{width:36px;height:36px}
+}
+html body .yn .yn-m3o{white-space:nowrap}
