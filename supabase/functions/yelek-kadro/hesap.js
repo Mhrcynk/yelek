@@ -413,7 +413,7 @@ function dengeVeri(ids,mid){const F=fin().filter(m=>m.id!==mid).slice(-16);const
     for(const x of a)V[x].og=clamp(V[x].og+s,-DNG.ogrenMax,DNG.ogrenMax);for(const x of b)V[x].og=clamp(V[x].og-s,-DNG.ogrenMax,DNG.ogrenMax)}
   for(const id of hep){const v=V[id];v.pf=clamp(v.pf+v.og,-DNG.max,DNG.max);v.guc=v.kart+v.pf}
   for(const m of F){if(+m.season!==curYr())continue;const a=plOf(m,"A"),b=plOf(m,"B"),d=av(a,genOf)-av(b,genOf);for(const p of a){cum[p]=(cum[p]||0)+d;gm[p]=(gm[p]||0)+1}for(const p of b){cum[p]=(cum[p]||0)-d;gm[p]=(gm[p]||0)+1}}
-  return{V,tog,cum,gm,yer:new Map()}}
+  return{V,tog,cum,gm,yer:new Map(),fm:new Map(),s6:{},yk:{}}}
 const DNG_ROW={SLK:0,SNT:0,"SĞK":0,MOO:1,SLO:2,MO:2,"SĞO":2,DOS:3,SLB:4,STP:4,"SĞB":4};
 const DNG_YAN=k=>/^(SL|SĞ)/.test(k)?k.slice(0,2):"";
 const DNG_DER=k=>({K:0,O:1,B:2})[k[2]];
@@ -430,11 +430,20 @@ function dengeOturt(T,fk,D){const key=fk+T.slice().sort().join();const h=D.yer.g
   let st=null;for(const v of dp.values())if(!st||v[0]<st[0])st=v;
   const dz=Array(Z).fill(null),hat={DF:[],OS:[],FV:[]};if(kl)hat.KL=[V[kl].guc];let kayip=0;for(let i=Z-1;i>=0;i--){const{j,p}=st[1];if(j>=0){dz[i]=L[j];kayip+=Y[j][i];hat[YP_GRP[S6[i]]].push(V[L[j]].guc-Y[j][i])}st=p}
   const o={hat,kayip,L:[kl,...dz]};D.yer.set(key,o);return o}
-const dengeForm=(A,B)=>[A,B].some(T=>T.filter(p=>cardGrp(P(p))==="DF").length>2)?"3-2-1":"2-3-1";
-function dengeCeza(A,B,D,fk){const{V}=D,h=(A.length+B.length)/2;const ort=(T,k)=>T.reduce((s,p)=>s+V[p][k],0)/T.length;const fark=k=>(ort(A,k)-ort(B,k))*h;let c=0;
-  const x=dengeOturt(A,fk,D),y=dengeOturt(B,fk,D);c+=1.1*(x.kayip+y.kayip)+.5*Math.abs(x.kayip-y.kayip);
-  for(const g of["KL","DF","OS","FV"]){const p=(x.hat[g]||[]).slice().sort((q,w)=>w-q),r=(y.hat[g]||[]).slice().sort((q,w)=>w-q),k=Math.min(p.length,r.length);if(!k)continue;
-    for(let i=0;i<k;i++){const f=Math.abs(p[i]-r[i]);c+=.4*f+.1*f*f}const o=L=>L.reduce((s,z)=>s+z,0)/L.length;c+=.8*Math.abs(o(p)-o(r))}
+const DNG_FP=fk=>FORMS[fk].nf?.6:fk==="2-3-1"||fk==="3-2-1"?0:.25;
+const DNG_YER=Object.fromEntries(Object.keys(FORMS).map(fk=>[fk,FORMS[fk].slots.slice(1).map(s=>[s[0],s[1],s[2]])]));
+function dengeForm(T,D){const key=T.slice().sort().join();let en=D.fm.get(key);if(en)return en;const kl=pickGk(T),L=T.filter(x=>x!==kl);let ec=Infinity;
+  for(const fk in FORMS){const S6=D.s6[fk]||(D.s6[fk]=DNG_YER[fk].map(s=>slotPos(s[0],s[1],s[2])));let c;
+    if(L.length!==6)c=dengeOturt(T,fk,D).kayip;
+    else{const Y=L.map(id=>{const y=D.yk[id]||(D.yk[id]={});return S6.map(k=>y[k]??(y[k]=dengeYer(id,k)*(1+D.V[id].gol/2)))});const dp=new Array(64).fill(Infinity);dp[0]=0;
+      for(let m=0;m<63;m++){const o=dp[m];if(o===Infinity)continue;let i=0;for(let b=m;b;b&=b-1)i++;for(let k=0;k<6;k++)if(!(m>>k&1)){const y=o+Y[k][i];if(y<dp[m|1<<k])dp[m|1<<k]=y}}c=dp[63]}
+    c+=DNG_FP(fk);if(c<ec-1e-9){ec=c;en=fk}}
+  D.fm.set(key,en);return en}
+function dengeCeza(A,B,D,fa,fb){const{V}=D,h=(A.length+B.length)/2;const ort=(T,k)=>T.reduce((s,p)=>s+V[p][k],0)/T.length;const fark=k=>(ort(A,k)-ort(B,k))*h;let c=0;
+  const x=dengeOturt(A,fa,D),y=dengeOturt(B,fb,D),es=(p,r)=>{const f=Math.abs(p-r);c+=.4*f+.1*f*f},ax=[],ay=[];c+=1.1*(x.kayip+y.kayip)+.5*Math.abs(x.kayip-y.kayip);
+  for(const g of["KL","DF","OS","FV"]){const p=(x.hat[g]||[]).slice().sort((q,w)=>w-q),r=(y.hat[g]||[]).slice().sort((q,w)=>w-q),k=Math.min(p.length,r.length);ax.push(...p.slice(k));ay.push(...r.slice(k));if(!k)continue;
+    for(let i=0;i<k;i++)es(p[i],r[i]);const o=L=>L.reduce((s,z)=>s+z,0)/L.length;c+=.8*Math.abs(o(p)-o(r))}
+  ax.sort((q,w)=>w-q);ay.sort((q,w)=>w-q);for(let i=0;i<Math.min(ax.length,ay.length);i++)es(ax[i],ay[i]);
   const say=(T,g)=>T.reduce((s,p)=>s+(V[p].g===g?1:0),0);for(const g of["DF","OS","FV"]){const f=Math.abs(say(A,g)-say(B,g));c+=f>1?4*(f-1):0}
   if(D.alt.length>1&&(D.alt.every(p=>A.includes(p))||D.alt.every(p=>B.includes(p))))c+=8;// en düşük reytingli iki oyuncu ayrı
   c+=.2*fark("guc")**2+.08*fark("kart")**2+.3*fark("kat")**2+.3*fark("gol")**2;
@@ -447,7 +456,7 @@ function dengeKur(ids,ca,cb,mid){ids=[...new Set(ids)];const n=ids.length;if(n<2
   const fa=ca?[ca]:[ids[0]],fb=cb?[cb]:[],free=ids.filter(x=>!fa.includes(x)&&!fb.includes(x)),res=[];let say=0;
   for(const na of n%2?[(n+1)/2,(n-1)/2]:[n/2]){const need=na-fa.length;if(need<0||need>free.length)continue;const pick=[];
     const go=st=>{if(say>7000)return;if(pick.length===need){const A=[...fa,...pick],B=ids.filter(x=>!A.includes(x));if(!B.length)return;
-        if(kl.length>1&&(kl.every(k=>A.includes(k))||kl.every(k=>B.includes(k))))return;say++;const f=dengeForm(A,B);res.push({c:dengeCeza(A,B,D,f),A,B,f});return}
+        if(kl.length>1&&(kl.every(k=>A.includes(k))||kl.every(k=>B.includes(k))))return;say++;const da=dengeForm(A,D),db=dengeForm(B,D);res.push({c:dengeCeza(A,B,D,da,db),A,B,fa:da,fb:db});return}
       for(let i=st;i<=free.length-(need-pick.length);i++){pick.push(free[i]);go(i+1);pick.pop()}};go(0)}
   return res.sort((x,y)=>x.c-y.c)}
 function autoLineup(ids,fk){return ids.length?dengeOturt(ids,fk,dengeVeri(ids)).L:new Array(TEAM_SIZE).fill(null)}
@@ -480,7 +489,7 @@ function kdKaptan(L){const F=fin().filter(m=>(+m.season||1)===curYr());const n=i
 const kdRast=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(_){return Math.floor(Math.random()*n)}};
 const kdAday=(ids,ck,mid)=>{const R=dengeKur(ids,ck&&ck.A,ck&&ck.B,mid);return R.filter(r=>r.c<=R[0].c+3)};
 function kdPaket(m){const ids=rsvpLists(m).kadro.filter(p=>!p.guest).map(p=>p.id);if(ids.length!==CAP)return null;const ck=cupKap(m.id);if(ck&&(!ids.includes(ck.A)||!ids.includes(ck.B)))return null;
-  const L=kdAday(ids,ck,m.id);let o=L[kdRast(L.length||1)];if(o&&!ck&&kdRast(2))o={...o,A:o.B,B:o.A};if(!o||o.A.length!==TEAM_SIZE||o.B.length!==TEAM_SIZE)return null;const la=autoLineup(o.A,o.f),lb=autoLineup(o.B,o.f);if(la.includes(null)||lb.includes(null))return null;
-  return{team_a:o.A,team_b:o.B,form_a:o.f,form_b:o.f,lineup_a:la,lineup_b:lb,pos_a:canonPS(slotsOf(o.f)),pos_b:canonPS(slotsOf(o.f)),cap_a:ck?ck.A:kdKaptan(o.A),cap_b:ck?ck.B:kdKaptan(o.B)}}
+  const L=kdAday(ids,ck,m.id);let o=L[kdRast(L.length||1)];if(o&&!ck&&kdRast(2))o={...o,A:o.B,B:o.A,fa:o.fb,fb:o.fa};if(!o||o.A.length!==TEAM_SIZE||o.B.length!==TEAM_SIZE)return null;const la=autoLineup(o.A,o.fa),lb=autoLineup(o.B,o.fb);if(la.includes(null)||lb.includes(null))return null;
+  return{team_a:o.A,team_b:o.B,form_a:o.fa,form_b:o.fb,lineup_a:la,lineup_b:lb,pos_a:canonPS(slotsOf(o.fa)),pos_b:canonPS(slotsOf(o.fb)),cap_a:ck?ck.A:kdKaptan(o.A),cap_b:ck?ck.B:kdKaptan(o.B)}}
 const kdIds=m=>m.id+"|"+rsvpLists(m).kadro.map(p=>p.id).sort().join();
 export function kadroHesapla(v){S.settings={...DEF_SET,...v.s};S.all=v.p;S.players=v.p.filter(p=>!p.archived&&!p.guest);S.guests=v.p.filter(p=>p.guest&&!p.archived);S.matches=v.m;compute();const m=S.matches.find(x=>x.id===v.id);return m?kdPaket(m):null}
