@@ -1461,7 +1461,7 @@ function navGeri(){if(!YN_ON||!NAV.st.length)return false;const x=NAV.st.pop();N
 const BH_KUC=new Set(["ve","ile","veya","ya","da","de","ki","mi","mı","mu","mü"]),BH_BIR=new Set(["dk","sn","km","m"]),BH_SORU=/^m[ıiuü](y?[ıiuü]m|s[ıiuü]n|y[ıiuü]z|s[ıiuü]n[ıiuü]z|d[ıiuü]r)?$/;
 const bhCase=t=>{let on="";return t.split(/(\s+)/).map((w,i)=>{if(!w.trim()||/@|[\w-]\.[a-z]{2,}(?=\/|\.|$)/i.test(w))return w;const o=on;on=w;const ws=w.replace(/[?!.,()]+/g,"");if((i>0&&(BH_KUC.has(ws)||BH_SORU.test(ws)))||BH_BIR.has(ws))return w;const m=w.match(/^([^\p{L}\p{N}]*)(\p{Ll})/u);return(m?m[1]+m[2].toLocaleUpperCase("tr")+w.slice(m[0].length):w).replace(/–(\p{Ll})/gu,(x,c)=>"–"+c.toLocaleUpperCase("tr"))}).join("")};
 const BH_SEL="h1,h2,h3,h4,.yn-sek>button,.yn-et,.yn-kt>small,.yk-lab>span,.yn-alan>span,.yw-pf>small,.yn-kr>span,.yw-trk-a>label>span,.yk-acc>span,.yk-nacc>span";
-const BH_YOK="input,textarea,select,[contenteditable],.num,svg,.oda-mw,.oda-m,.note,.znot,.yt-drt>b,[data-bh=\"0\"]";
+const BH_YOK="input,textarea,select,[contenteditable],.num,svg,.oda-mw,.oda-m,.note,.znot,.yt-drt>b,.yk-adm,[data-bh=\"0\"]";
 const bhDT=el=>{let t="";for(const n of el.childNodes)if(n.nodeType===3)t+=n.nodeValue;return t};
 function bhYap(el,hepsi){const it=hepsi?(()=>{const A=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))A.push(n);return A})():[...el.childNodes].filter(n=>n.nodeType===3);
   let bas=true;for(const n of it){if(n.parentElement&&n.parentElement.closest(".num,svg"))continue;const v=n.nodeValue;let r;if(!bas&&/^\S/.test(v)){const k=v.match(/^\S*/)[0];r=k+bhCase(v.slice(k.length))}else r=bhCase(v);if(r!==v)n.nodeValue=r;if(v.trim())bas=/\s$/.test(v)}}
@@ -5083,7 +5083,7 @@ async function afterAuth(){
 const inApp=()=>/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Twitter|Line\/|; wv\)/i.test(navigator.userAgent||"");
 const curLink=()=>TID>0&&S.settings.slug?teamLink(LS.get("y_int")==="katil"):APPL;
 const extLink=u=>{const x=u.replace(/^https?:\/\//,"");return isIOS()?"x-safari-https://"+x:"intent://"+x+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u)+";end"};
-const inAppName=()=>{const u=navigator.userAgent||"";return /Instagram/i.test(u)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(u)?"Facebook":/musical_ly|Bytedance|TikTok/i.test(u)?"TikTok":/Snapchat/i.test(u)?"Snapchat":/Twitter/i.test(u)?"X":/LinkedIn/i.test(u)?"LinkedIn":"Bu Uygulama"};
+const inAppName=()=>{const u=navigator.userAgent||"";return /Instagram/i.test(u)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(u)?"Facebook":/musical_ly|Bytedance|TikTok/i.test(u)?"TikTok":/Snapchat/i.test(u)?"Snapchat":/Twitter/i.test(u)?"X":/LinkedIn/i.test(u)?"LinkedIn":"Bu uygulama"};
 const brName=()=>isIOS()?"Safari":"Chrome";
 function iabSteps(){const br=brName();return `<ol class="iabs"><li>${isIOS()?"Sağ üstteki <b>•••</b> düğmesine bas":"Sağ üstteki <b>⋮</b> düğmesine bas"}</li><li><b>${isIOS()?"Dış Tarayıcıda Aç":"Tarayıcıda Aç"}</b>'ı seç</li><li>${br}'de açılınca Google ile giriş yap</li></ol>`}
 function sheetInApp(){const u=curLink(),br=brName();
@@ -7696,7 +7696,49 @@ function ynCikan(){if(!S.admin)return"";const L=S.all.filter(p=>p.archived&&!p.g
   return `<div class="yn">${h}</div>`}
 function ynKartSec(geri){const L=S.players.filter(p=>!p.guest&&!p.archived&&!kartBagli(p.id)).slice().sort((a,b)=>a.name.localeCompare(b.name,"tr"));
   return `<div class="yn">${ynUstBar("","Kartını Seç","",geri||'data-act="close"')}<div class="yn-psl yn-mt">${L.map(p=>ynOyS(p.id,eposOf(p),false,`data-act="pickMe" data-id="${esc(p.id)}"`).replace(/<span class="yn-psr"[\s\S]*?<\/span><\/button>$/,`<span class="yn-psr" aria-hidden="true">${ynI("caret-right",16)}</span></button>`)).join("")}</div></div>`}
-var YN_SH={pzin:ykIzin,add:ynEkle,kartsec:()=>ynKartSec(),arch:ynCikan,pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;if(S.f.pm&&S.f.pm.item&&!S.f.pm.pvU){S.f.pm.pvU=1;if(PV_L.some(x=>x[0]===S.f.pm.item))f.k=S.f.pm.item}return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),eval:ywEval,elnot:ywElnot,vdet:ywVdet,trk:ywTrk,ligs:()=>ygTakimlar('data-act="close"')};
+/* ================= Eski pencerelerin yeni hali (22 Aralık): sikke ve kurallar, tarayıcıda aç, telefona ekle, yedek anahtarı, kim olduğunu seç, metni kopyala ================= */
+const ynKapat='data-act="close"';
+const ynShSayfa=(t,ic,alt)=>ykSayfa("",t,ic,alt).replace('data-act="zGeri"',ynKapat);
+const YN_BK=[["Hafta ve Bakiye","Her hafta ayrı bir yarış: pazartesi herkes 5.000 sikkeyle başlar, kalan sikke ertesi haftaya geçmez. Bakiyen 100 sikkenin altına düşer ve açık tahminin kalmazsa hemen 100'e tamamlanır."],
+  ["Maç Primi ve Oy Bonusu","Geçen maçta oynadıysan 200 sikke; notun çok iyiyse +300, iyiyse +200, ortaysa +100, maçın adamı olduysan +300. Oy verdiysen +200. İkisi de maçtan sonra gelir, bir sonraki haftanın 5.000 sikkesine eklenir ve birlikte haftada en fazla 1.000 sikke eder. Sıralamayı etkilemez, sadece oynayacak sikken artar."],
+  ["Açılış ve Kapanış","Tahminler kadrolar açıklanınca açılır, maçtan 1 saat önce kapanır. Yaptığın tahmini ilk 5 dakika içinde geri alabilirsin."],
+  ["Tutar","Bir tahmine en az 10 sikke oynanır, üst sınır yok: istersen bütün haftalık bakiyeni tek tahmine koyabilirsin. Kendi adına oyuncu tahmini yapılamaz."],
+  ["Kombine","Bir tahmine 1–4 seçim koyarsın. Birden fazlaysa kombine olur, oranlar çarpılır, hepsi tutarsa kazanırsın."],
+  ["Birlikte Konamayanlar","Aynı şeyi iki kez oynatmamak için bazı seçimler birlikte konamaz: maç sonucu, handikap ve fark birbirleriyle; skor tahmini ise oyuncu seçimleri dışındaki hiçbir seçimle aynı tahmine girmez."],
+  ["Handikap","Bir takıma kâğıt üstünde gol avansı verilir. \"-1,5\" yazan takım en az 2 farkla kazanırsa tutar. \"+1,5\" yazan takım kazanır, berabere kalır ya da 1 farkla kaybederse tutar. 2,5'te bu sınır 3 fark olur."],
+  ["Skor Tahmini","İki takımın golünü seçersin, skor tam tutarsa kazanırsın. Oranı yüksektir."],
+  ["Maçın Adamı ve Fiyasko","Oylamayla sonuçlanır. Oylama kapanır da seçim çıkmazsa bu tahminler kaybetmiş sayılır, sikke geri gelmez. Seçtiğin oyuncu maçta oynamazsa o seçim geçersiz olur: tek seçimse sikken geri gelir, kombinede o seçim çıkarılır."],
+  ["Kupa Maçı","Penaltılar tahminleri etkilemez: berabere biten maç Tahmin'de berabere sayılır."],
+  ["Kadro Değişirse","Kadro yeniden kurulursa (kaptan gelemedi, eşleşme değişti) o maçın açık tahminleri iade edilir."],
+  ["Haftanın Tahmin Kralı","Haftanın bütün tahminleri sonuçlanınca en çok kazanan haftanın tahmin kralı ilan edilir. Ödülü: bir sonraki maçta takımı yelek giymez. Eşitlikte çok tutan öne geçer, o da eşitse az tahmin yapan; yine eşitse ikisi birlikte kral olur ve ikisinin takımı da yelek giymez."],
+  ["Sezonun Tahmin Kralı","Haftalık sıralama o haftanın tahmin kazancına göre. Bütün haftaların tahmin kazançları sezon yarışında toplanır; sezonun bütün tahminleri sonuçlanınca en çok kazanan sezonun tahmin kralı olur (unvan ve rozet). Sıralamaya sadece tahmin yapanlar girer."],
+  ["Düello Kralı","Haftanın düello kralı sonraki haftaya +500 sikkeyle başlar; haftada en çok +500, prim sınırına girmez."],
+  ["Sikke Temsilidir","Sikke, yalnızca eğlence için kullanılan sanal bir puandır; gerçek para değildir ve hiçbir parasal değeri yoktur. Satın alınamaz, satılamaz, başkasına devredilemez ve paraya çevrilemez. Katılmak ücretsizdir, hiçbir aşamada ödeme istenmez. Karşılığında para, hediye ya da parasal değeri olan bir ödül verilmez; haftanın tahmin kralının tek kazancı, bir sonraki maçta takımının yelek giymemesidir. Bu oyun bir bahis, şans oyunu ya da kumar hizmeti değildir; tahminler arkadaşlar arasında sıralama ve sohbet konusu olsun diye vardır. 18 yaş ve üzeri içindir."]];
+function ynBetInfo(){const me=myPid();const m=betNext();const bd=m&&BET.board[m.id];const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;const s=(bd&&bd.sum)||row;let h="";
+  if(s){const R=[["Haftanın Başlangıcı",s.start||5000,1],["Maç Primi",s.oyn||0],["Oy Verme",s.oy||0],...(s.kral?[["Düello Kralı",s.kral]]:[]),...(s.kurt?[["Kurtarma",s.kurt]]:[]),["Tahminler",s.net||0],["Açık Tahminde",-(s.open||0)]];
+    h+=`<div class="yp-bak"><small>Bu Haftaki Bakiyen</small><b class="num">${fJ(s.bal)}</b></div>`+R.map(([l,v,ilk])=>`<div class="yp-sat"><span>${l}</span><b class="num${v<0?" eksi":v>0&&!ilk?" arti":""}">${v>0&&!ilk?"+":""}${fJ(v)}</b></div>`).join("")}
+  h+=ynEtiket("KURALLAR")+YN_BK.map(([t,b],i)=>{const on=S.f.ypBk===String(i);return `<button class="yk-git" data-act="tog1" data-k="ypBk" data-v="${on?"":i}" aria-expanded="${on}"><span>${t}</span><span>${YN_IC.ok}</span></button>${on?`<p class="yp-kr">${b}</p>`:""}`}).join("");
+  return ynShSayfa("Sikke ve Kurallar",h)}
+function ynInApp(){const u=curLink(),br=brName(),ios=isIOS();const e=brName()==="Safari"?"Safari'de":"Chrome'da";
+  const h=`<div class="yk-pz"><span class="yk-pz-zil">${ynI("export",34)}</span><h2>${br} ile Aç</h2><p>${esc(inAppName())} içindeki tarayıcıda Google ile giriş yapılamıyor.</p></div>
+    <div class="yk-kutu"><h4>AÇILMAZSA</h4>${[ios?"Sağ üstteki ••• düğmesine bas":"Sağ üstteki ⋮ düğmesine bas",(ios?"Dış Tarayıcıda Aç":"Tarayıcıda Aç")+"'ı seç",e+" Google ile giriş yap"].map((t,i)=>`<div class="yk-adm"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
+    ${OTP_ON?ykGit("E-posta ile Giriş Yap","",'data-act="ygEposta"'):""}`;
+  return ynShSayfa("Giriş Yap",h,[`<a class="yk-b ana" href="${esc(extLink(u))}" rel="noopener">${e} Aç</a>`,ykB("Linki Kopyala",`data-act="copy" data-txt="${esc(u)}"`,"mor")])}
+function ynBkKey(){if(!S.f.bk)return ynShSayfa("Yedek Anahtarı",`<div class="yk-uyari">Yeni anahtar oluşunca eskisi geçersiz olur. GitHub'daki değeri de yenisiyle değiştirmen gerekir.</div>`,[ykB("Anahtarı Oluştur",'data-act="bkKey" data-v="1"',"ana"),ykB("Vazgeç",ynKapat,"sade")]);
+  return ynShSayfa("Yedek Anahtarı",`<div class="yk-uyari">Bu anahtar bir daha gösterilmeyecek.</div><label class="yk-lab"><span>Anahtar</span><input type="text" readonly value="${esc(S.f.bk)}"></label>
+    <div class="yk-kutu"><h4>SIRADAKİ ADIMLAR</h4>${["GitHub'da mhrcynk/yelek › Settings › Secrets and variables › Actions","New repository secret: adı <b data-bh=\"0\">YELEK_YEDEK_ANAHTAR</b>, değeri bu anahtar","Actions › Haftalık Dış Yedek › Run workflow ile ilk yedeği al","Bir kopyasını şifre yöneticinde sakla; yoksa yedekler açılamaz"].map((t,i)=>`<div class="yk-adm yp-adm" data-bh="0"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`,[ykB("Kopyala",`data-act="copy" data-txt="${esc(S.f.bk)}"`,"ana")])}
+function ynTxt(){return ynShSayfa("Metni Kopyala",`<label class="yk-lab yp-txt"><span>Basılı Tutup Seç ve Kopyala</span><textarea readonly rows="14">${esc(S.f.copyTx||"")}</textarea></label>`)}
+function ynKimsin(){const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,"tr"));if(!ps.length)return ynShSayfa("Sen Kimsin?",`<div class="yn-bos">Henüz Oyuncu Yok</div>`);
+  const om=openMatch(),rs=om?.rsvp||{};const last=S.me||LS.get("y_me_last")||"";const lp=last&&P(last);const used=new Set();const pg=S.f.mePos||"";
+  const row=p=>{used.add(p.id);const g=cardGrp(p),e=eposOf(p),ben=p.id===S.me;return `<button class="yp-ki mer${ben?" on":""}" data-act="pickMe" data-id="${esc(p.id)}" data-q="${esc(trq(p.name))}" data-g="${g}"${pg&&pg!==g?" hidden":""}>${ynFoto(p.id)}<span><b>${esc(shortName(p.name))}</b><small>${esc(EPOS[e]?EPOS[e][1]:"")}</small></span>${ben?ynI("check",20):""}</button>`};
+  const sec=(l,A)=>A.length?`<div class="mes">${l?ynEtiket(l):""}${A.map(row).join("")}</div>`:"";
+  let h=`<label class="yn-secara">${ynI("magnifying-glass",18)}<input id="meQ" type="search" placeholder="İsmini Yaz" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="İsmini ara"></label>
+    <div class="yn-hap mepos">${[["","Tümü"],["KL","Kaleci"],["DF","Defans"],["OS","Orta Saha"],["FV","Forvet"]].map(([v,t])=>`<button role="tab" class="${v===pg?"on":""}" aria-selected="${v===pg}" data-act="mePos" data-v="${v}">${t}</button>`).join("")}</div><div id="meL">`;
+  if(lp)h+=sec(S.me?"ŞU AN SEN":"BU CİHAZDA SON",[lp]);
+  if(om)h+=sec("BU HAFTA GELENLER",ps.filter(p=>rs[p.id]==="g"&&!used.has(p.id)));
+  h+=sec(used.size?"DİĞERLERİ":"",ps.filter(p=>!used.has(p.id)));
+  return ynShSayfa("Sen Kimsin?",h+`<div class="yn-bos mee" hidden>Bu İsimde Oyuncu Yok</div></div>`,[S.me?ykB("Çıkış",'data-act="pickMe" data-id=""',"sade"):""])}
+var YN_SH={pzin:ykIzin,betInfo:()=>ynBetInfo(),inapp:()=>ynInApp(),kur:()=>ykTel().replace('data-act="zGeri"',ynKapat),bkKey:()=>ynBkKey(),me:()=>ynKimsin(),txt:()=>ynTxt(),add:ynEkle,kartsec:()=>ynKartSec(),arch:ynCikan,pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;if(S.f.pm&&S.f.pm.item&&!S.f.pm.pvU){S.f.pm.pvU=1;if(PV_L.some(x=>x[0]===S.f.pm.item))f.k=S.f.pm.item}return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),eval:ywEval,elnot:ywElnot,vdet:ywVdet,trk:ywTrk,ligs:()=>ygTakimlar('data-act="close"')};
 const YN_ESKI_SH=["rozet","rztyeni","oyafis","duafis","dukral","kral","skral","ext","betSlip"];// saha verisi (trk), değerlendirme (eval) ve "kim kime ne verdi" (vdet) yeni kabukta açılır (18 Aralık kararı)
 function ynSheet(){if(YN_ON&&S.sheet&&YN_ESKI_SH.includes(S.sheet.type))S.sheet=null;const f=YN_ON&&S.sheet&&YN_SH&&YN_SH[S.sheet.type];const h=f?f():"";const host=document.getElementById("modal");if(host){host.classList.toggle("ynsh",!!h);host.classList.toggle("yneski",YN_ON&&!h)}return h}
 
@@ -8011,7 +8053,7 @@ function ykGizlilik(){if(!S.gz){S.gz="…";fetch("gizlilik.html",{cache:"no-cach
   return ykSayfa(L.length?L.length+" başlık":"","Gizlilik",S.gz==="…"?`<div class="yn-bos">Yükleniyor…</div>`:h)}
 
 function ykTel(){const k=(b,A)=>`<div class="yk-kutu"><h4>${b}</h4>${A.map((t,i)=>`<div class="yk-adm"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`;
-  const ip=k("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç"]),an=k("ANDROID · CHROME",["Sağ üstteki üç noktaya bas","Ana ekrana ekle'yi seç"]);
+  const ip=k("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç"]),an=k("ANDROID · CHROME",["Sağ üstteki üç noktaya bas","Ana Ekrana Ekle'yi seç"]);
   const h=isIOS()?ip:/Android/i.test(navigator.userAgent)?an:ip+an;// yalnız kendi telefonunun adımları; bilgisayarda ikisi
   return ykSayfa("uygulama gibi tam ekran","Telefona Ekle",h,[BIP?ykB("Ana Ekrana Ekle",'data-act="kurEkle"',"ana"):""])}
 
@@ -8096,7 +8138,7 @@ function ykIzin(){const st=PUSH.st;const geri='data-act="pzinNo"';const ios=isIO
   const bas=(t,a)=>`<div class="yk-pz"><span class="yk-pz-zil">${ynI("bell",34)}</span><h2>${t}</h2><p>${a}</p></div>`;
   let h,A;
   if(st==="ios"){h=bas("Önce Ana Ekrana Ekle","iPhone bildirimleri yalnız ana ekrandaki Yelek'e gönderir.")+kutu("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç","Ana ekrandaki Yelek'ten aç ve izin ver"]);A=[ykB("Tamam",geri,"sade")]}
-  else if(st==="red"){h=bas("Bildirim İzni Kapalı","Telefonun ayarlarından bir kez açman yeterli.")+kutu("",ios?["Telefonun Ayarlar uygulamasını aç","Bildirimler › Yelek'e gir","Bildirimlere İzin Ver'i aç"]:["Adres çubuğundaki ayar simgesine bas","İzinler › Bildirimler › İzin ver","Yelek'i Kapatıp Yeniden Aç"]);A=[ykB("Tamam",geri,"sade")]}
+  else if(st==="red"){h=bas("Bildirim İzni Kapalı","Telefonun ayarlarından bir kez açman yeterli.")+kutu("",ios?["Telefonun Ayarlar uygulamasını aç","Bildirimler › Yelek'e gir","Bildirimlere İzin Ver'i aç"]:["Adres çubuğundaki ayar simgesine bas","İzinler › Bildirimler › İzin ver","Yelek'i kapatıp yeniden aç"]);A=[ykB("Tamam",geri,"sade")]}
   else{h=bas("Bildirimleri Aç","Maçla ilgili bir şey olunca haber verelim.")+`<div class="yk-pz-l">${sat("users-three","Kadrolar Açıklanınca","Hangi takımda olduğunu hemen gör")+sat("soccer-ball","Maç Bitince","Skor, Notun ve Oylama")+sat("sword","Düello ve Tahmin","Meydan Okuma ve Tutan Tahminler")}</div>`;
     A=[ykB(PUSH.busy?"Açılıyor…":"Bildirimlere İzin Ver",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana"),ykB("Şimdi Değil",geri,"sade")]}
   return ykSayfa("","",h,A).replace('data-act="zGeri"',geri)}

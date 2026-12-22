@@ -2665,3 +2665,19 @@ html body .yn .yn-ky-s em{display:none}
 html body .yn-m3 .yn-m3f{width:36px;height:36px}
 }
 html body .yn .yn-m3o{white-space:nowrap}
+
+/* 22 Aralık: eski pencerelerin yeni hali */
+.yp-bak{margin-top:14px;padding:18px;border-radius:22px;background:var(--yn-kart2)}
+.yp-bak small{display:block;font-size:12px;color:var(--yn-soluk)}
+.yp-bak b{display:block;margin-top:4px;font-size:36px;font-weight:700;line-height:1.1;color:#FFE3A8}
+.yp-sat{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--yn-cizgi);font-size:15px;font-weight:500}
+.yp-sat b{font-size:15px;font-weight:700}.yp-sat b.arti{color:#7BE0B0}.yp-sat b.eksi{color:#FF8F8F}
+.yp-kr{margin:0;padding:12px 0 18px;border-bottom:1px solid var(--yn-cizgi);font-size:14px;line-height:1.5;color:var(--yn-soluk)}
+.yp-adm{align-items:flex-start;font-size:14px;font-weight:500;line-height:1.4}.yp-adm>span{min-width:0;padding-top:6px;overflow-wrap:anywhere}
+html body .yk .yp-txt textarea{height:60vh!important}
+.yp-ki{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--yn-cizgi)!important;text-align:left}
+html body .yn .yp-ki.mer{background:none!important;box-shadow:none!important;border-radius:0!important;opacity:1}
+.yp-ki[hidden]{display:none!important}
+.yp-ki .yn-foto{width:40px;height:40px;flex:none}.yp-ki>span+span{flex:1;min-width:0}
+.yp-ki b{display:block;font-size:15px;font-weight:600}.yp-ki small{display:block;margin-top:2px;font-size:12px;color:var(--yn-soluk)}
+.yp-ki.on b,.yp-ki>svg{color:var(--yn-ana)}
