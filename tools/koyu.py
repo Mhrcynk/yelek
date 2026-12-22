@@ -34,7 +34,7 @@ def walk(t):
     if not D:continue
     S=[]
     for s in sel.split(","):
-      s=s.strip();s=re.sub(r"^(html\.dk\s+)?(body(\.[\w-]+)*\s+)?","",s)
+      s=s.strip().lstrip("} \n\t");s=re.sub(r"^(html\.dk\s+)?(body(\.[\w-]+)*\s+)?","",s)
       if not s or s.startswith(":root"):continue
       for pre in ("html body .yn-eski ","html body #modal.yneski "):S.append(pre+re.sub(r"^#modal\s+","",s))
     out.append(",".join(S)+"{"+";".join(D)+"}")

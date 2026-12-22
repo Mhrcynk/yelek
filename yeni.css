@@ -2341,7 +2341,7 @@ html body .yn-t2bar .yn-t2n{background:#FFC75C!important}
 .yt-soz>button>i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--yn-cizgi2);color:#0F1220}
 .yt-soz>button.on{color:#FFE3A8}.yt-soz>button.on>i{background:#FFC75C;box-shadow:none}
 /* bitişiklik düzeltmeleri (20 Aralık 22:02): .yn button{margin:0} ve arka plan kuralları butonları eziyordu */
-html body .yn button.yt-kral{margin-top:12px}
+html body .yn .yt-kral{margin-top:12px}
 html body .yn .yt-sr{background:var(--yn-kart)!important}html body .yn .yt-sr.ben{background:var(--yn-kart2)!important}
 html body .yn .yt-pod{margin-top:14px}
 .yt-nks small{margin-left:0}
@@ -2357,8 +2357,8 @@ html body .yt-dubar .yn-tbg{background:#FFC75C!important;color:#0F1220!important
 /* Tahmin/Düello: köşe ışıkları yumuşak geçişli (kartların ışığı ortak kalıptan) */
 html body .yn-t2 .yn-t2h{background:radial-gradient(circle at 100% 0,rgba(255,199,92,0.45) 0%,rgba(255,199,92,0.324) 22%,rgba(255,199,92,0.18) 41%,rgba(255,199,92,0.077) 56%,rgba(255,199,92,0.023) 68%,rgba(255,199,92,0.0) 75%),var(--yn-kart2)}
 html body .yn-t2 .yn-t2k{background:radial-gradient(circle at 100% 100%,rgba(255,199,92,0.32) 0%,rgba(255,199,92,0.23) 23%,rgba(255,199,92,0.128) 43%,rgba(255,199,92,0.054) 58%,rgba(255,199,92,0.016) 70%,rgba(255,199,92,0.0) 78%),var(--yn-kart)!important}
-html body .yn button.yt-kral{background:linear-gradient(100deg,rgba(255,199,92,.32),rgba(255,199,92,.2) 22%,rgba(255,199,92,.08) 42%,rgba(255,199,92,.02) 58%,rgba(255,199,92,0) 70%),var(--yn-kart)!important}
-html body .yn button.yt-kral-0{background:var(--yn-kart)!important}
+html body .yn .yt-kral{background:linear-gradient(100deg,rgba(255,199,92,.32),rgba(255,199,92,.2) 22%,rgba(255,199,92,.08) 42%,rgba(255,199,92,.02) 58%,rgba(255,199,92,0) 70%),var(--yn-kart)!important}
+html body .yn .yt-kral-0{background:var(--yn-kart)!important}
 
 /* 20 Aralık · Lig ekranları: puan durumunda 1. yeşil, son üç kırmızı ışık; fikstürde tur etiketi ve turuncu ışıklı sıradaki maç; İstatistik mevki kutuları; büyük kartlar kendi renginde */
 html body .yn .yn-tr.lid{background:radial-gradient(ellipse 80% 170% at 0% 50%,rgba(123,224,176,0.3) 0%,rgba(123,224,176,0.234) 25%,rgba(123,224,176,0.15) 45%,rgba(123,224,176,0.081) 62%,rgba(123,224,176,0.03) 78%,rgba(123,224,176,0.009) 90%,rgba(123,224,176,0) 100%),transparent!important;border-bottom-color:transparent!important}
@@ -2601,3 +2601,45 @@ html body.kbs:has(#modal .sheet-bg) :is(main,header.top,.nav,.phd,#ynDockH),html
 @keyframes yg2Ilk{0%,22%{opacity:1}26%,96%{opacity:0}100%{opacity:1}}
 @keyframes yg2Nokta{0%{width:8px;background:#2A2F4A}4%,22%{width:24px;background:#8F8BFF}26%,100%{width:8px;background:#2A2F4A}}
 @keyframes yg2IlkN{0%,22%{width:24px;background:#8F8BFF}26%,96%{width:8px;background:#2A2F4A}100%{width:24px;background:#8F8BFF}}
+
+/* ===== 22 Aralık · tek dil =====
+   app.css'teki html.dk h3/b/input/.up kuralları yeni arayüzün kendi renk ve ölçülerini eziyordu; burada geri alınır.
+   Bölüm başlığı her yerde mor, Sıra Sende ve Şimdi Sırada turuncu, seçili sekme ve hap her yerde beyaz. */
+html body .yn .yn-et{color:var(--yn-ana)}
+html body .yn .yn-et.yn-t2et{color:#FFE3A8}
+html body .yn .yn-ss-et{color:var(--yn-simdi)}
+html body .yn .yn-a3et,html body .yn .yn-ss-et{margin-left:0!important;margin-right:0!important}
+html body .yn .yn-t2et{margin-left:0;margin-right:0}
+/* Takımlar karşılaştırması: önde olan beyaz, geride kalan soluk */
+html body .yn .yn-skr>b{color:var(--yn-soluk)}
+html body .yn .yn-skr>b.on{color:var(--yn-yazi)}
+html body .yn .yt-ku-alt b{color:var(--yn-yazi)}
+/* Kupa · Şampiyonluk: artış yeşili koyu zeminde okunmuyordu */
+html body .yn .yk2-df.up{color:#7BE0B0}
+html body .yn .yk2-df.dn{color:var(--yn-soluk)}
+/* Saha verisi: kutular açık yeşil kalıyordu */
+html body .yn .yw-trk-a input{border:0!important;border-radius:0;background:transparent!important;color:var(--yn-yazi)!important;box-shadow:none!important}
+html body .yn :is(.yk-lab,.yn-alan) :is(input,select,textarea){border-radius:16px}
+/* Seçili sekme ve hap: Paylaş ve Başarılar da ötekiler gibi beyaz */
+html body .yn-seg button.on,html body .yn-kap button.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)!important;box-shadow:none}
+/* Oylama Sonucu: ödül renkleri Özet sekmesiyle aynı */
+html body .yn-oys small.mo{color:#7BE0B0}
+html body .yn-oys small.go{color:#FFB48F}
+html body .yn-oys small.fy{color:#FF8A8A}
+/* Eski kabuktaki pencereler iki kat içeri giriyordu */
+html body #modal.yneski .sheet:has(>#sheetBody>.yn),html body #modal.yneski .sheet:has(>.yn){padding:0!important}
+/* Soyunma Odası başlığı öteki sayfalarla aynı yerde ve boyda */
+html body #modal.yneski .oda .oda-hd{padding-left:20px!important;padding-right:20px!important;gap:10px}
+html body:not(.kb) #modal.yneski .oda .oda-hd{padding-top:calc(20px + env(safe-area-inset-top,0px))!important}
+html body #modal.yneski .oda .oda-hd>div>b{font:600 17px/1.2 Sora,system-ui,sans-serif!important;letter-spacing:0!important}
+html body #modal.yneski .oda .oda-hd>button{width:44px;height:44px;background:#1C2036!important;color:#F3F4FA!important}
+/* Uzun sayılar ve uzun takım adları kutudan taşmasın */
+html body .yn .yt-ktg .yk3-kt>b.uz{font-size:19px;letter-spacing:-.03em}
+html body .yn .yt-pod .yk3-pk>b.uz{font-size:17px}
+html body .yn .yt-pod .yk3-pk.bir>b.uz{font-size:19px}
+html body .yn .yn-guc-u{gap:16px}
+html body .yn .yn-guc-u span{min-width:0}
+html body .yn .yn-guc-u b{font-size:18px;text-wrap:balance}
+html body .yn .yk-git{gap:12px}
+html body .yn .yk-git>span:first-child{min-width:0}
+html body .yn .yk-git>span+span{flex:none;max-width:55%;min-width:0;text-align:right}

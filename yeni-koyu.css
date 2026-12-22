@@ -480,9 +480,7 @@ html body .yn-eski .kmenu .kmh button,html body #modal.yneski .kmenu .kmh button
 html body .yn-eski .mzseg button.on,html body #modal.yneski .mzseg button.on,html body .yn-eski .sx3 button.on,html body #modal.yneski .sx3 button.on,html body .yn-eski .pmi button.on,html body #modal.yneski .pmi button.on{color:#F3F4FA!important}
 html body .yn-eski .pk.on,html body #modal.yneski .pk.on{color:#F3F4FA!important}
 html body .yn-eski .pr-s button.on,html body #modal.yneski .pr-s button.on{color:#F3F4FA!important}
-html body .yn-eski }
-.csel button,html body #modal.yneski }
-.csel button{color:#F3F4FA!important}
+html body .yn-eski .csel button,html body #modal.yneski .csel button{color:#F3F4FA!important}
 html body .yn-eski body[data-fs=B] .mzh-vs i,html body #modal.yneski body[data-fs=B] .mzh-vs i{color:#A9AEC6!important}
 html body .yn-eski .x7-xi b,html body #modal.yneski .x7-xi b{color:#F3F4FA!important}
 html body .yn-eski .bj-l,html body #modal.yneski .bj-l{color:#F3F4FA!important}
@@ -600,9 +598,7 @@ html body .yn-eski .sheet-bg::after,html body #modal.yneski .sheet-bg::after{bac
 html body .yn-eski .oda-al button,html body #modal.yneski .oda-al button{color:#F3F4FA!important}
 html body .yn-eski .oda-dn,html body #modal.yneski .oda-dn{color:#F3F4FA!important}
 html body .yn-eski .oda-ty,html body #modal.yneski .oda-ty{background:#1C2036!important}
-html body .yn-eski }
-.oda-mu,html body #modal.yneski }
-.oda-mu{color:#F3F4FA!important}
+html body .yn-eski .oda-mu,html body #modal.yneski .oda-mu{color:#F3F4FA!important}
 html body .yn-eski .oda-mu.on,html body #modal.yneski .oda-mu.on{color:#A9AEC6!important}
 html body .yn-eski .oda-rb.ed small,html body #modal.yneski .oda-rb.ed small{color:#A9AEC6!important}
 html body .yn-eski html:has(body.kb.tg #modal .sheet-bg),html body #modal.yneski html:has(body.kb.tg #modal .sheet-bg),html body .yn-eski body.kb.tg:has(#modal .sheet-bg),html body #modal.yneski body.kb.tg:has(#modal .sheet-bg){background:#232841!important}
@@ -816,9 +812,7 @@ html body .yn-eski .rkl h3,html body #modal.yneski .rkl h3{color:#F3F4FA!importa
 html body .yn-eski .rkl-b,html body #modal.yneski .rkl-b{background:#232841!important}
 html body .yn-eski .rkr,html body #modal.yneski .rkr{color:#F3F4FA!important}
 html body .yn-eski .oda-mn,html body #modal.yneski .oda-mn{background:#232841!important}
-html body .yn-eski }
-.oda-mn>button,html body #modal.yneski }
-.oda-mn>button,html body .yn-eski .oda-mrp button,html body #modal.yneski .oda-mrp button{color:#F3F4FA!important}
+html body .yn-eski .oda-mn>button,html body #modal.yneski .oda-mn>button,html body .yn-eski .oda-mrp button,html body #modal.yneski .oda-mrp button{color:#F3F4FA!important}
 html body .yn-eski .oda-mrx button,html body #modal.yneski .oda-mrx button{background:#232841!important;color:#F3F4FA!important}
 html body .yn-eski .oda-mrx button.on,html body #modal.yneski .oda-mrx button.on{background:#232841!important;color:#A9AEC6!important}
 html body .yn-eski .oda-mrx button.on.dn,html body #modal.yneski .oda-mrx button.on.dn{background:#232841!important;color:#A9AEC6!important}
