@@ -28,6 +28,10 @@ Sayfa GitHub Pages üzerinden yayınlanır.
 - `tests/`: otomatik testler (aşağıda)
 - `tools/surum.sh`: yeni sürüm numarası verir
 
+## Ölçek
+
+Yazı boyu ve köşe `yeni.css` başındaki değişkenlerden gelir (`--yf1`…`--yf8`, `--yk1`…`--yk5`). Yeni kuralda px yazma, bunlardan birini kullan.
+
 ## Değişiklik yaparken
 
 1. Değişikliği yap.
