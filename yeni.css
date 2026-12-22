@@ -2676,7 +2676,7 @@ html body .yn .yn-m3o{white-space:nowrap}
 .yp-adm{align-items:flex-start;font-size:14px;font-weight:500;line-height:1.4}.yp-adm>span{min-width:0;padding-top:6px;overflow-wrap:anywhere}
 html body .yk .yp-txt textarea{height:60vh!important}
 .yp-ki{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--yn-cizgi)!important;text-align:left}
-html body .yn .yp-ki.mer{background:none!important;box-shadow:none!important;border-radius:0!important;opacity:1}
+html body .yn .yp-ki.mer{padding:8px 0!important;background:none!important;box-shadow:none!important;border-radius:0!important;opacity:1}
 .yp-ki[hidden]{display:none!important}
 .yp-ki .yn-foto{width:40px;height:40px;flex:none}.yp-ki>span+span{flex:1;min-width:0}
 .yp-ki b{display:block;font-size:15px;font-weight:600}.yp-ki small{display:block;margin-top:2px;font-size:12px;color:var(--yn-soluk)}
