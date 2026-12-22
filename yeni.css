@@ -60,7 +60,7 @@ body.ynv main#view{max-width:520px;margin:0 auto;padding:0!important;min-height:
 /* ---- Yumuşak ışık (20 Ara): uygulamadaki bütün ışıklar bu tek kalıptan gelir ----
    --ys ışık rengi (r g b), --ya güç (1'den büyükse parlak orta genişler), --ys0 orta renk (yoksa --ys),
    --ysk biçim ve yer (yoksa öğenin içine sığan elips). Kenara doğru yavaşça silinir, sert çizgi bırakmaz. */
-.yn-mac::before,.yn-kt::before,.yn-hero::before,.yn-oyk::before,.yn-kv::before,.yn-sec::before,.yn-benh::before,.yn-gh-1,.yn-gh-2,.yw-kura::before,.yn-mk::before,.yk3-hero::before,.yo-f::before,.yt-ku::before,.yn-mv-as::before,.yn-mv-kl::before,.yn-mv-df::before,.yn-mv-os::before,.yn-mv-fv::before{background:radial-gradient(var(--ysk,ellipse closest-side),rgb(var(--ys0,var(--ys)) / var(--ya,1)) 0%,color-mix(in srgb,rgb(var(--ys0,var(--ys)) / calc(var(--ya,1)*0.78)) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.78))) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.5)) 45%,rgb(var(--ys) / calc(var(--ya,1)*0.27)) 62%,rgb(var(--ys) / calc(var(--ya,1)*0.1)) 78%,rgb(var(--ys) / calc(var(--ya,1)*0.03)) 90%,rgb(var(--ys) / 0) 100%)}
+.yn-mac::before,.yn-kt::before,.yn-hero::before,.yn-oyk::before,.yn-kv::before,.yn-sec::before,.yn-benh::before,.yn-gh-1,.yn-gh-2,.yw-kura::before,.yn-mk::before,.yk3-hero::before,.yo-f::before,.yt-ku::before,.yn-mv-as::before,.yn-mv-kl::before,.yn-mv-df::before,.yn-mv-os::before,.yn-mv-fv::before,#buH .bu-p::before{background:radial-gradient(var(--ysk,ellipse closest-side),rgb(var(--ys0,var(--ys)) / var(--ya,1)) 0%,color-mix(in srgb,rgb(var(--ys0,var(--ys)) / calc(var(--ya,1)*0.78)) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.78))) 25%,rgb(var(--ys) / calc(var(--ya,1)*0.5)) 45%,rgb(var(--ys) / calc(var(--ya,1)*0.27)) 62%,rgb(var(--ys) / calc(var(--ya,1)*0.1)) 78%,rgb(var(--ys) / calc(var(--ya,1)*0.03)) 90%,rgb(var(--ys) / 0) 100%)}
 .yn-mac>*{position:relative}
 .yn-mac-u{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;color:var(--yn-ana2)}
 .yn-mac h2{margin:8px 0 0;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
@@ -1646,16 +1646,11 @@ html body .csel-w.csel-yn .csel.yn-secl{display:block}
 /* kart düzenle ile çakışmasın diye değerlendirme satırı .yw-dg; giriş kutuları eski genel input stilinden korunur */
 html body .yk .yw-eln input{width:72px!important;height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:14px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:16px!important;font-weight:700!important;text-align:center}
 html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;background:#171B2E!important;color:#F3F4FA!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important;text-align:center}
-/* 19 Aralık: bildirim izni ekranı (açılışta, bildirimi kapalı oyunculara) */
+/* uygulama içi tarayıcı ekranı */
 .yk-pz{margin-top:22px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .yk-pz-zil{width:76px;height:76px;border-radius:50%;background:#1C2036;color:#8F8BFF;display:flex;align-items:center;justify-content:center}
 .yk-pz h2{margin:18px 0 0;font-size:24px;font-weight:700;color:#F3F4FA}
 .yk-pz p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#A9AEC6;max-width:300px}
-.yk-pz-l{margin-top:22px}
-.yk-pz-s{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #232841}
-.yk-pz-i{width:40px;height:40px;border-radius:12px;background:#1C2036;color:#C9CCFF;display:flex;align-items:center;justify-content:center;flex:none}
-.yk-pz-s b{display:block;font-size:15px;font-weight:600;color:#F3F4FA}
-.yk-pz-s small{display:block;margin-top:2px;font-size:13px;color:#A9AEC6}
 /* 19 Aralık: Ben (A · Sade liste) */
 .yk-b.kirmizi{height:44px;background:transparent!important;color:#FF6B7A!important;font-size:14px!important}
 .yk-nk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:-2px;vertical-align:middle;font-style:normal}
@@ -2775,3 +2770,25 @@ html body .yn .yn-tkm-l .ben .yn-foto{box-shadow:0 0 0 2px rgb(var(--tk))}.yn-tk
 .yw-kds>span{flex:1}.yw-kds b{display:block;font-size:15px;font-weight:700}.yw-kds small{display:block;margin-top:2px;font-size:12.5px;color:#A9AEC6}
 .yw-kds .yk-an{flex:none;width:48px;height:28px;border-radius:99px;background:#2A2F4A;padding:3px;box-sizing:border-box}.yw-kds .yk-an>i{display:block;width:22px;height:22px;border-radius:50%;background:#A9AEC6}
 .yw-kds .yk-an.on{background:#3DD68C}.yw-kds .yk-an.on>i{margin-left:20px;background:#0F1220}
+
+/* 22 Aralık (Mihraç, A · Alttan Pencere): bildirimi kapalı üyeye her girişte gelen uyarı; ışık ortak kalıptan (.bu-p::before) */
+#buH.yn{padding:0;position:static}
+#buH .bu-pr{position:fixed;inset:0;background:rgba(8,10,20,.72);z-index:90;touch-action:none}
+#buH .bu-p{position:fixed;left:0;right:0;bottom:0;margin:0 auto;z-index:91;width:min(520px,100%);box-sizing:border-box;max-height:88vh;overflow:hidden auto;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--yn-kart2);padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center}
+#buH .bu-p::before{content:"";position:absolute;left:50%;top:-120px;width:500px;height:390px;margin-left:-250px;border-radius:50%;--ys:143 139 255;--ya:.42;pointer-events:none}
+#buH .bu-p>*{position:relative}
+#buH .yn-tut{background:#5A6090}
+#buH .bu-z{position:relative;display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:20px auto 0;border-radius:50%;background:#33335F;color:#C9CCFF}
+#buH .bu-z::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:36px;border-radius:3px;background:currentColor;box-shadow:0 0 0 2.5px #33335F;transform:translate(-50%,-50%) rotate(-42deg)}
+#buH .bu-p h2{margin:14px 0 0;font-family:inherit;font-size:22px;font-weight:700;line-height:1.25;color:var(--yn-yazi)}
+#buH .bu-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:20px 0 22px}
+#buH .bu-k i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 8px;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--yn-kart2))}
+#buH .bu-k b{display:block;font-size:12px;font-weight:600;color:#D9DBF0;white-space:nowrap}
+#buH .bu-l{margin:16px 0 18px;text-align:left}
+#buH .bu-l .yk-adm{margin:0;min-height:54px;border-bottom:1px solid var(--yn-cizgi2)}
+#buH .bu-l .yk-adm:last-child{border-bottom:0}
+#buH .yk-b:not(.ana):not(.sade){background:var(--yn-cizgi2)!important}
+#buH.kap .bu-p{transform:translateY(100%);transition:transform .18s ease}#buH.kap .bu-pr{opacity:0;transition:opacity .18s ease}
+@media (prefers-reduced-motion:no-preference){#buH:not(.sabit):not(.kap) .bu-p{animation:buGel .32s cubic-bezier(.2,.8,.2,1)}#buH:not(.sabit):not(.kap) .bu-pr{animation:buSol .25s ease}}
+@keyframes buGel{from{transform:translateY(100%)}to{transform:none}}
+@keyframes buSol{from{opacity:0}to{opacity:1}}

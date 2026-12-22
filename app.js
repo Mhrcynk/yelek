@@ -1493,7 +1493,7 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhK
   const bhO=new MutationObserver(M=>{for(const m of M){if(m.type==="childList"){m.addedNodes.forEach(n=>bhK.add(n.nodeType===1?n:n.parentElement));if(m.addedNodes.length&&m.target.nodeType===1)bhK.add(m.target)}}
     if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;const K=[...bhK];bhK=new Set();bhO.disconnect();for(const k of K)if(k&&k.isConnected&&!K.some(o=>o!==k&&o&&o.contains&&o.contains(k)))bhAgac(k);bhO.observe(document.body,{childList:true,subtree:true})})});
   const bhB=()=>{bhAgac(document.body);bhO.observe(document.body,{childList:true,subtree:true})};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
-function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();ftMenuTasi();navIz();ynDesteYerles()}
+function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();ftMenuTasi();buTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
@@ -4631,7 +4631,7 @@ function viewBen(){const k=S.f.setp||"";if(k)return setSub(k);return (S.session?
 const isOwner=()=>!!(S.session&&S.session.user&&S.session.user.id==="d8bac3ce-40c8-4ef7-babe-0732872cd273");
 // geri tuşu / geri kaydırma: açık pencereyi ya da alt ekranı kapatır
 // yeni arayüzde kök Ana'dır: başka her sayfada telefonun geri tuşu için geçmişte bir kayıt tutulur, geri tuşu uygulamanın Geri düğmesi gibi çalışır (18 Aralık kararı)
-const ynKokte=()=>S.tab==="mac"&&!S.view&&!S.sheet&&!S.pg&&!S.f.herAc;
+const ynKokte=()=>S.tab==="mac"&&!S.view&&!S.sheet&&!S.pg&&!S.f.herAc&&!BUD.ac;
 function shHist(){try{const on=!!S.sheet||!!S.view||S.tab==="oyun"||(YN_ON&&S.loaded&&!!S.session&&!ynKokte());const st=!!(history.state&&history.state.sh);if(shHist.b)return;
   if(on&&!st)history.pushState({sh:1},"");else if(!on&&st){shHist.b=1;shHist.t=Date.now();history.back();setTimeout(()=>{shHist.b=0},500)}}catch(_){}}
 // içerik kısalınca kaydırma yeri korunsun diye eklenen boşluk, kullanıcı yukarı kaydırdıkça kırpılır: sayfa son içerikte biter
@@ -4644,7 +4644,8 @@ function popBoya(){try{let el=document.getElementById("popBoya");
   if(!el){el=document.createElement("div");el.id="popBoya";el.setAttribute("aria-hidden","true");el.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;z-index:2147483647;background:rgba(0,0,0,.02);contain:strict";document.body.appendChild(el)}
   clearTimeout(popBoya.t);let i=0;const A=[40,120,250,450,700,1000,1400,1900];const adim=()=>{el.style.width=(i%2?1:2)+"px";el.style.transform="translateZ(0) translateX("+(i%2)+"px)";if(++i<A.length)popBoya.t=setTimeout(adim,A[i]-A[i-1])};popBoya.t=setTimeout(adim,A[0])}catch(_){}}
 addEventListener("popstate",()=>{S._popT=Date.now();if(shHist.b){shHist.b=0;try{const w="#"+S.tab;if(location.hash!==w&&TABS.some(x=>x[0]===S.tab))history.replaceState(history.state,"",location.pathname+location.search+w)}catch(_){}return}
-  if(S.sheet){const c=document.querySelector('#modal [data-act="close"]');if(c)c.click();else shHist()}
+  if(BUD.ac)buKapat();
+  else if(S.sheet){const c=document.querySelector('#modal [data-act="close"]');if(c)c.click();else shHist()}
   else if(S.tab==="oyun"){const c=document.querySelector('.gpg [data-act="duBack"]');if(c)c.click();else pgBack()}
   else if(S.f.herAc){S.f.herAc=0;render(true)}
   else if(YN_ON&&S.view&&document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]')){document.querySelector('#view [data-act="zGeri"],#view [data-act="vBack"]').click()}
@@ -5144,7 +5145,7 @@ async function afterAuth(){
   const prevMem=S.mem;S.mem=null;if(!S.session)S.sessionStale=null;
   if(S.session){
     try{S.mem=await rpc("my_membership",{});try{const c=JSON.parse(localStorage.getItem("y_cache")||"null");if(c){c.mem=S.mem;localStorage.setItem("y_cache",JSON.stringify(c))}}catch(_){}}catch(_){S.mem=prevMem}
-    if(isMember()){if(S.mem.player_id){S.me=S.mem.player_id;LS.set("y_me",S.me)}setTimeout(betPrefetch,400);rpc("push_prefs_get",{}).then(r=>{if(r&&r.ok){PUSH.off=r.off||[];PUSH.quiet=!!r.quiet;if(S.tab==="ben")render(true)}}).catch(()=>{});
+    if(isMember()){if(S.mem.player_id){S.me=S.mem.player_id;LS.set("y_me",S.me)}setTimeout(betPrefetch,400);rpc("push_prefs_get",{}).then(r=>{if(r&&r.ok){PUSH.off=r.off||[];PUSH.quiet=!!r.quiet;if(S.tab==="ben")render(true)}PUSH.cihaz=r&&r.cihaz!=null?+r.cihaz:-1;buTasi()}).catch(()=>{PUSH.cihaz=-1;buTasi()});
       if(S.mem.role==="yonetici"){S.admin=true;S.pin=S.pin||"";setTimeout(notesSync,1500)}
       }// 3B: karşılama penceresi kendiliğinden açılmaz
     if(S.sheet&&S.sheet.type==="login")S.sheet=null;
@@ -5390,30 +5391,55 @@ const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"===".slic
 async function pushOn(){if(PUSH.st==="ios"){S.f.setp="tel";S.tab="ben";render(true);toast("Önce uygulamayı ana ekrana ekle");return}
   if(!pushOk())return toast("Bu tarayıcı bildirim desteklemiyor");
   PUSH.busy=true;render(true);
-  try{const perm=await Notification.requestPermission();if(perm!=="granted"){PUSH.st=perm==="denied"?"red":"kapali";toast(perm==="denied"?"Bildirim izni kapalı, telefon ayarlarından aç":"İzin verilmedi");return}
+  try{const perm=await Notification.requestPermission();if(perm!=="granted"){PUSH.st=perm==="denied"?"red":"kapali";if(!(BUD.ac&&perm==="denied"))toast(perm==="denied"?"Bildirim izni kapalı, telefon ayarlarından aç":"İzin verilmedi");return}
     const reg=PUSH.reg||await navigator.serviceWorker.ready;const key=await rpc("push_public",{});
     const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
     const j=sub.toJSON();const r=await rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_on:true});
-    if(r&&r.error){toast("Bildirim açılamadı");return}PUSH.st="acik";LS.set("y_pushask","1");pushEpYaz(j.endpoint);if(S.sheet&&S.sheet.type==="pzin")S.sheet=null;toast("Bildirimler açık")}
+    if(r&&r.error){toast("Bildirim açılamadı");return}PUSH.st="acik";LS.set("y_pushask","1");pushEpYaz(j.endpoint);toast("Bildirimler açık")}
   catch(e){console.warn(e);toast("Bildirim açılamadı")}finally{PUSH.busy=false;render(true)}}
 async function pushOff(){PUSH.busy=true;render(true);
   try{const reg=PUSH.reg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
     if(sub){const j=sub.toJSON();try{await rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_on:false})}catch(_){}await sub.unsubscribe()}
-    PUSH.st="kapali";LS.del("y_pushep");toast("Bildirimler kapandı")}catch(_){toast("Kapatılamadı")}finally{PUSH.busy=false;render(true)}}
+    PUSH.st="kapali";buYaz("y_bu",null);LS.del("y_pushep");toast("Bildirimler kapandı")}catch(_){toast("Kapatılamadı")}finally{PUSH.busy=false;render(true)}}
 /* 19 Aralık: bildirimler kendiliğinden kapanmasın. iPhone aboneliği uygulamanın haberi olmadan düşürebiliyor (sunucuda Mihraç'ın 3 ayrı aboneliği vardı,
    hiçbiri "kapat" ile silinmemişti). Her açılışta: izin duruyorsa ve abonelik yoksa sessizce yeniden abone olunur; abonelik sunucuya günde bir tazelenir;
-   uç nokta değiştiyse eskisi sunucudan silinir. İzin yoksa açılışta "Bildirimlere izin ver" ekranı gelir (oturumda bir kez, Şimdi değil'den sonra 12 saat sonra yine). */
+   uç nokta değiştiyse eskisi sunucudan silinir. İzin yoksa girişte uyarı gelir (aşağıda, buTasi). */
 function pushEpYaz(ep){const eski=LS.get("y_pushep");if(eski&&eski!==ep)rpc("push_subscribe",{p_endpoint:eski,p_p256dh:"",p_auth:"",p_on:false}).catch(()=>{});LS.set("y_pushep",ep);LS.set("y_pushgun",new Date().toISOString().slice(0,10))}
 async function pushKeep(){try{if(!S.session||!isMember()||!pushOk()||Notification.permission!=="granted")return;
   const reg=PUSH.reg||await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(!sub){try{const key=await rpc("push_public",{});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}catch(_){sub=null}}
   if(!sub)return;const j=sub.toJSON();
   if(LS.get("y_pushep")!==j.endpoint||LS.get("y_pushgun")!==new Date().toISOString().slice(0,10)){const r=await rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_on:true});if(r&&r.ok)pushEpYaz(j.endpoint)}
-  if(PUSH.st!=="acik"){PUSH.st="acik";if(S.sheet&&S.sheet.type==="pzin")S.sheet=null;render(true)}}catch(_){}}
-function pzinAc(){try{if(!YN_ON||S._pzin||!S.loaded||!S.session||!isMember()||S.fol||gated())return;
-  if(!["kapali","ios","red"].includes(PUSH.st)||(PUSH.st==="ios"&&!kurMobil()))return;
-  const no=+LS.get("y_pznot")||0;if(Date.now()-no<12*36e5)return;
-  if(S.sheet||S.story||S.pg)return;S._pzin=1;S.sheet={type:"pzin"};render(true)}catch(_){}}
+  if(PUSH.st!=="acik"){PUSH.st="acik";render(true)}}catch(_){}}
+/* 22 Aralık (Mihraç "her girişlerinde uyarı gelsin", A · Alttan Pencere): bildirimi kapalı üyeye her girişte Ana'da alttan açılan uyarı. Eski tam sayfa (12 saatte bir) kalktı.
+   Giriş: yeni oturum ya da en az BU_DK dakika arkada kaldıktan sonra dönüş; sayfa yenileme ve yeni sürüm yüklemesi giriş sayılmaz (y_giz: arkaya atılma anı, y_bu: bekleyen uyarı; ikisi de oturumluk).
+   Oy verme, skor girme gibi işler ve maç saati bitene kadar bekler, Ana'ya dönünce gelir. Yalnız telefonda; başka yerde bildirimi açık olan (sunucudaki cihaz sayısı) tarayıcıdan girince görmez. */
+const BU_DK=10,BUD={ac:0,haz:0};
+const buOku=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}};
+const buYaz=(k,v)=>{try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(_){}};
+function buGiris(ilk){const g=+buOku("y_giz")||0;if(g?Date.now()-g>=BU_DK*6e4:ilk){buYaz("y_bu","1");if(!BUD.ac)BUD.haz=0}if(ilk)buYaz("y_giz",Date.now())}
+function buIs(){const me=myPid();const om=zOyM();if(om&&vOpen(om)&&me&&plAll(om).includes(me)){const vs=S.vst[om.id];if(!(vs&&vs.mine))return true}
+  if(["Skoru gir","Saha verisini gir","Kupa Penaltısını Gir"].includes(yStep()))return true;
+  const m=openMatch();return !!m&&m.state==="takim"&&Date.now()>=matchTs(m)&&!mEnded(m)}
+function buOlur(){if(!YN_ON||!BUD.haz||buOku("y_bu")!=="1"||!S.loaded||!S.session||!isMember()||S.fol||gated()||!kurMobil())return false;
+  if(!["kapali","ios","red"].includes(PUSH.st)||(!isStandalone()&&(PUSH.cihaz===undefined||PUSH.cihaz>0)))return false;
+  if(S.tab!=="mac"||S.view||S.sheet||S.story||S.pg||S.f.herAc)return false;
+  return !!BUD.ac||!buIs()}
+function buHtml(){const st=PUSH.st,ios=isIOS();
+  const adim=L=>`<div class="bu-l">${L.map((t,i)=>`<div class="yk-adm"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`;
+  const tur=(ic,t,c)=>`<span style="--c:${c}"><i>${ynI(ic,24)}</i><b>${t}</b></span>`;
+  const [t,ic]=st==="ios"?["Önce Ana Ekrana Ekle",adim(["Safari'de Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç","Yelek'i ana ekrandan aç, izin ver"])]
+    :st==="red"?["Bildirim İzni Kapalı",adim(ios?["Telefonun Ayarlar'ını aç","Bildirimler › Yelek'e gir","Bildirimlere İzin Ver'i aç"]:isStandalone()?["Yelek simgesine basılı tut","Uygulama bilgisi › Bildirimler'e gir","Bildirimleri aç"]:["Adres çubuğundaki ayar simgesine bas","İzinler › Bildirimler › İzin ver","Yelek'i kapatıp yeniden aç"])]
+    :["Bildirimlerin Kapalı",`<div class="bu-k">${tur("users-three","Kadro","#8F8BFF")+tur("soccer-ball","Maç Sonucu","#FF8A5C")+tur("star","Oylama","#FFC75C")+tur("sword","Düello","#7BE0B0")}</div>`];
+  return `<div class="bu-pr" data-act="buKapat"></div><section class="bu-p" role="dialog" aria-modal="true" aria-label="${t}"><span class="yn-tut" aria-hidden="true"></span><span class="bu-z" aria-hidden="true">${ynI("bell",32)}</span><h2>${t}</h2>${ic}`+
+    (st==="kapali"?ykB(PUSH.busy?"Açılıyor…":"Bildirimleri Aç",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana k56")+ykB("Şimdi Değil",'data-act="buKapat"',"sade"):ykB("Tamam",'data-act="buKapat"',"k56"))+`</section>`}
+function buTasi(){try{if(PUSH.st==="acik"&&buOku("y_bu"))buYaz("y_bu",null);const ac=buOlur();let h=document.getElementById("buH");
+  if(!ac){if(BUD.ac){BUD.ac=0;const e=h&&h.firstChild;if(e&&!RM){h.classList.add("kap");setTimeout(()=>{if(!BUD.ac&&h){h.replaceChildren();h.classList.remove("kap")}},200)}else if(h)h.replaceChildren();if(h)h._yx="";shHist()}return}
+  if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"buH",className:"yn"}));const x=buHtml();
+  if(h._yx!==x||h.classList.contains("kap")){h.classList.remove("kap");h.classList.toggle("sabit",!!BUD.ac);h.innerHTML=x;h._yx=x}
+  if(!BUD.ac){BUD.ac=1;shHist()}}catch(e){console.warn("bildirim uyarısı",e)}}
+const buHaz=ms=>setTimeout(()=>{BUD.haz=1;buTasi()},ms);
+function buKapat(){buYaz("y_bu",null);buTasi()}
 const pushSub=()=>({acik:(t=>`Açık · ${t.t} türden ${t.n}\u2019${["ı","i","si","ü","ü","i","sı","si","i","u","u","i","si"][t.n]||"i"}`)(pushTurSay()),kapali:"Kapalı",red:"İzin kapalı · telefon ayarlarından aç",ios:"Önce ana ekrana eklemelisin",yok:isIOS()&&!isStandalone()?"Önce Telefona ekle ile ana ekrana ekle":"Desteklenmiyor · Chrome ya da Safari ile aç","?":"…"}[PUSH.st]||"");
 function waitPush(){const st=PUSH.st;if(st==="acik")return `<p class="wpush on">${SI.zil} Onaylanınca bildirim gelecek.</p>`;
   if(st==="kapali")return `<button class="btn block wpush" data-act="pushOn">${SI.zil} Onaylanınca bana haber ver</button>`;
@@ -5702,7 +5728,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
     case"pushOn":pushOn();break;
     case"pushOff":pushOff();break;
     case"pushNo":LS.set("y_pushask","1");render(true);break;
-    case"pzinNo":LS.set("y_pznot",String(Date.now()));S.sheet=null;render(true);break;
+    case"buKapat":buKapat();break;
     case"memDel":S.f.memDel=id||"";render(true);break;
     case"memRole":{const f=S.f.mem||(S.f.mem={});f["r_"+id]=!f["r_"+id];render(true);break}
     case"setp":{const nv=el.dataset.v||"";if(nv)useHit("set:"+nv.replace(/[^a-zA-Z0-9_]/g,"").slice(0,24));const st=S.f.setpS||(S.f.setpS=[]);if(st.length&&st[st.length-1]!==(S.f.setp||""))st.length=0;if(!nv)st.length=0;else{const i=st.indexOf(nv);if(i>=0)st.length=i+1;else st.push(nv)}}S.f.setp=el.dataset.v||"";if(S.f.setp==="platform"){S.perr=null;S.plat=null}render(true);window.scrollTo(0,0);break;
@@ -6291,7 +6317,9 @@ async function newVer(){try{const r=await fetch("./index.html?t="+Date.now(),{ca
 async function revCheck(force){if(TID===0||!S.loaded||S._rc)return;S._rc=true;
   try{const r=await rpc("team_rev",{});if(!r){if(force)load();return}if(!S.rev||r.r!==S.rev.r||force){S.rev=r;await load()}}catch(_){}finally{S._rc=false}}
 window.addEventListener("pagehide",sesSave);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")sesSave();if(document.visibilityState==="visible"){newVer().then(n=>{if(!n){revCheck();wakeSync();if(pushOk()){const st0=PUSH.st;pushCheck().then(pushKeep).then(()=>{if(PUSH.st!==st0)render(true);if(!S.sheet)S._pzin=0;setTimeout(pzinAc,500)})}}})}});
+// bildirim uyarısının giriş ölçüsü: sürüm denetiminden önce, çünkü yeni sürüm sayfayı yeniden yükler
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")buYaz("y_giz",Date.now());else buGiris()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")sesSave();if(document.visibilityState==="visible"){newVer().then(n=>{if(!n){revCheck();wakeSync();if(pushOk()){const st0=PUSH.st;pushCheck().then(pushKeep).then(()=>{if(PUSH.st!==st0)render(true);buHaz(500)})}else buHaz(500)}})}});
 setInterval(()=>{if(document.visibilityState==="visible"&&!S.teams&&!S.sheet)revCheck()},30000);
 
 /* Sahada sürükle-bırak */
@@ -6506,12 +6534,12 @@ setTimeout(async()=>{ // betiğin tamamı yüklendikten sonra başla (sonradan t
   {const q=new URLSearchParams(location.search);const sl=q.get("t");
     if(sl){S.viaLink=true;LS.set("y_int",q.has("katil")?"katil":"takip");q.delete("katil");try{const t=await rpc("team_by_slug",{p_slug:sl});if(t&&t.id){if(t.id!==TID){cacheClear();TID=t.id;LS.set("y_team",String(t.id));LS.del("y_me");S.me=""}}else S.badTeam=true}catch(_){}
       q.delete("t");history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}}
-  cacheLoad();
+  buGiris(true);cacheLoad();
   render(true);photosLoadCache();
   newVer();
   const ap=authInit();// giriş kütüphanesi veriyle aynı anda yüklensin
   await load();
-  await ap;pushInit().then(async()=>{await pushKeep();render(true);setTimeout(pzinAc,700);setTimeout(pzinAc,3000)});
+  await ap;pushInit().then(async()=>{await pushKeep();render(true);buHaz(900)});
   if(S.badTeam)toast("Takım linki geçersiz ya da takım kapatılmış");
   if(S.loaded&&!S.me&&!S.session&&!gated()&&S.players.length&&!LS.get("y_asked")){LS.set("y_asked","1");S.sheet={type:"me"};render(true)}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="betComTxt"||e.target.id==="odaTxt")&&!e.shiftKey&&!("ontouchstart"in window)){e.preventDefault();const b=document.querySelector(".oda-send");if(b)b.click()}});
@@ -7966,7 +7994,7 @@ function ynKimsin(){const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.n
   if(om)h+=sec("BU HAFTA GELENLER",ps.filter(p=>rs[p.id]==="g"&&!used.has(p.id)));
   h+=sec(used.size?"DİĞERLERİ":"",ps.filter(p=>!used.has(p.id)));
   return ynShSayfa("Sen Kimsin?",h+`<div class="yn-bos mee" hidden>Bu İsimde Oyuncu Yok</div></div>`,[S.me?ykB("Çıkış",'data-act="pickMe" data-id=""',"sade"):""])}
-var YN_SH={pzin:ykIzin,betInfo:()=>ynBetInfo(),inapp:()=>ynInApp(),kur:()=>ykTel().replace('data-act="zGeri"',ynKapat),bkKey:()=>ynBkKey(),me:()=>ynKimsin(),txt:()=>ynTxt(),add:ynEkle,kartsec:()=>ynKartSec(),arch:ynCikan,pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;if(S.f.pm&&S.f.pm.item&&!S.f.pm.pvU){S.f.pm.pvU=1;if(PV_L.some(x=>x[0]===S.f.pm.item))f.k=S.f.pm.item}return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),eval:ywEval,elnot:ywElnot,vdet:ywVdet,trk:ywTrk,ligs:()=>ygTakimlar('data-act="close"')};
+var YN_SH={betInfo:()=>ynBetInfo(),inapp:()=>ynInApp(),kur:()=>ykTel().replace('data-act="zGeri"',ynKapat),bkKey:()=>ynBkKey(),me:()=>ynKimsin(),txt:()=>ynTxt(),add:ynEkle,kartsec:()=>ynKartSec(),arch:ynCikan,pm:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(!f.mid&&S.f.pm&&S.f.pm.mid)f.mid=S.f.pm.mid;if(S.f.pm&&S.f.pm.item&&!S.f.pm.pvU){S.f.pm.pvU=1;if(PV_L.some(x=>x[0]===S.f.pm.item))f.k=S.f.pm.item}return ynPaylas()},share:()=>{const f=S.f.pv||(S.f.pv={k:"",mid:"",pid:""});if(S.sheet.mid)f.mid=S.sheet.mid;return ynPaylas()},player:ynKart,cmp:ynKarsilastir,vote:ynOy,oysonuc:ynOySonuc,login:()=>ygLogin(),teamNew:()=>ygTeamNew(),hub:()=>ygTakimlar('data-act="close"'),stats:()=>ywSkor(),rules:()=>ykKurallar().replace('data-act="zGeri"','data-act="close"'),delAcc:()=>ykDelAcc('data-act="close"'),pedit:()=>ywKartDuz(),eval:ywEval,elnot:ywElnot,vdet:ywVdet,trk:ywTrk,ligs:()=>ygTakimlar('data-act="close"')};
 const YN_ESKI_SH=["rozet","rztyeni","oyafis","duafis","dukral","kral","skral","ext","betSlip"];// saha verisi (trk), değerlendirme (eval) ve "kim kime ne verdi" (vdet) yeni kabukta açılır (18 Aralık kararı)
 function ynSheet(){if(YN_ON&&S.sheet&&YN_ESKI_SH.includes(S.sheet.type))S.sheet=null;const f=YN_ON&&S.sheet&&YN_SH&&YN_SH[S.sheet.type];const h=f?f():"";const host=document.getElementById("modal");if(host){host.classList.toggle("ynsh",!!h);host.classList.toggle("yneski",YN_ON&&!h)}return h}
 
@@ -8359,17 +8387,6 @@ function ykSikayetler(){if(!S.admin)return null;
 function ykTakimSil(){if(!(S.admin&&TID!==1))return null;
   return ykSayfa("geri alınamaz","Takımı Sil",`<div class="yk-uyari">Oyuncular, maçlar, kartlar, fotoğraflar ve üyelikler kalıcı olarak silinir.</div><label class="yk-lab"><span>Onaylamak için takımın adını yaz</span><input type="text" data-bind="tdel" value="${esc(S.f.tdel||"")}" placeholder="${esc(S.settings.group_name)}" autocomplete="off"></label>`,
     [ykB("Takımı Kalıcı Olarak Sil",'data-act="teamDel"',"tehlike")])}
-
-function ykIzin(){const st=PUSH.st;const geri='data-act="pzinNo"';const ios=isIOS();
-  const kutu=(b,L)=>`<div class="yk-kutu">${b?`<h4>${b}</h4>`:""}${L.map((t,i)=>`<div class="yk-adm"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`;
-  const sat=(ic,t,a)=>`<div class="yk-pz-s"><span class="yk-pz-i">${ynI(ic,20)}</span><span><b>${t}</b><small>${a}</small></span></div>`;
-  const bas=(t,a)=>`<div class="yk-pz"><span class="yk-pz-zil">${ynI("bell",34)}</span><h2>${t}</h2><p>${a}</p></div>`;
-  let h,A;
-  if(st==="ios"){h=bas("Önce Ana Ekrana Ekle","iPhone bildirimleri yalnız ana ekrandaki Yelek'e gönderir.")+kutu("IPHONE · SAFARI",["Alttaki Paylaş düğmesine bas","Ana Ekrana Ekle'yi seç","Ana ekrandaki Yelek'ten aç ve izin ver"]);A=[ykB("Tamam",geri,"sade")]}
-  else if(st==="red"){h=bas("Bildirim İzni Kapalı","Telefonun ayarlarından bir kez açman yeterli.")+kutu("",ios?["Telefonun Ayarlar uygulamasını aç","Bildirimler › Yelek'e gir","Bildirimlere İzin Ver'i aç"]:["Adres çubuğundaki ayar simgesine bas","İzinler › Bildirimler › İzin ver","Yelek'i kapatıp yeniden aç"]);A=[ykB("Tamam",geri,"sade")]}
-  else{h=bas("Bildirimleri Aç","Maçla ilgili bir şey olunca haber verelim.")+`<div class="yk-pz-l">${sat("users-three","Kadrolar Açıklanınca","Hangi takımda olduğunu hemen gör")+sat("soccer-ball","Maç Bitince","Skor, Notun ve Oylama")+sat("sword","Düello ve Tahmin","Meydan Okuma ve Tutan Tahminler")}</div>`;
-    A=[ykB(PUSH.busy?"Açılıyor…":"Bildirimlere İzin Ver",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana"),ykB("Şimdi Değil",geri,"sade")]}
-  return ykSayfa("","",h,A).replace('data-act="zGeri"',geri)}
 
 var YK_ALT={pturler:ykTurler,engel:ykEngel,ayar:ykAyar,hesapy:ykHesap,yardim:ykYardim,destek:ykDestek,gizlilik:ykGizlilik,tel:ykTel,hesap:()=>ykDelAcc(),pay:ykDavet,uyeler:ykUyeler,gecmis:ykGecmis,kullanim:ykKullanim,sikayet:ykSikayetler,sil:ykTakimSil};
 function ykAlt(){const f=YK_ALT[S.f.setp];return f?f():null}
