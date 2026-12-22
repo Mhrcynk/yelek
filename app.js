@@ -890,6 +890,10 @@ function totwOf(pl,pts){const ok=pl.filter(id=>pts[id]&&P(id)&&!P(id).guest).sor
   const slot=best?best.slot:{};let kp=gk;if(!kp)kp=rest.find(id=>!(id in slot));
   const O={DF:1,OS:2,FV:3};const T=(kp?[kp]:[]).concat(Object.keys(slot).sort((a,b)=>O[slot[a]]-O[slot[b]]||pts[b].pts-pts[a].pts));
   if(kp)slot[kp]="KL";T.form=best?best.k:"2-3-1";T.slot=slot;return T}
+// 22 Aralık: puan ve reyting hesabı ekran her çizildiğinde baştan yapılıyordu; oyuncu, maç, ayar ya da gün değişmediyse son hesap geçerli
+let _hsz={k:"",s:null,n:0};// n: aynı veriyle yapılan hesap sayısı (hesap bir önceki reytingleri okuduğu için ilk iki çizimde yine çalışır)
+const hesapIz=()=>{try{return JSON.stringify([S.all,S.matches,S.settings,S2P,GA_K,SZ_ON,new Date().toDateString()])}catch(_){return""}};
+function computeGerek(){const k0=hesapIz(),ayni=!!k0&&_hsz.k===k0&&_hsz.s===S.stats;if(ayni&&_hsz.n>1)return;compute();_hsz={k:hesapIz(),s:S.stats,n:ayni?_hsz.n+1:1}}
 function compute(){computeCore(null);const lv={};
   for(const[pid,st]of Object.entries(S.stats)){let prev=st.baseX??st.base;for(const h of st.hist){(lv[h.m.id]??={})[pid]=prev;prev=h.gx??h.ovr}}
   computeCore(lv)}
@@ -1533,7 +1537,7 @@ function ynIskelet(){return `<div class="yn yn-isk" aria-hidden="true"><i class=
 function _render(force){if(S._route&&S.loaded)setTimeout(routeAfter,0);setTimeout(()=>{const nb=document.querySelector('#navIn button[data-tab="oyna"]');if(nb)nb.classList.toggle("bdot",!["oyna","iddia","oyun"].includes(S.tab)&&zSiraIsler().some(x=>x.k==="du"));{const yb=document.querySelector('#navIn button[data-tab="yonet"]');if(yb)yb.classList.toggle("bdot",S.tab!=="yonet"&&!!yStep())}odaFab();if(S.sheet&&(S.sheet.type==="oda"||S.sheet.type==="betCom")&&scrollY>1&&!document.body.classList.contains("kb"))window.scrollTo(0,0)},0);document.body.dataset.fs=S.f.fs||"";document.body.classList.toggle("gp",false);{const tc=document.querySelector('meta[name="theme-color"]');const rk=YN_ON?"#0F1220":"#F2F7F1";if(tc&&tc.content!==rk)tc.content=rk}
   if(S.tab==="ayarlar")S.tab="ben";if(S.tab==="saha"){S.tab="sezon";S.f.sezV="saha"}
   if(!force&&isEditing()){S.pending=true;return}
-  S.pending=false;compute();
+  S.pending=false;computeGerek();
   const s=S.settings;
   
   $("#admPill").hidden=true;{const gb=$("#gearBtn");if(gb){gb.classList.toggle("adm",!!S.admin);gb.hidden=!S.admin}}
