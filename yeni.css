@@ -2799,7 +2799,7 @@ html.ynon body img[src*="#p"]:not(#_){object-fit:cover!important;object-position
 html.ynon body :is(.yn-os,.yn-mv,.yn-tkm-l,.yn-sen,.yn-sen4>button,.yn-tt>button,.yn-secli,.yn-tz .tz-r,.yn-htw,.yn-cikr,.yn-m3,.yn-ps,.yn-bn,.yp-ki,.oda-nf,.yn-ht,.yn-tkh,.yw-hf,.yw-ek):not(#_)>.yn-foto,html.ynon body :is(.yn-m3f,.yn-trf,.yk4-f,.yn-dkf,.yn-seclf,.yn-psf,.yn-nff,.yn-tk-f,.yw-ek-f,.yn-ss-f,.yn-mv-d,.yw-hf):not(#_),html.ynon body :is(.yk-kisi,.yw-oyr,.yw-oyc,.yw-sec,.yg-kart,.yn-oys):not(#_)>.yk-av,html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav){width:var(--pf)!important;height:var(--pf)!important;min-width:var(--pf)!important}
 html.ynon body .yn-mv>.yn-mv-d:not(#_){flex-basis:var(--pf)!important}
 html.ynon body :is(.yn-kt-f,.yn-mk-f):not(#_),html.ynon body :is(.yn-vs,.yn-kime):not(#_)>.yn-foto,html.ynon body .yw-dlg-u:not(#_) .yk-av{width:var(--pfb)!important;height:var(--pfb)!important}
-html.ynon body .yn .yn-tr .yn-foto.yn-trf:not(#_){margin:0 -4px 0 -6px}html.ynon body .yn .yn-tr .yn-trn:not(#_){gap:4px}
+html.ynon body .yn .yn-tr .yn-foto.yn-trf:not(#_):has(img){margin:0 -4px}html.ynon body .yn :is(.yn-th,.yn-tr):not(#_){grid-template-columns:18px minmax(0,1fr) 20px 20px 20px 20px 28px 25px 36px!important}html.ynon body .yn .yn-tr .yn-trn:not(#_){gap:4px}
 html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav)>.zav-p{width:100%!important;height:100%!important}
 html.ynon body .yk2-ak .yk2-af:not(#_){width:20px;height:20px}
 html.ynon body .yn-tkh .yn-tk-r:not(#_){margin-top:-3px}
