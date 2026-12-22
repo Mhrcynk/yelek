@@ -1797,7 +1797,7 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yn-tt>header small{font-size:11px;color:var(--yn-soluk);margin-right:10px}.yn-tt>header small b{font-size:12px;font-weight:700;color:var(--yn-yazi)}
 .yn-sen4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .yn .yn-sen4>button{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 12px!important;box-sizing:border-box;border-radius:18px;background:var(--yn-kart)!important;text-align:left;min-width:0}
-.yn-sen4 .yn-foto{width:38px;height:38px}.yn-sen4 span:not(.yn-foto){display:flex;flex-direction:column;min-width:0}
+.yn-sen4 .yn-foto{width:38px;height:38px}.yn-sen4 .yn-ikf{position:relative;flex:none;background:none!important;box-shadow:none!important;border:0!important;border-radius:0;overflow:visible}.yn-sen4 .yn-ikf .yn-foto{position:absolute;width:27px;height:27px;left:0;top:0}.yn-sen4 .yn-ikf .yn-foto+.yn-foto{left:auto;top:auto;right:0;bottom:0}.yn-sen4 span:not(.yn-foto){display:flex;flex-direction:column;min-width:0}
 .yn-sen4 small{font-size:10.5px;color:var(--yn-soluk)}.yn-sen4 b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-sen4 em{font-style:normal;font-size:12px;font-weight:700;color:var(--yn-ana2)}
 .yn-sk{border-radius:22px;background:var(--yn-kart);padding:12px 16px 4px}
 .yn-skh{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;padding-bottom:8px}.yn-skh span{display:flex;align-items:center;gap:6px}.yn-skh i{width:9px;height:9px}

@@ -754,10 +754,18 @@ const TRKN=Object.fromEntries(TRK.map(([k,l,u])=>[k,{l,u}]));
 const TRK_W={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:1}};
 const TRK_MIN=4,TRK_CAP=1,TRK_K=.6;
 /* 2. Sezon not dengesi (kullanıcı kararı, 16 Aralık): not farkında hedef pay ≈ oylama %30, gol-asist %30, sonuç %20, Akıllı Saha %15 (kaleci hariç), kalanı yenilen gol ve olaylar.
-   Akıllı Saha oyuncuyu maçtaki kendi grubuyla kıyaslar (grupta en az 3 veri varsa); kalecide yalnız pas sayısı ve isabeti, yarım etki. Oylama aralığının dışına taşanın yarısı sayılır. */
-let S2P={res:1.5,trkK:1.08,trkCap:1.45,klK:.5,bantK:.5};// 1. Sezon verisiyle ölçüldü (sahacılar): gol-asist %30, oylama %29, sonuç %19, Akıllı Saha %15, yenilen gol %10, olaylar %8
+   Akıllı Saha oyuncuyu maçtaki kendi grubuyla kıyaslar (grupta en az 3 veri varsa); kalecide yalnız Pas Puanı, küçük etki (22 Aralık: payı değişmesin diye çarpanlar yeni ölçüye göre ayarlandı). Oylama aralığının dışına taşanın yarısı sayılır. */
+let S2P={res:1.5,trkK:.98,trkCap:1.45,klK:.3,bantK:.5};// 1. Sezon verisiyle ölçüldü (sahacılar): gol-asist %30, oylama %29, sonuç %19, Akıllı Saha %15, yenilen gol %10, olaylar %8
 const s2On=m=>!!m&&(m.season==null||+m.season>=2);
-const TRK_W2={FV:{pt:.3,dri:.3,spr:.2,hiz:.2},OS:{pas:.2,isa:.2,pp:.25,km:.2,pa:.15},DF:{tk:.35,pa:.3,isa:.2,hiz:.15},KL:{isa:.6,pas:.4}};
+/* 22 Aralık (Mihraç: "Hepsini hazırla"): yüzde tek başına değil Pas Puanı; progresif taşıma nottan çıktı (çoğu maçta 0, şansa kalıyor), progresif pasın payı azaldı; hızda sprint sayısı tek anlık en yüksek hızdan ağır */
+const TRK_W2={FV:{dri:.3,ps:.3,spr:.3,hiz:.1},OS:{ps:.45,pp:.1,km:.25,pa:.2},DF:{tk:.35,pa:.3,ps:.2,spr:.1,hiz:.05},KL:{ps:1}};
+/* Pas Puanı = isabetli pas − kaçan pasın yarısı (100 pasta %75 → 62,5; 20 pasta %85 → 15,5). Akıllı Saha'nın "toplam pas"ı denemedir. ac: isabetli pas sayısı. Sunucuda private.duel_trk aynı kuralı kullanır. */
+const psAc=t=>t&&t.pas!=null&&t.isa!=null&&isFinite(t.pas*t.isa)?Math.round(t.pas*t.isa/100):null;
+const psOf=t=>{const a=psAc(t);return a==null?null:a-(t.pas-a)/2};
+const trkV=(t,k)=>k==="ps"?psOf(t):k==="ac"?psAc(t):t&&t[k]!=null&&isFinite(+t[k])?+t[k]:null;
+/* veride kalede duran: kadroda kaleci başkası yazılmışsa (16 Kasım gibi) takımda kaleci kartı olan ve daha az koşan sayılır */
+const trkKale=(m,id)=>{const k=grpIn(m,id)==="KL",c=!!P(id)&&cardGrp(P(id))==="KL";if(k===c)return k;const L=plOf(m,sideOf(m,id)).filter(x=>x!==id&&P(x)&&(k?cardGrp(P(x))==="KL":grpIn(m,x)==="KL"));
+  const a=trkV(trkOf(m,id),"km"),b=L.length?trkV(trkOf(m,L[0]),"km"):null;if(a==null||b==null)return k;return a<b};
 const trkOf=(m,id)=>{const t=m&&m.track&&m.track[id];return t&&typeof t==="object"&&Object.keys(t).length?t:null};
 const trkHas=m=>!!(m&&m.track&&Object.keys(m.track).some(k=>k!=="_yok"));
 const trkYok=m=>!!(m&&m.track&&m.track._yok);
@@ -765,16 +773,23 @@ const TRK_YOK_RPC=true;// sunucu: admin_track_skip
 /* 2. Sezondan notlar ve kartlar Akıllı Saha verisi girilince açıklanır (kullanıcı kararı, 16 Aralık): veri girilmeden açıklanıp sonra değişmesin.
    Yönetici "bu maç veri yok" derse bekleme kalkar. 1. Sezon ve hesabı dondurulmuş maçlar etkilenmez. */
 const trkWait=m=>!!m&&m.state==="bitti"&&!isExt(m)&&(m.season==null||+m.season>=2)&&!m.calc&&!trkHas(m)&&!trkYok(m);
-function trkCtx(m,roleOf){if(!trkHas(m))return null;const pl=plAll(m).filter(id=>trkOf(m,id));if(pl.length<TRK_MIN)return null;const st={};
-  for(const[k]of TRK){const v=pl.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
-    if(v.length<TRK_MIN)continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);st[k]={mean,sd:Math.max(sd,mean*.08,.5)}}
-  // 2. Sezon: grup içi kıyas (o maç aynı yerdeki oyuncularla), grupta en az 3 veri varsa
-  const sr={};if(roleOf&&s2On(m)){const by={};for(const id of pl){const r=roleOf(id);if(r)(by[r]=by[r]||[]).push(id)}
-    for(const[r,L]of Object.entries(by)){sr[r]={};for(const[k]of TRK){const v=L.filter(id=>{const t=trkOf(m,id);return t[k]!=null&&isFinite(t[k])&&(k!=="isa"||(t.pas??10)>=5)}).map(id=>+trkOf(m,id)[k]);
-      if(v.length<(r==="KL"?2:3))continue;const mean=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);sr[r][k]={mean,sd:Math.max(sd,mean*.08,.5)}}}}// kaleci yalnız öbür kaleciyle kıyaslanır
-  return{ids:pl,st,sr}}
+const trkKeys=s2=>s2?[...TRK.map(x=>x[0]),"ps"]:TRK.map(x=>x[0]);
+const trkSay=(m,k)=>id=>{const t=trkOf(m,id);return trkV(t,k)!=null&&(k!=="isa"||(t.pas??10)>=5)};
+const trkOrt=v=>{const mean=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);return{mean,sd:Math.max(sd,mean*.08,.5)}};
+/* aynı mevkinin bu maça kadarki (bu maç dahil) son 16 maçlık verisi: maçta kıyaslanacak en az 3 mevkidaşı olmayan forvet ve kaleci bununla kıyaslanır. Sonraki maçlar eski notu değiştirmez. */
+function trkHavuz(m,r){const t0=matchTs(m);const F=fin().filter(q=>q.id!==m.id&&matchTs(q)<t0&&trkHas(q)&&!isExt(q)).slice(-15);const o=[];
+  for(const q of[...F,m])for(const id of plAll(q))if(P(id)&&trkOf(q,id)&&grpIn(q,id)===r&&trkKale(q,id)===(r==="KL"))o.push([q,id]);return o}
+function trkCtx(m,roleOf){if(!trkHas(m))return null;const pl=plAll(m).filter(id=>trkOf(m,id));if(pl.length<TRK_MIN)return null;const st={},s2=!!roleOf&&s2On(m),K=trkKeys(s2);
+  const say=s2?pl.filter(id=>!trkKale(m,id)):pl;// 2. Sezon: genel ortalamaya kaleciler girmez
+  for(const k of K){const v=say.filter(trkSay(m,k)).map(id=>trkV(trkOf(m,id),k));if(v.length<TRK_MIN)continue;st[k]=trkOrt(v)}
+  // 2. Sezon: grup içi kıyas (o maç aynı yerdeki oyuncularla), grupta en az 3 veri yoksa mevkinin havuzuyla
+  const sr={};if(s2){const by={};for(const id of pl){const r=roleOf(id);if(r)(by[r]=by[r]||[]).push(id)}
+    for(const[r,L]of Object.entries(by)){sr[r]={};let H=null;for(const k of K){let v=L.filter(trkSay(m,k)).map(id=>trkV(trkOf(m,id),k));
+      if(v.length<3||r==="KL"){H=H||trkHavuz(m,r);const h=H.filter(([q,id])=>trkSay(q,k)(id)).map(([q,id])=>trkV(trkOf(q,id),k));if(h.length>=6)v=h}
+      if(v.length<(r==="KL"?2:3))continue;sr[r][k]=trkOrt(v)}}}// kaleci yalnız kalecilerle kıyaslanır
+  return{ids:pl,st,sr,s2}}
 // maç ortalamasına göre sapma (−2…+2)
-function trkDev(m,id,ctx,role){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const[k]of TRK){const s=(role&&ctx.sr&&ctx.sr[role]&&ctx.sr[role][k])||(role==="KL"&&ctx.sr?null:ctx.st[k]);if(!s||t[k]==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((+t[k]-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
+function trkDev(m,id,ctx,role){const t=trkOf(m,id);if(!t||!ctx)return null;const d={};for(const k of trkKeys(ctx.s2)){const s=(role&&ctx.sr&&ctx.sr[role]&&ctx.sr[role][k])||(role==="KL"&&ctx.sr?null:ctx.st[k]);const v=trkV(t,k);if(!s||v==null)continue;if(k==="isa"&&(t.pas??10)<5)continue;d[k]=clamp((v-s.mean)/s.sd,-2,2)}return Object.keys(d).length?d:null}
 function trkBonus(role,dev,s2){const w=(s2?TRK_W2:TRK_W)[role]||TRK_W.OS;let s=0,tw=0;for(const[k,x]of Object.entries(w))if(dev[k]!=null){s+=x*dev[k];tw+=x}if(!tw)return 0;const K=s2?S2P.trkK*(role==="KL"?S2P.klK:1):TRK_K,C=s2?S2P.trkCap*(role==="KL"?S2P.klK:1):TRK_CAP;return Math.round(clamp(s/tw*K,-C,C)*100)/100}
 function matchNotes(m,motm,gol,fiy,lvF){const pl=plAll(m);const R={};for(const id of pl){const r=matchPoints(m,id,motm,gol,fiy,lvF?lvF(id):undefined);if(r)R[id]=r}
   const ids=Object.keys(R);if(!ids.length)return R;
@@ -840,10 +855,10 @@ function matchChanges(p,r,m,st,ctx){const ch=[];const add=(k,v,why)=>{if(v)ch.pu
   // 2. Sezon: kaleci sahada ya da saha oyuncusu kalede oynadıysa saha verisi yalnız nota girer, kart özelliklerine yazılmaz (kullanıcı kararı, 16 Aralık)
   const xov=s2On(m)&&(cardGrp(p)==="KL")!==(role==="KL");
   if(r.trk&&!xov){const d=r.trk,h=ENG.step/2;const W2=s2On(m)?TRK_W2[role]||{}:null;const T=(x,k,why,mk)=>{if(x==null)return;if(x>=.8)add(k,h,why);else if(x<=-.8&&(!W2||(mk||[]).some(q=>q in W2)))add(k,-h,why)};// 2. Sezon: düşüş yalnız mevkinin önemli ölçülerinde
-    if(role==="KL")T(d.isa,"ayk_pas","pas isabeti",["isa"]);
+    if(role==="KL")T(W2?d.ps:d.isa,"ayk_pas",W2?"pas":"pas isabeti",["isa","ps"]);
     else{T(d.km,"fiz_day","koşu mesafesi",["km"]);T(d.hiz,"hiz_spr","maks hız",["hiz"]);T(d.spr,"hiz_acc","sprint",["spr"]);
-      const pk=d.pas!=null&&d.isa!=null?(d.pas+d.isa)/2:(d.pas??d.isa);T(pk,"pas_kis","pas",["pas","isa"]);
-      T(d.pp,"pas_viz","progresif pas",["pp"]);T(d.pt,"dri_sur","progresif taşıma",["pt"]);T(d.dri,"dri_cev","dripling",["dri"]);T(d.tk,"def_mud","top kapma",["tk"]);T(d.pa,"def_kes","pas arası",["pa"])}}
+      const pk=W2?d.ps:d.pas!=null&&d.isa!=null?(d.pas+d.isa)/2:(d.pas??d.isa);T(pk,"pas_kis","pas",["pas","isa","ps"]);
+      T(d.pp,"pas_viz","progresif pas",["pp"]);if(!W2)T(d.pt,"dri_sur","progresif taşıma",["pt"]);T(d.dri,"dri_cev","dripling",["dri"]);T(d.tk,"def_mud","top kapma",["tk"]);T(d.pa,"def_kes","pas arası",["pa"])}}
   return ch}
 // maç notunu karta çevir: GEN değişimi = (not − 6,5) × 0,4; değişim maçta yapılan işin özelliklerine dağıtılır
 // maç notu karta çevrilir: GEN değişimi = (not − eşik) × kat. Önce maçta yapılan iş (gol → şut, asist → pas, yenen gol → savunma)
@@ -1882,9 +1897,9 @@ function ypTotw(m){const inf=S.mInfo[m.id]||{pts:{}};const T=inf.totw||[];if(!T.
   const html=ypPost({ey:igDate(m.date)+" · En iyi yedi",ti:"Haftanın Takımı",wk:fk,hc:"top",hero:ypPitch(H,false)+toks.map(t=>ypTok(t,z)).join(""),ft:igWeek(m)||"#haftanıntakımı"});
   const by=r=>rows[r].map(id=>shortName(nameOf(id))+" "+fN(inf.pts[id]?.pts)).join(", ");
   return{html,cap:`Haftanın takımı · ${igDate(m.date)} · ${fk} 🟩\n🧤 ${by("KL")}\n🛡️ ${by("DF")}\n🎯 ${by("OS")}\n⚡ ${by("FV")}\n${HT()} #haftanıntakımı #halısaha`,name:"haftanin-takimi-"+m.date}}
-function ypData(m){if(!trkHas(m))return null;const B=[["km","En Çok Koşan"],["isa","Pas İsabeti"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const o=trkEn(m,k);return o?{k,l,id:o.id,v:o.v}:null}).filter(Boolean);if(!B.length)return null;
-  const U={km:"KM",isa:"",tk:"",pa:""};const tile=o=>{const v=fTrk(o.k,o.v);const nm=TRU(ypSn(o.id));return `<div class="yp-dt" data-b><small>${esc(TRU(o.l))}</small><div class="yp-dtr">${ypAv(o.id,plOf(m,"A").includes(o.id)?"ta":"tb","width:46px;height:46px;margin:0")}<b style="font-size:${ypFit(v+" "+U[o.k],34,150)}px">${esc(v)}<em>${U[o.k]}</em></b></div><span style="font-size:${ypFit(nm,15,190,{ls:.06})}px">${esc(nm)}</span></div>`};
-  const rows=[["km","Koşu (km)"],["isa","Pas İsabeti"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const a=trkSum(m,"A",k),b=trkSum(m,"B",k);return a==null&&b==null?null:[l,fTrk(k,a),fTrk(k,b),a||0,b||0]}).filter(Boolean);
+function ypData(m){if(!trkHas(m))return null;const B=[["km","En Çok Koşan"],["ps","Pas Puanı"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const o=trkEn(m,k);return o?{k,l,id:o.id,v:o.v}:null}).filter(Boolean);if(!B.length)return null;
+  const U={km:"KM",ps:"",tk:"",pa:""};const tile=o=>{const v=fTrk(o.k,o.v);const nm=TRU(ypSn(o.id));return `<div class="yp-dt" data-b><small>${esc(TRU(o.l))}</small><div class="yp-dtr">${ypAv(o.id,plOf(m,"A").includes(o.id)?"ta":"tb","width:46px;height:46px;margin:0")}<b style="font-size:${ypFit(v+" "+U[o.k],34,150)}px">${esc(v)}<em>${U[o.k]}</em></b></div><span style="font-size:${ypFit(nm,15,190,{ls:.06})}px">${esc(nm)}</span></div>`};
+  const rows=[["km","Koşu (km)"],["ac","İsabetli Pas"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const a=trkSum(m,"A",k),b=trkSum(m,"B",k);return a==null&&b==null?null:[l,fTrk(k,a),fTrk(k,b),a||0,b||0]}).filter(Boolean);
   const hero=`<div class="yp-col"><div class="yp-grid" style="--n:2;gap:10px">${B.map(tile).join("")}</div>${rows.length?`<div data-b>${ypCmp(nmOf(m,"A"),nmOf(m,"B"),rows)}</div>`:""}</div>`;
   const html=ypPost({ey:igDate(m.date)+" · Akıllı Saha verileri",ti:"Maçın Verileri",...ypScW(m),hc:"mid",hero,ft:igWeek(m)||"#halısaha"});
   return{html,cap:`Maçın verileri · ${igDate(m.date)} 📊\n${B.map(o=>o.l+": "+nameOf(o.id)+" "+fTrk(o.k,o.v)+(o.k==="km"?" km":o.k==="hiz"?" km/s":"")).join("\n")}\nVeriler: Akıllı Saha\n${HT()} #halısaha`,name:"macin-verileri-"+m.date}}
@@ -2499,14 +2514,14 @@ function pvHgol(m){const inf=S.mInfo[m.id]||{};const id=inf.gol;if(!id||!P(id))r
     {h:38,mt:12,ciz:(c,x,y,w)=>pvYaz(c,pvUp(shortName(nameOf(id))),x+w/2,y+30,{px:30,w:800,hiza:"center",maxW:w})},
     ...(hap.length?[{h:28,mt:8,ciz:(c,x,y,w)=>{c.font=pvF(700,12);const ws=hap.map(t=>c.measureText(t).width+22);let sx=x+w/2-(ws.reduce((s,v)=>s+v,0)+8*(hap.length-1))/2;hap.forEach((t,i)=>{pvHap(c,t,sx,y,{px:12});sx+=ws[i]+8})}}]:[])]}}
 // maçın verileri (Akıllı Saha): her ölçüde maçın en iyisi
-const PV_VERI=[["km","En Çok Koşan","km"],["isa","En İyi Pas İsabeti",""],["tk","En Çok Top Kapma","top kapma"],["pa","En Çok Pas Arası","pas arası"]];
+const PV_VERI=[["km","En Çok Koşan","km"],["ps","En İyi Pasör","isabetli pas"],["tk","En Çok Top Kapma","top kapma"],["pa","En Çok Pas Arası","pas arası"]];
 function pvVeriM(m){const L=plAll(m).filter(id=>trkOf(m,id));if(!L.length)return null;const K=[];
-  PV_VERI.forEach(([k,lab,bir])=>{const o=trkEn(m,k);if(o)K.push({k,lab,bir,id:o.id,v:o.v})});if(!K.length)return null;const Q=K.slice(0,4);
+  PV_VERI.forEach(([k,lab,bir])=>{const o=trkEn(m,k);if(o)K.push({k,lab,bir,id:o.id,v:o.v,ad:trkEnAd(o,i=>shortName(nameOf(i)))})});if(!K.length)return null;const Q=K.slice(0,4);
   const top=k=>plOf(m,k).reduce((s,id)=>{const t=trkOf(m,id);return s+(t&&+t.km||0)},0);const ka=top("A"),kb=top("B");
   return{ey:pvHafta(m)+". hafta · Akıllı Saha",eyR:PVR.n,br:pvSezon(),isik:[{x:180,y:300,r:290,rgb:"123,224,176",al:.45}],ids:Q.map(x=>x.id),bloklar:[pvB.baslik("Maçın\nverileri",{px:44,renk2:PVR.n}),
     {h:Math.ceil(Q.length/2)*136-10,mt:20,ciz:(c,x,y,w,tl)=>{const cw0=(w-10)/2;Q.forEach((q,i)=>{const e=pvE((tl-.3-i*.15)/.6);if(e<=0)return;c.save();c.globalAlpha*=e;const tek=Q.length%2&&i===Q.length-1,cw=tek?w:cw0,cx=x+(i%2)*(cw0+10),cy=y+Math.floor(i/2)*136;
-      pvKutu(c,cx,cy,cw,126,18,PVR.k);pvHalka(c,q.id,cx+30,cy+32,18,{parla:false,hk:2.2});pvYaz(c,shortName(nameOf(q.id)),cx+56,cy+37,{px:12,w:700,maxW:cw-62});
-      pvYaz(c,pvUp(q.lab),cx+14,cy+72,{px:9,w:800,renk:PVR.n,ls:.1,maxW:cw-20});const t=fTrk(q.k,q.v*Math.min(1,pvE((tl-.4-i*.15)/1)));pvYaz(c,t,cx+14,cy+106,{px:28,w:800,maxW:cw-60});
+      pvKutu(c,cx,cy,cw,126,18,PVR.k);pvHalka(c,q.id,cx+30,cy+32,18,{parla:false,hk:2.2});pvYaz(c,q.ad,cx+56,cy+37,{px:12,w:700,maxW:cw-62});
+      pvYaz(c,pvUp(q.lab),cx+14,cy+72,{px:9,w:800,renk:PVR.n,ls:.1,maxW:cw-20});const pz=Math.min(1,pvE((tl-.4-i*.15)/1)),tq=q.k==="ps"&&trkOf(m,q.id);const t=tq?Math.round(psAc(tq)*pz)+"/"+tq.pas:fTrk(q.k,q.v*pz);pvYaz(c,t,cx+14,cy+106,{px:28,w:800,maxW:cw-60});
       c.font=pvF(800,28);const tw=Math.min(c.measureText(t).width,cw-60);pvYaz(c,q.bir,cx+18+tw,cy+104,{px:10,w:700,renk:PVR.s});c.restore()})}},
     ...(ka&&kb?[{h:30,mt:14,ciz:(c,x,y,w)=>pvHap(c,"Takım koşusu: "+nmOf(m,"A")+" "+fN1(ka)+" km · "+nmOf(m,"B")+" "+fN1(kb)+" km",x+w/2,y,{px:11,hiza:"center",renk:PVR.ak})}]:[])]}}
 // gol ve asist krallığı yarışı: sezonun ilk 5'i, çubuklarla
@@ -3162,14 +3177,14 @@ function macSonra(m){return inM(m,()=>_macSonra(m))}
 const DU={rows:null,at:0,kings:[]};
 // iddia cümleleri meydan okuyanın ağzındandır
 const DU_K={gol:"Senden çok gol atarım",asist:"Senden çok asist yaparım",ga:"Senden çok skora katkı yaparım",km:"Senden çok koşarım",pa:"Senden çok pas arası yaparım",tk:"Senden çok top kaparım",pas:"Senden çok pas yaparım",isa:"Paslarım seninkinden isabetli olur",tm:"Bu maçı biz alırız",kl2:"Sana en az 2 gol atarım",kl0:"Bana gol atamazsın",kl1:"Sana gol atarım",kk:"Senden az gol yerim",df0:"Sana gol attırmam"};
-const DU_T={gol:"Gol Düellosu",asist:"Asist Düellosu",ga:"Skor Katkısı Düellosu",km:"Koşu Düellosu",pa:"Pas Arası Düellosu",tk:"Top Kapma Düellosu",pas:"Pas Düellosu",isa:"İsabet Düellosu",tm:"Takım Düellosu",kl2:"Kaleci Düellosu",kl0:"Kaleci Düellosu",kl1:"Kaleci Düellosu",kk:"Kaleci Düellosu",df0:"Savunma Düellosu"};
+const DU_T={gol:"Gol Düellosu",asist:"Asist Düellosu",ga:"Skor Katkısı Düellosu",km:"Koşu Düellosu",pa:"Pas Arası Düellosu",tk:"Top Kapma Düellosu",pas:"Pas Düellosu",isa:"Pas Puanı Düellosu",tm:"Takım Düellosu",kl2:"Kaleci Düellosu",kl0:"Kaleci Düellosu",kl1:"Kaleci Düellosu",kk:"Kaleci Düellosu",df0:"Savunma Düellosu"};
 const DU_TR={km:1,pa:1,tk:1,pas:1,isa:1};const duK=k=>DU_K[k]||"Notum Seninkinden Yüksek Olur";const duT=k=>DU_T[k]||"Düello";
 const DU_ERR={kuruluyor:"Kadro yeniden kuruluyor, teklif bekliyor",closed:"Maç başladı, düello kapandı",dolu:"3 Teklif Hakkın Doldu",rdolu:"Rakibin 3 düello kabul etmiş, yeri yok",mevki:"Bu düello mevkilere uymuyor",kdolu:"3 Kabul Hakkın Doldu",var:"Bu rakiple bu konuda zaten düellon var",uye:"Bu oyuncunun hesabı yok",kadro:"İkiniz de bu maçın kadrosunda olmalısınız",takim:"Bu düello için karşı takımlarda olmalısınız",kaleci:"Bu düello kaleciyle yapılır",yok:"Düello Bulunamadı",auth:"Önce giriş yapmalısın",value:"Rakip ve iddia seç"};
 const DU_IC='<svg viewBox="0 0 24 24" fill="none" stroke="#06222A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8-6 8M18 4l-6 8 6 8"/></svg>';
 function duLoad(force){if(!isMember()||S.fol||!myPid())return;if(DU.at===-1||(!force&&Date.now()-DU.at<60000))return;DU.at=-1;
   rpc("duel_list",{}).then(r=>{DU.at=Date.now();if(r&&r.ok){const o=JSON.stringify([DU.rows,DU.kings]);DU.rows=r.rows||[];DU.kings=r.kings||[];if(o!==JSON.stringify([DU.rows,DU.kings])&&S.tab==="mac"&&!S.sheet&&!S.view)render(true)}setTimeout(sonucPop,600)}).catch(()=>{DU.at=Date.now()-50000;setTimeout(sonucPop,600)})}
 function duVal(m,d,id){const k=d.k;if(k==="not"){const r=mDone(m)&&S.mInfo[m.id]&&S.mInfo[m.id].pts[id];return r&&isFinite(r.pts)?Math.round(r.pts*10)/10:null}if(m.state!=="bitti"||m.score_a==null)return null;
-  if(DU_TR[k]){const t=trkOf(m,id);const v=t?+t[k]:NaN;return isFinite(v)?v:null}const o=(m.stats||{})[id]||{};const g=+o.g||0,a=+o.a||0;
+  if(DU_TR[k]){const t=trkOf(m,id);return k==="isa"&&s2On(m)?psOf(t):trkV(t,k)}const o=(m.stats||{})[id]||{};const g=+o.g||0,a=+o.a||0;
   if(k==="tm"){const sd=sideOf(m,id);return sd==="A"?+m.score_a||0:sd==="B"?+m.score_b||0:null}return k==="gol"?g:k==="asist"?a:k==="ga"?g+a:null}
 function duRes(m,d,me){const ot=d.a===me?d.b:d.a;
   // sunucudaki duel_win ile aynı kural (kl2, kl1, kl0, df0: atan/atamayan; kk: az gol yiyen)
@@ -3186,7 +3201,8 @@ function duKinds(m,me,ot){const sa=sideOf(m,me),sb=sideOf(m,ot);const gA=duGrp(m
   const K=(kl?["asist"]:["gol","asist","ga"]).concat(["km","pa","tk","pas","isa"]);
   if(sa&&sb&&sa!==sb){K.unshift("tm");if(gB==="KL"&&gA!=="KL")K.unshift("kl1","kl2");if(gA==="KL"&&gB!=="KL")K.unshift("kl0");if(gA==="KL"&&gB==="KL")K.unshift("kk");if(gA==="DF"&&gB==="FV")K.unshift("df0")}return K}
 function duRec(me){let w=0,l=0;(DU.rows||[]).forEach(d=>{if(d.s!=="kabul"||(d.a!==me&&d.b!==me))return;const m=S.matches.find(x=>x.id===d.m);const r=m&&!duBz(m,d)&&duRes(m,d,me);if(r){if(r.r==="G")w++;else if(r.r==="M")l++}});return{w,l}}
-const duNum=(d,v)=>v==null?"":d.k==="not"||d.k==="km"?fN(v):d.k==="isa"?"%"+v:v;const duBek=d=>DU_TR[d.k]?"Saha verisi bekleniyor":d.k==="not"?"Notlar Bekleniyor":"Skor Bekleniyor";
+const duNum=(d,v)=>v==null?"":d.k==="not"||d.k==="km"?fN(v):d.k==="isa"?(s2On(S.matches.find(x=>x.id===d.m))?fN1(v):"%"+v):v;// 2. Sezondan isabet düellosu Pas Puanı'yla (sunucuda private.duel_trk)
+const duBek=d=>DU_TR[d.k]?"Saha verisi bekleniyor":d.k==="not"?"Notlar Bekleniyor":"Skor Bekleniyor";
 const duOpen=m=>m.state==="takim"&&Date.now()<matchTs(m);
 const DU_MAX=3;
 function duMine(m,me){const pl=plAll(m);return (DU.rows||[]).filter(x=>x.m===m.id&&(x.a===me||x.b===me)&&(x.s==="gecersiz"||pl.includes(x.a)&&pl.includes(x.b)))}
@@ -3375,8 +3391,8 @@ function sheetOyAfis(){const m=S.matches.find(x=>x.id===S.sheet.mid);const me=my
     <div class="zvalt">${zDug("Sıralama","oySonuc",` data-id="${esc(m.id)}"`,"acik")}${zDug("Tamam","close","","koyu")}</div></div>`})}
 /* ---- 3B · Düello (PRT 8): Düellolar · Sıralama, Meydan oku. Yalnız görünüm; kurallar ve sunucu değişmez ---- */
 // konu hapı için kısa ad (konular uygulamadaki gerçek liste: duKinds)
-const DU_KISA={gol:"Gol",asist:"Asist",ga:"Skor Katkısı",km:"Koşu",pa:"Pas Arası",tk:"Top Kapma",pas:"Pas",isa:"Pas İsabeti",tm:"Maç Sonucu",kl2:"2 gol",kl0:"Gol Yemem",kl1:"Gol Atarım",kk:"Az Gol",df0:"Gol Yok"};
-const DU_KAT={gol:"Gol",asist:"Asist",ga:"Skor Katkısı",km:"Koşu",pa:"Pas Arası",tk:"Top Kapma",pas:"Pas",isa:"Pas İsabeti",tm:"Takım",kl1:"Kaleciye",kl2:"Kaleciye",kl0:"Kaleci",kk:"Kaleci",df0:"Savunma"};
+const DU_KISA={gol:"Gol",asist:"Asist",ga:"Skor Katkısı",km:"Koşu",pa:"Pas Arası",tk:"Top Kapma",pas:"Pas",isa:"Pas Puanı",tm:"Maç Sonucu",kl2:"2 gol",kl0:"Gol Yemem",kl1:"Gol Atarım",kk:"Az Gol",df0:"Gol Yok"};
+const DU_KAT={gol:"Gol",asist:"Asist",ga:"Skor Katkısı",km:"Koşu",pa:"Pas Arası",tk:"Top Kapma",pas:"Pas",isa:"Pas Puanı",tm:"Takım",kl1:"Kaleciye",kl2:"Kaleciye",kl0:"Kaleci",kk:"Kaleci",df0:"Savunma"};
 const duKisa=k=>DU_KISA[k]||duT(k);
 // başlığın üst satırı: teklif hakkı
 function duBaslikAlt(){const sh=S.pg;const m=sh&&S.matches.find(x=>x.id===sh.mid);const me=myPid();if(!m||!me)return"";
@@ -3749,18 +3765,18 @@ function pickGk(ids){const kl=ids.filter(id=>posOf(P(id))==="KL");if(kl.length)r
    Öğrenme: her biten maçta güçlerin beklettiği fark gerçek farkla karşılaştırılır, sapma oyuncuların payına yazılır (sunucuya kayıt yok, maçlardan hesaplanır). */
 const DNG_ON={KL:[.1,.1],DF:[.4,.6],OS:[.8,.8],FV:[1.8,1.2]};// maçı az olanın beklenen gol, asist sayısı
 /* saha verisi (Mihraç, 22 Aralık: "kimin çok koştuğunu kimin hızlı olduğu kimin isabetli pas attığını"): [ad, karnedeki birim, oyuncu etiketi, iyi fark, uzak fark]; mevkiye göre ağırlık */
-const DNG_SV={km:["Koşu"," · km","Çok Koşan",.2,.4],hiz:["Hız"," · km/s","Hızlı",1,2],isa:["Pas İsabeti","","İsabetli Pas",3,6],top:["Top Kazanma","","Top Kapan",2,4]};
-const DNG_SW={DF:{km:.15,hiz:.2,isa:.25,top:.4},OS:{km:.3,hiz:.15,isa:.35,top:.2},FV:{km:.2,hiz:.35,isa:.2,top:.25}};
-const DNG={not:2.2,katki:.6,saha:1.2,esS:5,ogren:.15,ogrenMax:2,max:6};
+const DNG_SV={km:["Koşu"," · km","Çok Koşan",.2,.4],hiz:["Sprint","","Hızlı",1,2],ps:["Pas Puanı","","İyi Pasör",2,4],top:["Top Kazanma","","Top Kapan",2,4]};
+const DNG_SW={DF:{km:.15,hiz:.2,ps:.25,top:.4},OS:{km:.3,hiz:.15,ps:.35,top:.2},FV:{km:.2,hiz:.35,ps:.2,top:.25}};
+const DNG={not:2.2,katki:.6,saha:.6,esS:5,ogren:.15,ogrenMax:2,max:6};
 /* Oyuncunun saha verisi: her maçta o maçın saha oyuncularıyla kıyaslanır, son maçlar ağır basar, verisi az olan ortaya yakın kalır; kalede oynanan maç sayılmaz.
    sz: kıyas (0 = ortalama), sv: gerçek ortalama, sp: mevkidaşlarına göre güç payı, se: öne çıktığı yön */
 function dengeSaha(F,V,hep){const K=Object.keys(DNG_SV);const T={};
-  F.forEach((m,i)=>{if(!trkHas(m))return;const w=.9**(F.length-1-i);const L=plAll(m).filter(id=>V[id]&&grpIn(m,id)!=="KL").map(id=>[id,trkOf(m,id)]).filter(x=>x[1]);if(L.length<TRK_MIN)return;
-    const sy=(t,k)=>t[k]==null||!isFinite(+t[k])?null:+t[k];const D={km:t=>sy(t,"km"),hiz:t=>sy(t,"hiz"),spr:t=>sy(t,"spr"),isa:t=>(t.pas??10)<5?null:sy(t,"isa"),dp:t=>sy(t,"pas")==null||sy(t,"isa")==null?null:t.pas*t.isa/100,top:t=>sy(t,"tk")==null&&sy(t,"pa")==null?null:(+t.tk||0)+(+t.pa||0)};
+  F.forEach((m,i)=>{if(!trkHas(m))return;const w=.9**(F.length-1-i);const L=plAll(m).filter(id=>V[id]&&!trkKale(m,id)).map(id=>[id,trkOf(m,id)]).filter(x=>x[1]);if(L.length<TRK_MIN)return;
+    const sy=(t,k)=>t[k]==null||!isFinite(+t[k])?null:+t[k];const D={km:t=>sy(t,"km"),hiz:t=>sy(t,"hiz"),spr:t=>sy(t,"spr"),ps:psOf,top:t=>sy(t,"tk")==null&&sy(t,"pa")==null?null:(+t.tk||0)+(+t.pa||0)};
     const Z={};for(const k in D){const v=L.map(x=>D[k](x[1])),d=v.filter(x=>x!=null);if(d.length<TRK_MIN){Z[k]=v.map(()=>null);continue}const o=d.reduce((a,b)=>a+b,0)/d.length,s=Math.max(Math.sqrt(d.reduce((a,b)=>a+(b-o)**2,0)/d.length),o*.03,.01);Z[k]=v.map(x=>x==null?null:clamp((x-o)/s,-2,2))}
     const kar=(a,b,p)=>a==null?b:b==null?a:p*a+(1-p)*b;
-    L.forEach(([id,t],j)=>{const o=T[id]=T[id]||{};const z={km:Z.km[j],hiz:kar(Z.hiz[j],Z.spr[j],.6),isa:kar(Z.isa[j],Z.dp[j],.5),top:Z.top[j]};
-      for(const k of K){const g=D[k](t);if(z[k]==null)continue;const q=o[k]=o[k]||{w:0,z:0,gw:0,g:0};q.w+=w;q.z+=w*z[k];if(g!=null){const u=k==="isa"?w*(+t.pas||1):w;q.gw+=u;q.g+=u*g}}})});
+    L.forEach(([id,t],j)=>{const o=T[id]=T[id]||{};const z={km:Z.km[j],hiz:kar(Z.hiz[j],Z.spr[j],.4),ps:Z.ps[j],top:Z.top[j]};
+      for(const k of K){const g=D[k==="hiz"?"spr":k](t);if(z[k]==null)continue;const q=o[k]=o[k]||{w:0,z:0,gw:0,g:0};q.w+=w;q.z+=w*z[k];if(g!=null){q.gw+=w;q.g+=w*g}}})});
   for(const id of hep){const v=V[id];v.sz=null;v.sv=null;v.sp=0;v.se="";if(v.g==="KL"||!T[id])continue;v.sz={};v.sv={};for(const k of K){const q=T[id][k];if(!q)continue;v.sz[k]=q.z/(q.w+1);if(q.gw)v.sv[k]=q.g/q.gw}
     const mx=Math.max(...K.map(k=>v.sz[k]??-9));if(mx>=.3)v.se=K.find(k=>v.sz[k]>=mx-.15)||""}
   for(const g of["DF","OS","FV"]){const L=hep.filter(id=>V[id].g===g&&V[id].sz);if(L.length<2)continue;for(const k of K){const X=L.filter(id=>V[id].sz[k]!=null);const o=X.reduce((s,id)=>s+V[id].sz[k],0)/(X.length||1);for(const id of X)V[id].sp+=DNG_SW[g][k]*(V[id].sz[k]-o)}}}
@@ -4297,14 +4313,16 @@ function scoreSide(m,side,name,val,bib){return `<div class="se"><span class="tn"
 /* ================= Sonuç ================= */
 /* ===== Saha verileri: ekranlar ===== */
 const tDot=k=>crest(k==="A"?TEAM.A:TEAM.B,k,15);
-const fTrk=(k,v)=>v==null||!isFinite(v)?"–":k==="isa"?"%"+Math.round(v):TRK.find(x=>x[0]===k)[3]?fN1(v):String(Math.round(v*10)/10).replace(".",",");
-const trkSum=(m,k,f)=>{const L=plOf(m,k).map(id=>trkOf(m,id)).filter(Boolean);if(!L.length)return null;const v=L.map(t=>t[f]).filter(x=>x!=null);if(!v.length)return null;
+const fTrk=(k,v)=>k==="ps"?(v==null||!isFinite(v)?"–":fN1(v)):k==="ac"?(v==null?"–":String(Math.round(v))):v==null||!isFinite(v)?"–":k==="isa"?"%"+Math.round(v):TRK.find(x=>x[0]===k)[3]?fN1(v):String(Math.round(v*10)/10).replace(".",",");
+const trkSum=(m,k,f)=>{const L=plOf(m,k).map(id=>trkOf(m,id)).filter(Boolean);if(!L.length)return null;const v=L.map(t=>f==="ac"?psAc(t):t[f]).filter(x=>x!=null);if(!v.length)return null;
   if(f==="isa"){let s=0,w=0;L.forEach(t=>{if(t.isa!=null){const q=t.pas||1;s+=t.isa*q;w+=q}});return w?s/w:null}
   if(f==="hiz")return Math.max(...v);if(f==="rt")return v.reduce((a,b)=>a+b,0)/v.length;return v.reduce((a,b)=>a+b,0)};
 // maçın en'leri
-/* 20 Ara (Mihraç): görünen Akıllı Saha verileri yalnız bunlar; diğerleri arka planda nota etki eder. Pas isabetinde kaleci ve 5 pastan az olan sayılmaz. */
-const trkIsaOk=(m,id,t)=>(t.pas??10)>=5&&grpIn(m,id)!=="KL";
-function trkEn(m,k){let o=null;for(const id of plAll(m)){if(!P(id))continue;const t=trkOf(m,id);const v=t&&t[k]!=null?+t[k]:null;if(v==null||!isFinite(v)||v<=0||(k==="isa"&&!trkIsaOk(m,id,t)))continue;if(!o||v>o.v)o={id,v}}return o}
+/* 20 Ara (Mihraç): görünen Akıllı Saha verileri yalnız bunlar; diğerleri arka planda nota etki eder. En iyi pasörde (Pas Puanı) kaleci sayılmaz. Eşitlikte ids hepsini verir. */
+const trkIsaOk=(m,id,t)=>(t.pas??10)>=5&&!trkKale(m,id);
+function trkEn(m,k){let o=null;for(const id of plAll(m)){if(!P(id))continue;const t=trkOf(m,id);const v=trkV(t,k);if(v==null||v<=0||((k==="isa"||k==="ps")&&!trkIsaOk(m,id,t)))continue;if(!o||v>o.v)o={id,v,ids:[id]};else if(v===o.v)o.ids.push(id)}return o}
+const trkEnV=(m,k,o)=>{if(k!=="ps")return fTrk(k,o.v);const t=trkOf(m,o.id);return psAc(t)+" / "+t.pas};// en iyi pasör: isabetli / toplam pas
+const trkEnAd=(o,f)=>o.ids.length>1?o.ids.map(i=>firstName(nameOf(i))).join(", "):f(o.id);
 const trkBest=m=>[["rt","En Yüksek Reyting"],["km","En Çok Koşan"],["hiz","En Hızlı"],["pas","Pas Ustası"],["tk","Top Kapma"],["pa","Pas Arası"],["pt","Progresif Taşıma"]].map(([k,l])=>{const c=plAll(m).filter(id=>trkOf(m,id)?.[k]!=null).sort((a,b)=>trkOf(m,b)[k]-trkOf(m,a)[k])[0];return c?{k,l,id:c,v:trkOf(m,c)[k]}:null}).filter(Boolean);
 function trkPanel(m){const n=plAll(m).filter(id=>trkOf(m,id)).length,tot=plAll(m).length;const M=esc(m.id);
   if(!n)return `<div class="empty emp2">${empIc("grafik","green")}<h3>Saha Verisi Girilmedi</h3>${S.admin?`<button class="btn primary" data-act="trkOpen" data-id="${M}">Saha Verilerini Gir</button>`:""}</div>`;
@@ -7284,14 +7302,14 @@ function ynIstatistik(){const F=fin().filter(inYr);const sz=S.f.ynSz||"";if(sz)r
   return h+ynDock(false)+`</div>`}
 const YN_MVR={KL:"altin",DF:"yesil",OS:"mor",FV:"turuncu"};
 /* İstatistik · Akıllı Saha (20 Ara, Mihraç: A · Satırlar; Saha reytingi kalsın): maç başı ortalama; sıralamaya girmek için veri girilen maçların en az yarısı.
-   Pas isabeti pas sayısıyla ağırlıklı; kaleci olarak oynanan maçlar ve 5 pastan az olanlar sayılmaz. Yalnız gösterim, nota etkisi yok. */
-const TRK_IST=[["rt","Saha Reytingi",""],["km","Koşu Mesafesi","km"],["isa","Pas İsabeti",""],["tk","Top Kapma",""],["pa","Pas Arası",""]];
+   Pas, Pas Puanı'yla sıralanır (isabetli − kaçanın yarısı), altında maç başı isabetli / toplam pas yazar; kaleci olarak oynanan maçlar ve 5 pastan az olanlar sayılmaz. Yalnız gösterim, nota etkisi yok. */
+const TRK_IST=[["rt","Saha Reytingi",""],["km","Koşu Mesafesi","km"],["ps","Pas Puanı",""],["tk","Top Kapma",""],["pa","Pas Arası",""]];
 function trkSezon(F,k){const TM=F.filter(m=>trkHas(m)&&!isExt(m));const need=Math.max(1,Math.ceil(TM.length/2));const T={};
-  TM.forEach(m=>plAll(m).forEach(id=>{const p=P(id);if(!p||p.guest)return;const t=trkOf(m,id);if(!t||t[k]==null||!isFinite(+t[k]))return;if(k==="isa"&&!trkIsaOk(m,id,t))return;
-    const o=T[id]||(T[id]={id,n:0,s:0,w:0});o.n++;if(k==="isa"){const q=+t.pas||1;o.s+=+t.isa*q;o.w+=q}else{o.s+=+t[k];o.w++}}));
-  const L=Object.values(T).filter(o=>o.w).map(o=>({id:o.id,n:o.n,v:o.s/o.w,ok:o.n>=need&&odulOk(o.id)})).sort((a,b)=>b.ok-a.ok||b.v-a.v||nameOf(a.id).localeCompare(nameOf(b.id),"tr"));
+  TM.forEach(m=>plAll(m).forEach(id=>{const p=P(id);if(!p||p.guest)return;const t=trkOf(m,id),v=trkV(t,k);if(v==null)return;if(k==="ps"&&!trkIsaOk(m,id,t))return;
+    const o=T[id]||(T[id]={id,n:0,s:0,w:0,a:0,p:0});o.n++;o.s+=v;o.w++;if(k==="ps"){o.a+=psAc(t);o.p+=+t.pas}}));
+  const L=Object.values(T).filter(o=>o.w).map(o=>({id:o.id,n:o.n,v:o.s/o.w,alt:k==="ps"?" · "+Math.round(o.a/o.n)+" / "+Math.round(o.p/o.n)+" pas":"",ok:o.n>=need&&odulOk(o.id)})).sort((a,b)=>b.ok-a.ok||b.v-a.v||nameOf(a.id).localeCompare(nameOf(b.id),"tr"));
   return{L,need,n:TM.length}}
-const trkIstV=(k,v,bir)=>k==="isa"?"%"+Math.round(v):fN1(v)+(k==="km"?(bir?` <i class="yn-bir">km</i>`:" km"):"");
+const trkIstV=(k,v,bir)=>fN1(v)+(k==="km"?(bir?` <i class="yn-bir">km</i>`:" km"):"");
 function ynIstAlt(F,sz){const geri='data-act="yn" data-k="ynSz" data-v=""';let h,L=[],hero=null,hr="mor";const y=selYr();const ust=(y==="all"?"Tüm Zamanlar":y+". Sezon")+" · İstatistik";
   if(sz==="mevki"){const YR=yelekRace(F);const K=["KL","DF","OS","FV"].filter(k=>(YR[k]||[]).length);const on=K.includes(S.f.prOpen)?S.f.prOpen:(K.find(k=>(YR[k]||[]).some(o=>o.id===myPid()))||K[0]);
     h=`<div class="yn">${ynUstBar(ust,"Mevki yarışı",ynPayBtn(),geri)}`+(K.length?ynHap(K.map(k=>[k,YR.c?GRP_MAC[k]:POS_AW.find(x=>x[0]===k)[3]]),on,"prOpen"):"");
@@ -7299,7 +7317,7 @@ function ynIstAlt(F,sz){const geri='data-act="yn" data-k="ynSz" data-v=""';let h
     hr=YN_MVR[on]||"mor";if(ad[0])hero={o:ad[0],et:(YR.c?GRP_MAC[on]:POS_AW.find(x=>x[0]===on)[3]).toLocaleUpperCase("tr")+" · 1. SIRADA",v:fP(ypVal(YR,ad[0])),alt:(YR.c?"not ortalaması · ":"")+ad[0].n+" maç"};
     L=[...ad.slice(1).map((o,i)=>({id:o.id,r:i+2,v:fP(ypVal(YR,o)),alt:o.n+" maç"})),...dis.map(o=>({id:o.id,r:"",v:fP(ypVal(YR,o)),alt:o.ust?GRP_MAC[o.ust]+" yarışında":regMsg(F,o.n),yd:1}))]}
   else if(sz.startsWith("trk_")&&TRK_IST.some(x=>x[0]===sz.slice(4))){const k=sz.slice(4),l=TRK_IST.find(x=>x[0]===k)[1];hr="yesil";h=`<div class="yn">${ynUstBar(ust,l,ynPayBtn(),geri)}`;
-    const{L:A,need}=trkSezon(F,k);const ad=A.filter(o=>o.ok),dis=A.filter(o=>!o.ok);const mc=o=>o.n+" maç";
+    const{L:A,need}=trkSezon(F,k);const ad=A.filter(o=>o.ok),dis=A.filter(o=>!o.ok);const mc=o=>o.n+" maç"+o.alt;
     if(ad[0])hero={o:ad[0],et:l.toLocaleUpperCase("tr")+" · 1. SIRADA",v:trkIstV(k,ad[0].v,1),alt:"maç başı · "+mc(ad[0])};
     L=[...ad.slice(1).map((o,i)=>({id:o.id,r:i+2,v:trkIstV(k,o.v),alt:mc(o)})),...dis.map(o=>({id:o.id,r:"",v:trkIstV(k,o.v),alt:odulOk(o.id)?mc(o)+" · en az "+need+" maç gerekir":"yedek",yd:1}))]}
   else if(sz==="yelek"){hr="altin";h=`<div class="yn">${ynUstBar(ust,"Sezonun oyuncusu",ynPayBtn(),geri)}`;const A=yelekAll(F).filter(o=>o.c?o.n>0:o.tot>0);const ad=A.filter(o=>ypMv(o)),dis=A.filter(o=>!ypMv(o));
@@ -7457,7 +7475,7 @@ function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";if(S.sheet.
 // 20 Aralık · Rozetler (Mihraç kararı): sezonluk 21 rozet (genel 7, mevki 8, Akıllı Saha 6); her sezon sıfırlanır, kazanılan sezonun adıyla kalır.
 // Mevki rozetleri o maçta oynanan yere göre (grpIn), saha rozetleri sezonda 3 kez maçın 1.si olunca (eşitlikte hepsi). Kupalar trophiesOf'tan, bütün sezonlar.
 const RZR={turuncu:"#FF8A5C",mor:"#8F8BFF",yesil:"#7BE0B0",altin:"#FFC75C"};
-const RZ_TRK={roket:"hiz",maraton:"km",miknatis:"tk",temiz:"pa",metronom:"isa",yildizs:"rt"};
+const RZ_TRK={roket:"hiz",maraton:"km",miknatis:"tk",temiz:"pa",metronom:"ps",yildizs:"rt"};
 const RZL=[
   ["hat","Hat-Trick","hat","turuncu","genel","Tek maçta 3 gol at",1,"kez"],
   ["golavci","Gol Avcısı","gol","turuncu","genel","Sezonda 10 gol at",10,"gol"],
@@ -7478,17 +7496,17 @@ const RZL=[
   ["maraton","Maratoncu","kosu","yesil","saha","3 maçta maçın en çok koşanı ol",3,"kez"],
   ["miknatis","Mıknatıs","miknatis","yesil","saha","3 maçta maçın en çok top kapanı ol",3,"kez"],
   ["temiz","Temizlikçi","supurge","yesil","saha","3 maçta maçın en çok pas arası yapanı ol",3,"kez"],
-  ["metronom","Metronom","saat","yesil","saha","3 maçta maçın en iyi pas isabetini yakala",3,"kez"],
+  ["metronom","Metronom","saat","yesil","saha","3 maçta maçın en iyi pasörü ol",3,"kez"],
   ["yildizs","Saha Yıldızı","elmas","yesil","saha","3 maçta maçın en yüksek saha reytingini al",3,"kez"]].map(([k,ad,ic,r,g,kos,t,b])=>({k,ad,ic,r,g,kos,t,b}));
 const RZ_GRP={KL:"KALECİ",DF:"DEFANS",OS:"ORTA SAHA",FV:"FORVET"},RZ_GRR={KL:"altin",DF:"yesil",OS:"mor",FV:"turuncu"};
 const rzDemirT=sz=>Math.max(1,sLenOf(sz)-2);
 const rzKos=(d,sz)=>d.k==="demir"?`Sezonun ${rzDemirT(sz)} maçında oyna`:d.kos;
 const rzSvg=(ic,b)=>`<svg viewBox="0 0 256 256" width="${b}" height="${b}" fill="currentColor" aria-hidden="true">${RZ_I[ic]||RZ_I.yildiz}</svg>`;
-// maçın saha 1.leri (eşitlikte hepsi); kaleci ve 5'ten az pas atan pas isabetine girmez
+// maçın saha 1.leri (eşitlikte hepsi); Metronom Pas Puanı'yla; kaleci ve 5'ten az pas atan girmez
 const _rzEn=new Map();
 function rzEnler(m){const key=m.id+"|"+JSON.stringify(m.track||0).length;const c=_rzEn.get(m.id);if(c&&c.key===key)return c.v;const o={};
-  for(const[k,f]of Object.entries(RZ_TRK)){let mx=null,ids=[];for(const id of plAll(m)){const p=P(id);if(!p||p.guest)continue;const t=trkOf(m,id);const v=t&&t[f]!=null?+t[f]:null;
-      if(v==null||!isFinite(v)||v<=0||(f==="isa"&&!trkIsaOk(m,id,t)))continue;if(mx==null||v>mx){mx=v;ids=[id]}else if(v===mx)ids.push(id)}o[k]=ids}
+  for(const[k,f]of Object.entries(RZ_TRK)){let mx=null,ids=[];for(const id of plAll(m)){const p=P(id);if(!p||p.guest)continue;const t=trkOf(m,id);const v=trkV(t,f);
+      if(v==null||v<=0||(f==="ps"&&!trkIsaOk(m,id,t)))continue;if(mx==null||v>mx){mx=v;ids=[id]}else if(v===mx)ids.push(id)}o[k]=ids}
   _rzEn.set(m.id,{key,v:o});return o}
 // bir oyuncunun bir sezondaki rozetleri: {k:{v,t,on}}; haric verilirse o maç sayılmaz (maçta yeni kazanılanı bulmak için)
 const _rzC=new Map();
@@ -7668,11 +7686,11 @@ function ynMacAlt(m,k,ic){const inf=S.mInfo[m.id]||{pts:{},totw:[]};const stt=m.
   {const T=[["G","gol","#FF8A5C"],["P","penaltı golü","#FFD166"],["A","asist","#C9CCFF"],["KK","kendi kalesine","#FF6B6B"],["PK+","kurtardı","#7BE0B0"],["PK-","kaçırdı","#A9AEC6"],["PK!","penaltı yaptırdı","#F28AC5"],["ÇİZ","çizgiden çıkardı","#5CC8FF"]];
     const T2=T.filter(x=>U.has(x[0]));if(T2.length)h+=`<div class="yn-evl">${T2.map(([k,l,r])=>`<span><span class="yn-ev" style="--ev:${r}"><i>${k}</i></span>${l}</span>`).join("")}</div>`}
   return h+(ic?"":ynDock(false)+`</div>`)}
-// Saha sekmesi (Akıllı Saha verisi girilen maçlarda): maçın en'leri + takım karşılaştırması; 20 Ara: yalnız koşu, pas isabeti, top kapma, pas arası
-function ynSaha(m){const pl=plAll(m).filter(id=>P(id));const best=k=>{let o=null;for(const id of pl){const t=trkOf(m,id);const v=t&&t[k]!=null?+t[k]:null;if(v!=null&&isFinite(v)&&v>0&&(!o||v>o.v))o={id,v}}return o};
-  const EN=[["km","En Çok Koşan","km"],["isa","En İyi Pas İsabeti",""],["tk","En Çok Top Kapan",""],["pa","En Çok Pas Arası",""]].map(([k,l,u])=>{const o=trkEn(m,k);return o?{l,o,v:fTrk(k,o.v)+(u?" "+u:"")}:null}).filter(Boolean);
-  let h="";if(EN.length)h+=ynEtiket("MAÇIN EN'LERİ")+`<div class="yn-sen4">${EN.map(x=>`<button data-act="open" data-id="${esc(x.o.id)}">${ynFoto(x.o.id)}<span><small>${x.l}</small><b>${esc(shortName(nameOf(x.o.id)))}</b><em class="num">${x.v}</em></span></button>`).join("")}</div>`;
-  const R=[["km","Koşu (km)"],["isa","Pas İsabeti"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const a=trkSum(m,"A",k),b=trkSum(m,"B",k);return a==null&&b==null?null:[k,l,a||0,b||0]}).filter(Boolean);
+// Saha sekmesi (Akıllı Saha verisi girilen maçlarda): maçın en'leri + takım karşılaştırması; 20 Ara: yalnız koşu, pas, top kapma, pas arası
+function ynSaha(m){const pl=plAll(m).filter(id=>P(id));
+  const EN=[["km","En Çok Koşan","km"],["ps","En İyi Pasör","pas"],["tk","En Çok Top Kapan",""],["pa","En Çok Pas Arası",""]].map(([k,l,u])=>{const o=trkEn(m,k);return o?{l,o,v:trkEnV(m,k,o)+(u?" "+u:"")}:null}).filter(Boolean);
+  let h="";if(EN.length)h+=ynEtiket("MAÇIN EN'LERİ")+`<div class="yn-sen4">${EN.map(x=>`<button data-act="open" data-id="${esc(x.o.id)}">${x.o.ids.length>1?`<span class="yn-foto yn-ikf">${x.o.ids.slice(0,2).map(i=>ynFoto(i)).join("")}</span>`:ynFoto(x.o.id)}<span><small>${x.l}</small><b>${esc(trkEnAd(x.o,i=>shortName(nameOf(i))))}</b><em class="num">${x.v}</em></span></button>`).join("")}</div>`;
+  const R=[["km","Koşu (km)"],["ac","İsabetli Pas"],["tk","Top Kapma"],["pa","Pas Arası"]].map(([k,l])=>{const a=trkSum(m,"A",k),b=trkSum(m,"B",k);return a==null&&b==null?null:[k,l,a||0,b||0]}).filter(Boolean);
   if(R.length)h+=ynEtiket(`TAKIMLAR <span class="yn-et-s">AKILLI SAHA</span>`)+`<section class="yn-sk"><div class="yn-skh"><span><i class="yn-nk-a"></i>${esc(nmOf(m,"A"))}</span><span>${esc(nmOf(m,"B"))}<i class="yn-nk-b"></i></span></div>${R.map(([k,l,a,b])=>{const t=Math.max(a,b)||1;
     return `<div class="yn-skr"><b class="num${a>b?" on":""}">${fTrk(k,a)}</b><span>${l}</span><b class="num${b>a?" on":""}">${fTrk(k,b)}</b><div class="yn-skb"><i style="width:${a/t*100}%"></i><i style="width:${b/t*100}%"></i></div></div>`}).join("")}</section>`;
   const n=plAll(m).filter(id=>trkOf(m,id)).length;if(n<plAll(m).length)h+=`<p class="yn-not">${n} / ${plAll(m).length} oyuncu girildi</p>`;
@@ -8590,7 +8608,7 @@ function dengeKarne(t){const L=[...t.la,...t.lb].filter(Boolean);if(L.length<4)r
     return `<div class="yd-o${cls||""}"><b class="num">${fN(x)}</b><span><small>${ad}</small><i class="${sinif(f)}"><u style="width:${p.toFixed(1)}%"></u></i></span><b class="num">${fN(y)}</b></div>`};
   const kisi=(id,sg)=>{if(!id)return `<span class="yd-k${sg?" s":""} bos">Boş</span>`;const pf=Math.round(g(id))-Math.floor(V[id].kart);
     return `<span class="yd-k${sg?" s":""}"><b>${esc(firstName(shortName(nameOf(id))))}</b><small class="num">${Math.floor(V[id].kart)}${pf?`<em class="${pf>0?"arti":"eksi"}">${pf>0?"+":"−"}${Math.abs(pf)}</em>`:""}${V[id].se?`<i>${DNG_SV[V[id].se][2]}</i>`:""}</small></span>`};
-  const T1=t.la.filter(Boolean),T2=t.lb.filter(Boolean);const saha=Object.keys(DNG_SV).map(k=>{const[ad,br,,iy,uz]=DNG_SV[k],x=dengeSahaT(T2,V,k,"sv"),y=dengeSahaT(T1,V,k,"sv");if(x==null||y==null)return"";const f=Math.abs(x-y),y1=v=>k==="isa"?"%"+Math.round(v):fN1(v);
+  const T1=t.la.filter(Boolean),T2=t.lb.filter(Boolean);const saha=Object.keys(DNG_SV).map(k=>{const[ad,br,,iy,uz]=DNG_SV[k],x=dengeSahaT(T2,V,k,"sv"),y=dengeSahaT(T1,V,k,"sv");if(x==null||y==null)return"";const f=Math.abs(x-y),y1=v=>fN1(v);
     return `<div class="yd-o"><b class="num">${y1(x)}</b><span><small>${ad}${br}</small><i class="${f<iy?"iyi":f<uz?"":"uz"}"><u style="width:${clamp(50+(x-y)/uz*18,14,86).toFixed(1)}%"></u></i></span><b class="num">${y1(y)}</b></div>`}).join("");
   const es=k=>{const n=Math.max(a[k].length,b[k].length);let h="";for(let i=0;i<n;i++){const x=b[k][i],y=a[k][i];const f=x&&y?r1(Math.abs(g(x)-g(y))):null;
       h+=`<div class="yd-e">${kisi(x)}<em class="num">${x?Math.round(g(x)):"–"}</em><i class="${f==null?"uz":sinif(f)}" aria-hidden="true"></i><em class="num">${y?Math.round(g(y)):"–"}</em>${kisi(y,1)}</div>`}return h?`<div class="yd-h">${DK_AD[k]}</div>`+h:""};
