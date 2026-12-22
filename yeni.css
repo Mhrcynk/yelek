@@ -1857,6 +1857,12 @@ html body .yk .yw-trr>input{width:100%!important;height:40px!important;padding:0
 .yw-sec{height:62px}
 .yw-sec[aria-checked="true"] .yw-tik{background:#FF8A5C;color:#1A0E08}
 .yw-sec>.yw-rz{margin-right:2px}
+/* yedek ve gelemeyen satırı: sağda ayrı düğme (As Yap, Kadroya Al) */
+.yw-secr{display:flex;align-items:center;gap:10px;border-bottom:1px solid #232841}
+.yw-secr>.yw-sec,.yw-secr>.yw-ek{flex:1;min-width:0;border-bottom:0!important;padding-left:0!important;padding-right:0!important}
+.yw-secr .yw-sec small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-hap{flex:none;height:36px;padding:0 14px!important;border-radius:99px;background:#1C2036!important;color:#F3F4FA!important;font-size:12.5px;font-weight:600;white-space:nowrap}
+.yw-dlg .yw-hap{background:#2A2F4A!important}
 .yw-sk{padding:14px 8px;border-radius:22px;background:radial-gradient(60% 80% at 0% 100%,rgba(255,138,92,0.16) 0%,rgba(255,138,92,0.125) 21%,rgba(255,138,92,0.08) 37.8%,rgba(255,138,92,0.043) 52.08%,rgba(255,138,92,0.016) 65.52%,rgba(255,138,92,0.005) 75.6%,rgba(255,138,92,0) 84%),radial-gradient(60% 80% at 100% 100%,rgba(201,204,255,0.14) 0%,rgba(201,204,255,0.109) 21%,rgba(201,204,255,0.07) 37.8%,rgba(201,204,255,0.038) 52.08%,rgba(201,204,255,0.014) 65.52%,rgba(201,204,255,0.004) 75.6%,rgba(201,204,255,0) 84%),#171B2E}
 .yw-sk button{width:42px!important;height:42px!important}
 .yw-sk button+b+button{background:#FF8A5C!important;color:#1A0E08!important}
