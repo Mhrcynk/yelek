@@ -968,8 +968,18 @@ function goTab(t,fromNav){if(t===S.tab)return;if(t==="ben"&&!["ben","ayarlar","k
   vtSabit(true);S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
 // filtre/sekme değişiminde üst kısım (başlık, sekmeler, filtre düğmeleri) yerinde kalır; yalnız alttaki içerik geçiş yapar
 function vtSabit(on){const h=document.documentElement;if(on)h.dataset.vtsabit="1";else delete h.dataset.vtsabit}
-function vtFiltre(run){if(RM||false||!document.startViewTransition){run();return}try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
+function vtFiltre(run){if(RM||altBul()||!document.startViewTransition){run();return}try{S._vt&&S._vt.skipTransition&&S._vt.skipTransition()}catch(_){}
   vtSabit(true);document.documentElement.dataset.pdir="r";S._vt=document.startViewTransition(run);S._vt.finished.finally(()=>{S._vt=null;vtSabit(false)})}
+/* Hareket dili (22 Aralık): süreler ve yumuşaklık yeni.css başındaki --hz ve --yum ile aynı.
+   Alttan açılan her pencere aynı yerden, aynı hızda gelir ve aynı yere iner; pencereler her çizimde yeniden yazıldığı için açılış ve kapanış burada yakalanır. */
+const HZ={orta:200,uzun:300,gir:"cubic-bezier(.2,.8,.2,1)",cik:"cubic-bezier(.4,0,1,1)"};
+const altGir=(p,d)=>{if(RM||!p||!p.animate)return;p.animate([{translate:"0 100%"},{translate:"0 0"}],{duration:HZ.uzun,easing:HZ.gir});if(d)d.animate([{opacity:0},{opacity:1}],{duration:HZ.orta})};
+const altCik=(p,d,bit)=>{if(RM||!p||!p.animate){bit();return}p.animate([{translate:"0 0"},{translate:"0 100%"}],{duration:HZ.orta,easing:HZ.cik,fill:"forwards"});if(d)d.animate([{opacity:1},{opacity:0}],{duration:HZ.orta,fill:"forwards"});setTimeout(bit,HZ.orta)};
+function altBul(){const p=[...document.querySelectorAll(".yn-panel,.yw-dlg,.yn-da")].filter(e=>!e.closest(".csel-w,.alt-iz")).pop();if(!p)return null;const a=p.parentElement,o=p.previousElementSibling;
+  return{p,d:o&&o.matches(".yn-perde,.yw-perde,.yn-da-ort")?o:null,k:p.className+"|"+(p.getAttribute("aria-label")||""),y:p.scrollTop,kok:a.closest("#ftMenuH")?"#ftMenuH":a.closest("#modal")?"#sheetBody":"#view",yn:!a.id&&a.classList.contains("yn")}}
+function altHar(e){try{const y=altBul();if(y){if(!e||e.k!==y.k)altGir(y.p,y.d);return}if(!e||RM||!e.p.animate)return;
+  // kapanan pencere aşağı inerken içeriğin yenisi arkada durur; dokunuşlar ondan geçer
+  let a=document.querySelector(e.kok);if(a&&e.yn)a=a.querySelector(".yn");if(!a)return;const z=document.createElement("div");z.className="alt-iz";z.setAttribute("aria-hidden","true");z.inert=true;if(e.d)z.append(e.d);z.append(e.p);a.append(z);e.p.scrollTop=e.y;altCik(e.p,e.d,()=>z.remove())}catch(x){}}
 /* sayfa açılışı: başlık, kartlar ve satırlar sırayla süzülür, çubuklar dolar, sayılar akar */
 const RV_SEL=":scope>*, .lgr, .board li, .tsb li, .lrow, .grow, .kdr, .nrow, .fmc, .bh-st>div, .psh>div, .pt, .slide, .kdf .av, .cr, .gl, .evc4 .pfc";
 function reveal(root){const els=[...root.querySelectorAll(RV_SEL)];const vh=innerHeight;let i=0;
@@ -1257,7 +1267,7 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){let bhK
   const bhO=new MutationObserver(M=>{for(const m of M){if(m.type==="childList"){m.addedNodes.forEach(n=>bhK.add(n.nodeType===1?n:n.parentElement));if(m.addedNodes.length&&m.target.nodeType===1)bhK.add(m.target)}}
     if(bhZ)return;bhZ=1;(window.requestAnimationFrame||setTimeout)(()=>{bhZ=0;const K=[...bhK];bhK=new Set();bhO.disconnect();for(const k of K)if(k&&k.isConnected&&!K.some(o=>o!==k&&o&&o.contains&&o.contains(k)))bhAgac(k);bhO.observe(document.body,{childList:true,subtree:true})})});
   const bhB=()=>{bhAgac(document.body);bhO.observe(document.body,{childList:true,subtree:true})};document.body?bhB():document.addEventListener("DOMContentLoaded",bhB)}
-function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;render0(force);ynHerTasi();ynDockTasi();ftMenuTasi();buTasi();navIz();ynDesteYerles()}
+function render(force){if(S.loaded&&window.acilisBitir)setTimeout(window.acilisBitir,0);const o=S._ftab;if(o!==undefined&&FGRUP(o)!==FGRUP(S.tab))filtreSifirla(FGRUP(o));S._ftab=S.tab;const alt=altBul();render0(force);ynHerTasi();ynDockTasi();ftMenuTasi();altHar(alt);buTasi();navIz();ynDesteYerles()}
 // 3B: yatay kaydırılan her satır (hap sekmeler, rakip listesi, oyuncu hapları) yeniden çizimde yerinde kalır
 const hsKey=(e,i)=>(e.closest("#modal")?"m":"v")+"|"+(S.tab||"")+"|"+(S.sheet&&S.sheet.type||"")+"|"+e.className+"|"+i;
 function hsTop(){const o={};const n={};document.querySelectorAll("#view *,#modal *").forEach(e=>{if(e.dataset.ks||e.scrollWidth<=e.clientWidth+1)return;const c=e.className;const i=n[c]=(n[c]??-1)+1;if(e.scrollLeft>0)o[hsKey(e,i)]=e.scrollLeft});return o}
@@ -3747,7 +3757,7 @@ function buHtml(){const st=PUSH.st,ios=isIOS();
   return `<div class="bu-pr" data-act="buKapat"></div><section class="bu-p" role="dialog" aria-modal="true" aria-label="${t}"><span class="yn-tut" aria-hidden="true"></span><span class="bu-z" aria-hidden="true">${ynI("bell",32)}</span><h2>${t}</h2>${ic}`+
     (st==="kapali"?ykB(PUSH.busy?"Açılıyor…":"Bildirimleri Aç",'data-act="pushOn"'+(PUSH.busy?" disabled":""),"ana k56")+ykB("Şimdi Değil",'data-act="buKapat"',"sade"):ykB("Tamam",'data-act="buKapat"',"k56"))+`</section>`}
 function buTasi(){try{if(PUSH.st==="acik"&&buOku("y_bu"))buYaz("y_bu",null);const ac=buOlur();let h=document.getElementById("buH");
-  if(!ac){if(BUD.ac){BUD.ac=0;const e=h&&h.firstChild;if(e&&!RM){h.classList.add("kap");setTimeout(()=>{if(!BUD.ac&&h){h.replaceChildren();h.classList.remove("kap")}},200)}else if(h)h.replaceChildren();if(h)h._yx="";shHist()}return}
+  if(!ac){if(BUD.ac){BUD.ac=0;const e=h&&h.firstChild;if(e&&!RM){h.classList.add("kap");setTimeout(()=>{if(!BUD.ac&&h){h.replaceChildren();h.classList.remove("kap")}},HZ.orta)}else if(h)h.replaceChildren();if(h)h._yx="";shHist()}return}
   if(!h)h=document.body.appendChild(Object.assign(document.createElement("div"),{id:"buH",className:"yn"}));const x=buHtml();
   if(h._yx!==x||h.classList.contains("kap")){h.classList.remove("kap");h.classList.toggle("sabit",!!BUD.ac);h.innerHTML=x;h._yx=x}
   if(!BUD.ac){BUD.ac=1;shHist()}}catch(e){console.warn("bildirim uyarısı",e)}}
@@ -3833,7 +3843,7 @@ document.addEventListener("click",async e=>{
     case"pgBack":if(navGeri())break;pgBack();break;
     case"kartSec":S.sheet={type:"kartsec"};render(true);break;
     case"herAc":S.f.herAc=1;render(true);break;
-    case"herKapa":{const h=document.querySelector("#ynHerH .yn-herm");if(h&&!RM&&!h.classList.contains("kap")){h.classList.add("kap");setTimeout(()=>{S.f.herAc=0;render(true)},170)}else{S.f.herAc=0;render(true)}break}
+    case"herKapa":{const h=document.querySelector("#ynHerH .yn-herm");if(h&&!RM&&!h.classList.contains("kap")){h.classList.add("kap");setTimeout(()=>{S.f.herAc=0;render(true)},HZ.orta)}else{S.f.herAc=0;render(true)}break}
     case"zGeri":{if(S.tab==="oyun"&&S.pg&&S.pg.type==="duello"&&(S.pg.nw||S.pg.rtab==="red")){if(S.pg.nw){S.pg.nw=false;S.pg.rival=null;S.pg.kind=null}else S.pg.rtab="";render(true);window.scrollTo(0,0);break}if(!(S.tab==="yonet"&&S.teams)&&navGeri())break;NAV.back=true;const g=zGeriHedef();if(g==="yGeri"||g==="mGeri"){g==="yGeri"?yGeri():mGeri();render(true);window.scrollTo(0,0);break}if(g==="setBack"){const st=S.f.setpS||[];const k=S.f.setp;const par=st[st.length-1]===k?(st[st.length-2]||""):"";st.pop();S.f.setp=par;render(true);window.scrollTo(0,0)}else if(S.tab==="oyun")pgBack();else{if(S.tab==="ben")S.f.setp="";goTab(g||"mac");if(g==="ben")render(true)}break}
     case"zDuello":{const me=myPid();const d=(DU.rows||[]).find(x=>x.s==="bekliyor"&&x.b===me);const m=(el.dataset.mid&&S.matches.find(x=>x.id===el.dataset.mid))||(d&&S.matches.find(x=>x.id===d.m))||openMatch()||lastFinM();S.sheet=null;if(m){pgOpen({type:"duello",mid:m.id,rtab:el.dataset.v==="sira"?"sira":""});render(true)}else toast("Sıradaki maç bekleniyor");break}
     case"zSiraListe":S.sheet={type:"zSira"};render(true);break;
@@ -4250,7 +4260,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
       const sc=new Set(links.map(x=>x.g));const wasFin=m.state==="bitti";if(r)await cupFin(id,sd,cd);if(r)await A("admin_set_awards",{p_id:id,p_gol:sd.gol&&sc.has(sd.gol)?sd.gol:null,p_fiy:sd.fiy&&pl.has(sd.fiy)?sd.fiy:null},wasFin?"Maç güncellendi, kartlar yeniden hesaplandı":vPend(m)?"Skor kaydedildi, oylama açıldı":"Maç bitti, kartlar güncellendi");if(r){delete S.f["sd_"+id];LS.del("y_sd_"+id);S.sheet=null;await load(true);compute();await notesSync(id);const m2=S.matches.find(x=>x.id===id);if(!wasFin&&m2&&vPend(m2)){window.scrollTo(0,0);render(true)}else if(!wasFin){window.scrollTo(0,0);confetti();setTimeout(()=>{if(S.sheet)return;S.f.pm={tab:"mac",item:"skor",fmt:"post",mid:id};S.sheet={type:"pm"};render(true);toast("Maç sonucunu paylaş")},1800)}}break}
     case"reopen":{const m=S.matches.find(x=>x.id===id);if(!m)break;S.f.confReopen=null;delete S.f["sd_"+id];LS.del("y_sd_"+id);sdOf(m);S.f.stTab="gol";S.f.confirmFinish=null;S.sheet={type:"stats",mid:id};render(true);break}
     case"stType":S.f.st.type=el.dataset.v;render(true);break;
-    case"stOpen":S.f.stOpen=!S.f.stOpen;S.f.daIlk=S.f.stOpen?1:0;S.f.st=null;render(true);break;
+    case"stOpen":S.f.stOpen=!S.f.stOpen;S.f.st=null;render(true);break;
     case"peditOpen":S.f.ed=null;S.f.phPrev=null;S.f.ftPrev=null;S.f.ftMenu=0;S.f.delP=null;S.sheet={type:"pedit",id:S.sheet.id};render(true);{const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}break;
     case"pback":S.sheet={type:"player",id:S.sheet.id};render(true);break;
     case"mePos":S.f.mePos=el.dataset.v;document.querySelectorAll(".mepos button").forEach(b=>{b.classList.toggle("on",b.dataset.v===S.f.mePos);b.setAttribute("aria-selected",b.dataset.v===S.f.mePos)});meFilter($("#meQ")?.value||"");break;
@@ -5004,7 +5014,7 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
   document.addEventListener("touchmove",e=>{if(!tut||e.touches.length>1||!e.cancelable)return;const t=e.touches[0];if(Math.abs(t.clientY-y)>=Math.abs(t.clientX-x))e.preventDefault()},{passive:false,capture:true})}
 // ---- uygulamaya uygun seçim menüsü: telefonun kendi açılır listesi yerine ----
 (()=>{let pop=null,src=null,tx=0,ty=0,tsel=null,lastTouch=0;
-  const close=()=>{if(!pop)return;pop.remove();pop=null;const s=src;src=null;if(Date.now()-lastTouch<1500)return;/* dokunmatik: odağı seçime geri verme, iOS kendi listesini açıyor */try{s&&s.focus({preventScroll:true})}catch(_){}};
+  const close=()=>{if(!pop)return;const k=pop,m=k.querySelector(".csel");pop=null;if(k.classList.contains("csel-yn")){k.classList.add("kap");altCik(m,k.querySelector(".csel-x"),()=>k.remove())}else k.remove();const s=src;src=null;if(Date.now()-lastTouch<1500)return;/* dokunmatik: odağı seçime geri verme, iOS kendi listesini açıyor */try{s&&s.focus({preventScroll:true})}catch(_){}};
   document.addEventListener("focusin",e=>{if(e.target&&e.target.tagName==="SELECT"&&("ontouchstart"in window)&&!pop)try{e.target.blur()}catch(_){}},true);
   const open=sel=>{if(sel.disabled)return;close();src=sel;
     const box=(sel.closest(".yrsel,.cv-s,.mzsel,.pe-r,label.f")||sel).getBoundingClientRect();
@@ -5020,7 +5030,7 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
       const on=m.querySelector("button.on");if(on&&on.offsetTop+on.offsetHeight>m.clientHeight)m.scrollTop=on.offsetTop-m.clientHeight/2;
       pop.addEventListener("click",e=>{if(e.target.closest(".yn-sechk")){close();return}if(e.target.closest(".yn-secara,.yn-sech,.yn-tut,.yn-secgb"))return;const b=e.target.closest(".csel button");if(!b){close();return}if(b.disabled)return;const s=src;
         if(s.value!==b.dataset.v){s.value=b.dataset.v;close();s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}else close()});
-      pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}});return}
+      pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}});altGir(m,pop.querySelector(".csel-x"));return}
     pop=document.createElement("div");pop.className="csel-w";
     pop.innerHTML=`<button type="button" class="csel-x" aria-label="Kapat" tabindex="-1"></button><div class="csel" role="listbox" aria-label="${esc(sel.getAttribute("aria-label")||sel.closest("label")?.firstChild?.textContent?.trim()||"Seç")}">${html}</div>`;
     document.body.appendChild(pop);const m=pop.querySelector(".csel");
@@ -5547,7 +5557,7 @@ function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";if(S.sheet.
   if(st!=="hazir"||(S.admin&&!ben)){const canSt=S.admin&&p.id!==myPid();h+=`<button class="yn-sat yn-sat-k yn-mt" ${canSt?'data-act="stOpen"':'aria-disabled="true"'}><b>Durum</b><span class="yn-sag"><b>${esc(x.label)}</b>${p.status&&p.status.until&&st!=="hazir"?" · "+esc(fmtShort(p.status.until)):""}</span></button>`;
     if(canSt&&S.f.stOpen){const sf=S.f.st||(S.f.st={type:st,until:p.status?.until||"",note:p.status?.note||""});
       const SI2={hazir:["check-circle","#3DD68C"],sakat:["bandaids","#FF6B6B"],hasta:["thermometer","#FF8A5C"],izinli:["airplane-tilt","#5CC8FF"],yogun:["briefcase","#FFC75C"],belirsiz:["question","#A9AEC6"]};
-      const ilk=S.f.daIlk;S.f.daIlk=0;ynDurumAlt=`<div class="yn-da-ort${ilk?" ilk":""}" data-act="stOpen" aria-hidden="true"></div><section class="yn-da${ilk?" ilk":""}" role="dialog" aria-label="Durumu değiştir"><i class="yn-da-tut" aria-hidden="true"></i><small class="yn-da-t">DURUMU DEĞİŞTİR</small><div class="yn-da-iz" role="radiogroup">${Object.entries(STATUS).map(([k,v])=>{const z=SI2[k]||["question","#A9AEC6"];return`<button role="radio" data-act="stType" data-v="${k}" class="${sf.type===k?"on":""}" aria-checked="${sf.type===k}" style="--c:${z[1]}">${ynI(z[0],20)}<span>${esc(k==="izinli"?"İzinde":v.label)}</span></button>`}).join("")}</div>${sf.type!=="hazir"?`<div class="yn-da-iki"><label class="yn-da-al"><span>Tahmini Dönüş</span><input type="date" data-bind="st.until" value="${esc(sf.until)}"></label><label class="yn-da-al"><span>Not</span><input type="text" maxlength="60" data-bind="st.note" value="${esc(sf.note)}" placeholder="Örn. ayak bileği"></label></div>`:""}<button class="yn-buyuk yn-da-k" data-act="saveStatus">Kaydet</button></section>`}}
+      ynDurumAlt=`<div class="yn-da-ort" data-act="stOpen" aria-hidden="true"></div><section class="yn-da" role="dialog" aria-label="Durumu değiştir"><i class="yn-da-tut" aria-hidden="true"></i><small class="yn-da-t">DURUMU DEĞİŞTİR</small><div class="yn-da-iz" role="radiogroup">${Object.entries(STATUS).map(([k,v])=>{const z=SI2[k]||["question","#A9AEC6"];return`<button role="radio" data-act="stType" data-v="${k}" class="${sf.type===k?"on":""}" aria-checked="${sf.type===k}" style="--c:${z[1]}">${ynI(z[0],20)}<span>${esc(k==="izinli"?"İzinde":v.label)}</span></button>`}).join("")}</div>${sf.type!=="hazir"?`<div class="yn-da-iki"><label class="yn-da-al"><span>Tahmini Dönüş</span><input type="date" data-bind="st.until" value="${esc(sf.until)}"></label><label class="yn-da-al"><span>Not</span><input type="text" maxlength="60" data-bind="st.note" value="${esc(sf.note)}" placeholder="Örn. ayak bileği"></label></div>`:""}<button class="yn-buyuk yn-da-k" data-act="saveStatus">Kaydet</button></section>`}}
   h+=ynOyAlt(p,L,kar);
   if(S.admin)h+=`<div class="yn-alt"><button class="yn-buyuk" data-act="peditOpen">Kartı Düzenle</button></div>`;
   return `<div class="yn yn-pen">${h}</div>${ynDurumAlt}`}
