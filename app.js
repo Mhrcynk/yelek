@@ -2085,16 +2085,15 @@ const pvKim=(k,f)=>f.pid||(k==="yeni"?(pmNewest()||{}).id:S.me)||(pmPlayers()[0]
 // paylaşımın bağlı olduğu maç ya da oyuncu: Paylaşıldı işareti buna göre tutulur
 function pvBag(k,f){const it=PV_L.find(x=>x[0]===k);if(!it)return"";if(it[2]==="p")return pvKim(k,f);if(PV_ONCE.includes(k))return(hkNext()||{}).id||f.mid||"";
   const mm=f.mid&&S.matches.find(x=>x.id===f.mid);return mm?mm.id:((pvSon()||{}).id||"")}
-const pvPAnah=(k,f)=>k+"|"+pvBag(k,f);
+// 22 Ara: maçın tarihi de anahtarda. Maç ertelenince (21 → 28 Aralık) eski haftanın işareti yeni haftayı "Paylaşıldı" göstermesin
+const pvPAnah=(k,f)=>{const b=pvBag(k,f),m=b&&S.matches.find(x=>x.id===b);return k+"|"+b+(m?"|"+m.date:"")};
 // Paylaşıldı işaretleri bu cihazda tutulur (30 gün)
 const PV_OK="yelek_pv_ok";
 const pvOkYerel=()=>{try{return JSON.parse(localStorage.getItem(PV_OK)||"{}")||{}}catch(_){return{}}};
 // 21 Ara: Paylaşıldı işareti ortak (sunucu, pv_ok_*). Sunucudan gelen liste esas; cevap gelene kadar cihazdaki işaret de sayılır
 const PVOK={L:null,t:0,ekip:null};
 const pvOkL=()=>PVOK.L?{...PVOK.L}:pvOkYerel();
-async function pvOkYukle(zorla){if(!S.loaded||S.fol||!myPid())return;if(!zorla&&PVOK.L&&Date.now()-PVOK.t<6e4)return;try{const r=await rpc("pv_ok_list",{});if(r&&r.ok){const o={};Object.entries(r.rows||{}).forEach(([a,v])=>{o[a]=Date.parse(v.at)||Date.now()});// bu cihazda önceden işaretlenmiş (eski düzen, yalnız cihazda) son 3 günün işaretleri bir kez sunucuya taşınır
-    if(!PVOK.tasi){PVOK.tasi=1;const y=pvOkYerel(),sn=Date.now()-3*864e5;Object.entries(y).forEach(([a,t])=>{if(t>sn&&!o[a]){o[a]=t;rpc("pv_ok_set",{p_anah:a,p_on:true}).catch(()=>{})}})}
-    PVOK.L=o;PVOK.t=Date.now();PVOK.ekip=Array.isArray(r.ekip)?r.ekip:[];if(S.sheet&&S.sheet.type==="pm")render(true)}}catch(_){}}
+async function pvOkYukle(zorla){if(!S.loaded||S.fol||!myPid())return;if(!zorla&&PVOK.L&&Date.now()-PVOK.t<6e4)return;try{const r=await rpc("pv_ok_list",{});if(r&&r.ok){const o={};Object.entries(r.rows||{}).forEach(([a,v])=>{o[a]=Date.parse(v.at)||Date.now()});PVOK.L=o;PVOK.t=Date.now();PVOK.ekip=Array.isArray(r.ekip)?r.ekip:[];if(S.sheet&&S.sheet.type==="pm")render(true)}}catch(_){}}
 function pvOkYaz(a,v){const o=pvOkYerel();if(v)o[a]=Date.now();else delete o[a];const s=Date.now()-30*864e5;Object.keys(o).forEach(k=>{if(o[k]<s)delete o[k]});try{localStorage.setItem(PV_OK,JSON.stringify(o))}catch(_){}
   if(PVOK.L){if(v)PVOK.L[a]=Date.now();else delete PVOK.L[a]}rpc("pv_ok_set",{p_anah:a,p_on:!!v}).then(()=>pvPlanYaz(true)).catch(()=>{})}
 // plan (21 Ara, Mihraç): dört gün. Maçtan 2 gün önce (Cmt) puan durumu, kupa yolu, haftanın maçı, kadrolar; 1 gün önce (Paz) maç önü;
