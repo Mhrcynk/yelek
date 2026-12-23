@@ -2200,7 +2200,8 @@ function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
     ekle("golanket",f,at(m,1,"12:00"),bitti?{neden:"Video Yükle"}:{bek:SK,kos:"skor"});ekle("kareler",f,at(m,1,"16:00"),bitti?{}:{bek:SK,kos:"skor"});ekle("hgolvid",f,at(m,1,"20:00"),bitti?{atla:1}:{bek:SK,kos:"skor"})};
   // maç öncesi günler (Cmt · Paz · Pzt); es: geçmiş haftanın satırları (veri aranmaz, yalnız paylaşıldı/paylaşılmadı görünür)
   const once=(m,f,bk,kb,gn,es)=>{const mt=matchTs(m),b=x=>es?{...x,bek:es,kos:"",atla:0}:x;
-    ekle("tablo",f,at(m,-2,"13:00"),b({atla:1}));if(cup&&(cupOfMid(cup,m.id)||!cupDone(cup)))ekle("kyol",f,at(m,-2,"16:00"),cup&&cupDone(cup)?{bek:"Geçti"}:b({atla:1}));ekle("kadro",f,at(m,-2,"20:05"),b({bek:bk,kos:kb}));
+    // 23 Ara (Mihraç): Puan Durumu sezonun 2. haftasından itibaren; ilk hafta yeni sezonun tablosu henüz yok
+    if(pvHafta(m)>=2)ekle("tablo",f,at(m,-2,"13:00"),b({atla:1}));if(cup&&(cupOfMid(cup,m.id)||!cupDone(cup)))ekle("kyol",f,at(m,-2,"16:00"),cup&&cupDone(cup)?{bek:"Geçti"}:b({atla:1}));ekle("kadro",f,at(m,-2,"20:05"),b({bek:bk,kos:kb}));
     ekle("kafa",f,at(m,-1,"13:00"),b({bek:bk,kos:kb}));
     ekle("afis",f,Math.min(at(m,0,"12:00"),mt-2*36e5),b({bek:bk,kos:kb,gun:gn}));ekle("kimkaz",f,Math.min(at(m,0,"15:00"),mt-36e5),b({bek:bk,kos:kb,gun:gn}));
     // 21 Ara (Mihraç: "3 haftada bir"): sezon sürerken her 3 haftada bir dört mevki yarışı maç öncesi hafta sonuna yayılır
