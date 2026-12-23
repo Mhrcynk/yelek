@@ -6,6 +6,7 @@ name: Otomatik paylaşım
 on:
   schedule:
     - cron: "7,37 5-21 * * *"   # 08:07 - 00:37 (Türkiye saati)
+    - cron: "20 3 * * 3"        # Çarşamba 06:20: Instagram anahtarını tazeler (60 gün kullanılmazsa düşer)
   workflow_dispatch:
     inputs:
       islem:
@@ -32,7 +33,8 @@ jobs:
     env:
       TZ: Europe/Istanbul
       FONKSIYON: https://tnjpxwxfqbhfxsphbqhq.supabase.co/functions/v1/yelek-paylas
-      ISLEM: ${{ inputs.islem || 'calis' }}
+      ISLEM: ${{ inputs.islem || (github.event.schedule == '20 3 * * 3' && 'kontrol') || 'calis' }}
+      ZAMANLI: ${{ github.event_name == 'schedule' }}
       SABLON: ${{ inputs.sablon }}
       DAKIKA: "40"
     steps:
