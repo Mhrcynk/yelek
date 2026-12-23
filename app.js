@@ -1806,43 +1806,42 @@ function pvAgacVeri(c){const F=cupN(c,"f");if(!F)return null;const kid=(n,k)=>{c
   const el={};biten.forEach(id=>{const n=cupN(c,id),l=cupSide(c,n,cupWinK(c,id)==="a"?"b":"a");if(l)el[l]=id});
   const B=N.map(n=>{const wk=cupWinK(c,n.id),r=(c.res||{})[n.id]||{},yan=k=>{const p=cupSide(c,n,k),q=kid(n,k);return{p,sk:wk&&!r.hk?pvKupaSk(c,n.id,k):null,kimden:q?q.id:null,aday:!p&&q?[cupSide(c,q,"a"),cupSide(c,q,"b")].filter(Boolean):[]}};
     const a=yan("a"),b=yan("b");return{id:n.id,r:n.r,s:Y[n.id],wk,a,b,not:!wk?"":r.hk?"Hükmen":a.sk!=null&&a.sk===b.sk?"Penaltılarla":""}});
-  return{B,n:i,son,cur,el,w:cupWin(c,"f")}}
-function pvKupaAgac(){const c=CUP();if(!c)return null;const D=pvAgacVeri(c);if(!D)return null;const{B,n,son,cur,el,w}=D;
-  const altin=!!w||!!(cur&&cur.r===4),TR=altin?PVR.al:PVR.t,TRG=altin?"255,199,92":"255,138,92",TRZ=altin?"#322B1E":"#36251F",KZ=PVR.n;
+  return{B,n:i,son,cur,el}}
+function pvKupaAgac(){const c=CUP();if(!c||cupDone(c))return null;const D=pvAgacVeri(c);if(!D)return null;const{B,n,son,cur,el}=D;
+  const altin=!!cur&&cur.r===4,TR=altin?PVR.al:PVR.t,TRG=altin?"255,199,92":"255,138,92",TRZ=altin?"#322B1E":"#36251F",KZ=PVR.n;
   const ids=[...new Set(B.flatMap(o=>[o.a.p,o.b.p]).filter(Boolean))],ad0=sahaAd(ids);
-  const RN=w?"Şampiyon "+ad0(w):cur?CUP_RN[cur.r]||"":"";const kisa=t=>{const a=t.split(/\s+/);return a.length>1?a[0]+" "+a[a.length-1][0]+".":t};
+  const RN=cur?CUP_RN[cur.r]||"":"";const kisa=t=>{const a=t.split(/\s+/);return a.length>1?a[0]+" "+a[a.length-1][0]+".":t};
   const BW=76,GX=12,GW=4*BW+3*GX,T0=1.6,T1=2.5;// T0–T1: son kazananın çizgisi uzar
   const ciz=(g,x0,y0,w0,tl,H)=>{const ox=x0+(w0-GW)/2,bs=20,p=(H-bs)/n,dar=p<38,sh=Math.min(17,(p-(dar?10.5:16))/2),BH=2*sh,X=r=>ox+(r-1)*(BW+GX),Yc=o=>y0+bs+p*(o.s+.5)-4,px=Math.min(11.5,sh-(dar?2.4:3.2));// kutular arası boşluk altındaki notu alır, not sonraki kutuya değmez
     const by=id=>B.find(o=>o.id===id),ea=pvE((tl-T0)/(T1-T0)),eb=pvE((tl-T1+.1)/.4),e0=pvE(tl/.6),curE=pvE((tl-(son?T1:.6))/.5),nab=.5+.5*Math.sin(tl*2.6);
     // tur başlıkları: bu haftanın turu renkli
-    [1,2,3,4].forEach(r=>{g.save();g.globalAlpha*=e0;pvYaz(g,pvUp(CUP_RN[r]),X(r)+BW/2,y0+9,{px:9.5,w:800,hiza:"center",ls:.06,maxW:BW,renk:cur&&cur.r===r?TR:w&&r===4?PVR.al:PVR.s});g.restore()});
+    [1,2,3,4].forEach(r=>{g.save();g.globalAlpha*=e0;pvYaz(g,pvUp(CUP_RN[r]),X(r)+BW/2,y0+9,{px:9.5,w:800,hiza:"center",ls:.06,maxW:BW,renk:cur&&cur.r===r?TR:PVR.s});g.restore()});
     // bağlantılar: her maçtan kazananın gideceği kutuya. Kazanan belli olunca yeşil, sonra elendiyse soluk
     const yol=(P,e,renk,kal,isik)=>{if(e<=0)return;const u=P.reduce((q,b,i)=>q+(i?Math.abs(b[0]-P[i-1][0])+Math.abs(b[1]-P[i-1][1]):0),0);g.save();g.strokeStyle=renk;g.lineWidth=kal;g.lineJoin="round";if(isik){g.shadowColor=renk;g.shadowBlur=isik}if(e<1)g.setLineDash([u*e,u+4]);
       g.beginPath();g.moveTo(...P[0]);for(let i=1;i<P.length;i++)g.lineTo(...P[i]);g.stroke();g.restore()};
     const bag=[];B.forEach(o=>["a","b"].forEach(k=>{const q=by(o[k].kimden);if(!q)return;const x1=X(q.r)+BW,x2=X(o.r),xm=x2-GX/2;bag.push({q,o,k,P:Yc(q)===Yc(o)?[[x1,Yc(q)],[x2,Yc(o)]]:[[x1,Yc(q)],[xm,Yc(q)],[xm,Yc(o)],[x2,Yc(o)]]})}));
     bag.forEach(s=>yol(s.P,e0,"#3A4168",1.5));
-    bag.filter(s=>s.q.wk).forEach(s=>{const kp=s.o[s.k].p,sn=s.q.id===son;g.save();if(el[kp])g.globalAlpha*=el[kp]===son?1-.6*ea:.4;yol(s.P,sn?ea:pvE((tl-.4)/.5),w&&kp===w?PVR.al:KZ,2,sn?8:0);g.restore()});
+    bag.filter(s=>s.q.wk).forEach(s=>{const kp=s.o[s.k].p,sn=s.q.id===son;g.save();if(el[kp])g.globalAlpha*=el[kp]===son?1-.6*ea:.4;yol(s.P,sn?ea:pvE((tl-.4)/.5),KZ,2,sn?8:0);g.restore()});
     // 2. turu oynamadan geçen eşleşmenin yolu
     bag.filter(s=>s.o.r-s.q.r>1).forEach(s=>{const bx=X(s.q.r+1)+BW/2,yb=Yc(s.q);g.save();g.globalAlpha*=e0;pvKutu(g,bx-17,yb-8.5,34,17,8.5,"#2A3050");pvYaz(g,"Bay",bx,yb+3.8,{px:10.5,w:700,hiza:"center",renk:PVR.ak});g.restore()});
     // maç kutuları
-    B.forEach((o,i)=>{const e=pvE((tl-.1-(o.r-1)*.15)/.5);if(e<=0)return;const bx=X(o.r),yc=Yc(o),yt=yc-BH/2,on=cur&&cur.id===o.id&&!w,fn=w&&o.r===4;g.save();g.globalAlpha*=e;
-      g.save();if(on){g.shadowColor=TR;g.shadowBlur=(8+8*nab)*curE}else if(fn){g.shadowColor=PVR.al;g.shadowBlur=12}pvKutu(g,bx,yt,BW,BH,9,on?TRZ:fn?"#322B1E":PVR.k);g.restore();
-      g.lineWidth=on||fn?1.8:1;g.strokeStyle=on?TR:fn?PVR.al:"#2F3658";g.beginPath();if(g.roundRect)g.roundRect(bx,yt,BW,BH,9);else g.rect(bx,yt,BW,BH);g.stroke();
+    B.forEach((o,i)=>{const e=pvE((tl-.1-(o.r-1)*.15)/.5);if(e<=0)return;const bx=X(o.r),yc=Yc(o),yt=yc-BH/2,on=cur&&cur.id===o.id;g.save();g.globalAlpha*=e;
+      g.save();if(on){g.shadowColor=TR;g.shadowBlur=(8+8*nab)*curE}pvKutu(g,bx,yt,BW,BH,9,on?TRZ:PVR.k);g.restore();
+      g.lineWidth=on?1.8:1;g.strokeStyle=on?TR:"#2F3658";g.beginPath();if(g.roundRect)g.roundRect(bx,yt,BW,BH,9);else g.rect(bx,yt,BW,BH);g.stroke();
       g.fillStyle=on?"rgba(255,255,255,.14)":"#262C49";g.fillRect(bx+7,yc-.5,BW-14,1);
       ["a","b"].forEach((k,j)=>{const q=o[k],yy=yt+sh*(j+.5)+px*.36,sn=o.id===son,gel=q.kimden===son&&!!son;const W=o.wk===k,L=o.wk&&!W;
         // sonuç yeni açılıyorsa: çizgi uzarken skor görünür, kaybeden solar; kazananın adı sonraki kutuya sonra yazılır
         if(q.p&&(!gel||eb>0)){g.save();if(gel)g.globalAlpha*=eb;if(L)g.globalAlpha*=sn?1-.58*ea:.42;const s2=q.sk!=null?String(q.sk):"";const mw=BW-14-(s2?s2.length*8+3:0);let t=ad0(q.p);g.font=pvF(W?800:700,px-1);if(g.measureText(t).width>mw)t=kisa(t);
-          pvYaz(g,t,bx+7,yy,{px,w:W?800:700,maxW:mw,renk:on?TR:fn&&W?PVR.al:PVR.y});if(s2){g.save();if(sn)g.globalAlpha*=ea;pvYaz(g,s2,bx+BW-7,yy,{px:px+.5,w:800,hiza:"right",renk:fn&&W?PVR.al:W?KZ:PVR.y});g.restore()}g.restore()}
+          pvYaz(g,t,bx+7,yy,{px,w:W?800:700,maxW:mw,renk:on?TR:PVR.y});if(s2){g.save();if(sn)g.globalAlpha*=ea;pvYaz(g,s2,bx+BW-7,yy,{px:px+.5,w:800,hiza:"right",renk:W?KZ:PVR.y});g.restore()}g.restore()}
         if(!q.p||gel&&eb<1){// belli değil: 1. turdan gelecekse iki aday, daha uzaksa hangi turun galibi
           g.save();if(q.p)g.globalAlpha*=1-eb;const A=q.aday.length===2?q.aday:gel&&by(son)?[by(son).a.p,by(son).b.p]:null,q2=by(q.kimden);
           g.font=pvF(600,7.2);let at=A?A.map(z=>kisa(ad0(z))).join(" / "):"";if(g.measureText(at).width>BW-13)at=A.map(z=>firstName(nameOf(z))).join(" / ");if(A&&q2&&q2.r===1)pvYaz(g,at,bx+7,yy-.6,{px:8.5,w:600,maxW:BW-13,renk:PVR.s});
           else pvYaz(g,q2?(q2.r===3?"Yarı final":q2.r+". tur")+" galibi":"",bx+7,yy-.4,{px:8.5,w:600,maxW:BW-13,renk:PVR.gr});g.restore()}});
       if(o.not){g.save();if(o.id===son)g.globalAlpha*=ea;pvYaz(g,o.not,bx+7,yt+BH+(dar?5.7:7.3),{px:dar?6.4:7.6,w:700,renk:PVR.ak,maxW:BW-10});g.restore()}g.restore()});
-    // sağ altta boş kalan yerde: bu haftanın iki kaptanı ya da şampiyon
+    // sağ altta boş kalan yerde: bu haftanın iki kaptanı
     const alt=Math.max(...B.filter(o=>o.r>=3).map(o=>Yc(o)))+BH/2+13,kx=X(3),kw=2*BW+GX,kh=y0+H-2-alt;
-    if(kh>40&&(cur||w)){const e=w?pvE((tl-(son==="f"?T1:.8))/.6):curE;if(e>0){g.save();g.globalAlpha*=e;pvKutu(g,kx,alt,kw,kh,14,TRZ);g.save();pvKutu(g,kx,alt,kw,kh,14,"rgba(0,0,0,0)");g.clip();pvIsikCiz(g,kx+kw/2,alt+kh,kw*.7,TRG,.4);g.restore();const cy=alt+kh/2,mx=kx+kw/2;
-        if(w){const R=Math.min(24,kh/2-6);pvHalka(g,w,kx+14+R,cy,R,{renk:PVR.al,parla:true,rgb:"255,199,92",hk:2.5});const tx=kx+26+2*R,tw=kx+kw-10-tx;pvYaz(g,"ŞAMPİYON",tx,cy-5,{px:9,w:800,renk:PVR.al,ls:.12,maxW:tw});pvYaz(g,ad0(w),tx,cy+14,{px:18,w:800,maxW:tw})}
-        else{const R=Math.min(18,(kh-20)/2),ph=cy-6.5;[["a",kx+31],["b",kx+kw-31]].forEach(([k,fx])=>{const id=cupSide(c,cur,k);if(!id)return;pvHalka(g,id,fx,ph,R,{renk:TR,parla:false,hk:2});pvYaz(g,ad0(id),fx,ph+R+13,{px:10.5,w:800,hiza:"center",maxW:56})});
+    if(kh>40&&cur){const e=curE;if(e>0){g.save();g.globalAlpha*=e;pvKutu(g,kx,alt,kw,kh,14,TRZ);g.save();pvKutu(g,kx,alt,kw,kh,14,"rgba(0,0,0,0)");g.clip();pvIsikCiz(g,kx+kw/2,alt+kh,kw*.7,TRG,.4);g.restore();const cy=alt+kh/2,mx=kx+kw/2;
+        {const R=Math.min(18,(kh-20)/2),ph=cy-6.5;[["a",kx+31],["b",kx+kw-31]].forEach(([k,fx])=>{const id=cupSide(c,cur,k);if(!id)return;pvHalka(g,id,fx,ph,R,{renk:TR,parla:false,hk:2});pvYaz(g,ad0(id),fx,ph+R+13,{px:10.5,w:800,hiza:"center",maxW:56})});
           pvYaz(g,cur.r===4?"FİNAL":"BU HAFTA",mx,ph-5,{px:8.5,w:800,hiza:"center",renk:TR,maxW:46});pvYaz(g,"VS",mx,ph+13,{px:15,w:800,hiza:"center"})}g.restore()}}};
   return{ey:"Yelek Kupası",eyR:TR,br:pvSezon(),y1:548,cizgisiz:true,agac:D,isik:[{x:180,y:330,r:260,rgb:TRG,al:altin?.34:.22}],ids,bloklar:[pvB.baslik("Kupa ağacı\n"+RN,{px:32,renk2:TR}),{dol:236,mt:10,ciz}]}}
 // haftanın golü: oylamayla seçilen gol; oy sayısı ve maçtaki golleri
@@ -2200,7 +2199,7 @@ function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
     ekle("golanket",f,at(m,1,"12:00"),bitti?{neden:"Video Yükle"}:{bek:SK,kos:"skor"});ekle("kareler",f,at(m,1,"16:00"),bitti?{}:{bek:SK,kos:"skor"});ekle("hgolvid",f,at(m,1,"20:00"),bitti?{atla:1}:{bek:SK,kos:"skor"})};
   // maç öncesi günler (Cmt · Paz · Pzt); es: geçmiş haftanın satırları (veri aranmaz, yalnız paylaşıldı/paylaşılmadı görünür)
   const once=(m,f,bk,kb,gn,es)=>{const mt=matchTs(m),b=x=>es?{...x,bek:es,kos:"",atla:0}:x;
-    ekle("tablo",f,at(m,-2,"13:00"),b({atla:1}));if(cup&&(cupOfMid(cup,m.id)||!cupDone(cup)))ekle("kyol",f,at(m,-2,"16:00"),b({atla:1}));ekle("kadro",f,at(m,-2,"20:05"),b({bek:bk,kos:kb}));
+    ekle("tablo",f,at(m,-2,"13:00"),b({atla:1}));if(cup&&(cupOfMid(cup,m.id)||!cupDone(cup)))ekle("kyol",f,at(m,-2,"16:00"),cup&&cupDone(cup)?{bek:"Geçti"}:b({atla:1}));ekle("kadro",f,at(m,-2,"20:05"),b({bek:bk,kos:kb}));
     ekle("kafa",f,at(m,-1,"13:00"),b({bek:bk,kos:kb}));
     ekle("afis",f,Math.min(at(m,0,"12:00"),mt-2*36e5),b({bek:bk,kos:kb,gun:gn}));ekle("kimkaz",f,Math.min(at(m,0,"15:00"),mt-36e5),b({bek:bk,kos:kb,gun:gn}));
     // 21 Ara (Mihraç: "3 haftada bir"): sezon sürerken her 3 haftada bir dört mevki yarışı maç öncesi hafta sonuna yayılır
@@ -2275,7 +2274,7 @@ function pvMetin(k,f){try{const ms=fin().filter(x=>!isExt(x)).sort((a,b)=>matchT
     case"motm":return inf.motm&&P(inf.motm)&&pvHafta(m)+". haftanın maçın adamı: "+ad(inf.motm)+".";
     case"fiy":return inf.fiy&&P(inf.fiy)&&pvHafta(m)+". haftanın fiyaskosu: "+ad(inf.fiy)+".";
     case"totw":return m&&pvHafta(m)+". haftanın takımı belli oldu.";
-    case"kyol":{const c=CUP(),D=c&&pvAgacVeri(c);if(!D)return"";const kt=(id,o)=>{const n=cupN(c,id);return n&&ad(cupSide(c,n,o||cupWinK(c,id)))};if(D.w)return"Kupa ağacı tamamlandı. Şampiyon "+ad(D.w)+".";
+    case"kyol":{const c=CUP(),D=c&&!cupDone(c)&&pvAgacVeri(c);if(!D)return"";const kt=(id,o)=>{const n=cupN(c,id);return n&&ad(cupSide(c,n,o||cupWinK(c,id)))};
       const n=D.cur;return(D.son?kt(D.son)+(cupN(c,D.son).r===3?" finalde. ":" tur atladı. "):"")+(n?(n.r===4?"Kupada büyük final: ":"Kupada sıradaki "+(n.r===3?"yarı final":n.r+". tur")+" maçı: ")+kt(n.id,"a")+" – "+kt(n.id,"b")+".":"")}
     case"ksonuc":{const c=CUP();if(c&&cupDone(c))return"Yelek Kupası'nın şampiyonu "+ad(cupWin(c,"f"))+"!";break}
     case"hgol":return inf.gol&&P(inf.gol)&&pvHafta(m)+". haftanın golü: "+ad(inf.gol)+".";
