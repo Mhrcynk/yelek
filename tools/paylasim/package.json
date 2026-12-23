@@ -1,0 +1,9 @@
+{
+  "name": "yelek-paylasim",
+  "private": true,
+  "description": "Otomatik paylaşım: app.js'i gerçek veriyle çalıştırıp videoyu çizer.",
+  "dependencies": {
+    "canvas": "3.2.5",
+    "jsdom": "26.1.0"
+  }
+}

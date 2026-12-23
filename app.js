@@ -2266,8 +2266,13 @@ const PV_OK="yelek_pv_ok";
 const pvOkYerel=()=>{try{return JSON.parse(localStorage.getItem(PV_OK)||"{}")||{}}catch(_){return{}}};
 // 21 Ara: Paylaşıldı işareti ortak (sunucu, pv_ok_*). Sunucudan gelen liste esas; cevap gelene kadar cihazdaki işaret de sayılır
 const PVOK={L:null,t:0,ekip:null};
+// 23 Ara (Mihraç: "Paylaşımlar otomatik olacak"): sunucu paylaşımı saatinde Instagram'a kendisi koyar (yelek-paylas). Bağlı değilse uygulamada hiçbir şey görünmez
+const PVOT={bagli:false,acik:false,turler:[],rows:{}};
+const pvOtoSon=x=>PVOT.rows[x.a]||"";// cikti, hata, belirsiz, gonderiliyor
+const pvOto=x=>PVOT.bagli&&PVOT.acik&&PVOT.turler.includes(x.k)&&!["hata","belirsiz"].includes(pvOtoSon(x));
+async function pvOtoYukle(){try{const r=await rpc("pv_oto_durum",{});if(r&&r.ok){const e=JSON.stringify(PVOT);Object.assign(PVOT,{bagli:!!r.bagli,acik:!!r.acik,turler:r.turler||[],rows:r.rows||{}});if(e!==JSON.stringify(PVOT)&&S.sheet&&S.sheet.type==="pm")render(true)}}catch(_){}}
 const pvOkL=()=>PVOK.L?{...PVOK.L}:pvOkYerel();
-async function pvOkYukle(zorla){if(!S.loaded||S.fol||!myPid())return;if(!zorla&&PVOK.L&&Date.now()-PVOK.t<6e4)return;try{const r=await rpc("pv_ok_list",{});if(r&&r.ok){const o={};Object.entries(r.rows||{}).forEach(([a,v])=>{o[a]=Date.parse(v.at)||Date.now()});PVOK.L=o;PVOK.t=Date.now();PVOK.ekip=Array.isArray(r.ekip)?r.ekip:[];if(S.sheet&&S.sheet.type==="pm")render(true)}}catch(_){}}
+async function pvOkYukle(zorla){if(!S.loaded||S.fol||!myPid())return;if(!zorla&&PVOK.L&&Date.now()-PVOK.t<6e4)return;pvOtoYukle();try{const r=await rpc("pv_ok_list",{});if(r&&r.ok){const o={};Object.entries(r.rows||{}).forEach(([a,v])=>{o[a]=Date.parse(v.at)||Date.now()});PVOK.L=o;PVOK.t=Date.now();PVOK.ekip=Array.isArray(r.ekip)?r.ekip:[];if(S.sheet&&S.sheet.type==="pm")render(true)}}catch(_){}}
 function pvOkYaz(a,v){const o=pvOkYerel();if(v)o[a]=Date.now();else delete o[a];const s=Date.now()-30*864e5;Object.keys(o).forEach(k=>{if(o[k]<s)delete o[k]});try{localStorage.setItem(PV_OK,JSON.stringify(o))}catch(_){}
   if(PVOK.L){if(v)PVOK.L[a]=Date.now();else delete PVOK.L[a]}rpc("pv_ok_set",{p_anah:a,p_on:!!v}).then(()=>pvPlanYaz(true)).catch(()=>{})}
 // plan (23 Ara, Mihraç): dört gün, 13 paylaşım. Maçtan 2 gün önce (Cmt) puan durumu, kupa ağacı, kadrolar; 1 gün önce (Paz) kafa kafaya;
@@ -2328,13 +2333,14 @@ function pvPlanHtml(L,th){const now=Date.now();
   const ilk=gel[0];
   const gunAd=ts=>{const d=new Date(ts);return GUNLER[d.getDay()]+" "+d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
   const sat=(x,i,gunlu)=>{const cid="pvTh_"+i;if(x.hazir||x.ok)th.push({cid,k:x.k,f:x.f});const acik=x.hazir||x.an||x.ok;
-    const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.gec?`<span class="yn-pp-c gc">Paylaşılmadı</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
+    const chip=x.ok?`<span class="yn-pp-c ok">${ynI("check",14)} Paylaşıldı</span>`:x.gec?`<span class="yn-pp-c gc">Paylaşılmadı</span>`:PVOT.bagli&&["hata","belirsiz"].includes(pvOtoSon(x))?`<span class="yn-pp-c yk">${pvOtoSon(x)==="hata"?"Çıkmadı":"Çıktı mı?"}</span>`:x.hazir&&pvOto(x)?`<span class="yn-pp-c hz">Otomatik</span>`:x.hazir?`<span class="yn-pp-c hz">Hazır</span>`:`<span class="yn-pp-c${x.an?" yk":""}">${esc(x.neden)}</span>`;
     return `<button class="yn-pp-r${x.ok?" ok":""}${x.gec?" gc":""}${acik?"":" bek"}" ${acik?pvAcAt(x.k,x.f):`data-act="pvBek" data-v="${esc(x.neden)}"`}>${x.hazir||x.ok?`<canvas id="${cid}" width="90" height="160" aria-hidden="true"></canvas>`:`<span class="yn-pp-bos" aria-hidden="true"></span>`}<span class="yn-pp-rt"><b>${esc(pvAd(x.k))}</b><small>${(gunlu?(d=>d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" ")(new Date(x.ts)):"")+pvSaat(x.ts)+" · "+pvFmtAd(x.k)}</small></span>${chip}</button>`};
   let h="";
+  if(PVOT.bagli&&(S.admin||pvEkip().includes(String(myPid()))))h+=ykSw("Otomatik Paylaşım",PVOT.acik,`data-act="pvOto"`);
   if(ilk){h+=`<h3 class="yn-et yn-pvs-h">ŞİMDİ SIRADA</h3>`;
     if(ilk.hazir){th.push({cid:"pvTh_ilk",k:ilk.k,f:ilk.f});const gelmis=ilk.ts<=now;
       h+=`<div class="yn-pp-s"><canvas id="pvTh_ilk" width="270" height="480" aria-hidden="true"></canvas><div class="yn-pp-sb"><b>${esc(pvAd(ilk.k))}</b><span class="yn-pp-f">${pvFmtAd(ilk.k)}</span>
-      <small>Önerilen Saat</small><strong>${gelmis?"Şimdi":pvGunY(ilk.ts)+" "+pvSaat(ilk.ts)}</strong><small>Metin</small><strong>Hazır, Kopyala Yapıştır</strong><button class="yn-pp-git" ${pvAcAt(ilk.k,ilk.f)}>Hazırla</button></div></div>`}
+      <small>${pvOto(ilk)?"Kendiliğinden Çıkar":"Önerilen Saat"}</small><strong>${gelmis?"Şimdi":pvGunY(ilk.ts)+" "+pvSaat(ilk.ts)}</strong><small>Metin</small><strong>Hazır, Kopyala Yapıştır</strong><button class="yn-pp-git" ${pvAcAt(ilk.k,ilk.f)}>Hazırla</button></div></div>`}
     else h+=`<div class="yn-pp-l">${sat(ilk,"s0",pvGunNo(ilk.ts)!==0)}</div>`}
   const kal=gel.slice(1);
   if(kal.length){let gun="";kal.forEach((x,i)=>{const d=new Date(x.ts),gn=pvGunNo(x.ts);
@@ -4063,6 +4069,7 @@ S.f.ymid="";if(tt==="yonet"){S.f.ysub="";S.f.yTkBen=0}if(S.sheet&&ZSF[S.sheet.ty
     case"ynSecAc":S.f.ynAc=el.dataset.v||"";S.f.ynAra="";render(true);break;
     case"pvPaylas":pvPaylas();break;
     case"pvAc":{const f=S.f.pv||(S.f.pv={});f.k=el.dataset.k||"";if(PV_MD[f.k]&&PV_MD[f.k].fmt==="g")f.fmt="gonderi";f.mid=el.dataset.mid||"";f.pid=el.dataset.pid||"";PVS.vid=null;S.f.ynAc="";render(true);document.querySelector("#modal .yn")?.scrollTo?.(0,0);break}
+    case"pvOto":{const v=!PVOT.acik;PVOT.acik=v;render(true);let r=null;try{r=await rpc("pv_oto_set",{p_on:v})}catch(_){}if(r&&r.ok){toast(v?"Otomatik paylaşım açık":"Otomatik paylaşım kapalı")}else{PVOT.acik=!v;render(true);toast("Değişmedi, yeniden dene")}break}
     case"pvBek":toast(el.dataset.v||"Henüz hazır değil");break;
     case"pvKopya":{const f=S.f.pv;if(!f||!f.k)break;const t=pvMetin(f.k,f);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Metin kopyalandı"),()=>toast("Kopyalanamadı, metni basılı tutup seç"));break}
     case"pvYon":{const f=S.f.pv,x=f&&PV_AN[f.k]&&pvAnSlot(f.k)[el.dataset.h];if(!x)break;x.yon=+el.dataset.v;PVS.anV=(PVS.anV||0)+1;PVS.vid=null;render(true);break}
@@ -5370,7 +5377,7 @@ function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const
 // Paylaşıldı işaretlenene kadar Sıra sende'nin üstünde durur, işaretlenince kendiliğinden kaybolur. Önizlemeler bir kez çizilip saklanır (her çizimde yeniden çizilmez)
 const PVSR={};
 function ynPvSerit(){const me=myPid();if(!me||S.fol||!pvEkip().includes(String(me)))return"";let L;try{L=pvPlan()}catch(_){return""}const now=Date.now();
-  const D=L.filter(x=>!x.ok&&!x.gec&&x.ts<=now&&pvGunNo(x.ts)===0&&(x.hazir||x.an)).sort((a,b)=>b.ts-a.ts);if(!D.length)return"";const x=D[0],dv=window.__pvdv||0,ciz=[];
+  const D=L.filter(x=>!x.ok&&!x.gec&&x.ts<=now&&pvGunNo(x.ts)===0&&(x.hazir||x.an)&&!pvOto(x)).sort((a,b)=>b.ts-a.ts);if(!D.length)return"";const x=D[0],dv=window.__pvdv||0,ciz=[];
   const kk=D.slice(0,3).map((o,i)=>{const key=o.a+"|"+dv;if(PVSR[key])return `<img class="yn-pvs-o" src="${PVSR[key]}" alt="" style="--i:${i}">`;const cid="pvSr_"+i;ciz.push({cid,key,k:o.k,f:o.f});return `<canvas id="${cid}" class="yn-pvs-o" width="108" height="192" style="--i:${i}" aria-hidden="true"></canvas>`}).join("");
   if(ciz.length)setTimeout(()=>ynPvSeritCiz(ciz),0);
   return `<button class="yn-pvs" data-act="pvSerit" data-k="${esc(x.k)}" data-mid="${esc(x.f.mid||"")}" data-pid="${esc(x.f.pid||"")}"><span class="yn-pvs-ok" style="--n:${Math.min(3,D.length)}">${kk}</span><span class="yn-pvs-t"><small>PAYLAŞIM VAKTİ</small><b>${esc(pvAd(x.k))}${D.length>1?" + "+(D.length-1):" · "+pvSaat(x.ts)}</b></span><span class="yn-pvs-d">Paylaş</span></button>`}

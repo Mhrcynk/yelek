@@ -1,0 +1,52 @@
+name: Otomatik paylaşım
+
+# Saati yaklaşan paylaşımın videosunu çizer ve Instagram'a hikâye olarak koydurur (Edge Function yelek-paylas).
+# Uygulamada otomatik kapalıysa ya da yakında paylaşım yoksa bir dakikada biter. Gizli değer yok: kimlik GitHub'ın imzalı jetonudur.
+# islem: calis · kontrol (hesap bağlı mı) · prova (her şeyi yapar, yayınlamaz) · deneme (yalnız sunucuda izin verilen tek paylaşım)
+on:
+  schedule:
+    - cron: "7,37 5-21 * * *"   # 08:07 - 00:37 (Türkiye saati)
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: İşlem
+        type: choice
+        options: [calis, kontrol, prova, deneme]
+        default: kontrol
+      sablon:
+        description: Prova için şablon (afis, tablo, motm...)
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: otomatik-paylasim
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Europe/Istanbul
+      FONKSIYON: https://tnjpxwxfqbhfxsphbqhq.supabase.co/functions/v1/yelek-paylas
+      ISLEM: ${{ inputs.islem || 'calis' }}
+      SABLON: ${{ inputs.sablon }}
+      DAKIKA: "40"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/paylasim/package-lock.json
+      - name: Araçları kur
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          npm ci --prefix tools/paylasim --no-audit --no-fund
+      - name: Paylaş
+        run: node tools/paylasim/calis.js
