@@ -48,6 +48,10 @@ async function anahtar(zorla = false) {
   }
   return { t: yeni, hesap: String(me.username), tur: me.account_type };
 }
+const sil = async (d: string[]) => { const r = await fetch(`${U}/storage/v1/object/${KOVA}`, { method: "DELETE", headers: bas, body: JSON.stringify({ prefixes: d }) }); if (!r.ok) console.error("sil", r.status); return r.ok; };
+// yarım kalan işten arta kalan videolar: bir saatten eski olan silinir
+async function eskiler() { try { const r = await fetch(`${U}/storage/v1/object/list/${KOVA}`, { method: "POST", headers: bas, body: JSON.stringify({ prefix: "", limit: 100 }) }); if (!r.ok) return;
+  const L = ((await r.json()) as { name: string; created_at: string }[]).filter((x) => DOSYA.test(x.name) && Date.now() - Date.parse(x.created_at) > 36e5).map((x) => x.name); if (L.length) await sil(L); } catch { /* temizlik sonraya kalır */ } }
 const DOSYA = /^[0-9a-f-]{36}\.mp4$/, SAYI = /^\d{5,30}$/;
 Deno.serve(async (q: Request) => {
   if (q.method !== "POST") return J({ ok: false }, 405);
@@ -58,13 +62,13 @@ Deno.serve(async (q: Request) => {
     switch (b?.e) {
       case "veri": return J(await rpc("pv_oto_veri", { p_team: TAKIM, p_foto: !!b.foto, p_iz: b.iz || null }));
       case "kontrol": { const a = await anahtar(true); const l = await ig("/me/content_publishing_limit", { fields: "quota_usage" }, a.t).catch(() => null); return J({ ok: true, tur: a.tur ?? null, kullanim: l?.data?.[0]?.quota_usage ?? null }); }
-      case "yukle": { const d = crypto.randomUUID() + ".mp4"; const r = await fetch(`${U}/storage/v1/object/upload/sign/${KOVA}/${d}`, { method: "POST", headers: bas, body: "{}" }); if (!r.ok) throw new H("yükleme adresi " + r.status);
+      case "yukle": { await eskiler(); const d = crypto.randomUUID() + ".mp4"; const r = await fetch(`${U}/storage/v1/object/upload/sign/${KOVA}/${d}`, { method: "POST", headers: bas, body: "{}" }); if (!r.ok) throw new H("yükleme adresi " + r.status);
         const j = await r.json(); return J({ ok: true, dosya: d, adres: `${U}/storage/v1${j.url}` }); }
       case "kap": { if (!DOSYA.test(b.dosya || "")) return J({ ok: false }, 400); const a = await anahtar();
         const j = await ig("/me/media", { media_type: "STORIES", video_url: `${U}/storage/v1/object/public/${KOVA}/${b.dosya}` }, a.t, true); return J({ ok: true, kap: String(j.id) }); }
       case "kapdurum": { if (!SAYI.test(b.kap || "")) return J({ ok: false }, 400); const a = await anahtar(); const j = await ig("/" + b.kap, { fields: "status_code" }, a.t); return J({ ok: true, d: j.status_code }); }
       case "sorun": return J(await rpc("pv_oto_sorun", { p_team: TAKIM, p_anah: String(b.a || ""), p_k: String(b.k || ""), p_ts: b.ts || null, p_hata: String(b.h || "").slice(0, 200), p_ad: String(b.ad || "").slice(0, 40) || null }));
-      case "sil": { if (!DOSYA.test(b.dosya || "")) return J({ ok: false }, 400); await fetch(`${U}/storage/v1/object/${KOVA}/${b.dosya}`, { method: "DELETE", headers: bas }); return J({ ok: true }); }
+      case "sil": { if (!DOSYA.test(b.dosya || "")) return J({ ok: false }, 400); return J({ ok: await sil([b.dosya]) }); }
       case "yayin": { if (!SAYI.test(b.kap || "")) return J({ ok: false }, 400); const a = await anahtar();
         const al = await rpc("pv_oto_al", { p_team: TAKIM, p_anah: b.a, p_k: b.k, p_mid: b.mid || null, p_ts: b.ts, p_iz: b.iz }); if (!al?.ok) return J({ ok: false, error: al?.error || "al" });
         const yaz = (d: string, id: string | null, h: string | null) => rpc("pv_oto_yaz", { p_team: TAKIM, p_anah: b.a, p_durum: d, p_ig: id, p_hata: h, p_ad: String(b.ad || "").slice(0, 40) || null });
