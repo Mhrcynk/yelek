@@ -2795,3 +2795,9 @@ html body button.kay-ok:not(#_) svg{width:22px;height:22px;display:inline-block;
 html body .eksik:not(#_){outline:2px solid #FF8A8A!important;outline-offset:0}
 @media (prefers-reduced-motion:no-preference){button.kay-ok svg{animation:kayGel var(--hz3) var(--yum) both}}
 @keyframes kayGel{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+html.ynon .oda-pin,html.ynon .oda-pin *{color:var(--z-tury)!important}/* turuncu zeminde koyu yazı (KAPTAN etiketi gibi) */
+/* dokunma alanı büyütme: görünüm aynı, parmak payı 40 px+ */
+.yw-pe-d,.yw-at>button,.yw-trk-u>button,.yk3-mert .yw-ert{position:relative}
+.yw-pe-d::after,.yw-at>button::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.yw-trk-u>button::after,.yk3-mert .yw-ert::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}

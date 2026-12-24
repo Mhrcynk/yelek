@@ -55,30 +55,34 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
       return J({ok:true})}
     const k=Object.keys(DB).find(k=>u.includes("/rest/v1/"+k+"?"));return J(k?DB[k]:[])});
   const pg=await ctx.newPage();const run=(fn,arg)=>pg.evaluate(([c,a])=>window.__E("("+c+")")(a),[fn.toString(),arg]);const errs=[];pg.on("pageerror",e=>errs.push(e.message));
-  await pg.addInitScript(()=>{localStorage.setItem("y_yeni","0");localStorage.setItem("y_test","1");localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
+  await pg.addInitScript(()=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team","1")});
   await pg.goto(`http://localhost:${port}/`);await pg.waitForTimeout(1500);
   const shot=async n=>{if(shots)await pg.screenshot({path:path.join(shots,n+".png"),fullPage:true})};
   await run(i=>{S.admin=true;S.pin="x";S.mem={status:"onayli",role:"yonetici",player_id:i};S.me=i;S.tab="mac";render(true)},ids[2]);await pg.waitForTimeout(800);
-  const t=await pg.textContent("#view");ok(/oyunu ver|Oylama sürüyor|Oyunu verdin/i.test(t),"oylama kartı yok");ok(!t.includes("Onun adına oy ver"),"yönetici paneli Bu hafta'da duruyor (Ö4)");
-  await run(()=>{S.tab="yonet";S.f.ysub="oy";render(true)});await pg.waitForTimeout(300);{const y=await pg.textContent("#view");ok(y.includes("Onun adına oy ver"),"yönetici paneli Yönet'te yok");ok(await pg.locator('[data-act="vClose"]').count()===1,"Oylamayı kapat tek yerde değil")}
+  const t=await pg.textContent("#view");ok(/oyunu ver|Oylama sürüyor|Oyunu verdin/i.test(t),"oylama kartı yok");ok(!t.includes("Onun Adına Oyla"),"yönetici paneli Bu hafta'da duruyor (Ö4)");
+  await run(()=>{S.tab="yonet";S.f.ysub="oy";render(true)});await pg.waitForTimeout(300);{const y=await pg.textContent("#view");ok(y.includes("Onun Adına Oyla"),"yönetici paneli Yönet'te yok");ok(await pg.locator('[data-act="vClose"]').count()===1,"Oylamayı kapat tek yerde değil")}
   await run(()=>{S.tab="mac";render(true)});await pg.waitForTimeout(300);
   ok(await run(()=>!fin().some(m=>m.id===S.matches.find(x=>x.vote_on).id)),"oylama bitmeden maç sonuçlanmış sayılıyor");
   await shot("1_mac");
-  await pg.click('#view .zoy [data-act="voteOpen"]');await pg.waitForTimeout(300);
+  await pg.click('#view [data-act="voteOpen"]');await pg.waitForTimeout(300);
   // oyuncular tek tek gelir: 3 çok iyi, 4 iyi, 4 orta, 2 kötü; 4. oyuncuda "çok iyi" kapalı olmalı
-  ok(await run(()=>+document.querySelector(".zdal").getAttribute("aria-valuemax"))===13,"oylanacak oyuncu sayısı yanlış");
+  const NV=()=>run(()=>{const vt=S.f.vt;const m=vt&&S.matches.find(x=>x.id===vt.mid);return m?voteList(m,vt.voter).length:0});
+  ok(await NV()===13,"oylanacak oyuncu sayısı yanlış");
   for(let i=0;i<13;i++){const k=i<3?1:i<7?2:i<11?3:4;
-    if(i===5)ok(await run(()=>document.querySelector(".vg4 .p1").disabled&&!document.querySelector(".vg4 .p4").disabled&&!document.querySelector(".vg4 .p2").disabled),"3 çok iyiden sonra çok iyi hâlâ seçilebiliyor");
-    const b0=await run(()=>S.f.vt.i);await pg.click(`.vg4 button:nth-child(${k})`);await pg.waitForTimeout(60);
+    if(i===5)ok(await run(()=>document.querySelector(".yn-oyd-1").disabled&&!document.querySelector(".yn-oyd-4").disabled&&!document.querySelector(".yn-oyd-2").disabled),"3 çok iyiden sonra çok iyi hâlâ seçilebiliyor");
+    const b0=await run(()=>S.f.vt.i);await pg.click(`.yn-oyd .yn-oyd-${k}`);await pg.waitForTimeout(60);
     if(i===0)ok(await run(()=>S.f.vt.i)===b0+1,"oy verince sıradaki oyuncu gelmiyor (PRT 3)")}
   await pg.waitForTimeout(200);await shot("2_oyla");
   ok(await run(()=>document.querySelector('[data-act="vSa"]').disabled),"maçın adamı seçilmeden ilerlenebiliyor");
-  ok(await pg.locator('.vtl[data-act="vMotm"]').count()===3,"maçın adamı adayları çok iyi verilenler değil");
-  await pg.click('.vtl[data-act="vMotm"]');await pg.waitForTimeout(100);
+  ok(await pg.locator('.yn-sec[data-act="vMotm"]').count()===3,"maçın adamı adayları çok iyi verilenler değil");
+  await pg.click('.yn-sec[data-act="vMotm"]');await pg.waitForTimeout(100);
   await pg.click('[data-act="vSa"]');await pg.waitForTimeout(100);
-  ok(await pg.locator('.vtl[data-act="vFiy"]').count()===2,"fiyasko adayları kötü verilenler değil");ok(await run(()=>document.querySelector(".vsend").disabled),"fiyasko seçilmeden gönderilebiliyor");
-  await pg.click('.vtl[data-act="vFiy"]');await pg.waitForTimeout(100);
-  await pg.click(".vsend");await pg.waitForTimeout(600);
+  ok(await pg.locator('.yn-sec[data-act="vFiy"]').count()===2,"fiyasko adayları kötü verilenler değil");
+  ok(await run(()=>{const b=document.querySelector('[data-act="vSend"],[data-act="vSa"]');return b&&b.disabled}),"fiyasko seçilmeden ilerlenebiliyor");
+  await pg.click('.yn-sec[data-act="vFiy"]');await pg.waitForTimeout(100);
+  if(await pg.locator('[data-act="vSa"]').count()){await pg.click('[data-act="vSa"]');await pg.waitForTimeout(100);// haftanın golü adımı (golcü varsa)
+    ok(await run(()=>document.querySelector('[data-act="vSend"]').disabled),"haftanın golü seçilmeden gönderilebiliyor");await pg.click('.yn-sec[data-act="vGol"]');await pg.waitForTimeout(100)}
+  await pg.click('[data-act="vSend"]');await pg.waitForTimeout(600);
   const sub=calls.find(c=>c[0]==="vote_submit");ok(sub&&Object.keys(sub[1].p_votes).length===13,"oy gönderilmedi");ok(sub&&sub[1].p_motm&&sub[1].p_votes[sub[1].p_motm]===1&&sub[1].p_fiy&&sub[1].p_votes[sub[1].p_fiy]===4,"maçın adamı ya da fiyasko seçimi yanlış gitti");
   // 6 kişi daha oy versin (rastgele ama kotaya uygun)
   let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const tal=ids.slice(0,14).map((_,i)=>i);
@@ -96,8 +100,8 @@ const ok=(c,m)=>{if(!c){console.log("HATA: "+m);process.exitCode=1}};
   Object.assign(matches[0],{state:"bitti",score_a:5,score_b:3,finished_at:new Date().toISOString()});
   await run(()=>load(true));await pg.waitForTimeout(800);
   ok(await run(()=>fin().some(m=>m.vote_on)),"oylama kapandıktan sonra maç sonuçlanmadı");
-  await run(()=>{const m=S.matches.find(x=>x.vote_on);S.tab="gecmis";S.view=m.id;S.f.mtab="oy";render(true)});await pg.waitForTimeout(800);
-  const t5=await pg.textContent("#view");ok(t5.includes("Çok iyi"),"oylama sonuçları görünmüyor");await shot("5_sonuc");
+  await run(()=>{const m=S.matches.find(x=>x.vote_on);S.sheet={type:"oysonuc",mid:m.id};render(true)});await pg.waitForTimeout(800);
+  const t5=await pg.textContent("#modal");ok(/Çok İyi|Maçın Adamı/.test(t5)&&!t5.includes("Oylama Kapanınca"),"oylama sonuçları görünmüyor");await shot("5_sonuc");
   ok(!errs.length,"sayfa hatası: "+errs.join(" | "));
   if(!process.exitCode)console.log("Tamam: oylama akışı çalışıyor.");
   await b.close();srv.close()})();

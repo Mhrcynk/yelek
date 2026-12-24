@@ -86,7 +86,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
     return{t:Math.round(r.top),l:Math.round(r.left),w:Math.round(r.width),h:Math.round(r.height),sy:Math.round(window.scrollY),ss:sh?Math.round(sh.scrollTop):0,cls:(e.parentElement.className||"")+">"+e.tagName+"."+e.className,tx:e.textContent.trim().slice(0,18)}};
   const CLICK=k=>{const root=document.querySelector("#modal .sheet")||document.querySelector("#view");const [kk,n]=k.split("#");const [a,v,i,q]=kk.split("|");
     const els=[...root.querySelectorAll("[data-act]")].filter(e=>e.dataset.act===a&&(e.dataset.v||"")===v&&(e.dataset.id||"")===i&&(e.dataset.k||"")===q&&e.getBoundingClientRect().width>0);const e=els[+n-1];if(e)e.click();return !!e};
-  const ST="[S.tab,S.sheet&&S.sheet.type,S.f.setp||'',S.view&&(S.view.type||S.view)||'',!!S.teams].join('|')";
+  const ST="[S.tab,S.sheet&&S.sheet.type,S.f.setp||'',S.view&&(S.view.type||S.view)||'',!!S.teams,S.f.bt||''].join('|')";// bt: Tahmin alt sayfası (Kuponlarım/Sıralama) sayfa değişimidir
   const MAXC=+(process.env.MAXC||16);let bad=0,tot=0;const seenIssue={};
   for(const [n,c] of L){if(ONLY&&!ONLY.includes(n))continue;const setup="S.sheet=null;S.view=null;S.teams=null;S.f.setp='';"+c+";render(true)";
     await E(setup);await pg.waitForTimeout(450);let cs=await pg.evaluate(CAND);cs=cs.slice(0,MAXC);

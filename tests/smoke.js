@@ -52,7 +52,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
   if(hb)fails.push("geri tuşu: "+hb);
   // açık pencereden başka sekmeye yönlenince (bildirime dokunma) eski sekmeye geri düşmemeli
   const rg=await pg.evaluate(async()=>{document.querySelector('.nav [data-tab="kartlar"]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#view [data-act="open"]').click();await new Promise(r=>setTimeout(r,500));
-    location.hash="#lig/x";await new Promise(r=>setTimeout(r,1200));const cur=document.querySelector('.nav [aria-current="page"]');return document.querySelector("#modal .sheet")?"pencere kapanmadı":cur&&cur.dataset.tab==="lig"?"":"yönlenme sonrası sekme "+(cur&&cur.dataset.tab)});
+    window.__E('routeGo("lig/x")');await new Promise(r=>setTimeout(r,1200));/* bildirim dokunuşu servis çalışanından routeGo ile gelir; elle hash değişimi 20 Aralık'tan beri geri hareketi sayılır */const cur=document.querySelector('.nav [aria-current="page"]');return document.querySelector("#modal .sheet")?"pencere kapanmadı":cur&&cur.dataset.tab==="lig"?"":"yönlenme sonrası sekme "+(cur&&cur.dataset.tab)});
   if(rg)fails.push("yönlenme: "+rg);
   // Ultimate ve Fantezi kaldırıldı (K2): eski bildirim bağlantıları hata vermeden Maç ekranında açılmalı
   for(const h of ["#mac/ultimate","#mac/fantezi","#mac/fantezi/turnuva"]){const r=await pg.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,700));const t=document.body.innerText;return {ult:/Ultimate|Fantezi/.test(t),gp:document.body.classList.contains("gp")}},h);

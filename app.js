@@ -5698,7 +5698,7 @@ function etkDurum(m,F){const I=S.mInfo[m.id];if(!I)return{};const pts=I.pts,ids=
     D(a>=2,"asist",a+" asist");D(E.km.includes(id),"km",f("km","km"));D(E.df.includes(id)&&n>=7.5,"df",not);D(E.hiz.includes(id),"hiz",f("hiz","km/s"));
     D(yet&&!kl&&V("spr",id)===0,"spr0","0 sprint");D(E.kmAz.includes(id),"kmAz",f("km","km"));D(E.isa.includes(id)&&V("isa",id)<80&&V("ps",id)<psO,"isaAz",f("isa","pas"));
     D(g&&fark<0,"golM",g+" gol");
-    D(E.spr.includes(id)&&V("spr",id)>=5,"spr",f("spr","sprint"));D(E.ps.includes(id),"ps",psAc(T[id])+"/"+T[id].pas+" pas");D(E.tk.includes(id)&&V("tk",id)>=5,"tk",f("tk","top"));D(E.pa.includes(id)&&V("pa",id)>=5,"pa",f("pa","pas arası"));D(E.dri.includes(id)&&V("dri",id)>=4,"dri",f("dri","dripling"));
+    D(E.spr.includes(id)&&V("spr",id)>=5,"spr",f("spr","sprint"));D(E.ps.includes(id),"ps",T[id]?psAc(T[id])+"/"+(T[id].pas||0)+" pas":"");D(E.tk.includes(id)&&V("tk",id)>=5,"tk",f("tk","top"));D(E.pa.includes(id)&&V("pa",id)>=5,"pa",f("pa","pas arası"));D(E.dri.includes(id)&&V("dri",id)>=4,"dri",f("dri","dripling"));
     D(g&&a,"ga",g+" gol "+a+" asist");D(oyn.length&&ara>=2,"don",ara+" maç sonra");D(!oyn.length&&F.length>3,"ilk","ilk maç");
     D(g&&fark>=0,"golG",g+" gol");D(+s.cl>0,"cizgi");
     D(gr[id]==="FV"&&uc3&&son.every(q=>!(+((S.mInfo[q.id]||{pts:{}}).pts[id]||{}).g>0)),"oruc","3 maç");
