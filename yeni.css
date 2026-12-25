@@ -2824,3 +2824,6 @@ html body .yk .yk-iki2 .yk-lab select{padding:0 12px!important;font-size:var(--y
 .yt-gmc{flex:0 1 110px;min-width:32px}
 .yn-pp-hap{margin:12px 0 0}.yn-pp-hap+.yn-pp-g{margin-top:14px}
 html body .yn-ss-t b{white-space:normal;overflow:visible}
+/* iki satıra geçen düello cümlesi ayraca değmesin */
+html body .yt-dr{height:auto!important;min-height:72px;padding-top:12px!important;padding-bottom:12px!important;box-sizing:border-box}
+.yt-drs{flex:none}
