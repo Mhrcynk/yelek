@@ -1190,10 +1190,10 @@ function stSeason(n,git){const w=seasonAwards(n);if(!w||!w.champ){toast("Bu sezo
     <div class="zt-s">${[[o.mc,"Maç"],[o.g,"Gol"],[o.a,"Asist"],[o.mo,"MA"],[o.not,"Not"]].map(([x,t])=>`<span><b class="num">${x}</b><small>${t}</small></span>`).join("")}</div>${L&&L.length?`<div class="zt-i${L.length===1?" tek":""}">${L.map((r,j)=>`<div>${ynFoto(r.id,"zt-k")}<span><small>${/\d/.test(String(r.v??""))?(j+2)+". · "+esc(String(r.v))+" "+esc(u):esc(String(r.v||(j+2)+"."))}</small><b>${esc(shortName(nameOf(r.id)))}</b></span></div>`).join("")}</div>`:""}`});
   const KF0=cupFinal(cupOf(n));const kfAyri=KF0&&!OL.some(x=>/kupa/i.test(x[1]));
   P2.push({k:"zst zt zt-mor",ns:1,h:`<span class="zst-u">${n}. Sezon · ${F.length} maç</span><h2 class="zst-ad">Ödül Töreni</h2><span class="zst-n">${OL.length+1+(kfAyri?1:0)} ödül sahibini buluyor</span><div class="zst-ch"><span>Şampiyon</span>${kfAyri?"<span>Kupa Şampiyonu</span>":""}${OL.map(x=>`<span>${x[1]==="Yelek Kupası"?"Kupa Şampiyonu":x[1]}</span>`).join("")}</div>`});
-  {const o=oz(c.id);const L2=w.L.slice(1,3).map(r=>({id:r.id,v:r.p}));P2.push(pg("altin","Şampiyon",c.id,c.p,"Puan",{...o,mc:c.n},L2))}
+  {const o=oz(c.id);const L2=w.L.slice(1,3).map(r=>({id:r.id,v:r.p}));P2.push(pg("mor","Şampiyon",c.id,c.p,"Puan",{...o,mc:c.n},L2))}
   if(kfAyri){const o=oz(KF0.w);P2.push(pg("altin","Yelek Kupası",KF0.w,KF0.fs,"Final",o,KF0.o?[{id:KF0.o,v:"Finalist"}]:[]))}
-  const RNK={"Yelek Kupası":"altin","Sezonun oyuncusu":"yesil","Gol kralı":"turuncu","Asist kralı":"mor","Sezonun Kalecisi":"altin","Sezonun Defansı":"yesil","Sezonun Orta Sahası":"mor","Sezonun Forveti":"turuncu"};
-  OL.forEach(([,t,L,u])=>{const x=L[0];P2.push(pg(RNK[t]||"lav",t,x.id,x.v,String(x.v)===String(u)?"Final":String(u),oz(x.id),L.slice(1)))});
+  const RNK={"Yelek Kupası":"altin"};// 25 Ara: lig ödülleri mor, kupa altın
+  OL.forEach(([,t,L,u])=>{const x=L[0];P2.push(pg(RNK[t]||"mor",t,x.id,x.v,String(x.v)===String(u)?"Final":String(u),oz(x.id),L.slice(1)))});
   P2.push({k:"zst zst-zemin",h:`<span class="zst-u">Son Söz</span><h2 class="zst-ad">Puan Durumu</h2><ol class="zst-pd">${w.L.slice(0,10).map((o,i)=>`<li><span class="num">${i+1}</span><b>${esc(shortName(nameOf(o.id)))}</b><em class="num">${o.p}</em></li>`).join("")}</ol>`});
   {const me=myPid();if(me&&!S.fol)P2.push(...ozSayfa(n,me))}
   S._stChain=false;S.story={mid:String(n),i:git?Math.max(0,P2.findIndex(x=>x.ad===git)):0,P:P2,season:n};document.body.classList.add("lock");stDraw();confetti(160)}
@@ -2528,7 +2528,7 @@ kura:[2.2,(c,t,q)=>{const cx=180,cy=352,R=82,se=pvGd(pvAr(t,1.2,1.75)),ac=pvEA(t
     if(ac>0){c.globalAlpha=g0*son;const w=120*ac,h=44*ac;pvKutu(c,cx-w/2,318-h/2,w,h,8,"#F3F4FA");pvYaz(c,q.ad||"KURA",cx,318+5*ac,{px:14*ac+1,w:800,hiza:"center",renk:PVR.z,maxW:Math.max(8,w-14)})}}}],
 // yıldızlar bir araya gelir, taç olur
 yildiz:[1.8,(c,t,q)=>{const al=1-pvAr(t,1.7,2.15);if(al<=0)return;const T=1.05,g0=c.globalAlpha*al,r=`rgb(${pvAcK(q.rgb,.3)})`;c.globalAlpha=g0;pvIsikCiz(c,180,335,170,q.rgb,.7*pvEA(t,.7,1.3));for(let i=0;i<9;i++){const a=i*PV_TAU/9-.4,e=pvGd(pvAr(t,.02*i,T-.08*(i%3)));if(t>T+.1)break;const u=pvAra(230,0,e),x=180+Math.cos(a+e*2.2)*u,y=335+Math.sin(a+e*2.2)*u*.75;for(let j=3;j>=0;j--){const uu=pvAra(230,0,Math.max(0,e-j*.03));c.globalAlpha=g0*(j?.14:1);c.save();c.translate(180+Math.cos(a+(e-j*.03)*2.2)*uu,335+Math.sin(a+(e-j*.03)*2.2)*uu*.75);c.rotate(t*3+i);pvOlIk(c,"star-dolu",0,0,30,r);c.restore()}}
-  c.globalAlpha=g0;const k=pvEA(t,T-.05,T+.4);if(k>0){pvDalga(c,180,335,t-T,q.rgb,180);pvOlIk(c,"crown-dolu",180,332,130*pvAra(1.5,1,k)*Math.min(1,k*3),r)}pvParla(c,t>T?.18*(1-(t-T)/.3):0)}],
+  c.globalAlpha=g0;const k=pvEA(t,T-.05,T+.4);if(k>0){pvDalga(c,180,335,t-T,q.rgb,180);pvOlIk(c,"crown-dolu",180,332,130*pvAra(1.5,1,k)*Math.min(1,k*3),r)}}],
 // en çok gelişen: reyting çizgisi yükselir
 yuksel:[1.75,(c,t,q)=>{const al=pvOlAl(q,t,1.6,2.2,.25),r=`rgb(${pvAcK(q.rgb,.15)})`,K=[[34,424],[84,404],[126,412],[176,360],[218,372],[268,296],[326,240]];if(al<=0)return;c.globalAlpha*=al;c.strokeStyle="rgba(143,150,190,.22)";c.lineWidth=1;for(let i=0;i<5;i++){c.beginPath();c.moveTo(24,240+i*49);c.lineTo(336,240+i*49);c.stroke()}
   const p=pvGd(pvAr(t,.1,1.35))*(K.length-1),i=Math.min(K.length-2,Math.floor(p)),e=p-i,b=[pvAra(K[i][0],K[i+1][0],e),pvAra(K[i][1],K[i+1][1],e)],yol=()=>{c.beginPath();K.slice(0,i+1).forEach(k=>c.lineTo(...k));c.lineTo(...b)};yol();c.lineTo(b[0],440);c.lineTo(34,440);c.closePath();const g=c.createLinearGradient(0,240,0,440);g.addColorStop(0,`rgba(${q.rgb},.45)`);g.addColorStop(1,`rgba(${q.rgb},0)`);c.fillStyle=g;c.fill();
@@ -5868,7 +5868,7 @@ const supTs=x=>matchTs({date:x.date,time:x.time});
 const supMac=(n,x)=>({id:"sup"+n,kind:"sup",state:"takim",season:n,date:x.date,time:x.time,team_a:x.A||[],team_b:x.B||[],form_a:x.fa,form_b:x.fb,lineup_a:x.la||[],lineup_b:x.lb||[],cap_a:x.a,cap_b:x.b,name_a:cupTakim(x.a),name_b:cupTakim(x.b)});
 const supSk=x=>{const t=x.w===x.a;return (t?x.sk[0]:x.sk[1])+" – "+(t?x.sk[1]:x.sk[0])+(x.sk[0]===x.sk[1]?" · pen.":"")};
 function supKart(){if(S.fol)return"";const v=supVar();if(!v)return"";const{n,x}=v,ad=id=>esc(shortName(nameOf(id)));
-  const ust=t=>`<div class="yn-sup-u"><span class="yn-hc"><span class="r4">${ynI("trophy",13)}Süper Kupa</span></span><small>${t}</small></div>`;
+  const ust=t=>`<div class="yn-sup-u"><span class="yn-hc"><span class="sk">${ynI("trophy",13)}Süper Kupa</span></span><small>${t}</small></div>`;
   if(x&&x.w)return `<section class="yn-sup bit">${ust(n+". Sezon")}${ynFoto(x.w,"yn-sup-f")}<b>${ad(x.w)}</b><small class="num">${supSk(x)} · ${ad(x.w===x.a?x.b:x.a)}</small>${S.admin?`<div class="yn-sup-d"><button class="iki" data-act="supAc" data-v="superk">Sonucu Düzelt</button></div>`:""}</section>`;
   const kim=(id,t)=>`<div>${ynFoto(id,"yn-sup-f")}<b>${ad(id)}</b><small>${t}</small></div>`;const bas=x&&supTs(x)<=Date.now();
   const dg=[x&&x.A?`<button data-act="supAc" data-v="super">Kadroları Gör</button>`:"",S.admin?`<button class="iki" data-act="supAc" data-v="superk">${!x?"Süper Kupayı Kur":bas?"Skoru Gir":"Düzenle"}</button>`:""].filter(Boolean);
@@ -5885,7 +5885,7 @@ function ynSuperK(){if(!S.admin)return null;const v=supVar();if(!v)return null;c
   const mv=p=>{const k=eposOf(p);return esc(EPOS[k]?EPOS[k][1]:k)};
   return supGeri(ykSayfa("","Süper Kupa",`<div class="yk-iki2"><label class="yk-lab"><span>Tarih</span><input type="date" data-bind="sup.d" value="${esc(f.d)}"></label><label class="yk-lab"><span>Saat</span>${timeSel("supT","sup.t",f.t)}</label></div>${ykEt("OYUNCULAR",f.o.length+" / "+CAP)}<div>${f.sira.map(id=>P(id)).filter(Boolean).map(p=>{const kp=p.id===v.a||p.id===v.b,on=f.o.includes(p.id);return `<button class="yk-kisi yn-sup-o${on?" on":""}" data-act="supOyun" data-id="${esc(p.id)}" aria-pressed="${on}"${kp?" disabled":""}>${ykAv(photoOf(p.id))}<span><b>${ad(p.id)}</b><small>${p.id===v.a?(v.ik?"Lig ve Kupa Şampiyonu":"Lig Şampiyonu"):p.id===v.b?(v.ik?"Lig İkincisi":"Kupa Şampiyonu"):mv(p)}</small></span><i aria-hidden="true">${on?ynI("check",14):""}</i></button>`}).join("")}</div>${v.x?`<div class="yn-sup-g">${kal}</div>`:""}`,[ykB("Kadroyu Kur ve Kaydet",'data-act="supKur"'+(f.o.length===CAP?"":" disabled"),"ana")]))}
 async function supYaz(n,x,msg){const c=S.settings.cup;if(!c)return null;const sup={...supL()};if(x)sup[n]=x;else delete sup[n];return await cupSave({...c,sup},msg)}
-function ynKupa(){{const k=S.f.kupaSek;if(k==="super"||k==="superk"){const h=k==="super"?ynSuper():ynSuperK();if(h)return h;S.f.kupaSek=""}}let h=`<div class="yn">${ynUstBar(esc((S.settings&&S.settings.group_name)||"Yelek")+" · "+curYr()+". Sezon","Kupa","")}`;const c=CUP();// 20 Aralık: Lig sekmelerinden çıktı, menüden açılan ayrı ekran
+function ynKupa(){{const k=S.f.kupaSek;if(k==="super"||k==="superk"){const h=k==="super"?ynSuper():ynSuperK();if(h)return h;S.f.kupaSek=""}}let h=`<div class="yn yn-kp">${ynUstBar(esc((S.settings&&S.settings.group_name)||"Yelek")+" · "+curYr()+". Sezon","Kupa","")}`;const c=CUP();// 20 Aralık: Lig sekmelerinden çıktı, menüden açılan ayrı ekran
   if(!c)return h+`<div class="yn-bos">${curYr()<2?"Yelek Kupası 2. sezonla başlar":"Kura Henüz Çekilmedi"}</div>${S.admin&&curYr()>=2?`<div class="yn-dg yn-orta"><button class="yn-d yn-d-ana" data-act="cupKura">${S.f.cupKuraOk?"Emin misin? Kurayı Çek":"Kurayı Çek"}</button></div>`:""}${ynDock(false)}</div>`;
   // 20 Aralık · A Turlar: Maçlar / Ağaç / Krallar sekmeleri; sıradaki maç kartı (ertele içinde), tur çipleri, iki satırlı maç kartları
   const sek=S.f.kupaSek||"";const sk=(v,t)=>[v,t,`data-act="yn" data-k="kupaSek" data-v="${v}"`];
@@ -5896,7 +5896,7 @@ function ynKupa(){{const k=S.f.kupaSek;if(k==="super"||k==="superk"){const h=k==
   h+=cupPenKart(c);const me=myPid();
   const cur=Object.keys(c.res).find(id=>{const m=cupMatch(c,id);return m&&m.state!=="bitti"});const nx=cupNext(c);const heroId=cur||(nx&&nx.id);const sp=cupWin(c,"f");
   if(sp){const fm=cupMatch(c,"f");const g=cupSz(c.season);h+=`<button class="yn-hero yn-hero-altin" data-act="open" data-id="${esc(sp)}"><span class="yn-hero-y"><small>KUPA ŞAMPİYONU · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(sp)))}</em><span>${fm?"Final "+esc(fmtShort(fm.date))+(g&&g.sk?" · "+cupSkor(g):"")+(c.res.f&&c.res.f.pen?" · pen.":""):""}</span></span>${ynFoto(sp,"yn-hero-f")}</button>`}
-  {const x=supL()[c.season];if(x&&x.w)h+=`<button class="yn-hero yn-hero-altin" data-act="open" data-id="${esc(x.w)}"><span class="yn-hero-y"><small>SÜPER KUPA · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(x.w)))}</em><span>${supSk(x)}</span></span>${ynFoto(x.w,"yn-hero-f")}</button>`}
+  {const x=supL()[c.season];if(x&&x.w)h+=`<button class="yn-hero yn-hero-buz" data-act="open" data-id="${esc(x.w)}"><span class="yn-hero-y"><small>SÜPER KUPA · ${c.season}. SEZON</small><em>${esc(shortName(nameOf(x.w)))}</em><span>${supSk(x)}</span></span>${ynFoto(x.w,"yn-hero-f")}</button>`}
   // 20 Aralık (Mihraç): sıradaki maç kartı ve Tur/Kalan/Final kutuları yok; Ertele listedeki sıradaki maç satırında
   const tr0=heroId?cupN(c,heroId).r:sp?4:1;const tr=String(S.f.kupaTur||tr0);
   h+=`<nav class="yn-sek yk2-tur" aria-label="Turlar">${["1. tur","2. tur","Yarı Final","Final"].map((t,i)=>`<button data-act="yn" data-k="kupaTur" data-v="${i+1}"${+tr===i+1?' aria-current="page" class="on"':""}>${t}</button>`).join("")}</nav>`;
@@ -5965,7 +5965,7 @@ function ykSans(c){const me=myPid();const K=[];for(const n of c.nodes.filter(x=>
   const bay=new Set();if(c.bye){const bn=cupN(c,c.bye);const ust=c.nodes.find(n=>["a","b"].some(k=>n[k]&&n[k].w===c.bye));if(bn&&!(ust&&cupWinK(c,ust.id))){const w=cupWin(c,c.bye);(w?[w]:[cupSide(c,bn,"a"),cupSide(c,bn,"b")]).filter(Boolean).forEach(p=>bay.add(p))}}
   const df=x=>{const v=Math.round(x.d);return v&&x.v>0?`<small class="yk2-df ${v>0?"up":"dn"}">${v>0?"▲":"▼"} ${Math.abs(v)}</small>`:""};
   const bt=p=>bay.has(p)?'<i class="yk3-bt">bay</i>':"";
-  const top=A.slice(0,3);const sira=top.length===3?[1,0,2]:top.length===2?[1,0]:[0];const RN=["altin","mor","yesil"];
+  const top=A.slice(0,3);const sira=top.length===3?[1,0,2]:top.length===2?[1,0]:[0];const RN=["altin","altin","altin"];// 25 Ara: kupa altın
   let h=top.length?`<div class="yk3-pod" style="grid-template-columns:repeat(${top.length},minmax(0,1fr))">${sira.map(i=>{const x=top[i];
     return `<button class="yn-kt yk3-pk yn-kt-${RN[i]}${i===0?" bir":""}${x.p===me?" ben":""}" data-act="open" data-id="${esc(x.p)}"><small class="num">${i+1}.${i===0?ynI("crown",16):""}</small><b class="num">%${yz(x)}</b>${df(x)}${bt(x.p)}${ynFoto(x.p,"yn-kt-f")}<span class="yn-kt-n">${esc(shortName(nameOf(x.p)))}</span></button>`}).join("")}</div>`:"";
   const R=L.slice(top.length);const mx=Math.max(1,...R.map(x=>x.v));
@@ -6100,7 +6100,7 @@ function ynKart(){ynDurumAlt="";const p=P(S.sheet.id);if(!p)return"";if(S.sheet.
 
 // 20 Aralık · Rozetler (Mihraç kararı): sezonluk 21 rozet (genel 7, mevki 8, Akıllı Saha 6); her sezon sıfırlanır, kazanılan sezonun adıyla kalır.
 // Mevki rozetleri o maçta oynanan yere göre (grpIn), saha rozetleri sezonda 3 kez maçın 1.si olunca (eşitlikte hepsi). Kupalar trophiesOf'tan, bütün sezonlar.
-const RZR={turuncu:"#FF8A5C",mor:"#8F8BFF",yesil:"#7BE0B0",altin:"#FFC75C"};
+const RZR={turuncu:"#FF8A5C",mor:"#8F8BFF",yesil:"#7BE0B0",altin:"#FFC75C",buz:"#6ED3FF"};
 const RZ_TRK={roket:"hiz",maraton:"km",miknatis:"tk",temiz:"pa",metronom:"ps",yildizs:"rt"};
 const RZL=[
   ["hat","Hat-Trick","hat","turuncu","genel","Tek maçta 3 gol at",1,"kez"],
@@ -6154,10 +6154,10 @@ function rzHesap(pid,sz,haric){const F=fin().filter(m=>yrOf(m)===sz&&m.id!==hari
 const rzSay=(pid,sz)=>{const o=rzHesap(pid,sz);return RZL.filter(d=>o[d.k].on).length};
 const rzSezonlar=pid=>{const L=seasonsAll().filter(n=>fin().some(m=>yrOf(m)===n&&S.mInfo[m.id]&&S.mInfo[m.id].pts&&S.mInfo[m.id].pts[pid]));const c=curYr();if(!L.includes(c))L.push(c);return L.sort((a,b)=>b-a)};
 // kupalar (bütün sezonlar): ad, simge, renk
-const RZ_KUPA={"Şampiyon":["Şampiyon","kupa2","altin"],"Süper Kupa":["Süper Kupa","kupa2","altin"],"Gol kralı":["Gol Kralı","gol","turuncu"],"Asist kralı":["Asist Kralı","pas","mor"],"Sezonun oyuncusu":["Sezonun Oyuncusu","yildiz","altin"],
-  "Panter":["Panter","eldiven","altin"],"Duvar":["Duvar","duvar","yesil"],"Maestro":["Maestro","nota","mor"],"Golcü":["Golcü","gol","turuncu"]};
+const RZ_KUPA={"Şampiyon":["Şampiyon","kupa2","mor"],"Süper Kupa":["Süper Kupa","kupa2","buz"],"Gol kralı":["Gol Kralı","gol","mor"],"Asist kralı":["Asist Kralı","pas","mor"],"Sezonun oyuncusu":["Sezonun Oyuncusu","yildiz","mor"],
+  "Panter":["Panter","eldiven","mor"],"Duvar":["Duvar","duvar","mor"],"Maestro":["Maestro","nota","mor"],"Golcü":["Golcü","gol","mor"]};
 function rzKupalar(pid){const g={};let T=[];try{T=trophiesOf(pid)}catch(_){}
-  for(const[,t,n]of T){const x=t===CUP_SAMP?["Yelek Kupası","kupa2","altin"]:t===CUP_MAD?["Kupa Madalyası","madalya","turuncu"]:RZ_KUPA[t]||[t,"madalya","altin"];(g[x[0]]=g[x[0]]||{ad:x[0],ic:x[1],r:x[2],ss:[]}).ss.push(n)}
+  for(const[,t,n]of T){const x=t===CUP_SAMP?["Yelek Kupası","kupa2","altin"]:t===CUP_MAD?["Kupa Madalyası","madalya","altin"]:RZ_KUPA[t]||[t,"madalya","mor"];(g[x[0]]=g[x[0]]||{ad:x[0],ic:x[1],r:x[2],ss:[]}).ss.push(n)}
   return Object.values(g)}
 // madalya: düz daire, ince halka = seviye, kazanılınca rozet renginde yumuşak ışık
 function rzMad(d,on,v,t,cls){const p=on?100:Math.max(0,Math.min(100,Math.round(v/t*100)));
