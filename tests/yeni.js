@@ -42,7 +42,7 @@ const DB={settings,players,matches,season_votes:[],player_photos:[]};
     await E(`AUTH.ready=true;S.session={access_token:"x",user:{id:"u1",email:"t@x"}};S.mem={status:"onayli",role:"yonetici",player_id:"${ids[4]}"};S.me="${ids[4]}";S.admin=true;S.tab="mac";render(true)`);
     await pg.waitForTimeout(400);
     const look=async(name)=>{const r=await pg.evaluate(()=>({ynv:document.body.classList.contains("ynv"),len:(document.getElementById("view").innerText||"").trim().length,ov:document.documentElement.scrollWidth>innerWidth+1,
-        small:[...document.querySelectorAll(".yn button")].filter(e=>{const q=e.getBoundingClientRect();const al=e.closest(".yn-sek,.yn-tbr")?34:40;/* sekme çubuğu: 34 px alt sınır */return q.width&&(q.height<al||q.width<al)}).map(e=>e.innerText.trim()||e.getAttribute("aria-label")).slice(0,5)}));
+        small:[...document.querySelectorAll(".yn button")].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.height<40||q.width<40)}).map(e=>e.innerText.trim()||e.getAttribute("aria-label")).slice(0,5)}));
       if(SH)await pg.screenshot({path:path.join(SH,(on?"yeni_":"eski_")+name+".png"),fullPage:true});return r};
     if(on){let r=await look("ana");if(!r.ynv)fails.push("Ana: yeni arayüz açılmadı");if(r.len<20)fails.push("Ana: boş");if(r.ov)fails.push("Ana: yatay taşma");if(r.small.length)fails.push("Ana: küçük düğme "+r.small.join(", "));
       await pg.click('.yn-dock [data-act="herAc"]');await pg.waitForTimeout(500);r=await look("hersey");if(!r.ynv)fails.push("Her şey açılmadı");if(r.ov)fails.push("Her şey: yatay taşma");if(r.small.length)fails.push("Her şey: küçük düğme "+r.small.join(", "));

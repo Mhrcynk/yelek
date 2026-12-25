@@ -1,0 +1,129 @@
+// Yelek akış testleri (yeni arayüz, 25 Aralık): maç haftası, kadro, kupa, hesap ve giriş akışları
+// Çalıştır: node tests/akis.js   (Playwright gerekli)
+// Gerçek veri ve gerçek sunucu kullanmaz. Uygulamanın test kopyası, iç durumu dışarı açan
+// küçük bir kancayla geçici olarak sunulur; asıl dosyalara dokunulmaz.
+const http=require("http"),fs=require("fs"),path=require("path");
+const {chromium}=require("playwright");
+const root=path.join(__dirname,"..");
+
+// test kopyası: app.js'e window.__E kancası eklenir
+const html=()=>{let s=fs.readFileSync(path.join(root,"index.html"),"utf8");const css=fs.readFileSync(path.join(root,"app.css"),"utf8");
+  let js=fs.readFileSync(path.join(root,"app.js"),"utf8").replace("function compute(){","window.__E=s=>eval(s);function compute(){");
+  s=s.replace(/<link rel="stylesheet" href="app\.css\?v=\w+">/,()=>"<style>"+css+"</style>").replace(/<script src="app\.js\?v=\w+"[^>]*><\/script>/,()=>"<script>"+js+"</script>");return s};
+const srv=http.createServer((q,r)=>{const f=decodeURIComponent(q.url.split("?")[0]);
+  if(f==="/"||f==="/index.html"){r.writeHead(200,{"Content-Type":"text/html"});return r.end(html())}
+  const p=path.join(root,f);if(!p.startsWith(root)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);return r.end()}
+  r.writeHead(200);fs.createReadStream(p).pipe(r)});
+
+// uydurma veri
+const uid=i=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0");
+const AD=["Ali","Veli","Can","Cem","Efe","Ege","Mert","Kaan","Onur","Umut","Emre","Arda","Deniz","Burak"];
+const POS=["Kaleci","Defans","Defans","Orta saha","Orta saha","Forvet","Defans","Orta saha","Forvet","Kaleci","Defans","Orta saha","Forvet","Orta saha"];
+const attrs=()=>({hiz:70,sut:70,pas:70,dri:70,def:70,fiz:70});
+const players=AD.map((n,i)=>({id:uid(i+1),name:n+" Test"+i,pos:POS[i],epos:null,alt_pos:null,no:String(i+1),attrs:attrs(),status:{type:"hazir"},status_log:[],created_at:"2026-01-01T00:00:00Z",archived:false,photo_v:0,guest:false,yedek:false}));
+const ids=players.map(p=>p.id);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const soon=new Date(Date.now()+3*36e5);// 3 saat sonra: geri sayım görünmeli
+const mk=(k,date,time,state,sa,sb)=>({id:uid(100+k),date,time,state,kind:"ic",archived:false,season:1,rsvp:{},rsvp_at:{},late:{},
+  team_a:ids.slice(0,7),team_b:ids.slice(7),form_a:"2-3-1",form_b:"2-3-1",lineup_a:ids.slice(0,7),lineup_b:ids.slice(7),pos_a:null,pos_b:null,
+  score_a:sa,score_b:sb,stats:state==="bitti"?{[ids[5]]:{g:2,a:0},[ids[8]]:{g:1,a:1}}:{},votes:{},motm:state==="bitti"?ids[5]:null,cap_a:ids[0],cap_b:ids[7],preds:{},links:null,gol_id:null,fiy_id:null,
+  tac_a:null,tac_b:null,opponent:null,name_a:"Kırmızılar",name_b:"Maviler",created_at:date+"T10:00:00Z",finished_at:state==="bitti"?date+"T22:00:00Z":null,notes:null});
+const past=n=>ymd(new Date(Date.now()-n*864e5));
+const DB1={settings:[{id:1,group_name:"Test FC",field_name:"Test Saha",day:1,time:"21:00",team_a_name:"Kırmızılar",team_b_name:"Maviler",season_len:8,season_closed:0,gate:true,slug:"test",followable:true}],
+  players,matches:[mk(3,ymd(soon),String(soon.getHours()).padStart(2,"0")+":"+String(soon.getMinutes()).padStart(2,"0"),"takim",null,null),mk(2,past(1),"21:00","bitti",3,2),mk(1,past(8),"21:00","bitti",1,1)],season_votes:[],player_photos:[]};
+const DB0={...DB1,settings:[{...DB1.settings[0],id:6,field_name:"Yeni Saha",followable:false}],players:players.slice(0,3),matches:[]};
+const OWNER="d8bac3ce-40c8-4ef7-babe-0732872cd273";
+
+const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role:"yonetici",player_id:ids[4]},
+  teams_hub:{mine:[{id:1,name:"Test FC",slug:"test",tag:"yonetici"}],all:[{id:1,name:"Test FC",slug:"test",followable:true,players:14},{id:9,name:"Başka FC",slug:"baska",followable:true,players:9}]},
+  platform_teams:{ok:true,rows:[{id:1,name:"Test FC",slug:"test",active:true,pending:false,followable:true,players:14,members:5,matches:2,owner:"Test"}]},
+  platform_errors:{ok:true,rows:[]},platform_backup_info:{ok:true,last_used:null,uses:0},my_account_check:{solo_admin:[]},
+  follow_set:{ok:true},platform_backup_key:{ok:true},log_error:null,my_teams:[],my_follows:[],admin_add_guest:{ok:true,id:"00000000-0000-4000-8000-000000000999"},admin_set_roster:{ok:true,n:7},admin_restore_player:{ok:true}};
+
+(async()=>{
+  await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
+  const b=await chromium.launch();const fails=[];const calls=[];
+  const page=async(db,w)=>{const ctx=await b.newContext({viewport:{width:w||390,height:844}});
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com|cdn|jsdelivr|unpkg/,r=>r.abort());
+    await ctx.route(/\/rest\/v1\//,r=>{const u=r.request().url();
+      if(u.includes("/rpc/")){const fn=u.split("/rpc/")[1].split("?")[0];calls.push([fn,r.request().postData()]);return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(fn in RPC?RPC[fn]:{})})}
+      const k=Object.keys(db).find(k=>u.includes("/rest/v1/"+k+"?"));return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(k?db[k]:[])})});
+    const pg=await ctx.newPage();pg.setDefaultTimeout(5000);pg.errs=[];pg.on("pageerror",e=>pg.errs.push(e.message));
+    await pg.addInitScript(t=>{localStorage.setItem("y_asked","1");localStorage.setItem("y_hos","1");localStorage.setItem("y_kur","3|0");localStorage.setItem("y_team",t)},String(db.tid||db.settings[0].id));
+    await pg.goto(`http://localhost:${port}/`);await pg.waitForTimeout(1300);pg.ctx=ctx;return pg};
+  const E=(pg,s)=>pg.evaluate(s=>window.__E(s),s);
+  const login=(pg,uidv,role)=>E(pg,`AUTH.ready=true;S.session={access_token:"x",user:{id:"${uidv}",email:"t@x"}};S.mem={status:"onayli",role:"${role}",player_id:"${ids[4]}"};S.me="${ids[4]}";S.admin=${role==="yonetici"};render(true)`);
+  const click=async(pg,sel)=>{const n=await pg.locator(sel).first();await n.click();await pg.waitForTimeout(350)};
+  const ok=(c,m)=>{if(!c)fails.push(m)};
+  const sheetOpen=pg=>pg.evaluate(()=>!!document.querySelector("#modal .sheet"));
+  const T=async(name,fn)=>{try{await fn()}catch(e){fails.push(name+": "+e.message.split("\n").slice(0,14).join(" / "))}};
+
+  const N=fn=>calls.filter(c=>c[0]===fn).length;
+  const yon=async(pg,sub,ek)=>{await E(pg,`S.sheet=null;S.teams=null;S.view=null;${ek||""};S.tab="yonet";S.f.ysub="${sub}";S.f.ymid="";render(true)`);await pg.waitForTimeout(350)};
+
+  // --- yönetici, kurulu takım ---
+  const pg=await page(DB1);await login(pg,OWNER,"yonetici");
+
+  await T("Sen kimsin penceresi",async()=>{await E(pg,`S.sheet={type:"me"};render(true)`);await pg.waitForTimeout(300);ok(await sheetOpen(pg),"Sen kimsin açılmadı");
+    await click(pg,'#modal [data-act="close"]:visible');ok(!(await sheetOpen(pg)),"Sen kimsin Kapat ile kapanmadı")});
+
+  await T("Ana: maç kartı",async()=>{await E(pg,"S.sheet=null;S.tab='mac';render(true)");await pg.waitForTimeout(400);
+    const t=await pg.textContent("#view");ok(/Kırmızılar/.test(t)&&/Maviler/.test(t),"Ana'da maç kartı yok")});
+
+  await T("Maç haftası: iptal onaylı",async()=>{await yon(pg,"mng");
+    await click(pg,'[data-act="iptalAsk"]');const n0=N("admin_cancel_match");ok(await pg.locator('[data-act="iptalOk"]').count()===1,"iptal onayı sorulmadı");ok(N("admin_cancel_match")===n0,"onaysız iptal edildi");
+    await click(pg,'[data-act="iptalOk"]');await pg.waitForTimeout(300);ok(N("admin_cancel_match")===n0+1,"iptal sunucuya gitmedi")});
+
+  await T("Maç haftası: ertele",async()=>{await yon(pg,"mng");const n0=N("admin_move_match");
+    await click(pg,'[data-act="tog"][data-k^="mw_"]');ok(await pg.locator('[data-act="setWhen"]').count()===1,"ertele düğmesi yok");
+    await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(N("admin_move_match")===n0+1,"erteleme sunucuya gitmedi")});
+
+  await T("Maç aç",async()=>{await yon(pg,"ac","window._M=S.matches;S.matches=S.matches.filter(x=>x.state==='bitti')");const n0=N("admin_create_match");await click(pg,'[data-act="createMatch"]');await pg.waitForTimeout(300);ok(N("admin_create_match")===n0+1,"maç açma sunucuya gitmedi");await E(pg,"S.matches=window._M;render(true)")});
+
+  await T("Kadro: kur ve tek istekte kaydet",async()=>{await yon(pg,"kadro","const m=openMatch();m.state='kayit';m.rsvp={};S.players.slice(0,12).forEach(p=>m.rsvp[p.id]='g')");
+    if(await pg.locator('[data-act="kdKur"]').count()===0){fails.push("Kadroyu kur düğmesi yok");return}
+    await click(pg,'[data-act="kdKur"]');await pg.waitForTimeout(500);
+    const ed=await E(pg,"!!S.teams");ok(ed,"kadro düzenleyici açılmadı");if(!ed)return;
+    const ca=await E(pg,"S.teams.ca=S.teams.A[0];S.teams.cb=S.teams.B[0];render(true);S.teams.ca+'|'+S.teams.cb");await pg.waitForTimeout(200);const n0=N("admin_publish_lineup");await click(pg,'[data-act="saveTeams"]');await pg.waitForTimeout(500);
+    ok(N("admin_publish_lineup")===n0+1,"kadro tek istekte gitmedi");const c=calls.filter(c=>c[0]==="admin_publish_lineup").pop();
+    if(c){const d=JSON.parse(c[1]).p_data||{};ok(d.cap_a+"|"+d.cap_b===ca,"kaptanlar kadroyla gitmedi");ok(Array.isArray(d.team_a)&&Array.isArray(d.team_b)&&d.team_a.length&&d.team_b.length,"takımlar boş gitti")}});
+
+  await T("Oyuncu ekle",async()=>{await yon(pg,"oyuncu");await click(pg,'[data-act="addSheet"]');await pg.waitForTimeout(300);ok(await sheetOpen(pg),"Oyuncu ekle açılmadı")});
+
+  await T("Takım ayarları: davet linki",async()=>{await yon(pg,"takim");const tx=await pg.locator('[data-act="copy"]').evaluateAll(a=>a.map(x=>x.dataset.txt||""));
+    ok(tx.some(u=>u.includes("?t=test&katil")),"davet linki takıma götürmüyor ("+tx.join(" | ").slice(0,120)+")")});
+
+  await T("Kupa kurası onaylı",async()=>{await yon(pg,"kura","S.settings.season_len=2;S.settings.cup=null;compute()");ok(await E(pg,"curYr()")===2,"deneme verisi 2. sezona geçmedi");if(!await pg.locator('[data-act="cupKura"]').count()){fails.push("kura düğmesi yok");return}
+    await click(pg,'[data-act="cupKura"]');ok(await E(pg,"S.f.cupKuraOk")===1,"kura onay sormadan çekildi")});
+
+  if(pg.errs.length)fails.push("JS hatası (yönetici): "+pg.errs.join(" | "));
+  await pg.ctx.close();
+
+  // --- giriş yapmamış ziyaretçi ---
+  const pz=await page(DB1);
+  await T("Giriş ekranı",async()=>{await E(pz,`AUTH.ready=true;S.session=null;S.mem=null;S.admin=false;S.me="";S.fol=false;S.sheet=null;S.tab="mac";S.viaLink=false;render(true)`);await pz.waitForTimeout(400);
+    ok(await pz.locator('[data-act="oauth"]').count()>=1,"Google ile giriş düğmesi yok");ok(!/Test FC/i.test(await pz.locator("#view").innerText()),"giriş ekranında takım adı geçiyor");
+    await click(pz,'[data-act="ygEposta"]');await pz.waitForTimeout(300);ok(await sheetOpen(pz),"e-posta ile giriş penceresi açılmadı");ok(!/Test FC/i.test(await pz.locator("#modal").innerText()),"giriş penceresinde takım adı geçiyor")});
+  if(pz.errs.length)fails.push("JS hatası (ziyaretçi): "+pz.errs.join(" | "));await pz.ctx.close();
+
+  // --- takipçi ---
+  const p3=await page(DB1);await E(p3,`AUTH.ready=true;S.session={access_token:"x",user:{id:"22222222-2222-2222-2222-222222222222",email:"f@x"}};S.mem={status:"yok"};S.fol=true;S.tab="mac";render(true)`);
+  await T("Takip modu: katıl çağrısı",async()=>{await p3.waitForTimeout(400);ok(await p3.locator('#view [data-act="folKatil"]').count()===1,"takipçi Ana'da katıl çağrısı yok");
+    ok(await E(p3,"S.admin")===false,"takipçi yönetici görünüyor")});
+  await T("Hesabımı sil",async()=>{await E(p3,`S.sheet=null;S.tab="takimlar";render(true)`);await p3.waitForTimeout(300);await click(p3,'[data-act="delAcc"]');await p3.waitForTimeout(300);
+    ok(await p3.locator('#modal [data-act="delAccGo"]').count()===1,"hesap silme penceresi açılmadı");const n0=N("delete_my_account");await click(p3,'#modal [data-act="delAccGo"]');await p3.waitForTimeout(300);
+    ok(N("delete_my_account")===n0,"SİL yazılmadan hesap silme isteği gitti")});
+  if(p3.errs.length)fails.push("JS hatası (takipçi): "+p3.errs.join(" | "));await p3.ctx.close();
+
+  // --- katılım: kart seç, istek gönder ---
+  const p4=await page(DB1);RPC.vitrin={players:players.map(p=>({id:p.id,n:p.name}))};RPC.request_join={ok:true};RPC.my_membership={status:"yok"};
+  await E(p4,`LS.set("y_int","katil");AUTH.ready=true;S.session={access_token:"x",user:{id:"33333333-3333-3333-3333-333333333333",email:"k@x"}};S.mem={status:"yok"};S.fol=false;S.viaLink=true;S.vit=undefined;render(true)`);
+  await T("Katılım akışı",async()=>{await p4.waitForTimeout(700);ok(await p4.locator("#clQ").count()===1,"katılma ekranı açılmadı");
+    const jr=p4.locator('[data-act="joinReq"]');ok(await jr.count()===1&&await jr.isDisabled(),"kart seçmeden gönder açık");
+    await p4.fill("#clQ","Cem");await p4.waitForTimeout(200);const n=await p4.locator('[data-act="pick"]:visible').count();ok(n===1,"arama süzmedi ("+n+")");
+    await click(p4,'[data-act="pick"]:visible');await click(p4,'[data-act="joinReq"]');await p4.waitForTimeout(300);ok(calls.some(c=>c[0]==="request_join"&&/p_player/.test(c[1])),"katılma isteği gitmedi")});
+  if(p4.errs.length)fails.push("JS hatası (katılım): "+p4.errs.join(" | "));await p4.ctx.close();
+
+  await b.close();srv.close();
+  if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: akış testlerinin hepsi geçti.");
+})().catch(e=>{console.error(e);process.exit(1)});

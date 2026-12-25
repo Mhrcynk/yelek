@@ -2801,3 +2801,12 @@ html.ynon .oda-pin,html.ynon .oda-pin *{color:var(--z-tury)!important}/* turuncu
 .yw-pe-d,.yw-at>button,.yw-trk-u>button,.yk3-mert .yw-ert{position:relative}
 .yw-pe-d::after,.yw-at>button::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
 .yw-trk-u>button::after,.yk3-mert .yw-ert::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+/* ana mor zeminde koyu yazı (ana düğmeler gibi): mesaj balonum, alıntı, anket önde giden */
+html body #modal .oda .oda-m li.me:not(.cap) .oda-b,html body #modal .oda .oda-m li.me:not(.cap) .oda-b p,html body #modal .oda .oda-m li.me:not(.cap) .oda-b q,html body #modal .oda .oda-m li.me:not(.cap) .oda-b q *,html body #modal .oda .oda-p button.on,html body #modal .oda .oda-p button.on *{color:#0F1220!important}
+html body #modal .oda .oda-m li.me:not(.cap) .oda-b q{background:rgba(15,18,32,.12)!important}
+html body #modal .oda .oda-p button.on i{background:rgba(255,255,255,.3)!important}
+/* maç sekmeleri ve kupon sayısı: Lig sekmeleriyle aynı boy */
+html body .yn-mtab .yn-sek button{height:44px}
+html body .yn-t2bar .yn-t2n{width:40px!important;height:40px!important}
+html body .yk2-tur button{height:44px}
+html body .yn-tbr .yn-tbt{min-height:40px}
