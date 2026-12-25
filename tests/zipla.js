@@ -92,7 +92,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(","):null;
     await E(setup);await pg.waitForTimeout(450);let cs=await pg.evaluate(CAND);cs=cs.slice(0,MAXC);
     for(const k of cs){await E(setup);await pg.waitForTimeout(+(process.env.ZT1||260));const s0=await E(ST);const a=await pg.evaluate(POSF,k);if(!a)continue;
       await pg.evaluate(CLICK,k);await pg.waitForTimeout(+(process.env.ZT2||240));const s1=await E(ST);if(s0!==s1)continue;const b=await pg.evaluate(POSF,k);tot++;if(!b)continue;
-      const dy=b.t-a.t,dx=b.l-a.l,ds=(b.sy-a.sy)||(b.ss-a.ss);
+      /* yarısı görünen hap dokununca yumuşakça görünür alana kayar; zıplama sayılmaz */const dy=b.t-a.t,dx=/yn-hap/.test(a.cls)?0:b.l-a.l,ds=(b.sy-a.sy)||(b.ss-a.ss);
       if(Math.abs(dy)>3||Math.abs(dx)>3||Math.abs(ds)>3){const id=n+"|"+k.split("|")[0]+"|"+a.cls;if(seenIssue[id]){seenIssue[id].n++;continue}seenIssue[id]={n:1};bad++;
         console.log("ZIPLAMA "+n+": ["+a.tx+"] ("+k+") dy="+dy+" dx="+dx+" kaydırma="+ds+" · "+a.cls)}}}
   console.log(bad?bad+" yerde seçim yapınca düğme yer değiştiriyor ("+tot+" dokunuş denendi).":"Tamam: "+tot+" dokunuşta zıplama yok.");if(bad)process.exitCode=1;

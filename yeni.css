@@ -2907,3 +2907,19 @@ html body .yn .yn-trk button{width:100%;height:48px;border:0!important;border-ra
 .zt-r em{flex:none;font:700 18px/1 Sora,system-ui,sans-serif;font-style:normal;color:rgb(var(--r))}
 html body .stv.zt-oz .zt-f{width:min(150px,19vh);height:min(150px,19vh);margin-top:18px}
 @media(max-height:720px){.stv:not(.stshot) .zt-g{margin-top:14px;gap:8px}.stv:not(.stshot) .zt-g>div{padding:10px 4px}.stv:not(.stshot) .zt-u2{margin-top:14px}.stv:not(.stshot) .zt-r{margin-top:8px;padding:8px 12px}}
+/* Süper Kupa */
+.yn-sup{margin:18px 0 14px;border-radius:var(--yk4);padding:16px;background:radial-gradient(130% 90% at 50% 0,rgba(255,199,92,.48) 0%,rgba(255,199,92,.15) 46%,transparent 76%),var(--yn-kart2);text-align:center}
+.yn-sup-u{display:flex;align-items:center;justify-content:space-between;gap:10px}.yn-sup-u small{font:600 var(--yf2)/1.3 Sora,system-ui,sans-serif;color:var(--yn-yazi)}
+.yn-sup-v{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:18px}.yn-sup-v em{font:700 22px/1 Sora,system-ui,sans-serif;font-style:normal;color:#FFC75C}
+.yn-sup .yn-sup-f{display:block;width:72px;height:72px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:#2A2F4A;box-shadow:0 0 0 2.5px #FFC75C}.yn-sup-f>:is(img,svg){width:100%;height:100%;display:block;object-fit:cover;object-position:50% 12%}
+.yn-sup b{display:block;font:700 var(--yf4)/1.25 Sora,system-ui,sans-serif;overflow-wrap:anywhere}.yn-sup-v small{display:block;margin-top:3px;font:500 var(--yf1)/1.3 Sora,system-ui,sans-serif;color:var(--yn-soluk)}
+.yn-sup-d{display:grid;gap:8px;margin-top:16px}.yn-sup-d.cift{grid-template-columns:1fr 1fr}
+html body .yn .yn-sup-d button{height:46px;padding:0 10px!important;border:0!important;border-radius:99px!important;background:#FFC75C!important;color:#0F1220!important;font:700 var(--yf3)/1.1 Sora,system-ui,sans-serif}
+html body .yn :is(.yn-sup-d.cift,.yn-sup.bit) button.iki{background:var(--yn-cizgi2)!important;color:var(--yn-yazi)!important}
+.yn-sup.bit .yn-sup-f{width:92px;height:92px;margin-top:14px;box-shadow:0 0 0 3px #FFC75C,0 0 40px rgba(255,199,92,.4)}.yn-sup.bit b{font-size:22px}.yn-sup.bit>small{display:block;margin:6px 0 4px;font:600 var(--yf2)/1.4 Sora,system-ui,sans-serif;color:var(--yn-yazi)}
+html body .yn .yn-sup-o{width:100%;padding:0!important;border:0!important;border-bottom:1px solid #232841!important;border-radius:0!important;background:none!important;color:var(--yn-yazi)!important;text-align:left;opacity:1}
+.yn-sup-o>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2A2F4A;color:#0F1220}.yn-sup-o.on>i{background:#FFC75C}
+.yn-sup-g{margin-top:20px}
+.yn-mtab+.yn-hero{margin-top:14px}.yn-hero+.yn-hero{margin-top:10px}.yn-hero-y small{white-space:nowrap}
+.yn-sek.yk2-tur button{flex:1 1 auto;padding:0 6px!important}
+.yk-et+.yn-seg{margin-top:4px}
