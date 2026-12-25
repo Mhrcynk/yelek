@@ -222,15 +222,7 @@ const FX_AD={ikon:"İKON",alt:"SİYAH FOLYO",yes:"ZÜMRÜT",gum:"İNCİ",bro:"TA
 const FX_M={ikon:["#E8FFF4","#3FBF8A","#C9FBE3","#0E9F6E","#0B7A55","#064A34"],alt:["#F6FFD0","#8FAE1C","#E9FF8A","#2E3B22","#1B2418","#0A0F09"],yes:["#FFFFFF","#7FD3A2","#E6FFF0","#16A05C","#0F7A45","#0A5A33"],gum:["#E9F7EE","#9CC9AE","#FFFFFF","#FFFFFF","#EAF6EE","#B9DCC6"],bro:["#E6ECE7","#A9B5AC","#FFFFFF","#F8FAF8","#EEF3EE","#C9D3CB"]};
 function fxDefs(){if(document.getElementById("fxDefs"))return;const g=Object.entries(FX_M).map(([k,c])=>`<linearGradient id="fxR-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient><linearGradient id="fxF-${k}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset=".45" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>`).join("");
   document.body.insertAdjacentHTML("beforeend",`<svg id="fxDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${g}<clipPath id="fxClip" clipPathUnits="objectBoundingBox"><path d="M.5 .01 C.636 .036 .793 .031 .936 .005 L.986 .046 L.986 .796 C.986 .878 .764 .949 .5 .995 C.236 .949 .014 .878 .014 .796 L.014 .046 L.064 .005 C.207 .031 .364 .036 .5 .01Z"/></clipPath></defs></svg>`)}
-function fcKart(o){const b=o.boy||"o";const sev=fcSev(o.r);const rv=o.ond?fN(o.r):String(Math.floor(+o.r||0));try{fxDefs()}catch(_){}
-  const oz=b==="b"&&o.ozl&&o.ozl.length?`<span class="fx-oz"><span>${o.ozl.slice(0,3).map(([k,v])=>`<i><b class="num">${esc(String(v))}</b>${esc(k)}</i>`).join("")}</span><em></em><span>${o.ozl.slice(3,6).map(([k,v])=>`<i><b class="num">${esc(String(v))}</b>${esc(k)}</i>`).join("")}</span></span><span class="fx-rr">${FX_AD[sev]}</span>`:"";
-  return `<span class="fc fx fc-${b} fc-${sev}" role="img" aria-label="${esc(o.ad||"")} · ${rv} · ${esc(o.mev||"")}"><svg class="fx-fr" viewBox="0 0 280 392" preserveAspectRatio="none" aria-hidden="true"><path d="M140 4 C178 14 222 12 262 2 L276 18 L276 312 C276 344 214 372 140 390 C66 372 4 344 4 312 L4 18 L18 2 C58 12 102 14 140 4Z" fill="url(#fxR-${sev})"/><path d="M140 13 C174 21 214 19 252 11 L261 22 L261 309 C261 336 206 360 140 378 C74 360 19 336 19 309 L19 22 L28 11 C66 19 106 21 140 13Z" fill="url(#fxF-${sev})"/><path d="M140 20 C172 27 210 25 246 18 L254 25 L254 306 C254 331 202 353 140 370 C78 353 26 331 26 306 L26 25 L34 18 C70 25 108 27 140 20Z" fill="none" stroke="url(#fxR-${sev})" stroke-width="1.6"/></svg>
-    <span class="fx-in" aria-hidden="true"><span class="fx-pt"></span><span class="fx-f">${o.foto?`<img src="${esc(o.foto)}" alt="">`:`<i>${esc(o.ini||"")}</i>`}</span><span class="fx-sh"></span></span>
-    <span class="fx-l"><b class="num">${rv}</b><small>${esc(o.mev||"")}</small></span>
-    <span class="fx-n">${esc(String(o.ad||"").toLocaleUpperCase("tr-TR"))}</span>${b==="b"?'<span class="fx-ln"></span>':""}${oz}</span>`}
 // oyuncudan kart: reyting ve kart mevkisi uygulamadan; özellik listesini çağıran verir (motor eşleşmesi Kart Motoru sohbetinde)
-function fcKartP(pid,boy,ozl,ond){const p=P(pid);if(!p)return"";if(boy==="b"&&ozl===undefined)ozl=fcOzl(pid);const tn=(S.settings&&S.settings.group_name)||"";
-  return fcKart({r:ovrOf(pid),ond,mev:eposOf(p),tk:initials(tn),ad:firstName(p.name),ini:initials(p.name),foto:photoOf(pid),ozl,boy})}
 /* ===================== 3B · Oylama ve Kart (PRT 3, 17 Aralık) =====================
    Yalnız görünüm. Oy kuralları (vote_submit), not ve kart hesabı değişmez.
    fcOzl(pid): büyük FC kartının 6 özelliği. Motorun ana grupları, alt özelliklerin ortalaması aşağı yuvarlanmış (s.attrs).
@@ -1155,14 +1147,15 @@ function stSeason(n){const w=seasonAwards(n);if(!w||!w.champ){toast("Bu sezonda 
   // 3B · Sezon töreni: sayfa başına bir ödül, renk bloğu, büyük FC kartı, 2. ve 3. altta; son sayfa puan durumu. İçerik ve sıra değişmedi
   const c=w.champ;const P2=[];const OL=odulList(w);const F=w.F;
   const oz=id=>{let g=0,a=0,mo=0,np=0,nn=0,mc=0;for(const m of F){const inf=S.mInfo[m.id];if(!inf)continue;const r=inf.pts&&inf.pts[id];if(r){mc++;g+=r.g||0;a+=r.a||0;if(r.pts!=null){np+=r.pts;nn++}}if(inf.motm===id)mo++}return{g,a,mo,mc,not:nn?fN(np/nn):"–"}};
-  const alt=L=>L.length?`<p class="zst-alt">${L.map((r,j)=>`${j+2}. ${esc(shortName(nameOf(r.id)))}${r.v!=null&&r.v!==""?` (${esc(String(r.v))})`:""}`).join(" · ")}</p>`:"";
-  const pg=(renk,ust,id,ozl,L)=>({k:"zst zst-"+renk,h:`<span class="zst-u">${ust}</span><h2 class="zst-ad">${esc(shortName(nameOf(id)))}</h2><div class="zst-fc">${fcKartP(id,"b",ozl,1)}</div>${alt(L||[])}`});
+  // 25 Aralık (Mihraç, A · Işıklı): koyu zeminde ödül renginde ışık, halkalı fotoğraf, büyük sayı; 2. ve 3. altta
+  const pg=(renk,ust,id,v,u,o,L)=>({k:"zst zt zt-"+renk,h:`<span class="zt-u">${esc(ust).toLocaleUpperCase("tr")}</span><h2 class="zt-ad">${esc(shortName(nameOf(id)))}</h2>${ynFoto(id,"zt-f")}<div class="zt-b"><b class="num">${esc(String(v))}</b><span>${esc(u)}</span></div>
+    <div class="zt-s">${[[o.mc,"Maç"],[o.g,"Gol"],[o.a,"Asist"],[o.mo,"MA"],[o.not,"Not"]].map(([x,t])=>`<span><b class="num">${x}</b><small>${t}</small></span>`).join("")}</div>${L&&L.length?`<div class="zt-i${L.length===1?" tek":""}">${L.map((r,j)=>`<div>${ynFoto(r.id,"zt-k")}<span><small>${/\d/.test(String(r.v??""))?(j+2)+". · "+esc(String(r.v))+" "+esc(u):esc(String(r.v||(j+2)+"."))}</small><b>${esc(shortName(nameOf(r.id)))}</b></span></div>`).join("")}</div>`:""}`});
   const KF0=cupFinal(cupOf(n));const kfAyri=KF0&&!OL.some(x=>/kupa/i.test(x[1]));
-  P2.push({k:"zst zst-gri",ns:1,h:`<span class="zst-u">${n}. Sezon · ${F.length} maç</span><h2 class="zst-ad">Ödül Töreni</h2><span class="zst-n">${OL.length+1+(kfAyri?1:0)} ödül sahibini buluyor</span><div class="zst-ch"><span>Şampiyon</span>${kfAyri?"<span>Kupa Şampiyonu</span>":""}${OL.map(x=>`<span>${x[1]}</span>`).join("")}</div>`});
-  {const o=oz(c.id);const L2=w.L.slice(1,3).map(r=>({id:r.id,v:r.p}));P2.push(pg("sari","Şampiyon",c.id,[["PUAN",c.p],["MAÇ",c.n],["GOL",o.g],["MA",o.mo],["AST",o.a],["NOT",o.not]],L2))}
-  if(kfAyri){const o=oz(KF0.w);P2.push(pg("yesil","Yelek Kupası",KF0.w,[["FİNAL",KF0.fs],["KUPA",KF0.n],["GOL",o.g],["MA",o.mo],["AST",o.a],["NOT",o.not]],KF0.o?[{id:KF0.o,v:"finalist"}]:[]))}
-  const RNK={"Yelek Kupası":"yesil","Sezonun oyuncusu":"sari","Gol kralı":"mavi","Asist kralı":"turuncu","En çok gelişen":"gri"};
-  OL.forEach(([hl,t,L,u])=>{const x=L[0];const o=oz(x.id);P2.push(pg(RNK[t]||"acik",esc(t),x.id,[[String(u).toLocaleUpperCase("tr"),x.v],["MAÇ",o.mc],["GOL",o.g],["AST",o.a],["MA",o.mo],["NOT",o.not]],L.slice(1)))});
+  P2.push({k:"zst zt zt-mor",ns:1,h:`<span class="zst-u">${n}. Sezon · ${F.length} maç</span><h2 class="zst-ad">Ödül Töreni</h2><span class="zst-n">${OL.length+1+(kfAyri?1:0)} ödül sahibini buluyor</span><div class="zst-ch"><span>Şampiyon</span>${kfAyri?"<span>Kupa Şampiyonu</span>":""}${OL.map(x=>`<span>${x[1]}</span>`).join("")}</div>`});
+  {const o=oz(c.id);const L2=w.L.slice(1,3).map(r=>({id:r.id,v:r.p}));P2.push(pg("altin","Şampiyon",c.id,c.p,"Puan",{...o,mc:c.n},L2))}
+  if(kfAyri){const o=oz(KF0.w);P2.push(pg("altin","Yelek Kupası",KF0.w,KF0.fs,"Final",o,KF0.o?[{id:KF0.o,v:"Finalist"}]:[]))}
+  const RNK={"Yelek Kupası":"altin","Sezonun oyuncusu":"yesil","Gol kralı":"turuncu","Asist kralı":"mor","Sezonun Kalecisi":"altin","Sezonun Defansı":"yesil","Sezonun Orta Sahası":"mor","Sezonun Forveti":"turuncu"};
+  OL.forEach(([,t,L,u])=>{const x=L[0];P2.push(pg(RNK[t]||"lav",t,x.id,x.v,String(u),oz(x.id),L.slice(1)))});
   P2.push({k:"zst zst-zemin",h:`<span class="zst-u">Son Söz</span><h2 class="zst-ad">Puan Durumu</h2><ol class="zst-pd">${w.L.slice(0,10).map((o,i)=>`<li><span class="num">${i+1}</span><b>${esc(shortName(nameOf(o.id)))}</b><em class="num">${o.p}</em></li>`).join("")}</ol>`});
   S._stChain=false;S.story={mid:String(n),i:0,P:P2,season:n};document.body.classList.add("lock");stDraw();confetti(160)}
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -1184,8 +1177,8 @@ function stPages(m){return inM(m,()=>{const inf=S.mInfo[m.id]||{};const sa=+m.sc
 function stOpen(mid,i){const m=S.matches.find(x=>x.id===mid);if(!m)return;S.story={mid,i:i||0,P:stPages(m)};document.body.classList.add("lock");stDraw()}
 async function stShot(){const st=S.story;if(!st)return;const pg=st.P[st.i];clearTimeout(S._stT);toast("Görsel hazırlanıyor…");await ypFonts();let h;try{h=await h2c()}catch(_){toast("Görsel aracı yüklenemedi, bağlantını kontrol et");return}
   const box=document.createElement("div");box.className="igrender";box.innerHTML=`<div class="stv st-${pg.k} stshot"><div class="sttop"><span class="stbrand">YELEK</span><span class="stbrand">${esc(S.settings.group_name||"")}</span></div><div class="stpg">${pg.h}</div><div class="stft">#halısaha</div></div>`;document.body.appendChild(box);
-  try{const el=box.firstElementChild;el.querySelectorAll(".stph img,.sttp img").forEach(im=>{const q=im.parentNode;q.style.background=`url("${im.src}") 50% 12%/cover no-repeat`;im.remove()});trUp(el);
-    const c=await h(el,{scale:1080/el.offsetWidth,backgroundColor:"#37003C",useCORS:true,logging:false});shareCanvas(c,"yelek-sezon-"+st.season+"-"+(st.i+1)+".png",st.season+". Sezon")}catch(e){toast("Görsel oluşturulamadı")}finally{box.remove()}}
+  try{const el=box.firstElementChild;el.querySelectorAll(".stph img,.sttp img,.zt-f img,.zt-k img").forEach(im=>{const q=im.parentNode;q.style.background=`url("${im.src}") 50% 12%/cover no-repeat`;im.remove()});trUp(el);
+    const c=await h(el,{scale:1080/el.offsetWidth,backgroundColor:"#0F1220",useCORS:true,logging:false});shareCanvas(c,"yelek-sezon-"+st.season+"-"+(st.i+1)+".png",st.season+". Sezon")}catch(e){toast("Görsel oluşturulamadı")}finally{box.remove()}}
 function stClose(){clearTimeout(S._stT);S.story=null;$("#story").innerHTML="";if(!S.sheet)document.body.classList.remove("lock")}
 function stGo(d){const st=S.story;if(!st)return;const n=st.i+d;if(n<0){st.i=0;stDraw();return}
   if(n>=st.P.length){const R=fin().filter(inYr);const j=R.findIndex(x=>x.id===st.mid);const nx=R[j-1];if(d>0&&nx&&S._stChain){stOpen(nx.id,0);return}stClose();return}st.i=n;stDraw()}
@@ -2816,7 +2809,8 @@ function duListeHtml(m,me){const open=duOpen(m);const D0=duMine(m,me);const RD=D
   return h}
 // Reddedilenler (Düellolar sekmesinin altındaki bağlantıdan)
 function duRedHtml(m,me){const RD=duMine(m,me).filter(d=>d.s==="red"||d.s==="iptal");
-  return RD.length?zKart(`<b class="zk-b dz3-h">Reddedilenler</b><div class="dz3-l">${RD.map(d=>{const ot=d.a===me?d.b:d.a;return zSatir({ic:zAv(ot,36),t:duAdK(ot),alt:"“"+esc(duK(d.k))+"”",sag:zEtiket(d.s==="iptal"?"Cevapsız Kaldı":d.a===me?"Yokum Dedi":"Yokum Dedin","gri")})}).join("")}</div>`):zBos(zIc("kilic",28),"Reddedilen teklif yok")}
+  return RD.length?`<div class="yt-dul yt-red">${RD.map(d=>{const ot=d.a===me?d.b:d.a;
+    return `<div class="yt-dr">${ykHf(ot)}<span class="yt-drt"><small class="yt-drk">${esc(shortName(nameOf(ot))).toLocaleUpperCase("tr")} İLE</small><b>“${esc(duK(d.k))}”</b><small>${d.a===me?"Sen Söyledin":esc(firstName(nameOf(d.a)))+" söyledi"}</small></span><span class="yt-drs n"><i></i>${d.s==="iptal"?"cevapsız":d.a===me?"reddetti":"reddettin"}</span></div>`}).join("")}</div>`:`<div class="yn-bos">Reddedilen Teklif Yok</div>`}
 // Sıralama: düello kralı kartı + galibiyet–yenilgi listesi
 function duSiraHtml(m,me){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>inYr(x)&&!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
   const kr=m.state==="bitti"?(duKs(duKingRec(m.id)).length?{k:duKingRec(m.id),pm:m,t:"Düello Kralı"}:null):(()=>{const pm=duPrevM(m);const k=pm&&duKingRec(pm.id);return duKs(k).length?{k,pm,t:"Geçen Haftanın Düello Kralı"}:null})();
@@ -6277,7 +6271,7 @@ function ynDuello(){const sh=S.pg,m=sh&&S.matches.find(x=>x.id===sh.mid);const m
     const ust=esc(GUNLER[d.getDay()]+" "+String(m.time||"21:00").slice(0,5)+" · "+wk);
     const sag=sira?"":`<button class="yn-pilk" data-act="duTab" data-v="sira">Sıralama</button>`;
     const geri=sira||red?'data-act="duTab" data-v=""':'data-act="pgBack"';
-    if(red)return `<div class="yn yn-eski">${ynUstBar(ust,"Reddedilenler","",geri)}<div class="yn-ic">${duRedHtml(m,me)}</div>${ynDock(false)}</div>`;
+    if(red)return `<div class="yn">${ynUstBar(ust,"Reddedilenler","",geri)}${duRedHtml(m,me)}${ynDock(false)}</div>`;
     if(sira){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));
       const pm=m.state==="bitti"?m:duPrevM(m);const kr=pm&&duKingRec(pm.id);const ks=kr?duKs(kr):[];
       const SZ=[...new Set([...seasonsAll(),curYr()])].sort((a,b)=>b-a);const yy=selYr();let su="galibiyete göre",ssec="";

@@ -114,7 +114,9 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     const h=await pg.locator("#modal h3.yn-et").count();ok(h>=3,"gruplar görünmüyor");await click(pg,'.yn-pp-hap [data-v="Maç Sonrası"]');ok(await pg.locator("#modal h3.yn-et").count()===0&&await pg.locator(".yn-pp-gi").count()>=2,"grup hapı süzmedi");await E(pg,"S.sheet=null;S.f.pv=null;render(true)")});
 
   await T("Ödül Töreni düğmeleri okunuyor",async()=>{await E(pg,`S.tab="lig";render(true);stSeason(1);S.story&&clearTimeout(S._stT)`);await pg.waitForTimeout(400);
-    const L=await pg.evaluate(()=>[...document.querySelectorAll(".zst-d .zd")].map(e=>{const c=getComputedStyle(e),f=x=>x.match(/[\d.]+/g).slice(0,3).reduce((a,b)=>a+ +b,0);return Math.abs(f(c.color)-f(c.backgroundColor))}));ok(L.length&&L.every(x=>x>300),"tören düğmesi okunmuyor "+L.join(","));await E(pg,"stClose()")});
+    const L=await pg.evaluate(()=>[...document.querySelectorAll(".zst-d .zd")].map(e=>{const c=getComputedStyle(e),f=x=>x.match(/[\d.]+/g).slice(0,3).reduce((a,b)=>a+ +b,0);return Math.abs(f(c.color)-f(c.backgroundColor))}));ok(L.length&&L.every(x=>x>300),"tören düğmesi okunmuyor "+L.join(","));
+    const Z=await E(pg,`(()=>{const o=[];S.story.P.forEach((q,i)=>{S.story.i=i;stDraw();clearTimeout(S._stT);const s=document.querySelector("#story .stpg"),d=document.querySelector("#story .zst-d"),l=s&&s.lastElementChild;o.push({ad:!!document.querySelector("#story .zt-ad"),foto:!!document.querySelector("#story .zt-f"),us:!!(l&&d&&l.getBoundingClientRect().bottom>d.getBoundingClientRect().top)})});return o})()`);
+    ok(Z.length>2&&Z.slice(1,-1).every(x=>x.ad&&x.foto),"tören sayfasında ödül kartı yok");ok(Z.every(x=>!x.us),"tören kartı düğmelerin altında kalıyor");await E(pg,"stClose()")});
 
   if(pg.errs.length)fails.push("JS hatası (yönetici): "+pg.errs.join(" | "));
   await pg.ctx.close();

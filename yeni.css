@@ -2827,3 +2827,25 @@ html body .yn-ss-t b{white-space:normal;overflow:visible}
 /* iki satıra geçen düello cümlesi ayraca değmesin */
 html body .yt-dr{height:auto!important;min-height:72px;padding-top:12px!important;padding-bottom:12px!important;box-sizing:border-box}
 .yt-drs{flex:none}
+/* Ödül Töreni · A Işıklı (25 Aralık, Mihraç). Paylaşım görseli html2canvas ile çizildiği için color-mix yok */
+.stv.zt{--r:201,204,255}.stv.zt-altin{--r:255,199,92}.stv.zt-turuncu{--r:255,138,92}.stv.zt-mor{--r:143,139,255}.stv.zt-yesil{--r:123,224,176}
+html body .stv.zt,html body .stv.zst-zemin{color:#F3F4FA!important;font-family:Sora,system-ui,sans-serif}
+html body .stv.zt{background:radial-gradient(circle at 50% 44%,rgba(var(--r),.4) 0%,rgba(var(--r),.13) 34%,rgba(var(--r),0) 62%),#0F1220!important}
+html body #story .zt::before{display:none!important}
+html body .stv.zt .stbars i,html body .stv.zst-zemin .stbars i{background:rgba(255,255,255,.22)}
+html body .stv.zt .stbars i b,html body .stv.zt .stbars i.done{background:#F3F4FA}
+html body .stv.zt .stpg{justify-content:flex-start;align-items:center;padding:clamp(8px,7vh,72px) 4px 0;gap:0;text-align:center}
+html body .stv.zt-mor .stpg:has(.zst-ch){justify-content:center;padding-top:0}html body .stv.zt .zst-ad{margin:10px 0 12px}html body .stv.zt .zst-ch{margin-top:26px;gap:10px}html body .stv.stshot.zt .stpg{justify-content:center;padding-top:0}
+.zt-u{font:700 var(--yf1)/1.3 Sora,system-ui,sans-serif;letter-spacing:.14em;color:rgb(var(--r))}
+html body .stv .zt-ad{margin:10px 0 0;font:700 36px/1.12 Sora,system-ui,sans-serif;letter-spacing:-.03em;color:#F3F4FA}
+html body .stv .zt-f{flex:none;width:min(212px,27vh);height:min(212px,27vh);margin:24px 0 0;border-radius:50%;overflow:hidden;display:block;background:#2A2F4A;box-sizing:border-box;border:4px solid rgb(var(--r));box-shadow:0 0 64px rgba(var(--r),.5)}
+html body .stv .zt-k{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;display:block;background:#2A2F4A}
+html body .stv :is(.zt-f,.zt-k)>:is(img,svg){width:100%;height:100%;display:block;object-fit:cover;object-position:50% 12%}
+.zt-b{margin-top:20px;display:flex;align-items:baseline;justify-content:center;gap:8px}.zt-b b{font:700 52px/1 Sora,system-ui,sans-serif;letter-spacing:-.04em}.zt-b span{font:600 var(--yf3)/1.2 Sora,system-ui,sans-serif;color:#C5C9DE}
+.zt-s{margin-top:18px;width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:14px 6px;border-radius:var(--yk4);background:#171B2E}
+.zt-s b{display:block;font:700 18px/1.2 Sora,system-ui,sans-serif}.zt-s small{display:block;margin-top:4px;font:600 var(--yf1)/1.2 Sora,system-ui,sans-serif;color:#A9AEC6}
+.zt-i{margin-top:10px;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.zt-i.tek{grid-template-columns:minmax(0,1fr)}
+.zt-i>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--yk4);background:#171B2E;text-align:left;min-width:0}.zt-i>div>span:last-child{min-width:0}
+.zt-i small{display:block;font:600 var(--yf1)/1.3 Sora,system-ui,sans-serif;color:#A9AEC6}.zt-i b{display:block;font:700 var(--yf3)/1.25 Sora,system-ui,sans-serif;overflow-wrap:anywhere}
+.yt-red{margin-top:12px}.yt-drs.n>i{background:#A9AEC6}
+@media(max-height:720px){html body .stv:not(.stshot).zt .stpg{padding-top:0}html body .stv:not(.stshot) .zt-ad{margin-top:6px;font-size:28px}html body .stv:not(.stshot) .zt-f{width:20vh;height:20vh;margin-top:14px}.stv:not(.stshot) .zt-b{margin-top:12px}.stv:not(.stshot) .zt-b b{font-size:36px}.stv:not(.stshot) .zt-s{margin-top:12px;padding:10px 6px}.stv:not(.stshot) .zt-i{margin-top:8px}.stv:not(.stshot) .zt-i>div{padding:8px 10px}}
