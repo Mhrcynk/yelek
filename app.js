@@ -1352,7 +1352,7 @@ function routeAfter(){const r=S._route;if(!r||!S.loaded)return;const p=decodeURI
   try{history.replaceState(history.state,"",location.pathname+location.search+"#"+(p[0]==="m"?"gecmis":p[0]))}catch(_){}
   // Haftanın bülteni kaldırıldı (Ö10): eski bildirim bağlantısı (#m/<id>/bulten) maç sayfasında açılır
   if(p[0]==="paylas"){S.f.pv={k:"",mid:"",pid:"",sek:"plan"};S.f.pm=S.f.pm||{tab:"mac",fmt:"post"};S.sheet={type:"pm"};pvOkYukle(true);render(true);return}
-  if(p[0]==="toren"){render(true);window.scrollTo(0,0);const n=sonYr();LS.set("y_trn_"+TID,String(n));stSeason(n);return}
+  if(p[0]==="toren"){const n=sonYr();if(torenSez())torenGor(n);render(true);window.scrollTo(0,0);stSeason(n);return}
   if(p[0]==="iddia"&&tahminYok()){render(true);window.scrollTo(0,0);return}
   if(p[0]==="iddia"&&p[1]==="kral"){render(true);kralLoad();return}
   if(p[0]==="iddia"&&p[1]==="skral"){render(true);betLoad("kings",null,true).then(()=>render(true));return}
@@ -2841,9 +2841,11 @@ function champPush(){try{if(SZ_ON||!S.admin)return;const n=sonYr();if(!seasonDon
 // ödül töreni (25 Aralık, Mihraç): sezon bitince Ana'da büyük kart (yeni sezonun ilk maçına kadar) ve herkese bir kez kendiliğinden
 function torenSez(){if(SZ_ON===2)return 0;const n=sonYr();if(!seasonDone(n)||cupPenBekle(n))return 0;if((S.matches||[]).some(m=>!isExt(m)&&!m.archived&&m.state==="bitti"&&+m.season>n))return 0;const w=seasonAwards(n);return w&&w.champ?n:0}
 function torenAc(){champPush();if(SZ_ON||S.sheet||S._route||S.story||S.view||S.tab!=="mac"||S.f.herAc||!S.session||!isMember()||S.fol)return false;const n=sonYr();if(LS.get("y_trn_"+TID)===String(n)||!torenSez())return false;
-  LS.set("y_trn_"+TID,String(n));if(!tahminYok())betLoad("tbls",n);stSeason(n);return true}
-function ynTorenKart(){if(S.fol)return"";const n=torenSez();if(!n)return"";
-  return `<section class="yn-trk"><span class="yn-trk-i" aria-hidden="true">${ynI("trophy",36)}</span><small>${n}. SEZON BİTTİ</small><h2>Ödül Töreni</h2><button data-act="odulOpen" data-id="${n}">Töreni İzle</button></section>`}
+  torenGor(n);if(!tahminYok())betLoad("tbls",n);render(true);stSeason(n);return true}
+// izlenen ya da kapatılan tören: kart Ana'dan kalkar, kendiliğinden de açılmaz (25 Aralık, Mihraç)
+const torenGor=n=>LS.set("y_trn_"+TID,String(n));
+function ynTorenKart(){if(S.fol)return"";const n=torenSez();if(!n||LS.get("y_trn_"+TID)===String(n))return"";
+  return `<section class="yn-trk"><button class="yn-trk-x" data-act="torenSil" data-id="${n}" aria-label="Kapat">${ynI("x",18)}</button><span class="yn-trk-i" aria-hidden="true">${ynI("trophy",36)}</span><small>${n}. SEZON BİTTİ</small><h2>Ödül Töreni</h2><button data-act="odulOpen" data-id="${n}">Töreni İzle</button></section>`}
 // oyun sayfasındayken başka bölümün penceresi kendiliğinden açılmaz (A4, F3 b6); sayfadan çıkınca bir sonraki yoklamada açılır
 function sonucPop(){if(S.sheet||S._route||S.story||S.view||!S.session||!isMember()||S.fol)return;const me=myPid();if(!me)return;const yeni=m=>matchTs(m)>Date.now()-7*864e5&&!isExt(m)&&!m.archived;
   if(torenAc())return;
@@ -4151,7 +4153,8 @@ document.addEventListener("click",async e=>{
     case"oySonuc":S.sheet={type:"oysonuc",mid:id};render(true);break;
     case"msGo":S.view=id;S.tab="gecmis";S.f.mtab=el.dataset.v||"ozet";render(true);window.scrollTo(0,0);break;
     case"thkGo":S.f.bt=el.dataset.v||"oyna";goTab("iddia");break;
-    case"odulOpen":stSeason(+id,el.dataset.v||"");break;
+    case"odulOpen":if(+id===sonYr()&&torenSez()){torenGor(+id);render(true)}stSeason(+id,el.dataset.v||"");break;
+    case"torenSil":torenGor(+id);render(true);break;
     case"stShare":stShot();break;
     case"stNext":stGo(1);break;
     case"tab":{let tt=el.dataset.tab;{const hm=el.closest&&el.closest("#ynHerH .yn-herm");if(hm)hm.classList.add("gec")}// Her şey'den geçişte arkadaki Ana görünmesin: menü düz zemine döner, yeni sayfa onun yerine gelir

@@ -2923,3 +2923,4 @@ html body .yn .yn-sup-o{width:100%;padding:0!important;border:0!important;border
 .yn-mtab+.yn-hero{margin-top:14px}.yn-hero+.yn-hero{margin-top:10px}.yn-hero-y small{white-space:nowrap}
 .yn-sek.yk2-tur button{flex:1 1 auto;padding:0 6px!important}
 .yk-et+.yn-seg{margin-top:4px}
+.yn-trk{position:relative}html body .yn .yn-trk button.yn-trk-x{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0!important;background:none!important;color:var(--yn-yazi)!important;display:grid;place-items:center}
