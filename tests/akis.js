@@ -104,6 +104,18 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Kupa kurası onaylı",async()=>{await yon(pg,"kura","S.settings.season_len=2;S.settings.cup=null;compute()");ok(await E(pg,"curYr()")===2,"deneme verisi 2. sezona geçmedi");if(!await pg.locator('[data-act="cupKura"]').count()){fails.push("kura düğmesi yok");return}
     await click(pg,'[data-act="cupKura"]');ok(await E(pg,"S.f.cupKuraOk")===1,"kura onay sormadan çekildi")});
 
+  await T("Kupada oyuncu değiştir",async()=>{await E(pg,`S.sheet=null;S.settings.season_len=2;S.matches.find(m=>m.state!=="bitti").state="kayit";compute();{const L=S.players.filter(p=>!p.guest);const n=[1,2,3,4,5,6].map(i=>({id:"r1-"+i,r:1,a:{p:L[i*2-2].id},b:{p:L[i*2-1].id}}));S.settings.cup={at:"x",season:curYr(),bye:"",res:{},order:n.map(x=>x.id),nodes:n}}S.view=null;S.tab="kupa";S.f.kupaSek="";S.f.kupaTur="1";render(true)`);await pg.waitForTimeout(300);
+    await click(pg,'[data-act="yn"][data-v="deg"]');const e=await pg.getAttribute('[data-act="cupDegAc"]',"data-id");await click(pg,'[data-act="cupDegAc"]');const n0=N("admin_cup_degis");
+    ok(await pg.locator(".yn-seclr").count()===2,"kupada olmayan 2 oyuncu listelenmedi");await click(pg,".yn-seclr");ok(N("admin_cup_degis")===n0,"onaysız oyuncu değişti");
+    await click(pg,'[data-act="cupDeg"]');await pg.waitForTimeout(300);const c=calls.filter(c=>c[0]==="admin_cup_degis").pop();ok(N("admin_cup_degis")===n0+1&&c&&JSON.parse(c[1]).p_eski===e&&!!JSON.parse(c[1]).p_yeni,"değiştirme sunucuya doğru gitmedi")});
+
+  await T("Paylaş: şablon grupları",async()=>{await E(pg,`S.settings.cup=null;S.tab="mac";S.f.pv={k:"",mid:"",pid:"",sek:"tum"};S.sheet={type:"pm"};render(true)`);await pg.waitForTimeout(400);
+    ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>x[0]==="haber2"||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
+    const h=await pg.locator("#modal h3.yn-et").count();ok(h>=3,"gruplar görünmüyor");await click(pg,'.yn-pp-hap [data-v="Maç Sonrası"]');ok(await pg.locator("#modal h3.yn-et").count()===0&&await pg.locator(".yn-pp-gi").count()>=2,"grup hapı süzmedi");await E(pg,"S.sheet=null;S.f.pv=null;render(true)")});
+
+  await T("Ödül Töreni düğmeleri okunuyor",async()=>{await E(pg,`S.tab="lig";render(true);stSeason(1);S.story&&clearTimeout(S._stT)`);await pg.waitForTimeout(400);
+    const L=await pg.evaluate(()=>[...document.querySelectorAll(".zst-d .zd")].map(e=>{const c=getComputedStyle(e),f=x=>x.match(/[\d.]+/g).slice(0,3).reduce((a,b)=>a+ +b,0);return Math.abs(f(c.color)-f(c.backgroundColor))}));ok(L.length&&L.every(x=>x>300),"tören düğmesi okunmuyor "+L.join(","));await E(pg,"stClose()")});
+
   if(pg.errs.length)fails.push("JS hatası (yönetici): "+pg.errs.join(" | "));
   await pg.ctx.close();
 
@@ -112,6 +124,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Giriş ekranı",async()=>{await E(pz,`AUTH.ready=true;S.session=null;S.mem=null;S.admin=false;S.me="";S.fol=false;S.sheet=null;S.tab="mac";S.viaLink=false;render(true)`);await pz.waitForTimeout(400);
     ok(await pz.locator('[data-act="oauth"]').count()>=1,"Google ile giriş düğmesi yok");ok(!/Test FC/i.test(await pz.locator("#view").innerText()),"giriş ekranında takım adı geçiyor");
     await click(pz,'[data-act="ygEposta"]');await pz.waitForTimeout(300);ok(await sheetOpen(pz),"e-posta ile giriş penceresi açılmadı");ok(!/Test FC/i.test(await pz.locator("#modal").innerText()),"giriş penceresinde takım adı geçiyor")});
+  await T("Çıkış yapınca alt menü kalkar",async()=>{await login(pz,OWNER,"yonetici");await E(pz,`S.sheet=null;S.tab="mac";render(true)`);await pz.waitForTimeout(300);ok(await pz.locator("#ynDockH .yn-mid").count()===1,"Ana'da alt menü yok");
+    await E(pz,`S.gate=true;S.settings.gate=true;S.session=null;S.mem=null;S.admin=false;S.me="";S.fol=false;S.tab="mac";render(true)`);await pz.waitForTimeout(300);ok(await pz.locator("#ynDockH .yn-mid").count()===0,"alt menü giriş ekranında kaldı")});
   if(pz.errs.length)fails.push("JS hatası (ziyaretçi): "+pz.errs.join(" | "));await pz.ctx.close();
 
   // --- takipçi ---

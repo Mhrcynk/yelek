@@ -2813,3 +2813,14 @@ html body .yn-tbr .yn-tbt{min-height:40px}
 /* tarih değişince kadro sorusu: iki eşit seçenek, altta vazgeç */
 .yw-whs .yk-iki{grid-template-columns:repeat(2,minmax(0,1fr))}
 .yw-whs .yw-whv{display:block;width:100%;height:44px;margin-top:8px;border-radius:99px;font-size:var(--yf3);font-weight:600;color:#C5C9DE!important}
+/* 25 Aralık analizi: kesik ve bitişik yazılar, eski renkte kalanlar */
+html body .stv .zst-d .zd{border-radius:99px!important}
+html body .stv .zst-d .zd-koyu{background:#2F3556!important;color:#F3F4FA!important}
+html body .stv .zst-d .zd-beyaz{background:#F3F4FA!important;color:#0F1220!important}
+html body .yk-kart .yk-kb2{margin-top:14px!important}
+html body .yt-drt b,html body .yn-pp .yn-pp-rt b{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+html body .offl{background:#1C2036!important;color:#F3F4FA!important}html body .offl i{color:#8F8BFF!important}
+html body .yk .yk-iki2 .yk-lab select{padding:0 12px!important;font-size:var(--yf3)!important}
+.yt-gmc{flex:0 1 110px;min-width:32px}
+.yn-pp-hap{margin:12px 0 0}.yn-pp-hap+.yn-pp-g{margin-top:14px}
+html body .yn-ss-t b{white-space:normal;overflow:visible}
