@@ -1,6 +1,8 @@
 // app.js'i tarayıcısız çalıştırır: plan (pvPlan) ve çizim (pvVeri, pvCiz) uygulamanın kendi kodundan gelir, burada ikinci bir kural yazılmaz.
 // Veri dışarıdan verilir ({s,p,m,f,ok,ben}); hiçbir adrese istek atılmaz.
 const fs=require("fs"),path=require("path"),os=require("os"),{execFileSync}=require("child_process");const CV=require("canvas");const{JSDOM,VirtualConsole}=require("jsdom");
+// canvas (Cairo) çizim yollarını (Path2D) tanımaz: kupa, taç ve kalkan ikonları için
+const P2=require("path2d");P2.applyPath2DToCanvasRenderingContext(CV.CanvasRenderingContext2D);
 const KOK=path.join(__dirname,"../..");for(const w of [500,600,700,800])CV.registerFont(path.join(__dirname,"font","sora-"+w+".ttf"),{family:"Sora",weight:String(w)});
 // canvas webp okuyamaz: fotoğraf önce png'ye çevrilir
 function png(d){const m=/^data:image\/([a-z]+);base64,(.+)$/s.exec(d||"");if(!m)return null;if(m[1]==="png"||m[1]==="jpeg")return d;
@@ -22,7 +24,7 @@ module.exports=async function(V,o){o=o||{};const oku=f=>fs.readFileSync(path.joi
       return J(t==="settings"?[V.s]:t==="players"?V.p:t==="matches"&&!/archived=eq\.true/.test(r)?V.m.slice().sort((a,b)=>a.date<b.date?1:-1):[])}}});
   const w=dom.window,E=s=>w.__YD(s);for(let i=0;i<100&&!(w.__YD&&E("!!S.loaded"));i++)await new Promise(r=>setTimeout(r,100));if(!w.__YD||!E("!!S.loaded"))throw new Error("uygulama açılmadı "+hata.slice(0,2).join(" / "));
   await new Promise(r=>setTimeout(r,300));
-  const ce=w.document.createElement.bind(w.document);w.document.createElement=(t,...a)=>t==="canvas"?CV.createCanvas(300,300):ce(t,...a);w.Image=CV.Image;
+  const ce=w.document.createElement.bind(w.document);w.document.createElement=(t,...a)=>t==="canvas"?CV.createCanvas(300,300):ce(t,...a);w.Image=CV.Image;w.Path2D=P2.Path2D;
   // paylaşıldı işaretleri dışarıdan
   w.__ok=V.ok||[];E("PVOK.L=Object.fromEntries(window.__ok.map(a=>[a,Date.now()]));PVOK.t=Date.now();0");
   // fotoğraflar: uygulamadaki aynı hizalama (photoNorm), yalnız istenen kişiler

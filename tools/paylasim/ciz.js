@@ -1,6 +1,6 @@
-// Bir paylaşımın hikâye videosunu çizer: 1080x1920, 30 kare, 10 sn, sessiz ses izi. Kareler çekirdek sayısı kadar parçaya bölünür.
+// Bir paylaşımın hikâye videosunu çizer: 1080x1920, 30 kare, 15 sn, sessiz ses izi. Kareler çekirdek sayısı kadar parçaya bölünür.
 // Kullanım (parça): node ciz.js <veri.json> <k> <f json> <baş> <son> <çıkış.mp4> [şimdi]
-const fs=require("fs"),path=require("path"),os=require("os"),{spawn}=require("child_process");const FPS=30,SN=10,W=1080,H=1920;
+const fs=require("fs"),path=require("path"),os=require("os"),{spawn}=require("child_process");const FPS=30,SN=15,W=1080,H=1920;
 const kos=(c,a,o)=>new Promise((ok,no)=>{const p=spawn(c,a,{stdio:["ignore","ignore","pipe"],...o});let e="";p.stderr.on("data",d=>{e=(e+d).slice(-600)});p.on("error",no);p.on("close",k=>k?no(new Error(path.basename(c)+" "+k+" "+e)):ok())});
 async function parca(vf,k,f,b,s,out,simdi){const CV=require("canvas"),uyg=require("./uygulama.js");const x=await uyg(JSON.parse(fs.readFileSync(vf,"utf8")),{simdi});if(!await x.hazirla(k,f))throw new Error("veri yok");
   const cv=CV.createCanvas(W,H);const p=spawn("ffmpeg",["-v","error","-y","-f","rawvideo","-pix_fmt","bgra","-s",W+"x"+H,"-r",String(FPS),"-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","veryfast","-crf","18","-maxrate","12M","-bufsize","24M","-g","30","-threads","1","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-video_track_timescale","30000",out],{stdio:["pipe","ignore","inherit"]});
