@@ -74,9 +74,17 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(pg,'[data-act="iptalAsk"]');const n0=N("admin_cancel_match");ok(await pg.locator('[data-act="iptalOk"]').count()===1,"iptal onayı sorulmadı");ok(N("admin_cancel_match")===n0,"onaysız iptal edildi");
     await click(pg,'[data-act="iptalOk"]');await pg.waitForTimeout(300);ok(N("admin_cancel_match")===n0+1,"iptal sunucuya gitmedi")});
 
-  await T("Maç haftası: ertele",async()=>{await yon(pg,"mng");const n0=N("admin_move_match");
-    await click(pg,'[data-act="tog"][data-k^="mw_"]');ok(await pg.locator('[data-act="setWhen"]').count()===1,"ertele düğmesi yok");
-    await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(N("admin_move_match")===n0+1,"erteleme sunucuya gitmedi")});
+  await T("Maç haftası: ertele",async()=>{const yeniGun=ymd(new Date(Date.now()+9*864e5));const ac=async()=>{await E(pg,`openMatch().state="takim";delete S.f["when_"+openMatch().id];S.f.whSor=null;S.f["mw_"+openMatch().id]=false`);await yon(pg,"mng");await click(pg,'[data-act="tog"][data-k^="mw_"]')};
+    const gun=async()=>{await pg.fill('input[type="date"][data-bind^="when_"]',yeniGun);await pg.waitForTimeout(200)};
+    // kadro açıklandı: önce sorar, Vazgeç hiçbir şey göndermez
+    await ac();await gun();let n0=N("admin_move_match"),s0=N("admin_move_match_sifirla");await click(pg,'[data-act="setWhen"]');
+    ok(await pg.locator('[data-act="whKal"]').count()===1&&await pg.locator('[data-act="whSif"]').count()===1,"kadro kalsın mı sorusu çıkmadı");ok(N("admin_move_match")===n0,"sormadan ertelendi");
+    await click(pg,'[data-act="whVaz"]');ok(await pg.locator('[data-act="whKal"]').count()===0&&N("admin_move_match")===n0&&N("admin_move_match_sifirla")===s0,"Vazgeç çalışmadı");
+    await click(pg,'[data-act="setWhen"]');await click(pg,'[data-act="whKal"]');await pg.waitForTimeout(300);ok(N("admin_move_match")===n0+1&&N("admin_move_match_sifirla")===s0,"Kadro Kalsın yanlış istek gönderdi");
+    await ac();await gun();await click(pg,'[data-act="setWhen"]');await click(pg,'[data-act="whSif"]');await pg.waitForTimeout(300);ok(N("admin_move_match_sifirla")===s0+1&&N("admin_move_match")===n0+1,"Kadroyu Sıfırla yanlış istek gönderdi");
+    ok((calls.filter(c=>c[0]==="admin_move_match_sifirla").pop()||["",""])[1].includes(yeniGun),"yeni tarih gitmedi");
+    // kadro yokken sormaz
+    await ac();await E(pg,'openMatch().state="kayit";render(true)');await pg.waitForTimeout(200);await gun();n0=N("admin_move_match");await click(pg,'[data-act="setWhen"]');await pg.waitForTimeout(300);ok(N("admin_move_match")===n0+1,"kadro yokken tarih doğrudan kaydedilmedi");await E(pg,'openMatch().state="takim";render(true)')});
 
   await T("Maç aç",async()=>{await yon(pg,"ac","window._M=S.matches;S.matches=S.matches.filter(x=>x.state==='bitti')");const n0=N("admin_create_match");await click(pg,'[data-act="createMatch"]');await pg.waitForTimeout(300);ok(N("admin_create_match")===n0+1,"maç açma sunucuya gitmedi");await E(pg,"S.matches=window._M;render(true)")});
 
