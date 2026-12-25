@@ -1977,12 +1977,13 @@ function pvAfisAlt(c,m,X,y,w,t,ar){ar=ar||34;[["A",PVR.t],["B",PVR.a]].forEach((
 function pvAfis(m){if(!pvTam(m))return null;return{ozel:true,canli:1,ids:[...plOf(m,"A"),...plOf(m,"B")],ciz:(c,t,o)=>{const G=o&&o.fmt==="gonderi",H=G?450:PV_H,W=PV_W,kA=pvKap(m,"A"),kB=pvKap(m,"B"),S3=o&&o.olcek||3,dur=pvDurgun();
   // ayna düzeni: turuncu kaptan sol yarıda, mor kaptan sağ yarıda; ikisi aynı boyda, aynı yükseklikte, ortaya eşit uzaklıkta.
   // çapraz çizgi tam ortadan, iki fotoğrafın arasından geçer; ekranı sol (turuncu) ve sağ (mor) diye böler. Hikâye ve gönderi (4:5) ayrı ölçülü. hy, z0: yakın planın yeri ve büyüklüğü
-  const L=G?{yu:28,bp:38,bs:38,cy:232,R:54,d:80,l0:138,l1:312,ty:340,al:H*.84,ar:28,br:H-12,hy:280,z0:2.3}:{yu:PV_Y0+3,bp:46,bs:46,cy:330,R:62,d:90,l0:192,l1:438,ty:478,al:H*.845,ar:34,br:H-28,hy:368,z0:2.25};
+  const L=G?{yu:28,bp:38,bs:38,cy:232,R:54,d:80,l0:138,l1:312,ty:340,al:H*.84,ar:28,br:H-12,hy:280,z0:1.95,fh:172,fb:82,fx:6}:{yu:PV_Y0+3,bp:46,bs:46,cy:330,R:62,d:90,l0:192,l1:438,ty:478,al:H*.845,ar:34,br:H-28,hy:368,z0:1.72,fh:226,fb:106,fx:2};
   const cx=W/2,cy=L.cy,eg=-.36,xA=y=>cx+eg*(y-cy),T="255,138,92",M="143,139,255";// xA: çizginin y'deki x'i
   const q1=[xA(L.l1),L.l1],q0=[xA(L.l0),L.l0],nk=e=>[pvAra(q1[0],q0[0],e),pvAra(q1[1],q0[1],e)];
   const sahne=(c,t)=>{[["A",cx-L.d,T,kA,PVR.t],["B",cx+L.d,M,kB,PVR.a]].forEach(([k,x,rgb,id,renk],i)=>{const v=pvVur(t,4.8+i*1.35,0,2,1.35);
-      c.save();c.beginPath();const u=k==="A"?-900:W+900;c.moveTo(u,-900);c.lineTo(xA(-900),-900);c.lineTo(xA(H+900),H+900);c.lineTo(u,H+900);c.closePath();c.clip();c.fillStyle=`rgba(${rgb},.06)`;c.fillRect(-900,-900,2200,2500);pvIsikCiz(c,x,cy,280*(1+.05*v),rgb,.5+.14*v);c.restore();
-      pvHalka(c,id,x,cy,L.R*(1+.018*v),{renk,parla:true,rgb,hk:3.5})});
+      c.save();c.beginPath();const u=k==="A"?-900:W+900;c.moveTo(u,-900);c.lineTo(xA(-900),-900);c.lineTo(xA(H+900),H+900);c.lineTo(u,H+900);c.closePath();c.clip();c.fillStyle=`rgba(${rgb},.06)`;c.fillRect(-900,-900,2200,2500);pvIsikCiz(c,x,cy,280*(1+.05*v),rgb,.5+.14*v);
+      // 25 Ara (Mihraç): arka planı silinmiş fotoğraf büyük figür, çapraz çizgiyle kesilir; öteki fotoğraflar dairede kalır
+      const kes=pvKesik(PVS.im(id));if(kes){const h=L.fh*(1+.014*v),w=h*kes.width/kes.height;c.translate(x+(i?1:-1)*L.fx,cy+L.fb);pvFigIsik(c,rgb,w,h);c.drawImage(kes,-w/2,-h,w,h);c.restore()}else{c.restore();pvHalka(c,id,x,cy,L.R*(1+.018*v),{renk,parla:true,rgb,hk:3.5})}});
     const e0=pvEA(t,3.55,4.15);if(e0>0){const lg=c.createLinearGradient(...q1,...q0);lg.addColorStop(0,"rgba(255,138,92,0)");lg.addColorStop(.12,"rgba(255,138,92,1)");lg.addColorStop(.5,"rgba(255,232,180,1)");lg.addColorStop(.88,"rgba(143,139,255,1)");lg.addColorStop(1,"rgba(143,139,255,0)");
       c.save();c.shadowColor="rgba(255,199,92,.7)";c.shadowBlur=14;c.strokeStyle=lg;c.lineWidth=3;c.beginPath();c.moveTo(...q1);c.lineTo(...nk(e0));c.stroke();c.restore();
       if(!dur){if(t<4.6)pvIsikCiz(c,...nk(e0),46,"255,232,180",.8*(1-pvAr(t,4.15,4.6)));else{const u=((t-4.8)/2.2)%1;if(u>0)pvIsikCiz(c,...nk(pvAra(.05,.95,u)),26,"255,232,180",.75*Math.sin(u*Math.PI))}}}};
