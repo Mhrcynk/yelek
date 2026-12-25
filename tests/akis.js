@@ -130,6 +130,22 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pz,`S.gate=true;S.settings.gate=true;S.session=null;S.mem=null;S.admin=false;S.me="";S.fol=false;S.tab="mac";render(true)`);await pz.waitForTimeout(300);ok(await pz.locator("#ynDockH .yn-mid").count()===0,"alt menü giriş ekranında kaldı")});
   if(pz.errs.length)fails.push("JS hatası (ziyaretçi): "+pz.errs.join(" | "));await pz.ctx.close();
 
+  // --- açılır seçim ve mevki ödülü (25 Aralık) ---
+  const pq=await page(DB1);await E(pq,`AUTH.ready=true;S.fol=false;S.session={access_token:"x",user:{id:"11111111-1111-1111-1111-111111111111",email:"a@x"}};S.mem={status:"onayli",role:"yonetici",player_id:S.players[0].id};S.admin=true`);
+  await T("Saat listesi: ekranı kaplar, seçili saat görünür, seçim yazılır",async()=>{
+    await E(pq,`{const m=openMatch()||S.matches[0];m.state="kayit";m.archived=false;m.date="2030-01-07";m.team_a=[];m.team_b=[];S.sheet=null;S.teams=null;S.tab="yonet";S.f.ysub="mng";S.f["mw_"+m.id]=true;render(true)}`);await pq.waitForTimeout(500);
+    await pq.locator("select.tsel").first().click();await pq.waitForTimeout(700);
+    const r=await pq.evaluate(()=>{const c=document.querySelector(".csel").getBoundingClientRect(),o=document.querySelector(".csel .yn-seclr.on"),b=o.querySelector("b").getBoundingClientRect(),k=document.querySelector(".csel .yn-sechk").getBoundingClientRect();return{l:c.left,r:innerWidth-c.right,bl:b.left,bt:b.top,bb:b.bottom,h:innerHeight,kt:k.top}});
+    ok(Math.abs(r.l-r.r)<2&&r.l>=0,"saat listesi ortada değil: "+JSON.stringify(r));ok(r.bl>0&&r.bt>0&&r.bb<r.h,"seçili saat görünmüyor: "+JSON.stringify(r));ok(r.kt>0,"Kapat düğmesi görünmüyor");
+    await pq.locator('.csel [data-v="20:30"]').click();await pq.waitForTimeout(500);ok(await pq.locator("select.tsel").first().inputValue()==="20:30","seçilen saat yazılmadı")});
+  await T("Mevki ödülü: barajı geçen yoksa mevkinin en iyisi alır",async()=>{
+    const r=await E(pq,`(()=>{const F=[1,2,3].map(i=>({id:"mv"+i,season:2,state:"bitti",date:"2030-02-0"+i})),L=S.players.filter(p=>!p.guest&&odulOk(p.id)),cift=L.flatMap((x,i)=>L.slice(i+1).filter(y=>cardGrp(x)===cardGrp(y)).map(y=>[x,y]))[0],a=cift[0].id,b=cift[1].id,eskiM=S.matches,eskiI=S.mInfo,eskiS=S.settings;
+      const dene=(n,kapali,fa,fb)=>{const G=Array.from({length:n},(_,i)=>({...F[0],id:"mv"+i}));S.matches=G;S.mInfo={};G.forEach((m,i)=>{const pts={};if(i<fa)pts[a]={pts:20};if(i<fb)pts[b]={pts:50};S.mInfo[m.id]={pts}});S.settings={...eskiS,season_len:12,season_closed:kapali};const R=yelekRaceC(G),w=[];for(const k of ["KL","DF","OS","FV"]){const o=R[k].find(o=>ypAday(R,o));if(o)w.push(o.id)}return w};
+      try{return{b,a,ayni:cardGrp(P(a))===cardGrp(P(b)),bitti:dene(3,2,3,2),suren:dene(3,1,3,2),baraj:dene(9,2,8,2)}}finally{S.matches=eskiM;S.mInfo=eskiI;S.settings=eskiS}})()`);
+    ok(r.bitti.includes(r.b),"sezon bitti, barajı geçen yok, ödül boş kaldı: "+JSON.stringify(r));ok(r.ayni,"aynı mevkide iki oyuncu yok");ok(!r.bitti.includes(r.a),"en iyi yerine başkası aldı: "+JSON.stringify(r));
+    ok(r.baraj.includes(r.a),"barajı geçen oyuncu ödülü alamadı: "+JSON.stringify(r));ok(!r.baraj.includes(r.b),"barajı geçen varken geçmeyen aldı: "+JSON.stringify(r))});
+  if(pq.errs.length)fails.push("JS hatası (seçim): "+pq.errs.join(" | "));await pq.ctx.close();
+
   // --- takipçi ---
   const p3=await page(DB1);await E(p3,`AUTH.ready=true;S.session={access_token:"x",user:{id:"22222222-2222-2222-2222-222222222222",email:"f@x"}};S.mem={status:"yok"};S.fol=true;S.tab="mac";render(true)`);
   await T("Takip modu: katıl çağrısı",async()=>{await p3.waitForTimeout(400);ok(await p3.locator('#view [data-act="folKatil"]').count()===1,"takipçi Ana'da katıl çağrısı yok");

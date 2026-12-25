@@ -1077,6 +1077,8 @@ function yelekRaceC(F){const pl={},gs={};
       for(const[mi,x]of Object.entries(o.m))if(x.role===k){m[mi]=x;t+=x.p;n++}else oth[mi]=x.role;
       R[k].push({id:o.id,race:k,tot:Math.round(t*100)/100,n,avg:n?Math.round((t/n+YP_GEL*o.n)*100)/100:0,ok:regOk(F,n),m,oth,nAll:o.n})}}
   for(const k of ["KL","DF","OS","FV"])R[k].sort((a,b)=>(b.ok-a.ok)||(a.ok?b.avg-a.avg||b.n-a.n:b.n-a.n||b.avg-a.avg)||nm(a,b));
+  // sezon bitince bir mevkide kimse baraja (7 maç) ulaşamadıysa ödül boş kalmaz: o mevkinin en iyisi (en yüksek ortalama) alır (Mihraç, 25 Aralık)
+  {const sz=fSz(F);if(seasonDone(sz)&&F.length>=seasonCount(sz))for(const k of ["KL","DF","OS","FV"]){const L=R[k].filter(o=>o.avg>0&&odulOk(o.id));if(!L.length||L.some(o=>o.ok))continue;L.forEach(o=>{o.ok=true});R[k].sort((a,b)=>(b.ok-a.ok)||(a.ok?b.avg-a.avg||b.n-a.n:b.n-a.n||b.avg-a.avg)||nm(a,b))}}
   // bir oyuncu tek mevki ödülü alır (kullanıcı kararı, 15 Aralık): birden çok yarışta birinciyse en çok maç oynadığı yarışı kazanır
   // (eşitse rakibini daha çok geçtiği yarış); öteki yarışlarda ödüle aday sayılmaz, sıradaki oyuncu kazanır
   for(let it=0;it<8;it++){const ld={};const can=o=>o.ok&&o.avg>0&&odulOk(o.id)&&!o.ust;
@@ -5228,7 +5230,7 @@ setInterval(()=>{const sh=S.sheet;if(!sh||sh.type!=="betCom"||document.visibilit
       pop.innerHTML=`<button type="button" class="csel-x" aria-label="Kapat" tabindex="-1"></button><div class="csel yn-panel yn-secp yn-secl" role="listbox" aria-label="${esc(bas)}"><span class="yn-tut" aria-hidden="true"></span><div class="yn-sech"><span>${esc(bas.toLocaleUpperCase("tr"))}</span><button type="button" class="yn-sechk">Kapat</button></div>${nO>8?`<label class="yn-secara">${ynI("magnifying-glass",18)}<input type="search" placeholder="Ara" aria-label="${esc(bas)} ara" autocomplete="off"></label>`:""}<div class="yn-secll">${g}</div></div>`;
       document.body.appendChild(pop);const m=pop.querySelector(".csel");
       const ar=m.querySelector(".yn-secara input");if(ar)ar.addEventListener("input",()=>ynSecSuz(m,trq(ar.value.trim())));
-      const on=m.querySelector("button.on");if(on&&on.offsetTop+on.offsetHeight>m.clientHeight)m.scrollTop=on.offsetTop-m.clientHeight/2;
+      const on=m.querySelector("button.on");const ll=m.querySelector(".yn-secll");if(on&&ll){const y=on.getBoundingClientRect().top-ll.getBoundingClientRect().top;if(y+on.offsetHeight>ll.clientHeight)ll.scrollTop=y-(ll.clientHeight-on.offsetHeight)/2}
       pop.addEventListener("click",e=>{if(e.target.closest(".yn-sechk")){close();return}if(e.target.closest(".yn-secara,.yn-sech,.yn-tut,.yn-secgb"))return;const b=e.target.closest(".csel button");if(!b){close();return}if(b.disabled)return;const s=src;
         if(s.value!==b.dataset.v){s.value=b.dataset.v;close();s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}else close()});
       pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}});altGir(m,pop.querySelector(".csel-x"));return}

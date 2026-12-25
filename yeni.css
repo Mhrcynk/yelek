@@ -2743,7 +2743,7 @@ html body .yn .yn-tkm-l .ben .yn-foto{box-shadow:0 0 0 2px rgb(var(--tk))}.yn-tk
 .yn .yw-kds{margin-top:8px;width:100%;min-height:64px;padding:12px 16px!important;border-radius:var(--yk4);background:#171B2E!important;color:#F3F4FA!important;display:flex;align-items:center;gap:12px;text-align:left}
 .yw-kds>span{flex:1}.yw-kds b{display:block;font-size:var(--yf3);font-weight:700}.yw-kds small{display:block;margin-top:2px;font-size:var(--yf2);color:#A9AEC6}
 .yw-kds .yk-an{flex:none;width:48px;height:28px;border-radius:99px;background:#2A2F4A;padding:3px;box-sizing:border-box}.yw-kds .yk-an>i{display:block;width:22px;height:22px;border-radius:50%;background:#A9AEC6}
-.yw-kds .yk-an.on{background:#3DD68C}.yw-kds .yk-an.on>i{margin-left:20px;background:#0F1220}
+.yw-kds .yk-an.on{background:#8F8BFF}.yw-kds .yk-an.on>i{margin-left:20px;background:#0F1220}
 
 /* 22 Aralık (Mihraç, A · Alttan Pencere): bildirimi kapalı üyeye her girişte gelen uyarı; ışık ortak kalıptan (.bu-p::before) */
 #buH.yn{padding:0;position:static}
@@ -2849,3 +2849,10 @@ html body .stv :is(.zt-f,.zt-k)>:is(img,svg){width:100%;height:100%;display:bloc
 .zt-i small{display:block;font:600 var(--yf1)/1.3 Sora,system-ui,sans-serif;color:#A9AEC6}.zt-i b{display:block;font:700 var(--yf3)/1.25 Sora,system-ui,sans-serif;overflow-wrap:anywhere}
 .yt-red{margin-top:12px}.yt-drs.n>i{background:#A9AEC6}
 @media(max-height:720px){html body .stv:not(.stshot).zt .stpg{padding-top:0}html body .stv:not(.stshot) .zt-ad{margin-top:6px;font-size:28px}html body .stv:not(.stshot) .zt-f{width:20vh;height:20vh;margin-top:14px}.stv:not(.stshot) .zt-b{margin-top:12px}.stv:not(.stshot) .zt-b b{font-size:36px}.stv:not(.stshot) .zt-s{margin-top:12px;padding:10px 6px}.stv:not(.stshot) .zt-i{margin-top:8px}.stv:not(.stshot) .zt-i>div{padding:8px 10px}}
+/* açılır seçim (saat, gün, mevki): sola kaymış ve boş görünüyordu (25 Aralık, Mihraç'ın kaydı). Başlık sabit, yalnız liste kayar */
+html body .csel-w.csel-yn .csel.yn-panel{transform:none;display:flex;flex-direction:column;overflow:hidden;max-height:min(80vh,80dvh)}
+html body .csel-w.csel-yn .csel>*{flex:none}html body .csel-w.csel-yn .csel>.yn-secll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* iPhone'da tarih yazısı kutunun üstüne yapışıyordu; tarih ve saat aynı boyda */
+html body .yk .yk-lab input[type="date"]{display:flex!important;align-items:center;line-height:52px!important;padding-top:0!important;padding-bottom:0!important}
+.yk-lab input[type="date"]::-webkit-date-and-time-value{min-height:0;height:52px;line-height:52px;margin:0;text-align:left}
+html body .yk .yk-iki2 .yk-lab input[type="date"]{padding-left:12px!important;padding-right:12px!important;font-size:var(--yf3)!important}
