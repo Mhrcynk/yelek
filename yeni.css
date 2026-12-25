@@ -2946,9 +2946,12 @@ html body .yn.yn-kp .yn-f3r.sir{background:radial-gradient(ellipse 90% 150% at 1
 .yn-kp .yn-f3r.sir em{color:#FFD68C}.yn-kp .yn-f3r.sir .yn-f3s small{background:rgba(255,199,92,.22);color:#FFD68C}
 .yn-kp .yk3-sr .yk2-bar>i{background:rgba(255,199,92,.75)}.yn-kp .yk3-sr.ben .yk2-bar>i{background:#FFC75C}
 /* dock · B Kapsül (25 Aralık, Mihraç) */
-#ynDockH .yn-dock{width:232px;height:68px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#1C2036;box-shadow:inset 0 0 0 1px #343B60,0 10px 30px rgba(5,7,15,.6)}
-#ynDockH .yn-dock::before{display:none}#ynDockH .yn-dock .yn-dk{box-shadow:none;background:none!important;color:var(--yn-yazi)!important}
+#ynDockH .yn-dock{width:232px;height:68px;padding:0 6px;box-sizing:border-box;border-radius:99px}
+/* gölge ve kapsül dock'un içinde: sayfa geçişinde dock'la aynı katmanda kalır, sonradan gelmez */
+#ynDockH .yn-dock::before{left:50%;right:auto;width:100vw;margin-left:-50vw;bottom:calc(-18px - env(safe-area-inset-bottom,0px));height:calc(env(safe-area-inset-bottom,0px) + 150px);background:linear-gradient(to top,#0F1220 48%,rgba(15,18,32,.85) 70%,rgba(15,18,32,0))}html.yn-herac #ynDockH .yn-dock::before{opacity:0}
+#ynDockH .yn-dock::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:99px;background:#1C2036;box-shadow:inset 0 0 0 1px #343B60,0 10px 30px rgba(5,7,15,.6);pointer-events:none}
+html.ynon::view-transition-old(yndock):only-child{display:block!important;animation:ynDockCik var(--hz2) var(--yumc) both!important}@keyframes ynDockCik{to{opacity:0}}
+#ynDockH .yn-dock .yn-dk{box-shadow:none;background:none!important;color:var(--yn-yazi)!important}
 #ynDockH .yn-dock .yn-mid{position:static;transform:none;width:56px;height:56px}#ynDockH .yn-dock .yn-pil-bos{width:56px}
 #ynDockH .yn-dock .yn-dk-kilit{right:5px;bottom:6px;background:#1C2036}#ynDockH .yn-dock .yn-dk .yn-say{top:0;right:0}
-html:not(.yn-herac) #ynDockH:has(.yn-dock)::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:39;pointer-events:none;background:linear-gradient(to top,#0F1220 48%,rgba(15,18,32,.85) 70%,rgba(15,18,32,0))}
 body.ynv:has(#ynDockH .yn-dock) #view>.yn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
