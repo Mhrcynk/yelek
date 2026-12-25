@@ -2856,3 +2856,6 @@ html body .csel-w.csel-yn .csel>*{flex:none}html body .csel-w.csel-yn .csel>.yn-
 html body .yk .yk-lab input[type="date"]{display:flex!important;align-items:center;line-height:52px!important;padding-top:0!important;padding-bottom:0!important}
 .yk-lab input[type="date"]::-webkit-date-and-time-value{min-height:0;height:52px;line-height:52px;margin:0;text-align:left}
 html body .yk .yk-iki2 .yk-lab input[type="date"]{padding-left:12px!important;padding-right:12px!important;font-size:var(--yf3)!important}
+/* bekleyen şablon grupları: soluk kartlar, neyi beklediği başlığın sağında (25 Aralık) */
+.yn-pp-bk{display:block;border-radius:var(--yk2);background:#171B2E;overflow:hidden}html body .yn-pp .yn-pp-gi.bek canvas{opacity:.45}html body .yn-pp .yn-pp-gi.bek b{color:#A9AEC6}
+.yn-pp-gb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}html body #modal.ynsh .yn .yn-pp-gb h3.yn-et{margin:0}

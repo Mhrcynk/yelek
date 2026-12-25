@@ -144,6 +144,21 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       try{return{b,a,ayni:cardGrp(P(a))===cardGrp(P(b)),bitti:dene(3,2,3,2),suren:dene(3,1,3,2),baraj:dene(9,2,8,2)}}finally{S.matches=eskiM;S.mInfo=eskiI;S.settings=eskiS}})()`);
     ok(r.bitti.includes(r.b),"sezon bitti, barajı geçen yok, ödül boş kaldı: "+JSON.stringify(r));ok(r.ayni,"aynı mevkide iki oyuncu yok");ok(!r.bitti.includes(r.a),"en iyi yerine başkası aldı: "+JSON.stringify(r));
     ok(r.baraj.includes(r.a),"barajı geçen oyuncu ödülü alamadı: "+JSON.stringify(r));ok(!r.baraj.includes(r.b),"barajı geçen varken geçmeyen aldı: "+JSON.stringify(r))});
+  await T("Şablonlar: kadro kurulmadan Maç Öncesi, sezon bitmeden Ödül Töreni soluk; sonra açılır",async()=>{
+    const say=()=>pq.evaluate(()=>({bek:document.querySelectorAll("#modal .yn-pp-gi.bek").length,hap:[...document.querySelectorAll("#modal .yn-pp-gb .yn-pp-c")].map(e=>e.textContent.trim()).join("|"),kadro:!!document.querySelector('#modal .yn-pp-gi[data-act="pvAc"][data-k="kadro"]'),toren:document.querySelectorAll('#modal [data-act="odulOpen"]').length}));
+    await E(pq,`window.__ms=S.matches;window.__st=S.settings;{const m=openMatch()||S.matches[0];m.state="kayit";m.team_a=[];m.team_b=[]}S.settings={...S.settings,season_len:12,season_closed:0};compute();S.sheet={type:"pm"};S.f.pv={k:"",mid:"",pid:"",sek:"tum"};render(true)`);await pq.waitForTimeout(600);
+    let r=await say();ok(r.hap==="Kadrolar Kurulunca|Sezon Bitince"&&r.bek===16&&!r.kadro&&!r.toren,"bekleyen gruplar yanlış: "+JSON.stringify(r));
+    await click(pq,'#modal .yn-pp-gi.bek');await pq.waitForTimeout(200);ok(await E(pq,`S.f.pv.k`)==="","soluk karta basınca şablon açıldı");
+    await E(pq,`{const m=openMatch()||S.matches[0];const L=S.players.filter(p=>!p.guest).map(p=>p.id);m.state="takim";m.team_a=L.slice(0,7);m.team_b=L.slice(7,14)}S.settings={...S.settings,season_closed:1};compute();render(true)`);await pq.waitForTimeout(600);
+    r=await say();ok(!r.hap&&!r.bek&&r.kadro&&r.toren>=5,"gruplar açılmadı: "+JSON.stringify(r));
+    await click(pq,'#modal [data-act="odulOpen"][data-v="Gol kralı"]');await pq.waitForTimeout(300);ok(/GOL KRALI/i.test(await pq.locator("#story").innerText()),"tören doğru sayfadan açılmadı");
+    await click(pq,'#story [data-act="stX"]');
+    // kupa: sürerken kart soluk, bitince kazananla açılır
+    await E(pq,`{const k=cupKura();S.settings={...S.settings,cup:{...k.cup,season:1}};compute();render(true)}`);await pq.waitForTimeout(500);
+    ok(await pq.evaluate(()=>[...document.querySelectorAll("#modal .yn-pp-gi.bek")].map(e=>e.innerText.trim()+"/"+e.dataset.v).join())==="Kupa Şampiyonu/Kupa Bitince"||!(await E(pq,"!!pvTorenVar()")),"süren kupada kart yanlış");
+    await E(pq,`{const c=S.settings.cup;for(let i=0;i<5;i++)c.order.forEach(id=>{if(!cupWinK(c,id))c.res[id]={hk:"a"}});compute();render(true)}`);await pq.waitForTimeout(500);ok(await E(pq,"!!cupWin(S.settings.cup,'f')"),"deneme kupası bitmedi");
+    await click(pq,'#modal [data-act="odulOpen"][data-v="Yelek Kupası"]');await pq.waitForTimeout(300);ok(/SEZONUN KUPA ŞAMPİYONU/i.test(await pq.locator("#story").innerText()),"kupa şampiyonu sayfası açılmadı");
+    await click(pq,'#story [data-act="stX"]');await E(pq,`S.settings=window.__st;S.sheet=null;compute();render(true)`)});
   if(pq.errs.length)fails.push("JS hatası (seçim): "+pq.errs.join(" | "));await pq.ctx.close();
 
   // --- takipçi ---
