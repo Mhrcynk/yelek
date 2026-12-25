@@ -4289,7 +4289,7 @@ case"tog1":if(["dsr","brs"].includes(el.dataset.k)&&S.f[el.dataset.k]!==el.datas
       const r=await A("admin_set_extras",{p_id:id,p_extras:ex},"Değerlendirme kaydedildi, kartlar güncellendi");if(r){delete S.f["ev_"+id];S.sheet=null;render(true)}break}
     case"setWhen":{const w=S.f["when_"+id]||{};const m=S.matches.find(x=>x.id===id);if(!m)break;const d=w.d||m.date,t=(w.t||m.time||"").slice(0,5);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){eksik("Tarih ve saati kontrol et",`[data-bind^="when_${id}."]`);break}
-      const r=await A("admin_move_match",{p_id:id,p_date:d,p_time:t});if(r){delete S.f["when_"+id];toast(r.notified?"Maç ertelendi, oyunculara haber verildi":"Tarih ve saat güncellendi")}break}
+      const r=await A("admin_move_match",{p_id:id,p_date:d,p_time:t});if(r){delete S.f["when_"+id];toast(r.notified?"Tarih değişti, oyunculara haber verildi":"Tarih ve saat güncellendi")}break}
     case"kdZaman":{const m=S.matches.find(x=>x.id===id);if(!m||!S.admin)break;const w=S.f["kz_"+id]||{},z=kdYer(kdTs(m));const d=w.d||z.y,t=w.t||z.t;const ts=Date.parse(d+"T"+t+":00+03:00");
       if(!ts){eksik("Günü ve saati kontrol et",`[data-bind^="kz_${id}."]`);break}if(ts<Date.now()){eksik("Geçmiş bir zaman seçilemez",`[data-bind^="kz_${id}."]`);break}
       if(ts>Date.parse(m.date+"T"+String(m.time||"21:00").slice(0,5)+":00+03:00")-72e5){eksik("Kadro maçtan en az 2 saat önce açıklanmalı",`[data-bind^="kz_${id}."]`);break}
@@ -6715,7 +6715,7 @@ function ywSezon(){const n=seasonCount(curYr()),L=sLen(),dn=seasonDone(curYr());
 /* Maçı yönet alt parçaları yeni düzende (19 Aralık): tarih, takım adları, iptal, değerlendirme, elle not, kim kime ne verdi, saha verisi. Eylemler eskisiyle aynı. */
 const ywKapat=o=>o.replace('data-act="zGeri"','data-act="close"');
 function ywWhen(m){const k="when_"+m.id;const w=S.f[k]||{};const d=w.d||m.date,t=w.t||m.time||"21:00";const M=esc(m.id);
-  return `<div class="yw-form"><div class="yk-iki2"><label class="yk-lab"><span>Tarih</span><input type="date" data-bind="${k}.d" value="${esc(d)}"></label><label class="yk-lab"><span>Saat</span>${timeSel("wt_"+M,k+".t",t)}</label></div><button class="yk-b ana k48" data-act="setWhen" data-id="${M}">${m.state==="takim"?"Ertele ve Haber Ver":"Tarihi Kaydet"}</button></div>`}
+  return `<div class="yw-form"><div class="yk-iki2"><label class="yk-lab"><span>Tarih</span><input type="date" data-bind="${k}.d" value="${esc(d)}"></label><label class="yk-lab"><span>Saat</span>${timeSel("wt_"+M,k+".t",t)}</label></div><button class="yk-b ana k48" data-act="setWhen" data-id="${M}">${m.state==="takim"?"Ertele ve Haber Ver":"Kaydet ve Haber Ver"}</button></div>`}
 function ywNames(m){const k="nm_"+m.id;const w=S.f[k]||{};const a=w.a??(m.name_a||""),b=w.b??(m.name_b||"");const M=esc(m.id);
   return `<div class="yw-form"><div class="yk-iki2"><label class="yk-lab"><span>1. takım</span><input type="text" maxlength="20" data-bind="${k}.a" value="${esc(a)}" placeholder="1. takım adı" autocomplete="off"></label><label class="yk-lab"><span>2. takım</span><input type="text" maxlength="20" data-bind="${k}.b" value="${esc(b)}" placeholder="2. takım adı" autocomplete="off"></label></div><button class="yk-b ana k48" data-act="setNames" data-id="${M}">İsimleri Kaydet</button></div>`}
 function ywIptal(m){if(isExt(m)||m.state==="bitti")return"";const M=esc(m.id);
