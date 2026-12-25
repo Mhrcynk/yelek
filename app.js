@@ -2491,10 +2491,10 @@ function pvKartH(th,cid,ad,at,bek,o){th.push({cid,...o});return `<button class="
 // şablonlar sekmesi: gruplu, önizlemeli ızgara
 function pvTum(th,f){const ok=new Set(PV_L.map(x=>x[0]).filter(k=>!pvOdRe.test(k)&&pvVeri(k,{})));const bek=pvBekVar(),TR=pvTorenVar();
   const G=PV_G.map(([g,L])=>{let mv=false;return[g,L.filter(k=>{if(bek&&PV_BEKB[k])return true;if(!ok.has(k))return false;if(PV_MV.includes(k)){if(mv)return false;mv=true}return true}),bek&&g==="Maç Öncesi"?"Kadrolar Kurulunca":""]}).filter(x=>x[1].length);
-  if(fin().length||hkNextAny())G.push(["Ödül Töreni",PV_TRN.filter(x=>!TR||TR.K[x[0]]||x[0]==="Süper Kupa"&&!!cupSz(TR.n)||(x[0]==="Yelek Kupası"&&cupOf(null)&&!cupDone(cupOf(null)))),TR?"":"Sezon Bitince"]);
+  if(fin().length||hkNextAny())G.push(["Ödül Töreni",PV_TRN.filter(x=>!TR||TR.K[x[0]]||x[0]==="Süper Kupa"&&!!(cupOf(null)||cupSz(TR.n))||(x[0]==="Yelek Kupası"&&cupOf(null)&&!cupDone(cupOf(null)))),TR?"":"Sezon Bitince"]);
   if(!G.length)return `<div class="yn-bos">Paylaşılacak Bir Şey Yok</div>`;
   const sec=G.some(x=>x[0]===f.grp)?f.grp:"";
-  const kart=(k,i)=>{if(Array.isArray(k)){const id=TR&&TR.K[k[0]];return pvKartH(th,"pvTg_t"+i,k[1],id?pvAcAt(pvOdK(k[0]),{}):`data-act="pvBek" data-v="${k[0]==="Süper Kupa"?"Süper Kupa Bitince":TR?"Kupa Bitince":"Sezon Bitince"}"`,!id,id?{k:pvOdK(k[0]),f:{}}:{k:"toren",f:{},d:()=>pvOdul(PV_TRN.indexOf(k),k[0]==="Süper Kupa"&&TR?TR.n:TR?+cupOf(null).season||curYr():curYr())})}
+  const kart=(k,i)=>{if(Array.isArray(k)){const id=TR&&TR.K[k[0]];return pvKartH(th,"pvTg_t"+i,k[1],id?pvAcAt(pvOdK(k[0]),{}):`data-act="pvBek" data-v="${k[0]==="Süper Kupa"?"Süper Kupa Bitince":TR?"Kupa Bitince":"Sezon Bitince"}"`,!id,id?{k:pvOdK(k[0]),f:{}}:{k:"toren",f:{},d:()=>pvOdul(PV_TRN.indexOf(k),TR&&cupOf(null)?+cupOf(null).season:curYr())})}
     const cid="pvTg_"+k;if(bek&&PV_BEKB[k])return pvKartH(th,cid,pvAd(k),`data-act="pvBek" data-v="Kadrolar Kurulunca"`,1,{k,f:{},d:()=>pvBekD(PV_BEKB[k],pvHafta(hkNextAny())+". hafta",pvSezon(hkNextAny()))});
     return pvKartH(th,cid,PV_MV.includes(k)?"Mevki ödülleri":pvAd(k),pvAcAt(k,{}),0,{k,f:{}})};
   return `<div class="yn-hap yn-pp-hap" role="group" aria-label="Şablon grubu">${[["","Tümü"],...G.map(x=>[x[0],x[0]])].map(([v,t])=>`<button class="${v===sec?"on":""}" data-act="ynSec" data-k="pv_grp" data-v="${v}" aria-pressed="${v===sec}">${t}</button>`).join("")}</div>`+
