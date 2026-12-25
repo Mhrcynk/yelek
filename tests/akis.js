@@ -110,7 +110,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(pg,'[data-act="cupDeg"]');await pg.waitForTimeout(300);const c=calls.filter(c=>c[0]==="admin_cup_degis").pop();ok(N("admin_cup_degis")===n0+1&&c&&JSON.parse(c[1]).p_eski===e&&!!JSON.parse(c[1]).p_yeni,"değiştirme sunucuya doğru gitmedi")});
 
   await T("Paylaş: şablon grupları",async()=>{await E(pg,`S.settings.cup=null;S.tab="mac";S.f.pv={k:"",mid:"",pid:"",sek:"tum"};S.sheet={type:"pm"};render(true)`);await pg.waitForTimeout(400);
-    ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>["haber2","final"].includes(x[0])||/^od/.test(x[0])||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
+    ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>x[0]==="haber2"||/^od/.test(x[0])||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
     const h=await pg.locator("#modal h3.yn-et").count();ok(h>=3,"gruplar görünmüyor");await click(pg,'.yn-pp-hap [data-v="Maç Sonrası"]');ok(await pg.locator("#modal h3.yn-et").count()===0&&await pg.locator(".yn-pp-gi").count()>=2,"grup hapı süzmedi");await E(pg,"S.sheet=null;S.f.pv=null;render(true)")});
 
   await T("Ödül Töreni düğmeleri okunuyor",async()=>{await E(pg,`S.tab="lig";render(true);stSeason(1);S.story&&clearTimeout(S._stT)`);await pg.waitForTimeout(400);
