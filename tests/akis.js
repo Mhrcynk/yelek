@@ -115,8 +115,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   await T("Ödül Töreni düğmeleri okunuyor",async()=>{await E(pg,`S.tab="lig";render(true);stSeason(1);S.story&&clearTimeout(S._stT)`);await pg.waitForTimeout(400);
     const L=await pg.evaluate(()=>[...document.querySelectorAll(".zst-d .zd")].map(e=>{const c=getComputedStyle(e),f=x=>x.match(/[\d.]+/g).slice(0,3).reduce((a,b)=>a+ +b,0);return Math.abs(f(c.color)-f(c.backgroundColor))}));ok(L.length&&L.every(x=>x>300),"tören düğmesi okunmuyor "+L.join(","));
-    const Z=await E(pg,`(()=>{const o=[];S.story.P.forEach((q,i)=>{S.story.i=i;stDraw();clearTimeout(S._stT);const s=document.querySelector("#story .stpg"),d=document.querySelector("#story .zst-d"),l=s&&s.lastElementChild;o.push({ad:!!document.querySelector("#story .zt-ad"),foto:!!document.querySelector("#story .zt-f"),us:!!(l&&d&&l.getBoundingClientRect().bottom>d.getBoundingClientRect().top)})});return o})()`);
-    ok(Z.length>2&&Z.slice(1,-1).every(x=>x.ad&&x.foto),"tören sayfasında ödül kartı yok");ok(Z.every(x=>!x.us),"tören kartı düğmelerin altında kalıyor");await E(pg,"stClose()")});
+    const Z=await E(pg,`(()=>{const o=[];S.story.P.forEach((q,i)=>{S.story.i=i;stDraw();clearTimeout(S._stT);const s=document.querySelector("#story .stpg"),d=document.querySelector("#story .zst-d"),l=s&&s.lastElementChild;o.push({oz:/zt-oz/.test(q.k),son:/zst-zemin/.test(q.k),ad:!!document.querySelector("#story .zt-ad"),foto:!!document.querySelector("#story .zt-f"),us:!!(l&&d&&l.getBoundingClientRect().bottom>d.getBoundingClientRect().top)})});return o})()`);
+    ok(Z.length>2&&Z.slice(1).every(x=>x.oz?x.ad:x.son||x.ad&&x.foto)&&Z.filter(x=>x.oz).length===3,"tören sayfasında ödül kartı yok");ok(Z.every(x=>!x.us),"tören kartı düğmelerin altında kalıyor");await E(pg,"stClose()")});
 
   if(pg.errs.length)fails.push("JS hatası (yönetici): "+pg.errs.join(" | "));
   await pg.ctx.close();

@@ -36,10 +36,37 @@ await T("Skor girilince puan durumu",async()=>{await E("__kur()");await E("__mac
   const a=await txt("mac");ok(/Hafta 1 /.test(a),"Ana haftası: "+a.slice(0,60));
   await E("S.fol=true;compute();1");ok(await E("fin().filter(m=>m.season===2).length")===1,"takipçide maç bekliyor görünüyor");await E("S.fol=false;compute();1")});
 
+await T("Final haftası altın kart",async()=>{await E("__kur()");for(let i=0;i<12;i++)await E(`__mac(${i})`);await E("__mac(12,{acik:1})");const a=await txt("mac");ok(/Kupa Finali/i.test(a)&&await pg.locator('#view .yn-m3-fin').count()===1,"final kartı: "+a.slice(0,160));await E("__kur();__mac(0,{acik:1})");await txt("mac");ok(await pg.locator('#view .yn-m3-fin').count()===0,"ilk turda altın kart")});
+
 await T("Finali ertele",async()=>{await E("__kur()");for(let i=0;i<12;i++)await E(`__mac(${i})`);await E("__mac(12,{acik:1});S.sheet=null;S.tab='kupa';S.f.kupaTur='';render(true)");await pg.waitForTimeout(500);
   const btn=pg.locator('#view [data-act="cupErt"]');ok(await btn.count()===1,"finalde Ertele yok");if(await btn.count()){calls.length=0;await btn.first().click();await pg.waitForTimeout(300);await pg.locator('#view [data-act="cupErt"]').first().click();await pg.waitForTimeout(900);
    const c=calls.find(c=>c[0]==="admin_cup_save");ok(c&&!JSON.parse(c[1]).p_cup.res.f,"final maçtan ayrılmadı: "+JSON.stringify(calls.map(x=>x[0])))}});
 
 await T("Önerilen gün",async()=>{const r=await E("(()=>{__kur();const d=parseYmd(nextDay(+S.settings.day));S.matches.push({...__b0,id:'bugun',date:ymd(d),season:2,track:{_yok:true}});const h=new Date(d);h.setDate(h.getDate()+7);S.settings.cup.ara=[ymd(h)];compute();const e=new Date(d);e.setDate(e.getDate()+14);return[oneriGun(),ymd(e)]})()");ok(r[0]===r[1],"önerilen gün: "+r.join(" / "))});
+// 25 Aralık: onaylanan öneriler (Ara Hafta takvimi, Sıra Sende tek kutu, tören kartı ve bir kez açılma, Sezon Özetin, seri, kapalı zil)
+await T("Ara Hafta takvimi",async()=>{await E("__kur()");await E("__mac(0);__mac(1,{acik:1});S.sheet=null;S.view=null;S.f={ysub:'set:sezon'};S.tab='yonet';render(true)");await pg.waitForTimeout(400);
+  const say=()=>pg.evaluate(()=>({n:document.querySelectorAll('.yw-tkv button').length,kap:document.querySelectorAll('.yw-tkv button[disabled]').length,ara:document.querySelectorAll('.yw-tkv .ara').length,son:(document.querySelector('.yw-tkv .son')||{}).innerText,et:[...document.querySelectorAll('.yk-et')].map(x=>x.innerText).join(' ')}));
+  let r=await say();ok(r.n===13&&r.kap===2&&r.ara===0&&/29 Mar/.test(r.son)&&/29 mart/i.test(r.et),"takvim: "+JSON.stringify(r));
+  await pg.locator('.yw-tkv button[data-v="2027-03-08"]').click();await pg.waitForTimeout(250);r=await say();ok(r.n===14&&r.ara===1&&/5 Nis/.test(r.son),"ara verince: "+JSON.stringify(r));
+  await pg.locator('.yw-tkv button[data-v="2027-03-08"]').click();await pg.waitForTimeout(250);r=await say();ok(r.n===13&&r.ara===0,"ara geri alınca: "+JSON.stringify(r));
+  await pg.locator('.yw-tkv button[data-v="2027-02-08"]').click();await pg.waitForTimeout(250);calls.length=0;await pg.locator('#view [data-act="seasonSave"]').click();await pg.waitForTimeout(2500);
+  const c=calls.find(c=>c[0]==="admin_cup_save");ok(c&&JSON.stringify(JSON.parse(c[1]).p_cup.ara)==='["2027-02-08"]'&&JSON.parse(c[1]).p_cup.order.length===13&&calls.some(c=>c[0]==="admin_season"),"kayıt: "+JSON.stringify(calls.map(x=>x[0])))});
+
+await T("Sıra Sende",async()=>{await E("__kur()");await E("__mac(0,{acik:1})");await E(`{const me=myPid(),m=S.matches.find(x=>x.id==='x0');m.id='acik';const L=S.players.filter(p=>!p.guest).map(p=>p.id);const o=[me,...L.filter(x=>x!==me)].slice(0,14);const d=new Date(Date.now()+3*864e5);Object.assign(m,{state:'takim',date:ymd(d),team_a:o.slice(0,7),team_b:o.slice(7),lineup_a:o.slice(0,7),lineup_b:o.slice(7)});S.mem.minor=false;S.mem.noage=false;BET.lists[me]={ok:true,rows:[]};DU.rows=[];S.admin=false;compute()}`);
+  const L=()=>E("zSiraIsler().filter(x=>x.g).map(x=>x.t)");let r=await L();ok(r.length===2&&/Tahmin/.test(r[0])&&/^3 /.test(r[1]),"iki satır yok: "+JSON.stringify(r));
+  await E("BET.lists[myPid()].rows=[{id:'k',m:'acik',z:'acik',legs:[],st:100,odd:2}];DU.rows=[0,1,2].map(i=>({id:i,m:'acik',a:myPid(),b:S.matches.find(x=>x.id==='acik').team_b[i],s:'bekliyor',k:'gol'}));1");r=await L();ok(r.length===0,"iş bitince kalkmadı: "+JSON.stringify(r));
+  await E("BET.lists[myPid()].rows=[];S.mem.minor=true;DU.rows=[];1");r=await L();ok(r.length===1&&/Düello/.test(r[0]),"18 yaş altında Tahmin satırı: "+JSON.stringify(r));
+  await E("{const m=S.matches.find(x=>x.id==='acik');const d=new Date(Date.now()-3600e3);m.date=ymd(d);m.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.mem.minor=false;1}");r=await L();ok(r.length===0,"maç başladıktan sonra satır duruyor: "+JSON.stringify(r));await E("S.admin=true;1")});
+
+await T("Ödül töreni kartı ve özet",async()=>{await E("__kur();S.sheet=null;S.view=null;S.story=null;S.f={};localStorage.removeItem('y_trn_1');LS.del('y_trn_'+TID);BET.lists={[myPid()]:{ok:true,rows:[]}};BET.at['list'+myPid()]=Date.now();1");let a=await txt("mac");ok(/1\. SEZON BİTTİ \| Ödül Töreni \| Töreni İzle/.test(a),"kart yok: "+a.slice(0,200));
+  const r=await E("(()=>{S.tab='lig';const l=torenAc();S.tab='mac';const x=torenAc();const st=S.story&&S.story.P.map(p=>p.k);stClose();const y=torenAc();return{l,x,y,st}})()");ok(!r.l&&r.x===true&&r.y===false&&r.st.filter(k=>/zt-oz/.test(k)).length===3,"bir kez açılma: "+JSON.stringify(r));
+  const o=await E("ozSayfa(1,myPid()).map(p=>typeof p.h==='function'?p.h():p.h)");ok(o.length===3&&!/NaN|undefined|Infinity|null/.test(o.join(" ")),"özet sayfaları: "+o.join(" ").match(/.{20}(NaN|undefined|Infinity|null).{20}/));
+  const top=await E("(()=>{const me=myPid();const L=((S.stats[me]||{}).hist||[]).filter(h=>h.kind==='oynadi'&&yrOf(h.m)===1);return L.length})()");ok(new RegExp('<b class="num">'+top+'</b><small>Maç').test(o[0]),"özet maç sayısı "+top);
+  await E("S._route='toren';routeTab('toren');routeAfter();1");await pg.waitForTimeout(200);ok(await E("!!S.story&&S.story.season===1"),"#toren töreni açmadı");await E("stClose();1");
+  await E("__mac(0)");a=await txt("mac");ok(!/Töreni İzle/.test(a),"yeni sezonun ilk maçından sonra kart duruyor")});
+
+await T("Seri ve kapalı zil",async()=>{const r=await E("(()=>{const me=myPid();BET.tbl={seri:{[me]:{n:4,m:5}}};const x=[ytAlev(me),ytSeriKart(me),ytAlev('yok'),ytSeriKart('yok')];BET.tbl=null;const y=[ytAlev(me),ytSeriKart(me)];S.memList=S.players.slice(0,3).map((p,i)=>({user_id:'u'+i,player_id:p.id,status:'onayli',role:'uye',bil:i===1?false:i===2?undefined:true}));const h=ykUyeler();S.memList=null;return{x,y,z:(h.match(/yk-zil/g)||[]).length}})()");
+  ok(/4/.test(r.x[0])&&/4 Hafta Seri/.test(r.x[1])&&/En uzun 5/.test(r.x[1])&&!r.x[2]&&!r.x[3]&&!r.y[0]&&!r.y[1]&&r.z===1,"seri/zil: "+JSON.stringify(r).slice(0,300))});
+
 if(errs.length)fails.push("sayfa hatası: "+[...new Set(errs)].join(" | "));await b.close();srv.close();
 if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: sezon ve kupa birlikte ilerliyor, puan durumu hemen işleniyor.")})();

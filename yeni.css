@@ -2859,3 +2859,51 @@ html body .yk .yk-iki2 .yk-lab input[type="date"]{padding-left:12px!important;pa
 /* bekleyen şablon grupları: soluk kartlar, neyi beklediği başlığın sağında (25 Aralık) */
 .yn-pp-bk{display:block;border-radius:var(--yk2);background:#171B2E;overflow:hidden}html body .yn-pp .yn-pp-gi.bek canvas{opacity:.45}html body .yn-pp .yn-pp-gi.bek b{color:#A9AEC6}
 .yn-pp-gb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}html body #modal.ynsh .yn .yn-pp-gb h3.yn-et{margin:0}
+/* ---- 25 Aralık: onaylanan öneriler ---- */
+/* tek sekme biçimi: çerçeveli */
+.yn-sek{padding:4px;border-radius:99px;background:var(--yn-kart)}.yn>.yn-ub+.yn-sek{margin-top:12px}
+/* Ara Hafta · A Takvim */
+.yw-tkv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+html body .yn .yw-tkv button{height:60px;padding:0!important;border:0!important;border-radius:var(--yk2)!important;background:var(--yn-kart)!important;color:var(--yn-yazi)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:1}
+html body .yn .yw-tkv b{font:700 var(--yf3)/1 Sora,system-ui,sans-serif}html body .yn .yw-tkv small{font:600 var(--yf1)/1 Sora,system-ui,sans-serif;color:var(--yn-soluk)}
+html body .yn .yw-tkv .mac{background:rgba(143,139,255,.18)!important}html body .yn .yw-tkv .mac small{color:#C9CCFF}
+html body .yn .yw-tkv .ara{background:rgba(255,138,92,.16)!important}html body .yn .yw-tkv .ara b{color:#FFB48F}html body .yn .yw-tkv .ara small{color:#FF9A72}
+html body .yn .yw-tkv .son{background:rgba(255,199,92,.16)!important}html body .yn .yw-tkv .son small{color:#FFC75C}
+/* Sıra Sende · B Tek Kutu */
+.yn-ss-kt{border-radius:var(--yk4);background:var(--yn-kart);padding:4px 16px;margin-bottom:8px}
+html body .yn .yn-ss-s{width:100%;min-height:56px;padding:0!important;display:flex;align-items:center;gap:12px;border:0!important;border-radius:0!important;background:none!important;color:var(--yn-yazi)!important;text-align:left}
+html body .yn .yn-ss-s+.yn-ss-s{border-top:1px solid var(--yn-cizgi)!important}
+.yn-ss-si{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--yn-kart))}
+.yn-ss-s b{flex:1;min-width:0;font:600 var(--yf3)/1.3 Sora,system-ui,sans-serif}
+.yn-ss-sd{flex:none;height:34px;padding:0 15px;border-radius:99px;background:var(--c);color:#14111f;font-size:var(--yf2);font-weight:700;display:flex;align-items:center}
+/* Tahmin · B İki İkon */
+.yt-ik2{display:flex;gap:8px}html body .yn .yt-ik2 .yn-yuv.on{background:var(--yn-yazi)!important;color:var(--yn-zemin)!important}
+/* Seri */
+.yt-alev{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:2px 7px 2px 5px;border-radius:99px;background:rgba(255,138,92,.18);color:#FF9A72;font:700 var(--yf1)/1.2 Sora,system-ui,sans-serif;font-style:normal;vertical-align:1px}
+.yt-pod .yt-alev{position:absolute;top:10px;right:10px;margin:0;background:#3A2628}.yt-pod .bir .yt-alev{top:34px}
+.yt-srk{margin:10px 0 0;border-radius:var(--yk4);padding:14px 16px;background:radial-gradient(90% 140% at 0 50%,rgba(255,138,92,.32),transparent 70%),var(--yn-kart);display:flex;align-items:center;gap:14px}
+.yt-srk-i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#FF8A5C;background:rgba(255,138,92,.2)}
+.yt-srk-t{flex:1;min-width:0}.yt-srk-t b{display:block;font:700 var(--yf4)/1.2 Sora,system-ui,sans-serif}.yt-srk-t small{font:500 var(--yf2)/1.4 Sora,system-ui,sans-serif;color:var(--yn-soluk)}
+.yt-srk-c{display:flex;gap:5px}.yt-srk-c i{width:9px;height:22px;border-radius:9px;background:var(--yn-cizgi2)}.yt-srk-c i.on{background:#FF8A5C}
+/* Üyeler: bildirimi kapalı */
+.yk-kisi>span.yk-sen{flex:none}.yk-kisi>span.yk-zil{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#FF8A5C;background:rgba(255,138,92,.16)}
+/* Kupa finali · A Altın Kart */
+html body .yn .yn-m3-fin{background:radial-gradient(130% 90% at 50% 0,rgba(255,199,92,.48) 0%,rgba(255,199,92,.15) 46%,transparent 76%),var(--yn-kart2)}
+html body .yn .yn-m3-fin .yn-m3d{background:#FFC75C!important;color:#0F1220!important}.yn-m3-fin .yn-m3o{color:#FFC75C}
+/* Ana · Ödül Töreni kartı (A · Büyük Kart) */
+.yn-trk{margin:4px 0 14px;border-radius:var(--yk4);padding:22px 18px 18px;background:radial-gradient(120% 100% at 50% 0,rgba(255,199,92,.42),rgba(255,199,92,.12) 48%,transparent 78%),var(--yn-kart);text-align:center}
+.yn-h3+.yn-trk{margin-top:18px}
+.yn-trk-i{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;color:#FFC75C;background:rgba(255,199,92,.18)}
+.yn-trk small{display:block;font:700 var(--yf1)/1.3 Sora,system-ui,sans-serif;letter-spacing:.12em;color:#FFC75C}
+html body .yn .yn-trk h2{margin:6px 0 18px;font:700 26px/1.15 Sora,system-ui,sans-serif;letter-spacing:-.02em;color:var(--yn-yazi)}
+html body .yn .yn-trk button{width:100%;height:48px;border:0!important;border-radius:99px!important;background:#FFC75C!important;color:#0F1220!important;font:700 var(--yf3)/1 Sora,system-ui,sans-serif}
+/* Sezon Özetin sayfaları */
+.zt-g{margin-top:22px;width:100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}.zt-g>div{padding:15px 4px;border-radius:var(--yk4);background:#171B2E}
+.zt-g b{display:block;font:700 24px/1.1 Sora,system-ui,sans-serif;letter-spacing:-.03em}.zt-g small{display:block;margin-top:6px;font:600 var(--yf1)/1.2 Sora,system-ui,sans-serif;color:#A9AEC6}
+.zt-u.zt-u2{display:block;margin-top:24px}.zt-u2+.zt-r{margin-top:12px}
+.zt-r{margin-top:10px;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--yk4);background:#171B2E;text-align:left}
+.zt-r>i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:rgb(var(--r));background:rgba(var(--r),.18)}
+.zt-r>span{flex:1;min-width:0}.zt-r b{display:block;font:700 var(--yf3)/1.3 Sora,system-ui,sans-serif;overflow-wrap:anywhere}.zt-r small{display:block;margin-top:2px;font:500 var(--yf1)/1.4 Sora,system-ui,sans-serif;color:#A9AEC6}
+.zt-r em{flex:none;font:700 18px/1 Sora,system-ui,sans-serif;font-style:normal;color:rgb(var(--r))}
+html body .stv.zt-oz .zt-f{width:min(150px,19vh);height:min(150px,19vh);margin-top:18px}
+@media(max-height:720px){.stv:not(.stshot) .zt-g{margin-top:14px;gap:8px}.stv:not(.stshot) .zt-g>div{padding:10px 4px}.stv:not(.stshot) .zt-u2{margin-top:14px}.stv:not(.stshot) .zt-r{margin-top:8px;padding:8px 12px}}
