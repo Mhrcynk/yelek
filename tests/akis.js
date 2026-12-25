@@ -159,6 +159,10 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await E(pq,`{const c=S.settings.cup;for(let i=0;i<5;i++)c.order.forEach(id=>{if(!cupWinK(c,id))c.res[id]={hk:"a"}});compute();render(true)}`);await pq.waitForTimeout(500);ok(await E(pq,"!!cupWin(S.settings.cup,'f')"),"deneme kupası bitmedi");
     await click(pq,'#modal [data-act="odulOpen"][data-v="Yelek Kupası"]');await pq.waitForTimeout(300);ok(/SEZONUN KUPA ŞAMPİYONU/i.test(await pq.locator("#story").innerText()),"kupa şampiyonu sayfası açılmadı");
     await click(pq,'#story [data-act="stX"]');await E(pq,`S.settings=window.__st;S.sheet=null;compute();render(true)`)});
+  await T("Plan: maç uzak olsa da bütün akış görünür, bildirim planı değişmez",async()=>{
+    const r=await E(pq,`(()=>{const m=openMatch()||S.matches[0],e={...m};const D=new Date();D.setDate(D.getDate()+20);m.date=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");m.state="kayit";m.team_a=[];m.team_b=[];compute();
+      try{return{uzak:pvPlan(true).map(x=>x.k),bil:pvPlan().filter(x=>x.f.mid===m.id).length,h:pvPlanHtml(pvPlan(true),[]).includes("Planlı Paylaşım Yok")}}finally{Object.assign(m,e);compute()}})()`);
+    ok(["kadro","kafa","afis","kimkaz","skor","motm","fiy","totw","golanket","kareler","hgolvid"].every(k=>r.uzak.includes(k))&&!r.h,"planda eksik: "+JSON.stringify(r));ok(r.bil===0,"uzak maç bildirim planına girdi: "+r.bil)});
   if(pq.errs.length)fails.push("JS hatası (seçim): "+pq.errs.join(" | "));await pq.ctx.close();
 
   // --- takipçi ---

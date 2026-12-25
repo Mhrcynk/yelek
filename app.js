@@ -2304,7 +2304,8 @@ function pvOkYaz(a,v){const o=pvOkYerel();if(v)o[a]=Date.now();else delete o[a];
   if(PVOK.L){if(v)PVOK.L[a]=Date.now();else delete PVOK.L[a]}rpc("pv_ok_set",{p_anah:a,p_on:!!v}).then(()=>pvPlanYaz(true)).catch(()=>{})}
 // plan (23 Ara, Mihraç): dört gün, 13 paylaşım. Maçtan 2 gün önce (Cmt) puan durumu, kupa ağacı, kadrolar; 1 gün önce (Paz) kafa kafaya;
 // maç günü afiş + kim kazanır, maç gecesi sonuç, maçın adamı, fiyasko, haftanın takımı; ertesi gün (Sal) gol anketi, kareler, anketi kazanan gol (Reels). Kupadan yalnız ağaç, final sonrası şampiyon. Saatler sunucuya da yazılır (pvPlanYaz), bildirim oradan gider
-function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
+// tum: Plan ekranı, sıradaki maç uzak olsa da bütün akış görünür (25 Aralık, Mihraç). Bildirim planı ve şerit 8 günle sınırlı kalır
+function pvPlan(tum){const now=Date.now(),G=[],ok=pvOkL();
   const at=(m,gun,saat)=>{const d=parseYmd(m.date);d.setDate(d.getDate()+gun);const[h,mi]=saat.split(":").map(Number);d.setHours(h,mi||0,0,0);return d.getTime()};
   const ekle=(k,f,ts,o)=>{o=o||{};let d=null,an=false;if(!o.bek){const v=pvVeri(k,f);if(PV_AN[k]){an=true;d=pvAnHazir(k)?v:null}else if(PV_MD[k]){if(v){an=true;d=pvMdHazir(k)?v:null}}else d=v}if(!d&&!an&&o.atla)return;const a=pvPAnah(k,f);if(G.some(x=>x.a===a))return;
     // 21 Ara (Mihraç): haftalık akışın bütün günleri görünür; gün geçince paylaşılmayan "Paylaşılmadı" olur, öne çıkmaz, bildirim ve şeritte yer almaz
@@ -2330,7 +2331,7 @@ function pvPlan(){const now=Date.now(),G=[],ok=pvOkL();
     // 21 Ara (Mihraç: "3 haftada bir"): sezon sürerken her 3 haftada bir dört mevki yarışı maç öncesi hafta sonuna yayılır
     {const nF=hkSeason().F.length;if(!es&&nF>0&&nF%3===0&&nF<sLen()){ekle("KL",f,at(m,-2,"16:30"),{atla:1});ekle("DF",f,at(m,-2,"18:00"),{atla:1});ekle("OS",f,at(m,-1,"16:00"),{atla:1});ekle("FV",f,at(m,-1,"18:00"),{atla:1})}}};
   const m0=hkNextAny();
-  if(m0&&matchTs(m0)>now-6*36e5&&matchTs(m0)<now+8*864e5){const mt=matchTs(m0),tam=pvTam(m0),bk=tam?"":KB,kb=tam?"":"kadro",f={mid:m0.id},gn=parseYmd(m0.date).toDateString();
+  if(m0&&matchTs(m0)>now-6*36e5&&(tum||matchTs(m0)<now+8*864e5)){const mt=matchTs(m0),tam=pvTam(m0),bk=tam?"":KB,kb=tam?"":"kadro",f={mid:m0.id},gn=parseYmd(m0.date).toDateString();
     once(m0,f,bk,kb,gn,null);if(m0.state!=="bitti")sonra(m0,f,false,gn)}
   // son biten maç: skor girildiyse (oylama ya da saha verisi beklense de) maç sonrası satırları ondan
   const s=S.matches.filter(x=>x.state==="bitti"&&!isExt(x)&&!x.archived).sort((a,b)=>matchTs(b)-matchTs(a))[0];if(s&&now-matchTs(s)<3*864e5){const gn=parseYmd(s.date).toDateString();if(!m0||m0.id!==s.id)once(s,{mid:s.id},"","",gn,"Geçti");sonra(s,{mid:s.id},true,gn)}
@@ -2344,7 +2345,7 @@ async function pvPlanYaz(zorla){if(!S.loaded||S.fol||!myPid()||!pvEkip().include
   const imza=JSON.stringify(R);if(!zorla&&S._pvyI===imza&&now-(S._pvyT||0)<10*6e4)return;S._pvy=1;
   try{const r=await rpc("pv_plan_yaz",{p_rows:R});if(r&&r.ok){S._pvyI=imza;S._pvyT=now}}catch(_){}S._pvy=0}
 const pvSaat=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-function pvGunY(ts){const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);const n=Math.round((d-b)/864e5);return n===0?"Bugün":n===1?"Yarın":n===-1?"Dün":GUNLER[d.getDay()]}
+function pvGunY(ts){const d=new Date(ts),b=new Date();d.setHours(0,0,0,0);b.setHours(0,0,0,0);const n=Math.round((d-b)/864e5);return n===0?"Bugün":n===1?"Yarın":n===-1?"Dün":n>6?d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)+" "+GUNLER[d.getDay()]:GUNLER[d.getDay()]}
 const pvFmtAd=k=>PV_AN[k]||k==="kimkaz"?"Hikâye · Anket":PV_MD[k]?(PV_MD[k].fmt==="g"?"Gönderi · Hikâye":PV_MD[k].fmt==="h"?(k==="ozet"||k==="hgolvid"?"Reels":"Hikâye · Video"):"Hikâye · Gönderi"):["afis","skor","tablo","kadro","kyol"].includes(k)?"Hikâye · Gönderi":"Hikâye";
 // önizlemeler: videonun 6. saniyesi, tek kare
 async function pvMenuCiz(L){const ciz=(o,d)=>{const cv=document.getElementById(o.cid);if(!cv)return false;try{pvCiz(cv.getContext("2d"),d,6,{olcek:cv.width/PV_W,kayit:1})}catch(e){console.warn("önizleme",o.k,e)}return true};
@@ -2405,7 +2406,7 @@ function pvTum(th,f){const ok=new Set(PV_L.map(x=>x[0]).filter(k=>pvVeri(k,{})))
     G.filter(x=>!sec||x[0]===sec).map(([g,B,bk])=>{const bas=`<h3 class="yn-et">${g.toLocaleUpperCase("tr")}</h3>`;return(bk?`<div class="yn-pp-gb">${bas}<span class="yn-pp-c">${ynI("lock-simple",14)} ${bk}</span></div>`:sec?"":bas)+`<div class="yn-pp-g">${B.map(kart).join("")}</div>`}).join("")}
 // paylaş ana ekranı: Plan · Anket · Şablonlar sekmeleri (B · 20 Aralık)
 // 21 Ara (Mihraç): "Anket sekmesini iptal et". Sekmeler yalnız Plan · Şablonlar; anketler Plan satırından ve Şablonlar'dan açılır
-function pvAna(f){const sek=f.sek==="tum"?"tum":"plan";const L=pvPlan(),th=[];
+function pvAna(f){const sek=f.sek==="tum"?"tum":"plan";const L=pvPlan(true),th=[];
   const body=sek==="tum"?pvTum(th,f):pvPlanHtml(L,th);setTimeout(()=>pvMenuCiz(th),0);
   return `<div class="yn yn-pen yn-pp">${ynUstBar("","Paylaş","",'data-act="close"')}${ynBolme([["plan","Plan"],["tum","Şablonlar"]],sek,"pv_sek","Paylaşım Bölümleri","yn-pp-sek")}${body}</div>`}
 // paylaşım metni: kısa açıklama + etiketler (kopyala yapıştır)
