@@ -12,6 +12,7 @@ await pg.goto("http://localhost:"+port+"/");await pg.waitForTimeout(1500);const 
 await E('AUTH.ready=true;S.session={access_token:"x",user:{id:"u1",email:"t@x"}};S.mem={status:"onayli",role:"yonetici",player_id:"'+ids[4]+'"};S.me="'+ids[4]+'";S.admin=true;S.tab="mac";render(true)');
 await pg.evaluate(()=>document.fonts.ready);
 if(kupa)await E("S.matches.forEach(m=>{m.season=2});S.settings.season_closed=1;S.settings.season_len=12;compute();{const k=cupKura();if(k.cup){const c=k.cup;const F=fin();const r1=c.order.filter(id=>cupN(c,id).r===1);F.forEach((m,j)=>{const n=cupN(c,r1[j]);n.a={p:plOf(m,'A')[0]};n.b={p:plOf(m,'B')[0]};c.res[r1[j]]={mid:m.id,sa:'A'}});S.settings.cup=c}};compute();1");
+await E("S.settings.season_closed=1;compute();if(!pvOdul(0)||!pvOdul(3))throw new Error('ödül paylaşımı yok');1").catch(e=>{if(!kupa)fails.push(String(e).slice(0,160))});
 const r=await pg.evaluate(async()=>{const out=[],X=window.__E,P=CanvasRenderingContext2D.prototype,ft=P.fillText,rr=P.roundRect;let T=[],R=[],acik=false;
  P.fillText=function(t,x,y){if(acik&&this.globalAlpha>.5){const w=this.measureText(t).width,M=this.getTransform(),h=this.textAlign==="center"?x-w/2:this.textAlign==="right"?x-w:x;T.push({t:String(t),l:M.a*h+M.e,r:M.a*(h+w)+M.e,y:M.d*y+M.f,rot:Math.abs(M.b)>.01,n:R.length})}return ft.apply(this,arguments)};
  P.roundRect=function(x,y,w,h){const M=this.getTransform();if(acik)R.push({l:M.a*x+M.e,r:M.a*(x+w)+M.e,t:M.d*y+M.f,b:M.d*(y+h)+M.f});return rr.apply(this,arguments)};
@@ -23,7 +24,7 @@ const r=await pg.evaluate(async()=>{const out=[],X=window.__E,P=CanvasRenderingC
    for(const q of L){if(q.rot)continue;if(q.l<10||q.r>350)out.push([k,fmt||"hikaye",t,"EKRAN",q.t,Math.round(q.l),Math.round(q.r)]);
     const K=R.slice(0,q.n).filter(b=>b.r-b.l<345&&q.l>=b.l&&q.l<=b.r&&q.y>=b.t&&q.y<=b.b+1&&b.b-b.t>8).sort((a,b)=>(a.r-a.l)*(a.b-a.t)-(b.r-b.l)*(b.b-b.t))[0];if(K&&q.r>K.r-1)out.push([k,fmt||"hikaye",t,"KUTU",q.t,Math.round(q.r)+">"+Math.round(K.r)])}}}
  return{out,bos}});
-const g=new Set();for(const o of r.out)g.add(o.filter((x,i)=>i!==2).join(" | "));fails.push(...g);if(r.bos.length>9)fails.push("çok şablon boş: "+r.bos.join(","));
+const g=new Set();for(const o of r.out)g.add(o.filter((x,i)=>i!==2).join(" | "));fails.push(...g);r.bos=r.bos.filter(k=>!/^od/.test(k));if(r.bos.length>9)fails.push("çok şablon boş: "+r.bos.join(","));
 if(!kupa){await E("window.__pay=[];navigator.canShare=()=>true;navigator.share=o=>{window.__pay.push(o.files[0]);return Promise.resolve()};S.sheet={type:'pm'};S.f.pv={k:'veri',mid:'',pid:''};PVS.key='';render(true)");await pg.waitForTimeout(1500);
  const dug=()=>pg.evaluate(()=>{const b=document.querySelector("#modal .yn-pp-bir");return b?b.textContent.trim():"yok"});
  const iz=()=>pg.evaluate(()=>document.getElementById("pvCan").toDataURL("image/jpeg",.6));

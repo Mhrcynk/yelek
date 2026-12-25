@@ -110,7 +110,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     await click(pg,'[data-act="cupDeg"]');await pg.waitForTimeout(300);const c=calls.filter(c=>c[0]==="admin_cup_degis").pop();ok(N("admin_cup_degis")===n0+1&&c&&JSON.parse(c[1]).p_eski===e&&!!JSON.parse(c[1]).p_yeni,"değiştirme sunucuya doğru gitmedi")});
 
   await T("Paylaş: şablon grupları",async()=>{await E(pg,`S.settings.cup=null;S.tab="mac";S.f.pv={k:"",mid:"",pid:"",sek:"tum"};S.sheet={type:"pm"};render(true)`);await pg.waitForTimeout(400);
-    ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>x[0]==="haber2"||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
+    ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>x[0]==="haber2"||/^od/.test(x[0])||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
     const h=await pg.locator("#modal h3.yn-et").count();ok(h>=3,"gruplar görünmüyor");await click(pg,'.yn-pp-hap [data-v="Maç Sonrası"]');ok(await pg.locator("#modal h3.yn-et").count()===0&&await pg.locator(".yn-pp-gi").count()>=2,"grup hapı süzmedi");await E(pg,"S.sheet=null;S.f.pv=null;render(true)")});
 
   await T("Ödül Töreni düğmeleri okunuyor",async()=>{await E(pg,`S.tab="lig";render(true);stSeason(1);S.story&&clearTimeout(S._stT)`);await pg.waitForTimeout(400);
@@ -145,20 +145,20 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     ok(r.bitti.includes(r.b),"sezon bitti, barajı geçen yok, ödül boş kaldı: "+JSON.stringify(r));ok(r.ayni,"aynı mevkide iki oyuncu yok");ok(!r.bitti.includes(r.a),"en iyi yerine başkası aldı: "+JSON.stringify(r));
     ok(r.baraj.includes(r.a),"barajı geçen oyuncu ödülü alamadı: "+JSON.stringify(r));ok(!r.baraj.includes(r.b),"barajı geçen varken geçmeyen aldı: "+JSON.stringify(r))});
   await T("Şablonlar: kadro kurulmadan Maç Öncesi, sezon bitmeden Ödül Töreni soluk; sonra açılır",async()=>{
-    const say=()=>pq.evaluate(()=>({bek:document.querySelectorAll("#modal .yn-pp-gi.bek").length,hap:[...document.querySelectorAll("#modal .yn-pp-gb .yn-pp-c")].map(e=>e.textContent.trim()).join("|"),kadro:!!document.querySelector('#modal .yn-pp-gi[data-act="pvAc"][data-k="kadro"]'),toren:document.querySelectorAll('#modal [data-act="odulOpen"]').length}));
+    const say=()=>pq.evaluate(()=>({bek:document.querySelectorAll("#modal .yn-pp-gi.bek").length,hap:[...document.querySelectorAll("#modal .yn-pp-gb .yn-pp-c")].map(e=>e.textContent.trim()).join("|"),kadro:!!document.querySelector('#modal .yn-pp-gi[data-act="pvAc"][data-k="kadro"]'),toren:document.querySelectorAll('#modal [data-act="pvAc"][data-k^="od"]').length}));
     await E(pq,`window.__ms=S.matches;window.__st=S.settings;{const m=openMatch()||S.matches[0];m.state="kayit";m.team_a=[];m.team_b=[]}S.settings={...S.settings,season_len:12,season_closed:0};compute();S.sheet={type:"pm"};S.f.pv={k:"",mid:"",pid:"",sek:"tum"};render(true)`);await pq.waitForTimeout(600);
     let r=await say();ok(r.hap==="Kadrolar Kurulunca|Sezon Bitince"&&r.bek===16&&!r.kadro&&!r.toren,"bekleyen gruplar yanlış: "+JSON.stringify(r));
     await click(pq,'#modal .yn-pp-gi.bek');await pq.waitForTimeout(200);ok(await E(pq,`S.f.pv.k`)==="","soluk karta basınca şablon açıldı");
     await E(pq,`{const m=openMatch()||S.matches[0];const L=S.players.filter(p=>!p.guest).map(p=>p.id);m.state="takim";m.team_a=L.slice(0,7);m.team_b=L.slice(7,14)}S.settings={...S.settings,season_closed:1};compute();render(true)`);await pq.waitForTimeout(600);
     r=await say();ok(!r.hap&&!r.bek&&r.kadro&&r.toren>=5,"gruplar açılmadı: "+JSON.stringify(r));
-    await click(pq,'#modal [data-act="odulOpen"][data-v="Gol kralı"]');await pq.waitForTimeout(300);ok(/GOL KRALI/i.test(await pq.locator("#story").innerText()),"tören doğru sayfadan açılmadı");
-    await click(pq,'#story [data-act="stX"]');
+    await click(pq,'#modal [data-act="pvAc"][data-k="od3"]');await pq.waitForTimeout(300);ok(/GOL KRALI/i.test(await pq.locator("#modal .yn-ub").innerText())&&await pq.locator("#pvCan").count()===1,"ödül paylaşımı açılmadı");
+    await E(pq,`S.sheet=null;render(true);stSeason(sonYr(),"Gol kralı")`);await click(pq,'#story [data-act="stShare"]');await pq.waitForTimeout(300);ok(await E(pq,`!S.story&&S.f.pv.k==="od3"`),"törendeki Paylaş hareketli paylaşımı açmadı");
+    await click(pq,'#modal .yn-ub [data-act="odulDon"]');await pq.waitForTimeout(300);ok(/GOL KRALI/i.test(await pq.locator("#story").innerText()),"geri, törendeki ödüle dönmedi");await click(pq,'#story [data-act="stX"]');await E(pq,`S.sheet={type:"pm"};S.f.pv={k:"",mid:"",pid:"",sek:"tum"};render(true)`);
     // kupa: sürerken kart soluk, bitince kazananla açılır
     await E(pq,`{const k=cupKura();S.settings={...S.settings,cup:{...k.cup,season:1}};compute();render(true)}`);await pq.waitForTimeout(500);
     ok(await pq.evaluate(()=>[...document.querySelectorAll("#modal .yn-pp-gi.bek")].map(e=>e.innerText.trim()+"/"+e.dataset.v).join())==="Kupa Şampiyonu/Kupa Bitince"||!(await E(pq,"!!pvTorenVar()")),"süren kupada kart yanlış");
     await E(pq,`{const c=S.settings.cup;for(let i=0;i<5;i++)c.order.forEach(id=>{if(!cupWinK(c,id))c.res[id]={hk:"a"}});compute();render(true)}`);await pq.waitForTimeout(500);ok(await E(pq,"!!cupWin(S.settings.cup,'f')"),"deneme kupası bitmedi");
-    await click(pq,'#modal [data-act="odulOpen"][data-v="Yelek Kupası"]');await pq.waitForTimeout(300);ok(/SEZONUN KUPA ŞAMPİYONU/i.test(await pq.locator("#story").innerText()),"kupa şampiyonu sayfası açılmadı");
-    await click(pq,'#story [data-act="stX"]');await E(pq,`S.settings=window.__st;S.sheet=null;compute();render(true)`)});
+    await click(pq,'#modal [data-act="pvAc"][data-k="od1"]');await pq.waitForTimeout(300);ok(/KUPA ŞAMPİYONU/i.test(await pq.locator("#modal .yn-ub").innerText()),"kupa şampiyonu paylaşımı açılmadı");await E(pq,`S.settings=window.__st;S.sheet=null;compute();render(true)`)});
   await T("Plan: maç uzak olsa da bütün akış görünür, bildirim planı değişmez",async()=>{
     const r=await E(pq,`(()=>{const m=openMatch()||S.matches[0],e={...m};const D=new Date();D.setDate(D.getDate()+20);m.date=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");m.state="kayit";m.team_a=[];m.team_b=[];compute();
       try{return{uzak:pvPlan(true).map(x=>x.k),bil:pvPlan().filter(x=>x.f.mid===m.id).length,h:pvPlanHtml(pvPlan(true),[]).includes("Planlı Paylaşım Yok")}}finally{Object.assign(m,e);compute()}})()`);
