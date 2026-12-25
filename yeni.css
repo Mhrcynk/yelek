@@ -2924,3 +2924,14 @@ html body .yn .yn-sup-o{width:100%;padding:0!important;border:0!important;border
 .yn-sek.yk2-tur button{flex:1 1 auto;padding:0 6px!important}
 .yk-et+.yn-seg{margin-top:4px}
 .yn-trk{position:relative}html body .yn .yn-trk button.yn-trk-x{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0!important;background:none!important;color:var(--yn-yazi)!important;display:grid;place-items:center}
+/* sayfa içeriğin sonunda biter: eski alt menü için bırakılan boşluk kalktı (25 Aralık) */
+html body.ynv{padding-bottom:0!important}
+@supports(min-height:100dvh){body.ynv,body.ynv main#view{min-height:100dvh}}
+body.ynv #view>.yn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+body.ynv #view>.yn.yn-a3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 98px)}
+body.ynv #view>.yn.yk:has(.yk-alt){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px + var(--yk-alt,68px) + 20px)}
+body.ynv #view>.yn.yk:has(.yw-alt2){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
+body.ynv #view>.yn.yk:has(.yw-alt2.kds-s){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+body.ynv #view>.yn:has(.yn-tbar){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 222px)}
+body.ynv #view>.yn:has(.yt-dubar){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+#view .yn-bnl{padding-bottom:0}

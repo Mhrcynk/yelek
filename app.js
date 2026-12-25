@@ -3076,7 +3076,7 @@ function tahminKart(m){if(!isMember()||S.fol||!myPid()||tahminYok())return"";con
 function kayDuz(n,dy){if(Math.abs(dy)<=1)return;let e=n.parentElement;while(e&&e!==document.body){const o=getComputedStyle(e).overflowY;if((o==="auto"||o==="scroll")&&e.scrollHeight>e.clientHeight+1){const t=e.scrollTop;e.scrollTop=t+dy;if(Math.abs(e.scrollTop-t)>.5)return}e=e.parentElement}
   // sayfa kısalıp kaydırma payı kalmadıysa geçici boşluk bırak (sayfa başına dönünce kalkar)
   const need=Math.max(0,scrollY+dy)+innerHeight;if(document.documentElement.scrollHeight<need)document.body.style.minHeight=need+"px";window.scrollBy(0,dy)}
-addEventListener("scroll",()=>{if(scrollY<2&&document.body.style.minHeight)document.body.style.minHeight=""},{passive:true});
+addEventListener("scroll",()=>{const b=document.body;if(!b.style.minHeight)return;const ex=document.documentElement.scrollHeight-(scrollY+innerHeight);if(scrollY<2)b.style.minHeight="";else if(ex>0){const nw=parseFloat(b.style.minHeight)-ex;b.style.minHeight=nw<=innerHeight?"":Math.round(nw)+"px"}},{passive:true});
 // sayfadan çıkınca açık listeler kapanır
 function listKapat(){Object.keys(S.f).forEach(x=>{if(/^(kg_|pr_|bxs_|bx_)/.test(x))S.f[x]=false})}
 function matchBody(m){
@@ -3623,6 +3623,21 @@ function shHist(){try{const on=!!S.sheet||!!S.view||S.tab==="oyun"||(S.loaded&&!
 // içerik kısalınca kaydırma yeri korunsun diye eklenen boşluk, kullanıcı yukarı kaydırdıkça kırpılır: sayfa son içerikte biter
 addEventListener("scroll",()=>{const v=document.getElementById("view");if(!v||!v.style.paddingBottom)return;const ex=document.documentElement.scrollHeight-(scrollY+innerHeight);if(ex<=0)return;
   const pb=parseFloat(v.style.paddingBottom)||0,b0=+v.dataset.pb0||0;const nw=pb-ex;if(nw<=b0)v.style.paddingBottom="";else v.style.paddingBottom=Math.round(nw)+"px"},{passive:true});
+/* Sayfa içeriğin sonunda biter (25 Aralık, Mihraç: aşağı kaydırınca yarısı boş ekran kalıyordu). Dokunulan düğme yerinden oynamasın diye bırakılan geçici
+   boşluk, kullanıcı kaydırmayı bırakınca kalkar: ekran yumuşakça içeriğin sonuna döner. */
+const BOS={el:0,kay:0,t:0,r:0};
+function bosFazla(){const v=document.getElementById("view");if(!v||!document.body.classList.contains("ynv")||!document.body.style.minHeight)return 0;
+  const son=Math.max(innerHeight,v.getBoundingClientRect().bottom+scrollY);return Math.max(0,Math.round(scrollY+innerHeight-son))}
+const bosDur=()=>{cancelAnimationFrame(BOS.r);BOS.r=0};
+function bosKapa(){clearTimeout(BOS.t);bosDur();if(BOS.el||S.sheet||S.story)return;const f=bosFazla();if(f<2)return;const y0=scrollY,y1=y0-f;if(RM){window.scrollTo(0,y1);return}
+  const t0=performance.now(),sure=Math.min(420,220+f*.4);const ad=t=>{if(BOS.el){BOS.r=0;return}const k=Math.min(1,(t-t0)/sure);window.scrollTo(0,Math.round(y1+(y0-y1)*Math.pow(1-k,3)));BOS.r=k<1?requestAnimationFrame(ad):0};BOS.r=requestAnimationFrame(ad)}
+const bosSonra=ms=>{clearTimeout(BOS.t);BOS.t=setTimeout(bosKapa,ms)};
+addEventListener("touchstart",()=>{BOS.el=1;BOS.kay=0;clearTimeout(BOS.t);bosDur()},{passive:true});
+addEventListener("touchmove",()=>{BOS.kay=1},{passive:true});
+for(const n of ["touchend","touchcancel"])addEventListener(n,e=>{BOS.el=e.touches.length?1:0;if(BOS.kay&&!BOS.el)bosSonra(140)},{passive:true});
+addEventListener("pointerdown",()=>{BOS.kay=0},{passive:true});
+addEventListener("wheel",()=>{BOS.kay=1;bosDur();bosSonra(180)},{passive:true});
+addEventListener("scroll",()=>{if(BOS.kay&&!BOS.el&&!BOS.r&&document.body.style.minHeight)bosSonra(140)},{passive:true});
 // iPhone'da parmakla geri kaydırınca Safari bırakılan anda eski kaydın ekran görüntüsünü (çoğu zaman Ana) üstte tutar; sayfa yeniden boyanana kadar
 // görünen bu resimdir ama dokunuşlar alttaki gerçek ekrana gider (21 Aralık: Ana görünürken menü düğmesine basınca alttaki Oyuncular listesinden bir oyuncu açılıyordu).
 // Geri adımından sonra birkaç kez görünmez küçük bir değişiklik yapılır: sayfa yeniden boyanır, eski görüntü kalkar, ekranda gerçek sayfa görünür
@@ -6414,7 +6429,7 @@ function ynDuello(){const sh=S.pg,m=sh&&S.matches.find(x=>x.id===sh.mid);const m
   return inM(m,()=>{const open=duOpen(m);const D0=duMine(m,me);const sira=sh.rtab==="sira";const red=sh.rtab==="red";
     const d=parseYmd(m.date);const wk=(()=>{const L=fin().filter(x=>yrOf(x)===yrOf(m));const i=L.findIndex(x=>x.id===m.id);return(i>=0?i+1:L.length+1)+". hafta"})();
     const ust=esc(GUNLER[d.getDay()]+" "+String(m.time||"21:00").slice(0,5)+" · "+wk);
-    const sag=sira?"":`<button class="yn-pilk" data-act="duTab" data-v="sira">Sıralama</button>`;
+    const sag=`<span class="yt-ik2"><button class="yn-yuv${sira?" on":""}" data-act="duTab" data-v="sira" aria-label="Sıralama"${sira?' aria-current="page"':""}>${ynI("ranking",20)}</button></span>`;
     const geri=sira||red?'data-act="duTab" data-v=""':'data-act="pgBack"';
     if(red)return `<div class="yn">${ynUstBar(ust,"Reddedilenler","",geri)}${duRedHtml(m,me)}${ynDock(false)}</div>`;
     if(sira){const md=S.f.dsr==="sezon"?"sezon":"hafta";const R=md==="hafta"?duTally(duOf(m)):duTally(fin().filter(x=>!isExt(x)).concat(m.state==="bitti"?[]:[m]).filter((x,i,A)=>A.indexOf(x)===i).flatMap(duOf));

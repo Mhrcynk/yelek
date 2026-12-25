@@ -88,5 +88,12 @@ await T("Süper Kupa",async()=>{await E("load=async()=>1;1");await E("__kur()");
 
 {const kod=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");const w={};new Function("window",fs.readFileSync(path.join(__dirname,"..","ikonlar.js"),"utf8"))(w);const yok=[...new Set([...kod.matchAll(/ynI\("([a-z0-9-]+)"/g)].map(m=>m[1]))].filter(k=>!w.YN_IKON[k]);ok(!yok.length,"ikon setinde yok: "+yok.join(", "))}
 
+await T("Sayfa sonu",async()=>{await E("load=async()=>1;__kur();__mac(0,{acik:1});S.story=null;S.sheet=null;S.view=null;S.f={};S.admin=true;LS.del('y_trn_'+TID);BET.lists={[myPid()]:{ok:true,rows:[]}};S.tab='mac';render(true)");await pg.setViewportSize({width:390,height:560});await pg.waitForTimeout(400);
+  const son=()=>pg.evaluate(()=>{const v=document.querySelector("#view .yn");return{y:scrollY,sh:document.documentElement.scrollHeight,bos:Math.round(innerHeight-v.getBoundingClientRect().bottom),mh:document.body.style.minHeight}});
+  const dokun=(...L)=>pg.evaluate(L=>L.forEach(n=>dispatchEvent(new TouchEvent(n,{bubbles:true}))),L);
+  await pg.evaluate(()=>scrollTo(0,1e6));await E("torenGor(1);render(true)");await pg.waitForTimeout(300);let r=await son();ok(r.bos<=1&&!r.mh,"kart kalkınca boş ekran kaldı: "+JSON.stringify(r));
+  await pg.evaluate(()=>{document.body.style.minHeight=document.documentElement.scrollHeight+300+"px";scrollTo(0,1e6)});await dokun("touchstart","touchend");await pg.waitForTimeout(700);r=await son();ok(r.bos>200,"yalnız dokununca yer oynadı: "+JSON.stringify(r));
+  await dokun("touchstart","touchmove","touchend");await pg.waitForTimeout(1000);r=await son();ok(r.bos<=1,"kaydırma bırakılınca boş ekran kaldı: "+JSON.stringify(r));await pg.setViewportSize({width:390,height:844})});
+
 if(errs.length)fails.push("sayfa hatası: "+[...new Set(errs)].join(" | "));await b.close();srv.close();
 if(fails.length){console.log("HATA\n- "+fails.join("\n- "));process.exit(1)}console.log("Tamam: sezon ve kupa birlikte ilerliyor, puan durumu hemen işleniyor.")})();
