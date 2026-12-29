@@ -2957,3 +2957,34 @@ html.ynon::view-transition-old(yndock):only-child{display:block!important;animat
 body.ynv:has(#ynDockH .yn-dock) #view>.yn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 /* 29 Aralık (Mihraç): sayfada alttan açılan bir pencere varken sayfa dock'un üstüne çıkar, dock perdenin altında kalır */
 body.ynv main#view:has(.yn-perde,.yw-perde,.yn-da-ort){z-index:45}
+/* ===== 29 Aralık · tek yerden kadro değişikliği ===== */
+.kdg-c{margin-top:14px;padding:16px;border-radius:var(--yk4);background:#171B2E}
+.kdg-u{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center;margin-bottom:16px}
+.kdg-u>.kdg-k:only-child{grid-column:1/-1}
+.kdg-k{display:flex;flex-direction:column;align-items:center;min-width:0}.kdg-k .yw-hf{width:64px;height:64px}
+.kdg-k b{margin-top:10px;font-size:var(--yf3);font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kdg-k small{margin-top:2px;font-size:var(--yf2);color:#7BE0B0}.kdg-k.cik small{color:#FF8A5C}.kdg-k.cik .yw-hf{opacity:.5}
+.kdg-ok{width:40px;height:40px;border-radius:50%;background:#232841;display:flex;align-items:center;justify-content:center;color:var(--yn-soluk);margin-top:-44px}
+html body .kdg .yn-seg{background:#0F1220}
+.kdg-h{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.kdg-h i{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:99px;background:#1C2036;color:#8388A6;font-style:normal;font-size:var(--yf2);font-weight:600;transition:background-color var(--hz2) var(--yum),color var(--hz2) var(--yum)}
+.kdg-h i svg{opacity:.35}.kdg-h i.on{background:rgba(123,224,176,.16);color:#7BE0B0}.kdg-h i.on svg{opacity:1}
+.kdg>.yn-buyuk{margin-top:14px}
+
+/* ===== 29 Aralık · dokunma hissi: her düğme basınca hafifçe çöker, bırakınca yumuşak döner; satır ve büyük kartlar daha az ===== */
+@media (prefers-reduced-motion:no-preference){
+:where(body.ynv,#modal) :where(button,a,[role="button"]){transition:scale .15s var(--yum)}
+body.ynv :where(button,a,[role="button"]):where(:not([disabled])):active{scale:.97;transition:scale .08s var(--yum)}
+body.ynv :is(.yn-yuv,.yn-dk,.yn-mid):active{scale:.94}
+body.ynv :is(.yw-sec,.yw-oyc,.yn-os,.yn-tr,.yn-her-s,.yn-seclr,.yn-hero,.yn-f3r,.yk-git):active{scale:.99}
+}
+/* yüklenirken yazı yerine gelecek satırların gölgesi */
+.yn-yuk{margin-top:14px}.yn-yuk i{display:flex;align-items:center;gap:12px;height:62px;border-bottom:1px solid #1C2036}
+.yn-yuk u{width:42px;height:42px;border-radius:50%;background:#1C2036;flex:none}.yn-yuk b{height:14px;border-radius:99px;background:#1C2036;width:52%}.yn-yuk i:nth-child(2n) b{width:38%}
+@media (prefers-reduced-motion:no-preference){.yn-yuk i{animation:ynYuk 1.4s ease-in-out infinite}.yn-yuk i:nth-child(2){animation-delay:.08s}.yn-yuk i:nth-child(3){animation-delay:.16s}.yn-yuk i:nth-child(4){animation-delay:.24s}.yn-yuk i:nth-child(5){animation-delay:.32s}}
+@keyframes ynYuk{50%{opacity:.45}}
+.yw-kes{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 4px}
+#ynDockH .yn-dock.iki{width:140px}
+/* üç süzgeç 390 genişlikte de tek satır */
+html body .yn-secs{gap:8px}html body .yn-secs .yn-secb{white-space:nowrap}
+@media (max-width:400px){html body .yn-secs .yn-secb{padding-left:13px!important;padding-right:11px!important;gap:5px}}

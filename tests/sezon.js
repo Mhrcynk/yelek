@@ -38,7 +38,7 @@ await T("Skor girilince puan durumu",async()=>{await E("__kur()");await E("__mac
 
 await T("Final haftası altın kart",async()=>{await E("__kur()");for(let i=0;i<12;i++)await E(`__mac(${i})`);await E("__mac(12,{acik:1})");const a=await txt("mac");ok(/Kupa Finali/i.test(a)&&await pg.locator('#view .yn-m3-fin').count()===1,"final kartı: "+a.slice(0,160));await E("__kur();__mac(0,{acik:1})");await txt("mac");ok(await pg.locator('#view .yn-m3-fin').count()===0,"ilk turda altın kart")});
 
-await T("Finali ertele",async()=>{await E("__kur()");for(let i=0;i<12;i++)await E(`__mac(${i})`);await E("__mac(12,{acik:1});S.sheet=null;S.tab='kupa';S.f.kupaTur='';render(true)");await pg.waitForTimeout(500);
+await T("Finali ertele",async()=>{await E("__kur()");for(let i=0;i<12;i++)await E(`__mac(${i})`);await E("__mac(12,{acik:1});S.sheet=null;S.view=null;S.tab='yonet';S.f.ysub='mng';S.f.ymid='';S.f['mk_'+openMatch().id]=1;render(true)");await pg.waitForTimeout(500);/* 29 Aralık: Ertele yalnız Maç Ayarları'nda */
   const btn=pg.locator('#view [data-act="cupErt"]');ok(await btn.count()===1,"finalde Ertele yok");if(await btn.count()){calls.length=0;await btn.first().click();await pg.waitForTimeout(300);await pg.locator('#view [data-act="cupErt"]').first().click();await pg.waitForTimeout(900);
    const c=calls.find(c=>c[0]==="admin_cup_save");ok(c&&!JSON.parse(c[1]).p_cup.res.f,"final maçtan ayrılmadı: "+JSON.stringify(calls.map(x=>x[0])))}});
 

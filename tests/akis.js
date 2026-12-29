@@ -99,21 +99,31 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       if(t==="kartlar"){await git();await E(p3,"S.f.ynKf=1;render(true)");await bak(t+" · kadro işlemleri")}
       await git();await E(p3,`S.sheet={type:"player",id:"${ids[2]}"};render(true)`);await bak(t+" · oyuncu kartı")}
     ok(say>=8,"dock denemesinde pencere açılmadı: "+say);if(process.env.DOCKV)console.log("dock penceresi",say);await p3.ctx.close()});
-  await T("Kim oynuyor: yedeği ve gelemeyeni al, kaydet",async()=>{const L=players.slice(0,7).map(p=>p.id);
-    const D={...DB1,players:DB1.players.map(p=>p.id===L[5]?{...p,yedek:true}:p.id===L[6]?{...p,status:{type:"sakat"}}:p),matches:DB1.matches.map((m,i)=>i?m:{...m,state:"kayit",team_a:[],team_b:[],lineup_a:[],lineup_b:[],rsvp:Object.fromEntries(L.slice(0,5).map(i=>[i,"g"]))})};
-    const p2=await page(D);await login(p2,OWNER,"yonetici");calls.length=0;
-    // seçilen Yedekler'den çıkar, işareti kalkan Yedekler'e düşer; As Yap ve Kadroya Al oyuncuyu yukarı alır
-    const ust=()=>p2.evaluate(()=>{const v=document.querySelector("#view");const e=[...v.querySelectorAll("*")].find(x=>!x.children.length&&/^YEDEKLER$/i.test(x.textContent.trim()));return[...v.querySelectorAll('[data-act="kdTog"]')].filter(b=>!e||b.compareDocumentPosition(e)&4).map(b=>b.dataset.p)});
+  // alttan açılan pencere: az çekilince geri döner, çok çekilince kapanır, arkadaki yenileme çalışmaz; telefonun geri tuşu pencereyi kapatır
+  await T("Pencere çekerek kapanır",async()=>{const p4=await page(DB1);await login(p4,OWNER,"yonetici");const ac=async()=>{await E(p4,'S.sheet=null;S.view=null;S.tab="kartlar";S.f.ynAc="";render(true)');await p4.click('[data-act="ynSecAc"][data-v="kmv"]');await p4.waitForSelector("#view .yn-panel .yn-tut");await p4.waitForTimeout(450)};
+    const cek=px=>p4.evaluate(async px=>{const e=document.querySelector(".yn-panel .yn-tut"),r=e.getBoundingClientRect(),x=r.left+20,y=r.top+2;const t=(n,yy)=>{const o=new Touch({identifier:1,target:e,clientX:x,clientY:yy});e.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[o],changedTouches:[o]}))};
+      t("touchstart",y);for(let i=1;i<=10;i++){t("touchmove",y+px*i/10);await new Promise(r=>setTimeout(r,30))}const ptr=document.body.classList.contains("pulling");t("touchend",y+px);return ptr},px);
+    const var_=()=>p4.evaluate(()=>[...document.querySelectorAll("#view .yn-panel")].filter(e=>!e.closest(".alt-iz")).length);
+    await ac();ok(!await cek(40),"pencere çekilirken sayfa yenileme çalıştı");await p4.waitForTimeout(400);ok(await var_()===1,"az çekince pencere kapandı");await cek(260);await p4.waitForTimeout(450);ok(await var_()===0,"çok çekince pencere kapanmadı");
+    await ac();await p4.evaluate(()=>dispatchEvent(new PopStateEvent("popstate")));await p4.waitForTimeout(400);ok(await var_()===0&&await E(p4,"S.tab")==="kartlar","geri tuşu pencereyi kapatmadı");ok(!p4.errs.length,"sayfa hatası: "+p4.errs[0]);await p4.ctx.close()});
+  // 29 Aralık (Mihraç): kadro değişikliği tek yerden; yedek girince Bu Maçlık / Kalıcı sorulur, hepsi tek istekte gider
+  await T("Kim oynuyor: tek yerden değişiklik",async()=>{const L=ids;const Y=uid(60),H=uid(61);const ek=[{...players[6],id:Y,name:"Barış Yedek",yedek:true},{...players[7],id:H,name:"Selim Yedek",yedek:true,status:{type:"sakat"}}];
+    const D={...DB1,players:[...DB1.players,...ek],matches:DB1.matches.map((m,i)=>i?m:{...m,state:"kayit",team_a:[],team_b:[],lineup_a:[],lineup_b:[],rsvp:Object.fromEntries(L.map(i=>[i,"g"]))})};
+    RPC.admin_kadro_kaydet={ok:true,n:14,kupa:1};const p2=await page(D);await login(p2,OWNER,"yonetici");const cup=await E(p2,"S.settings.cup=cupKura().cup");D.settings=[{...DB1.settings[0],cup}];
     const yedekte=()=>p2.evaluate(()=>[...document.querySelectorAll('#view [data-act="kdTog"][aria-checked="false"]')].map(b=>b.dataset.p));
-    await yon(p2,"kadro");ok((await ust()).length===5&&(await yedekte()).includes(L[5]),"açılışta oynayanlar ve yedekler ayrı değil");
-    await click(p2,`[data-act="kdTog"][data-p="${L[0]}"]`);ok(!(await ust()).includes(L[0])&&(await yedekte()).includes(L[0]),"çıkarılan oyuncu Yedekler'e düşmedi");
-    await click(p2,`[data-act="kdTog"][data-p="${L[0]}"]`);ok((await ust()).includes(L[0])&&!(await yedekte()).includes(L[0]),"eklenen oyuncu Yedekler'den çıkmadı");
-    await click(p2,`[data-act="kdAs"][data-id="${L[5]}"]`);ok((await ust()).includes(L[5]),"As Yap oyuncuyu yukarı almadı");
-    await click(p2,`[data-act="kdAl"][data-id="${L[6]}"]`);ok((await ust()).includes(L[6]),"Kadroya Al oyuncuyu yukarı almadı");
-    const r=await E(p2,"kdKaydet(openMatch())");await p2.waitForTimeout(300);
-    const g=fn=>{const c=calls.find(c=>c[0]===fn);return c?JSON.parse(c[1]):null};const y=g("admin_set_yedek"),st=g("set_status"),ro=g("admin_set_roster");
-    ok(r===true,"oyuncu listesi kaydedilmedi");ok(y&&"p_pin"in y&&y.p_id===L[5]&&y.p_yedek===false,"yedekten alınan as yapılmadı ya da istek eksik: "+JSON.stringify(y));
-    ok(st&&st.p_player===L[6]&&st.p_type==="hazir","gelemeyen hazır yapılmadı");ok(ro&&"p_pin"in ro&&ro.p_ids.length===7&&L.every(i=>ro.p_ids.includes(i)),"liste yanlış gitti: "+JSON.stringify(ro));ok(!p2.errs.length,"sayfa hatası: "+p2.errs[0]);await p2.ctx.close()});
+    const son=()=>{const c=calls.filter(c=>c[0]==="admin_kadro_kaydet").pop();return c?JSON.parse(c[1]):null};const dok=async i=>click(p2,`[data-act="kdTog"][data-p="${i}"]`);
+    await yon(p2,"kadro");ok((await yedekte()).join()===Y,"açılışta yedekler yanlış");
+    const y0=await p2.evaluate(()=>document.querySelector(".yw-sec").getBoundingClientRect().top+scrollY);await dok(L[0]);ok((await yedekte()).includes(L[0]),"çıkarılan oyuncu Yedekler'e düşmedi");
+    ok(Math.abs(await p2.evaluate(()=>document.querySelector(".yw-sec").getBoundingClientRect().top+scrollY)-y0)<1,"oyuncu çıkınca liste kaydı");
+    await dok(Y);ok(!(await yedekte()).includes(Y),"eklenen oyuncu Yedekler'den çıkmadı");calls.length=0;
+    await click(p2,'.ana[data-act="kdKay"]');ok(await p2.locator(".kdg-c").count()===1&&!son(),"yedek girince sorulmadı ya da sormadan kaydedildi");
+    await click(p2,'.kdg [data-act="kdKay"]');await p2.waitForTimeout(300);let q=son();ok(q&&"p_pin"in q&&q.p_ids.length===14&&q.p_ids.includes(Y)&&!q.p_ids.includes(L[0])&&q.p_degis.length===0,"Bu Maçlık yanlış gitti: "+JSON.stringify(q));
+    calls.length=0;await yon(p2,"kadro");await dok(L[1]);await dok(Y);await click(p2,'.ana[data-act="kdKay"]');await click(p2,'[data-act="kdKalici"][data-v="1"]');ok(await p2.locator(".kdg-h i.on").count()===3,"Kalıcı as kadro, kupa ve fikstürü göstermedi");
+    await click(p2,'.kdg [data-act="kdKay"]');await p2.waitForTimeout(300);q=son();const d=q&&q.p_degis[0];ok(d&&d.y===Y&&d.e===L[1]&&/Barış/.test(d.ad)&&calls.filter(c=>/^admin_(set_yedek|cup_degis|set_roster)$/.test(c[0])).length===0,"Kalıcı tek istekte gitmedi: "+JSON.stringify(q));
+    calls.length=0;await yon(p2,"kadro");await dok(L[2]);await click(p2,`[data-act="kdAl"][data-id="${H}"]`);await click(p2,'.ana[data-act="kdKay"]');await click(p2,'.kdg [data-act="kdKay"]');await p2.waitForTimeout(300);q=son();ok(q&&q.p_hazir.join()===H&&q.p_ids.includes(H),"Kadroya Al durumu Hazır yapmadı: "+JSON.stringify(q));
+    // as/yedek ve oyuncu değiştirme başka ekranda yok
+    await E(p2,'S.tab="kartlar";S.f.ynKf=1;render(true)');ok(await p2.locator('[data-act="sqMode"],[data-act="setSq"]').count()===0,"Oyuncular'da as/yedek seçimi kaldı");
+    ok(!p2.errs.length,"sayfa hatası: "+p2.errs[0]);await p2.ctx.close()});
   // yönetici isteği p_pin olmadan giderse sunucu işlevi bulamaz (29 Aralık, kadro kaydetme hatası); admin_set_followable p_pin almaz
   for(const x of fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8").matchAll(/\b(?:act|rpc)\("(admin_\w+)",\{([^}]*)/g))ok(x[1]==="admin_set_followable"||/p_pin/.test(x[2]),x[1]+" p_pin olmadan çağrılıyor");
 
@@ -133,10 +143,9 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Kupa kurası onaylı",async()=>{await yon(pg,"kura","S.settings.season_len=2;S.settings.cup=null;compute()");ok(await E(pg,"curYr()")===2,"deneme verisi 2. sezona geçmedi");if(!await pg.locator('[data-act="cupKura"]').count()){fails.push("kura düğmesi yok");return}
     await click(pg,'[data-act="cupKura"]');ok(await E(pg,"S.f.cupKuraOk")===1,"kura onay sormadan çekildi")});
 
-  await T("Kupada oyuncu değiştir",async()=>{await E(pg,`S.sheet=null;S.settings.season_len=2;S.matches.find(m=>m.state!=="bitti").state="kayit";compute();{const L=S.players.filter(p=>!p.guest);const n=[1,2,3,4,5,6].map(i=>({id:"r1-"+i,r:1,a:{p:L[i*2-2].id},b:{p:L[i*2-1].id}}));S.settings.cup={at:"x",season:curYr(),bye:"",res:{},order:n.map(x=>x.id),nodes:n}}S.view=null;S.tab="kupa";S.f.kupaSek="";S.f.kupaTur="1";render(true)`);await pg.waitForTimeout(300);
-    await click(pg,'[data-act="yn"][data-v="deg"]');const e=await pg.getAttribute('[data-act="cupDegAc"]',"data-id");await click(pg,'[data-act="cupDegAc"]');const n0=N("admin_cup_degis");
-    ok(await pg.locator(".yn-seclr").count()===2,"kupada olmayan 2 oyuncu listelenmedi");await click(pg,".yn-seclr");ok(N("admin_cup_degis")===n0,"onaysız oyuncu değişti");
-    await click(pg,'[data-act="cupDeg"]');await pg.waitForTimeout(300);const c=calls.filter(c=>c[0]==="admin_cup_degis").pop();ok(N("admin_cup_degis")===n0+1&&c&&JSON.parse(c[1]).p_eski===e&&!!JSON.parse(c[1]).p_yeni,"değiştirme sunucuya doğru gitmedi")});
+  await T("Kupa yalnız izlenir",async()=>{await E(pg,`S.sheet=null;S.settings.season_len=2;S.matches.find(m=>m.state!=="bitti").state="kayit";compute();{const L=S.players.filter(p=>!p.guest);const n=[1,2,3,4,5,6].map(i=>({id:"r1-"+i,r:1,a:{p:L[i*2-2].id},b:{p:L[i*2-1].id}}));const m=S.matches.find(m=>m.state!=="bitti");S.settings.cup={at:"x",season:curYr(),bye:"",res:{"r1-1":{mid:m.id,sa:"A"}},order:n.map(x=>x.id),nodes:n}}S.view=null;S.tab="kupa";S.f.kupaSek="";S.f.kupaTur="1";render(true)`);await pg.waitForTimeout(300);
+    ok(await pg.locator('#view [data-act="cupErt"],#view [data-v="deg"],#view [data-act="cupHk"]').count()===0,"Kupa ekranında yönetici işi kaldı");
+    await yon(pg,"mng");await click(pg,'[data-act="tog"]:has-text("Kupa Eşleşmesi")');ok(await pg.locator('[data-act="cupErt"]').count()===1,"Maç Ayarları'nda Ertele yok")});
 
   await T("Paylaş: şablon grupları",async()=>{await E(pg,`S.settings.cup=null;S.tab="mac";S.f.pv={k:"",mid:"",pid:"",sek:"tum"};S.sheet={type:"pm"};render(true)`);await pg.waitForTimeout(400);
     ok(await E(pg,`(()=>{const G=PV_G.flatMap(x=>x[1]);return PV_L.every(x=>x[0]==="haber2"||/^od/.test(x[0])||G.filter(k=>k===x[0]).length===1)})()`),"her şablon tam bir grupta değil");
