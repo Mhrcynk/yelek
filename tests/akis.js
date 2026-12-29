@@ -91,7 +91,15 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Kim oynuyor: yedeği ve gelemeyeni al, kaydet",async()=>{const L=players.slice(0,7).map(p=>p.id);
     const D={...DB1,players:DB1.players.map(p=>p.id===L[5]?{...p,yedek:true}:p.id===L[6]?{...p,status:{type:"sakat"}}:p),matches:DB1.matches.map((m,i)=>i?m:{...m,state:"kayit",team_a:[],team_b:[],lineup_a:[],lineup_b:[],rsvp:Object.fromEntries(L.slice(0,5).map(i=>[i,"g"]))})};
     const p2=await page(D);await login(p2,OWNER,"yonetici");calls.length=0;
-    const r=await E(p2,`(async()=>{const m=openMatch();kdDeg(m,P("${L[5]}"),true);S.f.kdS.as["${L[5]}"]=1;kdDeg(m,P("${L[6]}"),true);return await kdKaydet(m)})()`);await p2.waitForTimeout(300);
+    // seçilen Yedekler'den çıkar, işareti kalkan Yedekler'e düşer; As Yap ve Kadroya Al oyuncuyu yukarı alır
+    const ust=()=>p2.evaluate(()=>{const v=document.querySelector("#view");const e=[...v.querySelectorAll("*")].find(x=>!x.children.length&&/^YEDEKLER$/i.test(x.textContent.trim()));return[...v.querySelectorAll('[data-act="kdTog"]')].filter(b=>!e||b.compareDocumentPosition(e)&4).map(b=>b.dataset.p)});
+    const yedekte=()=>p2.evaluate(()=>[...document.querySelectorAll('#view [data-act="kdTog"][aria-checked="false"]')].map(b=>b.dataset.p));
+    await yon(p2,"kadro");ok((await ust()).length===5&&(await yedekte()).includes(L[5]),"açılışta oynayanlar ve yedekler ayrı değil");
+    await click(p2,`[data-act="kdTog"][data-p="${L[0]}"]`);ok(!(await ust()).includes(L[0])&&(await yedekte()).includes(L[0]),"çıkarılan oyuncu Yedekler'e düşmedi");
+    await click(p2,`[data-act="kdTog"][data-p="${L[0]}"]`);ok((await ust()).includes(L[0])&&!(await yedekte()).includes(L[0]),"eklenen oyuncu Yedekler'den çıkmadı");
+    await click(p2,`[data-act="kdAs"][data-id="${L[5]}"]`);ok((await ust()).includes(L[5]),"As Yap oyuncuyu yukarı almadı");
+    await click(p2,`[data-act="kdAl"][data-id="${L[6]}"]`);ok((await ust()).includes(L[6]),"Kadroya Al oyuncuyu yukarı almadı");
+    const r=await E(p2,"kdKaydet(openMatch())");await p2.waitForTimeout(300);
     const g=fn=>{const c=calls.find(c=>c[0]===fn);return c?JSON.parse(c[1]):null};const y=g("admin_set_yedek"),st=g("set_status"),ro=g("admin_set_roster");
     ok(r===true,"oyuncu listesi kaydedilmedi");ok(y&&"p_pin"in y&&y.p_id===L[5]&&y.p_yedek===false,"yedekten alınan as yapılmadı ya da istek eksik: "+JSON.stringify(y));
     ok(st&&st.p_player===L[6]&&st.p_type==="hazir","gelemeyen hazır yapılmadı");ok(ro&&"p_pin"in ro&&ro.p_ids.length===7&&L.every(i=>ro.p_ids.includes(i)),"liste yanlış gitti: "+JSON.stringify(ro));ok(!p2.errs.length,"sayfa hatası: "+p2.errs[0]);await p2.ctx.close()});

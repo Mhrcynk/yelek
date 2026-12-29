@@ -6930,9 +6930,10 @@ const ywUK=(ic,b,sm,pc)=>`<div class="yw-uk"><span class="yw-uk-i">${ynI(ic,22)}
 const ywHap=(tx,act,at,ad)=>`<button class="yw-hap" data-act="${act}" ${at} aria-label="${esc(ad)}: ${tx}">${tx}</button>`;
 const ywDrm=p=>stOf(p)==="izinli"?"İzinde":STATUS[stOf(p)].label;
 const ywAyir=L=>{const no=L.filter(p=>UNAVAIL.includes(stOf(p))),ok=L.filter(p=>!UNAVAIL.includes(stOf(p)));return{as:ok.filter(p=>!p.yedek),yd:ok.filter(p=>p.yedek),no}};
-function ywKadro(m){if(S.f.ds&&S.f.ds.mid===m.id)return ywSecme(m);const M=esc(m.id);const prev=lastFinM();const d=kdTas(m),fark=kdFark(m),L=kdSecL(m),n=L.length,tam=n===CAP;const as=p=>!!(d&&d.as[p.id]),al=p=>!!(d&&d.al[p.id]);
-  const R=S.players.filter(p=>!p.guest&&!p.archived).sort((a,b)=>(((m.rsvp||{})[b.id]==="g")-((m.rsvp||{})[a.id]==="g"))||a.name.localeCompare(b.name,"tr"));
-  const G={as:R.filter(p=>al(p)||as(p)||(!kdYok(p)&&!p.yedek)),yd:R.filter(p=>!al(p)&&!as(p)&&!kdYok(p)&&p.yedek),no:R.filter(p=>!al(p)&&kdYok(p))};
+function ywKadro(m){if(S.f.ds&&S.f.ds.mid===m.id)return ywSecme(m);const M=esc(m.id);const prev=lastFinM();const d=kdTas(m),fark=kdFark(m),L=kdSecL(m),n=L.length,tam=n===CAP;const al=p=>!!(d&&d.al[p.id]);
+  const R=S.players.filter(p=>!p.guest&&!p.archived).sort((a,b)=>(!!a.yedek-!!b.yedek)||a.name.localeCompare(b.name,"tr"));
+  // 29 Aralık (Mihraç): liste bu maça göre ayrılır. Seçilen yukarı çıkar, seçilmeyen Yedekler'e düşer; kalıcı as/yedek bilgisi yalnız "As Yap" ile değişir
+  const G={as:R.filter(p=>kdSec(m,p)).sort((a,b)=>a.name.localeCompare(b.name,"tr")),yd:R.filter(p=>!kdSec(m,p)&&!kdYok(p)),no:R.filter(p=>!al(p)&&kdYok(p))};
   const ac=kdAcik(m),ts=kdTs(m),gec=Date.now()>=ts;
   const kz="kdz_"+m.id,zv=m.kadro_zaman!==undefined;let h=ac?`<${zv?"button":"div"} class="yw-sis${zv?" yw-sis-b":""}"${zv?` data-act="tog" data-k="${esc(kz)}" aria-expanded="${!!S.f[kz]}"`:""}><span class="yn-kdb-i">${ynI("users-three",22)}</span><span><b>Kadroyu Sistem Belirleyecek</b><small>${gec?(kdListTam(m)?"Birazdan açıklanacak":CAP+" oyuncu tamamlanınca açıklanacak"):kdNe(m)+" açıklanacak"}</small><span class="yw-sis-a">${gec?"":`<em data-bh="0"><span data-kdt="${ts}">${kdKal(ts-Date.now())}</span> kaldı</em>`}${zv?"<i>Değiştir</i>":""}</span></span></${zv?"button":"div"}>${zv&&S.f[kz]?ywKdz(m):""}`:"";
   h+=`<div class="yw-say${tam?" tam":""}" role="status"><span><b class="num">${n} / ${CAP}</b><small>${n<CAP?(CAP-n)+" oyuncu eksik":n>CAP?(n-CAP)+" oyuncu fazla":"Oyuncular tamam"}</small><em class="${fark?"":"ok"}">${fark?"Kaydedilmedi":"Kaydedildi"}</em></span><i><i style="width:${(Math.min(1,n/CAP)*100).toFixed(0)}%"></i></i></div>`+(fark?"":cupKadroUyari(m));
@@ -6942,7 +6943,7 @@ function ywKadro(m){if(S.f.ds&&S.f.ds.mid===m.id)return ywSecme(m);const M=esc(m
   const sec=(p,hap)=>{const on=kdSec(m,p);const b=`<button class="yw-sec" role="checkbox" aria-checked="${on}" data-act="kdTog" data-m="${M}" data-p="${esc(p.id)}">${ywHF(p.id)}<span><b>${esc(ad(p))}</b><small>${mv(p)}</small></span>${ywRz(p.id)}<i class="yw-tik">${on?ynI("check",16):""}</i></button>`;
     return hap?`<div class="yw-secr">${b}${hap}</div>`:b};
   h+=`<div style="margin-top:4px">${G.as.map(p=>sec(p)).join("")}</div>`;
-  if(G.yd.length)h+=ykEt("YEDEKLER",G.yd.length+" oyuncu")+G.yd.map(p=>sec(p,ywHap("As Yap","kdAs",`data-m="${M}" data-id="${esc(p.id)}"`,ad(p)))).join("");
+  if(G.yd.length)h+=ykEt(n?"YEDEKLER":"OYUNCULAR",G.yd.length+" oyuncu")+G.yd.map(p=>sec(p,p.yedek&&ywHap("As Yap","kdAs",`data-m="${M}" data-id="${esc(p.id)}"`,ad(p)))).join("");
   if(G.no.length)h+=ykEt("GELEMEYENLER",G.no.length+" oyuncu")+G.no.map(p=>`<div class="yw-secr"><div class="yw-sec">${ywHF(p.id)}<span><b>${esc(ad(p))}</b><small>${mv(p)} · ${esc(ywDrm(p))}</small></span></div>${ywHap("Kadroya Al","kdAl",`data-m="${M}" data-id="${esc(p.id)}"`,ad(p))}</div>`).join("");
   if(ac)h+=`<div style="margin-top:18px">${ykGit("Beklemeden Kendin Kur","",`data-act="kdKur" data-id="${M}"`)}</div>`;
   h+=S.f.kdSor&&fark?`<div class="yw-alt2 kds-s"><p>Kaydetmeden çıkılsın mı?</p><button data-act="kdAt">Kaydetmeden Çık</button><button class="ana" data-act="kdKay" data-id="${M}" data-v="cik">Kaydet ve Çık</button></div>`
