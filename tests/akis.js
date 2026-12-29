@@ -88,6 +88,17 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
 
   await T("Maç aç",async()=>{await yon(pg,"ac","window._M=S.matches;S.matches=S.matches.filter(x=>x.state==='bitti')");const n0=N("admin_create_match");await click(pg,'[data-act="createMatch"]');await pg.waitForTimeout(300);ok(N("admin_create_match")===n0+1,"maç açma sunucuya gitmedi");await E(pg,"S.matches=window._M;render(true)")});
 
+  // 29 Aralık (Mihraç): dock, alttan açılan hiçbir pencerenin üstünde kalmaz
+  await T("Dock pencerelerin altında",async()=>{const p3=await page({...DB1,players:DB1.players.map((p,i)=>i===12?{...p,yedek:true}:p)});await login(p3,OWNER,"yonetici");
+    const ust=()=>p3.evaluate(()=>{const d=document.querySelector("#ynDockH .yn-dock");if(!d)return"yok";const r=d.getBoundingClientRect();return[[.15,.5],[.5,.5],[.85,.5]].some(([x,y])=>{const e=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y);return e&&e.closest("#ynDockH")})?"üstte":"altta"});
+    let say=0;const bak=async ad=>{await p3.waitForTimeout(500);const a=await p3.evaluate(()=>!!document.querySelector(".yn-perde,.yw-perde,.yn-da-ort,.csel-x,.bu-pr,#modal .sheet"));if(!a)return;say++;const u=await ust();if(u==="üstte")fails.push("dock pencerenin üstünde: "+ad)};
+    for(const [t,e] of [["mac",""],["lig",""],["gecmis",""],["sezon",""],["saha",""],["kupa",""],["kartlar",""]]){
+      const git=async()=>{await E(p3,`S.sheet=null;S.view=null;S.pg=null;S.f={};${e}S.tab="${t}";render(true)`);await p3.waitForTimeout(300)};await git();
+      const n=await p3.locator('#view [data-act="ynSecAc"]:visible').count();
+      for(let i=0;i<n;i++){await git();const b=p3.locator('#view [data-act="ynSecAc"]:visible').nth(i);const v=await b.getAttribute("data-v");await b.click();await bak(t+" · "+v);await p3.keyboard.press("Escape")}
+      if(t==="kartlar"){await git();await E(p3,"S.f.ynKf=1;render(true)");await bak(t+" · kadro işlemleri")}
+      await git();await E(p3,`S.sheet={type:"player",id:"${ids[2]}"};render(true)`);await bak(t+" · oyuncu kartı")}
+    ok(say>=8,"dock denemesinde pencere açılmadı: "+say);if(process.env.DOCKV)console.log("dock penceresi",say);await p3.ctx.close()});
   await T("Kim oynuyor: yedeği ve gelemeyeni al, kaydet",async()=>{const L=players.slice(0,7).map(p=>p.id);
     const D={...DB1,players:DB1.players.map(p=>p.id===L[5]?{...p,yedek:true}:p.id===L[6]?{...p,status:{type:"sakat"}}:p),matches:DB1.matches.map((m,i)=>i?m:{...m,state:"kayit",team_a:[],team_b:[],lineup_a:[],lineup_b:[],rsvp:Object.fromEntries(L.slice(0,5).map(i=>[i,"g"]))})};
     const p2=await page(D);await login(p2,OWNER,"yonetici");calls.length=0;

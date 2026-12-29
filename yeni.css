@@ -2955,3 +2955,5 @@ html.ynon::view-transition-old(yndock):only-child{display:block!important;animat
 #ynDockH .yn-dock .yn-mid{position:static;transform:none;width:56px;height:56px}#ynDockH .yn-dock .yn-pil-bos{width:56px}
 #ynDockH .yn-dock .yn-dk-kilit{right:5px;bottom:6px;background:#1C2036}#ynDockH .yn-dock .yn-dk .yn-say{top:0;right:0}
 body.ynv:has(#ynDockH .yn-dock) #view>.yn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+/* 29 Aralık (Mihraç): sayfada alttan açılan bir pencere varken sayfa dock'un üstüne çıkar, dock perdenin altında kalır */
+body.ynv main#view:has(.yn-perde,.yw-perde,.yn-da-ort){z-index:45}
