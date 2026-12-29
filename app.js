@@ -5630,7 +5630,7 @@ function kdDeg(m,p,on){let d=kdTas(m);if(!d)d=S.f.kdS={mid:m.id,v:{},as:{},al:{}
 const kdDolu=m=>{if(kdSecL(m).length<CAP)return false;toast(CAP+" oyuncu tamam, önce birini çıkar");return true};
 async function kdKaydet(m){const d=kdTas(m);if(!d||S.f.kdIs)return false;const ids=kdSecL(m).map(p=>p.id);S.f.kdIs=1;render(true);let ok=false;const ky=KAY;KAY=null;// birkaç istek gider: tik yalnız sonuncuda
   try{ok=true;for(const id of Object.keys(d.al))if(ok&&P(id)&&kdYok(P(id)))ok=!!await act("set_status",{p_player:id,p_type:"hazir",p_until:null,p_note:""});
-    for(const id of Object.keys(d.as))if(ok&&P(id)&&P(id).yedek)ok=!!await act("admin_set_yedek",{p_id:id,p_yedek:false});
+    for(const id of Object.keys(d.as))if(ok&&P(id)&&P(id).yedek)ok=!!await A("admin_set_yedek",{p_id:id,p_yedek:false});
     KAY=ky;if(ok)ok=!!await A("admin_set_roster",{p_match:m.id,p_ids:ids})}finally{S.f.kdIs=0}
   if(ok){S.f.kdS=null;S.f.kdSor=0;const y=openMatch()||m,n=ids.length;toast(n!==CAP?`Kaydedildi, ${Math.abs(CAP-n)} oyuncu ${n<CAP?"eksik":"fazla"}`:kdAcik(y)?(Date.now()<kdTs(y)?`Kaydedildi, kadroyu ${kdNe(y,1)} sistem belirleyecek`:"Kaydedildi, sistem kadroyu 15 dakika sonra açıklayacak"):"Kaydedildi");kdPlanla()}
   render(true);return ok}
