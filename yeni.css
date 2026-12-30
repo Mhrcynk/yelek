@@ -3008,3 +3008,20 @@ html body .ts-b{display:flex;align-items:center;justify-content:center;gap:9px}
 .yn-kdb-u>.yn-kdb-m b{font-size:var(--yf3);white-space:nowrap}
 .yw-mk2-k.ts-et{margin-top:12px}
 .ts-p .ts-uy{margin:0 0 12px}
+
+/* Tahmin'de kesilen metin yok (30 Aralık): kutu yazısı gerekirse iki satır olur, hızlı seçim tam genişlikte, handikap iki takım sütunu */
+.yn-od small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;text-align:center;text-wrap:balance}
+html body .yn-od{height:auto;min-height:52px;padding-top:7px;padding-bottom:7px}html body .yn-od-k{min-height:48px;height:auto}
+.yn-t2hs{grid-template-columns:minmax(0,1fr)}
+html body .yn-t2k{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px}
+.yn-t2k>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.yn-t2k small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;font-size:var(--yf2)}.yn-t2k b{margin:0 0 2px}.yn-t2k em{flex:none}
+.yn-hnd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.yn-hnd>div{display:grid;gap:8px;align-content:start}
+.yn-hnd-t{display:flex;align-items:center;gap:7px;font-size:var(--yf2);font-weight:600;color:#C5C9DE;line-height:1.25;min-height:32px}
+html body .yn-hnd .yn-od{flex-direction:row;justify-content:space-between;padding:0 16px;height:50px;min-height:50px}.yn-hnd .yn-od small{font-size:var(--yf3);color:#C5C9DE}
+.yt-ku-l li{align-items:flex-start}.yt-ku-l li>span,.yt-kral b,.yw-ak-m b,.yt-drt small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+.yn-tl{padding:6px 0}.yn-tl>span{line-height:1.3}
+.yw-mk2-f{gap:0}.yn .yw-mk2-f .yn-foto{flex:none}.yn .yw-mk2-f .yn-foto+.yn-foto{margin-left:-5px;box-shadow:0 0 0 1.5px #1C2036}
+.yn-m3s b.uz{font-size:var(--yf2);overflow:visible}
+.yn-t2t span:last-child{text-align:right;justify-content:flex-end}
+@media (max-width:375px){.yn-t2bar .yn-tbt b{font-size:var(--yf2)}.yn-t2bar .yn-tbr{gap:6px}html body .yn-t2bar .yn-tbg{padding:0 14px!important}}
