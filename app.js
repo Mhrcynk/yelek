@@ -5607,11 +5607,12 @@ function ynKupaYol(cur,L,acik,lig,oz){const y=curYr(),c=CUP();if(!c||!c.order||!
   const T=[1,2,3,4].map(r=>{const I=c.order.filter(id=>cupN(c,id).r===r),n=I.filter(id=>kupaMacBit(c,id)).length,t=I.map(id=>cupWkTarih(c,id)).filter(Boolean).sort()[0];return{t:bhCase(CUP_RN[r]),n,top:I.length,d:t}}).filter(x=>x.top);
   // sıradaki maç açılana kadar son oynanan hafta gösterilir ("Hafta 1" iken 1/7)
   const gi0=T.findIndex(x=>x.n<x.top),son=gi0>=0&&!acik&&T.some(x=>x.n)?T.reduce((q,x,j)=>x.n?j:q,0):-1,gi=gi0<0?T.length:son>=0?son:gi0,sira=x=>son>=0?x.n:x.n+1,sx=supL()[y],bit=!!(sx&&sx.w),sup=torenSez()===y;T.push({t:SUP_AD,n:bit?1:0,top:1,d:supTarih(y),s:1});
-  const dg=T.map((x,j)=>{const st=j<gi||x.s&&bit?"g":j===gi?"o":"",kp=x.s||j===T.length-2;
-    return `<span class="${x.s?"s":kp?"f":""} ${st}"><i>${st==="g"?ynI("check",14):kp?ynI("trophy",15):`<b class="num">${st==="o"?sira(x)+"/"+x.top:x.top}</b>`}</i><b>${x.t}</b><small>${kisaT(x.d)}</small></span>`}).join("");
-  const cip=sup||gi===T.length-1?["s",bit?esc(shortName(nameOf(sx.w))):esc(GUNK[parseYmd(T[T.length-1].d||ymd(new Date())).getDay()]+" "+kisaT(T[T.length-1].d))]:[gi===T.length-2?"f":"",gi===T.length-2?"Kupa Finali":"Kupa "+T[gi].t];
+  // 30 Aralık akşam (Mihraç, B · Bir Satır Kupa): lig kutularının altında tek satır; solda kupanın bugünkü turu, sağda final ve Süper Kupa tarihi
+  const N=T.length,tr=(k,ad,d)=>`<span><i class="${k}">${ad}</i> ${d}</span>`,st=T[N-1],stR=st.d?kisaT(st.d):"";
+  const sat=sup||gi===N-1?`<b class="s">${ynI("trophy",14)}${SUP_AD}</b><span>${bit?esc(shortName(nameOf(sx.w))):st.d?esc(GUNK[parseYmd(st.d).getDay()]+" "+stR):""}</span>`
+    :`<b>${ynI("trophy",14)}${gi===N-2?"Kupa Finali":T[gi].t+" "+sira(T[gi])+"/"+T[gi].top}</b>${gi===N-2?"":tr("f",T[N-2].t,kisaT(T[N-2].d))}${tr("s",SUP_AD,stR)}`;
   const at=sup?'data-act="supAc" data-v="sup"':'data-act="tab" data-tab="gecmis"';
-  return `<button class="yn-h3 yn-ky" ${at} aria-label="${sup?SUP_AD:"Hafta "+cur+" / "+L}, ${cip[1]}"><div class="yn-h3t"><b>${sup?(bit?"Sezon Bitti":SUP_AD):"Hafta "+cur}</b>${sup?"":`<span>/ ${L}</span>`}<em class="yn-ky-c ${cip[0]}">${ynI("trophy",13)}${cip[1]}</em></div><div class="yn-ky-e l"><b>LİG</b>${oz}</div>${lig}<div class="yn-ky-e k"><b>KUPA</b></div><div class="yn-ky-y" aria-hidden="true">${dg}</div></button>`}
+  return `<button class="yn-h3 yn-ky" ${at} aria-label="${sup?SUP_AD:"Hafta "+cur+" / "+L}, Kupa: ${T[Math.min(gi,N-1)].t}"><div class="yn-h3t"><b>${sup?(bit?"Sezon Bitti":SUP_AD):"Hafta "+cur}</b>${sup?"":`<span>/ ${L}</span>`}${oz}</div>${lig}<div class="yn-ky-s">${sat}</div></button>`}
 function ynHafta(){const L=sLen();const F=ynSezon();const om0=openMatch(),om=om0&&om0.state!=="bitti"?om0:S.matches.filter(m=>m.state!=="bitti"&&!isExt(m)&&!m.archived)[0]||null;const cur=Math.min(L,F.length+(om||!F.length?1:0))||1;const me=myPid();
   // 30 Aralık (Mihraç, A · İki Satır): ligin her haftası oyuncunun kendi sonucuyla renklenir; oynamadığı hafta "–", kartı olmayana yalnız hafta sayısı
   const R={g:0,b:0,m:0},sn=m=>{if(m.score_a==null)return"";const sd=me&&sideOf(m,me);if(!sd)return me&&!S.fol?"y":"";const d=((+m.score_a||0)-(+m.score_b||0))*(sd==="A"?1:-1);return d>0?"g":d<0?"m":"b"};
@@ -5704,8 +5705,6 @@ async function kdKaydet(m){const d=kdTas(m);if(!d||S.f.kdIs)return false;const d
   render(true);return ok}
 function ynKadroBek(m){const me=myPid(),rs=m.rsvp||{};const n=S.players.filter(p=>rs[p.id]==="g"&&!UNAVAIL.includes(stOf(p))).length;const p=me&&P(me);const var_=p&&rs[me]==="g"&&!UNAVAIL.includes(stOf(p));
   return `<div class="yn-kdb"><div class="yn-kdb-u"><span class="yn-kdb-i">${ynI("users-three",20)}</span><span class="yn-kdb-m"><b>Kadro Bekleniyor</b></span>${var_?`<em class="var">Oynuyorsun</em>`:p&&n>=CAP?"<em>Bu Hafta Yoksun</em>":""}</div></div>`}
-function ynTakimin(m){const me=myPid(),sd=sideOf(m,me);if(!sd)return"";const ck=cupKap(m.id);const cap=(sd==="A"?m.cap_a:m.cap_b)||ck&&ck[sd];
-  return `<button class="yn-tkm yn-tkm-${sd}" data-act="viewm" data-id="${esc(m.id)}"><span class="yn-tkm-u"><small>TAKIMIN</small><b>${esc(nmOf(m,sd))}</b></span><span class="yn-tkm-l">${zKadroSirali(m,sd).map(x=>`<span class="${x.id===me?"ben":""}">${ynFoto(x.id,"")}<b>${esc(firstName(nameOf(x.id)))}</b><small>${esc(x.e)}</small>${x.id===cap?"<i>K</i>":""}</span>`).join("")}</span></button>`}
 function ynMacKutu3(m,sag2){const d=parseYmd(m.date);const ck=cupKap(m.id);const kp=k=>{const c=k==="A"?m.cap_a:m.cap_b;return c&&P(c)?c:ck&&ck[k]&&P(ck[k])?ck[k]:""};
   const kur=m.state==="kayit";const bt=m.state==="bitti";const inf=S.mInfo[m.id];const g=k=>{if(kur||bt)return"";const L=plOf(m,k);if(!L.length)return"";const v=inf&&inf.str?inf.str[k]:sumAvg(L);return v?"Güç "+fN(v):""};
   const ust=(bt?"MAÇ BİTTİ · ":"SIRADAKİ MAÇ · ")+GUNK[d.getDay()].toLocaleUpperCase("tr")+" "+(bt?d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3).toLocaleUpperCase("tr"):String(m.time||"21:00").slice(0,5));
@@ -5761,7 +5760,7 @@ function ynAna(){const me=myPid();const {cur,h:hafta}=ynHafta();const om=openMat
     SZ.push(ynLi("soccer-ball","#FF8A5C",`${ynE(nmOf(lm,"A"))} ${sa} – ${sb} ${ynE(nmOf(lm,"B"))}`,ynE(ynGun(lm))+" · bitti",`data-act="viewm" data-id="${ynE(lm.id)}"`,r&&isFinite(r.pts)?`<b class="yn-lsg num">${fN(r.pts)}</b>`:""))}
   // Süper Kupa haftasında Ana'da tek maç kartı olur: finalin kartı ertesi gün kalkar, sonucu Fikstür'de durur
   if(son&&supVar()&&pm.date<ymd(new Date())&&!vOpen(pm))kart="";
-  if(om&&om.state!=="bitti"){kart=ynMacKutu3(om)+(om.state==="takim"?ynTakimin(om):"");const y=ynYelekT(om);if(y)BU.push(ynLi("t-shirt","#7BE0B0",y,"Tahmin Kralı Ödülü"))}
+  if(om&&om.state!=="bitti"){kart=ynMacKutu3(om);const y=ynYelekT(om);if(y)BU.push(ynLi("t-shirt","#7BE0B0",y,"Tahmin Kralı Ödülü"))}
   if(!om&&!son&&!supBek())BU.push(ynLi("calendar-dots","#FF8A5C","Sıradaki Maç Bekleniyor",""));
   // puan durumu
   const sr=ynSira();if(sr){let alt,sag="";if(sr.r){const ust=sr.L.filter(x=>x.p>sr.r.p).length,es=sr.L.filter(x=>x.p===sr.r.p).length;alt=sr.r.p+" puan"+(es>1?" · "+es+" kişi eşit":"");sag=`<b class="yn-lsg num">${ust+1}.</b>`}else{const t=sr.L[0];alt="lider "+ynE(shortName(nameOf(t.id)))+" · "+t.p+" puan"}

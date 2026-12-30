@@ -2731,15 +2731,6 @@ html body .yn .yn-os .yn-os-n small.yn-etk-i>b{color:#7BE0B0!important}html body
 .yw-alt2.tek{grid-template-columns:minmax(0,1fr)}.yw-alt2>button.pas{background:#1C2036!important;color:#A9AEC6!important;opacity:1}
 .yw-alt2.kds-s{display:flex;flex-wrap:wrap}.yw-alt2.kds-s>button{flex:1 1 40%;font-size:var(--yf3)}.yw-alt2.kds-s>p{flex:1 1 100%;margin:0 0 4px;text-align:center;font-size:var(--yf4);font-weight:600}
 .yn.yk:has(.yw-alt2.kds-s){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
-html body .yn .yn-tkm{display:block;width:100%;text-align:left;color:var(--yn-yazi)!important;margin-top:10px;padding:14px 16px 16px!important;border:0!important;border-radius:var(--yk4);background:radial-gradient(90% 90% at 0% 0%,rgb(var(--tk) / .2) 0%,rgb(var(--tk) / .15) 22%,rgb(var(--tk) / .09) 42%,rgb(var(--tk) / .04) 60%,transparent 82%),var(--yn-kart)!important}
-.yn-tkm-A{--tk:255 138 92}.yn-tkm-B{--tk:143 139 255}
-.yn-tkm-u{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.yn-tkm-u small{font-size:var(--yf1);font-weight:700;letter-spacing:.08em;color:rgb(var(--tk))}.yn-tkm-u b{font-size:var(--yf3);font-weight:700}
-.yn-tkm-l{margin-top:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.yn-tkm-l>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
-html body .yn .yn-tkm-l .yn-foto{width:36px;height:36px;margin:0;border-radius:50%;overflow:hidden;background:#2A2F4A}
-.yn-tkm-l b{margin-top:4px;font-size:var(--yf1);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yn-tkm-l small{font-size:var(--yf1);font-weight:600;color:var(--yn-soluk)}
-html body .yn .yn-tkm-l .ben .yn-foto{box-shadow:0 0 0 2px rgb(var(--tk))}.yn-tkm-l .ben b{color:rgb(var(--tk))}
-.yn-tkm-l>span>i{position:absolute;z-index:3;top:-3px;right:0;width:16px;height:16px;border-radius:50%;background:#FFC75C;color:#0F1220;font-size:var(--yf1);font-weight:800;font-style:normal;display:grid;place-items:center}
 .yn .yw-kds{margin-top:8px;width:100%;min-height:64px;padding:12px 16px!important;border-radius:var(--yk4);background:#171B2E!important;color:#F3F4FA!important;display:flex;align-items:center;gap:12px;text-align:left}
 .yw-kds>span{flex:1}.yw-kds b{display:block;font-size:var(--yf3);font-weight:700}.yw-kds small{display:block;margin-top:2px;font-size:var(--yf2);color:#A9AEC6}
 .yw-kds .yk-an{flex:none;width:48px;height:28px;border-radius:99px;background:#2A2F4A;padding:3px;box-sizing:border-box}.yw-kds .yk-an>i{display:block;width:22px;height:22px;border-radius:50%;background:#A9AEC6}
@@ -2769,7 +2760,7 @@ html body .yn .yn-tkm-l .ben .yn-foto{box-shadow:0 0 0 2px rgb(var(--tk))}.yn-tk
 /* OYUNCU FOTOĞRAFI: her ekranda aynı kesim (adresi #p ile biten her görsel oyuncu fotoğrafıdır) ve kişi satırlarında tek boy. Yeni bir yerde boy verme, --pf kullan. */
 html.ynon{--pf:36px;--pfb:64px}
 html.ynon body img[src*="#p"]:not(#_){object-fit:cover!important;object-position:50% 0!important}
-html.ynon body :is(.yn-os,.yn-mv,.yn-tkm-l,.yn-sen,.yn-sen4>button,.yn-tt>button,.yn-secli,.yn-tz .tz-r,.yn-htw,.yn-cikr,.yn-m3,.yn-ps,.yn-bn,.yp-ki,.oda-nf,.yn-ht,.yn-tkh,.yw-hf,.yw-ek):not(#_)>.yn-foto,html.ynon body :is(.yn-m3f,.yn-trf,.yk4-f,.yn-dkf,.yn-seclf,.yn-psf,.yn-nff,.yn-tk-f,.yw-ek-f,.yn-ss-f,.yn-mv-d,.yw-hf):not(#_),html.ynon body :is(.yk-kisi,.yw-oyr,.yw-oyc,.yw-sec,.yg-kart,.yn-oys):not(#_)>.yk-av,html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav){width:var(--pf)!important;height:var(--pf)!important;min-width:var(--pf)!important}
+html.ynon body :is(.yn-os,.yn-mv,.yn-sen,.yn-sen4>button,.yn-tt>button,.yn-secli,.yn-tz .tz-r,.yn-htw,.yn-cikr,.yn-m3,.yn-ps,.yn-bn,.yp-ki,.oda-nf,.yn-ht,.yn-tkh,.yw-hf,.yw-ek):not(#_)>.yn-foto,html.ynon body :is(.yn-m3f,.yn-trf,.yk4-f,.yn-dkf,.yn-seclf,.yn-psf,.yn-nff,.yn-tk-f,.yw-ek-f,.yn-ss-f,.yn-mv-d,.yw-hf):not(#_),html.ynon body :is(.yk-kisi,.yw-oyr,.yw-oyc,.yw-sec,.yg-kart,.yn-oys):not(#_)>.yk-av,html.ynon body :is(.oda-m li,.oda-g li,.oda-tk,.oda-mk,.oda-al):not(#_) :is(.av,.zav){width:var(--pf)!important;height:var(--pf)!important;min-width:var(--pf)!important}
 html.ynon body .yn-mv>.yn-mv-d:not(#_){flex-basis:var(--pf)!important}
 html.ynon body :is(.yn-kt-f,.yn-mk-f):not(#_),html.ynon body :is(.yn-vs,.yn-kime):not(#_)>.yn-foto,html.ynon body .yw-dlg-u:not(#_) .yk-av{width:var(--pfb)!important;height:var(--pfb)!important}
 html.ynon body .yn .yn-tr .yn-foto.yn-trf:not(#_):has(img){margin:0 -4px}html.ynon body .yn :is(.yn-th,.yn-tr):not(#_){grid-template-columns:18px minmax(0,1fr) 20px 20px 20px 20px 28px 25px 36px!important}html.ynon body .yn .yn-tr .yn-trn:not(#_){gap:4px}
@@ -3026,15 +3017,6 @@ html body .yn-hnd .yn-od{flex-direction:row;justify-content:space-between;paddin
 .yn-t2t span:last-child{text-align:right;justify-content:flex-end}
 @media (max-width:375px){.yn-t2bar .yn-tbt b{font-size:var(--yf2)}.yn-t2bar .yn-tbr{gap:6px}html body .yn-t2bar .yn-tbg{padding:0 14px!important}}
 
-/* Hafta kartı · B Kupa Yolu (30 Aralık) */
-html body .yn-h3.yn-ky{padding:16px 14px 16px!important}.yn-ky .yn-h3t{align-items:center;padding:0 4px}
-.yn-ky-c{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:var(--yf2);font-weight:700;white-space:nowrap;color:#FFC75C;background:rgba(255,199,92,.14);border-radius:99px;padding:7px 12px}.yn-ky-c.s{color:#6ED3FF;background:rgba(110,211,255,.15)}
-.yn-ky-y{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:16px;position:relative}.yn-ky-y:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:3px;border-radius:9px;background:#2F3350}
-.yn-ky-y>span{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-.yn-ky-y i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#262A44;color:#A9AEC6;font-style:normal;box-shadow:0 0 0 4px var(--yn-kart)}.yn-ky-y i b{font-size:var(--yf2)!important;font-weight:700}
-.yn-ky-y>span>b{margin-top:9px;font-size:var(--yf1)!important;font-weight:600!important;color:#A9AEC6;line-height:1.2;white-space:nowrap}.yn-ky-y small{margin-top:3px;font-size:var(--yf1);color:#9197B4;min-height:14px}
-.yn-ky-y .f i{background:#3E3A3C;color:#FFC75C}.yn-ky-y .f>b{color:#FFC75C}.yn-ky-y .s i{background:#25394F;color:#6ED3FF}.yn-ky-y .s>b{color:#6ED3FF}
-.yn-ky-y .g i{background:#F3F4FA;color:#0F1220}.yn-ky-y .o i{background:#8F8BFF;color:#0F1220}.yn-ky-y .o>b{color:#F3F4FA}.yn-ky-y .f.o i{background:#FFC75C}.yn-ky-y .f.o>b{color:#FFC75C}.yn-ky-y .s.o i{background:#6ED3FF}.yn-ky-y .s.o>b{color:#6ED3FF}
 /* Süper Kupa sayfası */
 html body .yn .yn-sup-bos{display:grid!important;place-items:center;color:#6ED3FF;background:#25394F}.yn-sup-s .yn-sup-v em{font-size:30px;color:#fff;white-space:nowrap}.yn-sup-p{display:block;margin-top:12px;font:600 var(--yf2)/1.3 Sora,system-ui,sans-serif;color:var(--yn-yazi)}
 .yn-sup-e{margin:22px 4px 4px;color:#6ED3FF!important}.yn-sup-l{list-style:none;margin:0;padding:0}.yn-sup-l li+li{border-top:1px solid #22263D}
@@ -3060,5 +3042,8 @@ html body .yn .yn-sup-v{align-items:start}.yn-sup-v em{line-height:72px}.yn-sup-
 .yn-lh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:14px}.yn-lh i{height:26px;border-radius:8px;display:grid;place-items:center;font:700 var(--yf1)/1 Sora,system-ui,sans-serif;font-style:normal;background:#262A44;color:#A9AEC6}
 .yn-lh .gc{background:#454B6E;color:#F3F4FA}.yn-lh .on{background:#8F8BFF;color:#0F1220}
 .yn-lh .wg,.yn-h3o .wg{background:#3DD68C}.yn-lh .wb,.yn-h3o .wb{background:#A9AEC6}.yn-lh .wm,.yn-h3o .wm{background:#FF6B6B}.yn-lh :is(.wg,.wb,.wm){color:#0F1220}.yn-lh .wy{background:none;box-shadow:inset 0 0 0 1.5px #3A3F60}
-.yn-ky .yn-lh{margin-top:0;padding:0 2px}.yn-ky-e{display:flex;align-items:center;margin:16px 4px 8px}.yn-ky-e>b{font-size:var(--yf1);font-weight:700;letter-spacing:.09em;color:#8F8BFF}.yn-ky-e.l>b{color:#8F8BFF}.yn-ky-e.k{margin:18px 4px 0}.yn-ky-e.k>b{color:#FFC75C}.yn-ky .yn-ky-y{margin-top:12px}.yn-ky .yn-h3o{gap:12px;font-weight:600;color:#D9DBF0!important}
 @media(max-width:380px){.yn-kdb-u{gap:9px}.yn-kdb-m b{font-size:var(--yf3)!important;white-space:nowrap}.yn-kdb-u em{font-size:var(--yf1)!important;white-space:nowrap}}
+/* Hafta kartı · B Bir Satır Kupa (30 Aralık akşam) */
+html body .yn-h3{padding:14px 16px!important}.yn-lh{margin-top:12px}.yn-h3 .yn-h3o{font-weight:600;gap:12px}
+.yn-ky-s{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font:500 var(--yf2)/1.2 Sora,system-ui,sans-serif;color:#A9AEC6;white-space:nowrap}.yn-ky-s b{display:inline-flex;align-items:center;gap:6px;font-size:inherit!important;font-weight:700}.yn-ky-s>b:not(.s){color:#FFC75C}.yn-ky-s i{font-style:normal;font-weight:600}.yn-ky-s .f{color:#FFC75C}.yn-ky-s .s{color:#6ED3FF}
+@media(max-width:380px){.yn-ky-s{font-size:var(--yf1);gap:5px}}
