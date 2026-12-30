@@ -99,6 +99,23 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
       if(t==="kartlar"){await git();await E(p3,"S.f.ynKf=1;render(true)");await bak(t+" · kadro işlemleri")}
       await git();await E(p3,`S.sheet={type:"player",id:"${ids[2]}"};render(true)`);await bak(t+" · oyuncu kartı")}
     ok(say>=8,"dock denemesinde pencere açılmadı: "+say);if(process.env.DOCKV)console.log("dock penceresi",say);await p3.ctx.close()});
+  // 30 Aralık (Mihraç): sistem yalnız taslak kurar; yönetici görür, düzenler, açıklar. Üyenin telefonu taslağı hiç istemez
+  await T("Taslak kadro",async()=>{const m0=DB1.matches[0];const D={...DB1,matches:DB1.matches.map((m,i)=>i?m:{...m,date:ymd(new Date(Date.now()+5*864e5)),state:"kayit",kadro_oto:true,kadro_sis:null,kadro_zaman:null,team_a:[],team_b:[],lineup_a:[],lineup_b:[],pos_a:[],pos_b:[],cap_a:null,cap_b:null,rsvp:Object.fromEntries(ids.map(i=>[i,"g"]))})};
+    const d=await (async()=>{const q=await page(D);await login(q,OWNER,"yonetici");const x=await E(q,"JSON.parse(JSON.stringify(kdPaket(openMatch())))");await q.ctx.close();return x})();
+    RPC.admin_taslak_al={ok:true,data:d,yol:"sistem"};RPC.admin_taslak_kaydet={ok:true};RPC.admin_taslak_acikla={ok:true};
+    const u0=N("admin_taslak_al"),u=await page(D);await login(u,uid(77),"uye");await u.waitForTimeout(600);ok(N("admin_taslak_al")===u0,"üye taslağı istedi");const tx=await u.evaluate(()=>document.body.innerText);ok(/Kadro Bekleniyor/.test(tx)&&!/taslak/i.test(tx),"üye 'Kadro Bekleniyor' görmüyor ya da taslağı görüyor");
+    await E(u,'S.tab="iddia";render(true)');await u.waitForTimeout(300);ok(/Kadrolar Açıklanınca Tahminler Açılır/.test(await u.evaluate(()=>document.body.innerText)),"Tahmin kapalı değil");ok(!u.errs.length,"üye sayfa hatası: "+u.errs[0]);await u.ctx.close();
+    const q=await page(D);await login(q,OWNER,"yonetici");await q.waitForTimeout(700);ok(/Kadroları Açıkla/.test(await q.evaluate(()=>document.body.innerText)),"Ana'da Kadroları Açıkla işi yok");
+    await yon(q,"mng");ok(await q.locator('[data-act="tasAc"]').count()===1&&await q.locator('[data-act="kdSis"]').count()===0,"Maç Ayarları'nda taslak kartı yok");
+    await yon(q,"");await click(q,'[data-act="tasAc"]');ok(await q.locator('[data-act="tasKay"]').isDisabled(),"değişiklik yokken Kaydet açık");
+    const say=()=>[N("admin_taslak_kaydet"),N("admin_taslak_acikla"),N("admin_publish_lineup")].join();const s0=say();
+    await E(q,"{const t=S.teams,i=t.A.findIndex(x=>x!==t.ca&&x!==t.la[0]),j=t.B.findIndex(x=>x!==t.cb&&x!==t.lb[0]),a=t.A[i],b=t.B[j];t.A[i]=b;t.B[j]=a;t.la=t.la.map(x=>x===a?b:x);t.lb=t.lb.map(x=>x===b?a:x);render(true)}0");
+    await click(q,'[data-act="cancelTeams"]');ok(await q.locator('[data-act="tasAt"]').count()===1,"kaydetmeden çıkarken sormadı");await click(q,'[data-act="tasKay"][data-v="cik"]');await q.waitForTimeout(900);ok(await E(q,"!S.teams"),"Kaydet ve Çık kapanmadı");
+    const s1=say().split(",").map(Number),s=s0.split(",").map(Number);ok(s1[0]===s[0]+1&&s1[1]===s[1]&&s1[2]===s[2],"kaydetmek kadroyu açıkladı");
+    // Kim Oynuyor değişirse önce sorar
+    await yon(q,"kadro");await click(q,`[data-act="kdTog"][data-p="${ids[13]}"]`);const k0=N("admin_kadro_kaydet");await click(q,'.ana[data-act="kdKay"]');await q.waitForTimeout(300);ok(N("admin_kadro_kaydet")===k0&&/Taslak yeniden kurulacak/i.test(await q.evaluate(()=>document.body.innerText)),"taslak varken liste sormadan kaydedildi");await click(q,'[data-act="tasKdV"]');await E(q,"S.f.kdS=null;0");
+    await yon(q,"");await click(q,'[data-act="tasAc"]');await click(q,'[data-act="tasSor"]');ok(await q.locator('.ts-p [data-act="tasAcikla"]').count()===1,"açıklama penceresi yok");await click(q,'[data-act="tasAcikla"]');await q.waitForTimeout(400);
+    ok(N("admin_taslak_acikla")===s[1]+1&&await E(q,"!S.teams&&!S.tas"),"Açıkla çalışmadı");ok(!q.errs.length,"sayfa hatası: "+q.errs[0]);await q.ctx.close();for(const k of["admin_taslak_al","admin_taslak_kaydet"])delete RPC[k]});
   // alttan açılan pencere: az çekilince geri döner, çok çekilince kapanır, arkadaki yenileme çalışmaz; telefonun geri tuşu pencereyi kapatır
   await T("Pencere çekerek kapanır",async()=>{const p4=await page(DB1);await login(p4,OWNER,"yonetici");const ac=async()=>{await E(p4,'S.sheet=null;S.view=null;S.tab="kartlar";S.f.ynAc="";render(true)');await p4.click('[data-act="ynSecAc"][data-v="kmv"]');await p4.waitForSelector("#view .yn-panel .yn-tut");await p4.waitForTimeout(450)};
     const cek=px=>p4.evaluate(async px=>{const e=document.querySelector(".yn-panel .yn-tut"),r=e.getBoundingClientRect(),x=r.left+20,y=r.top+2;const t=(n,yy)=>{const o=new Touch({identifier:1,target:e,clientX:x,clientY:yy});e.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[o],changedTouches:[o]}))};
@@ -131,8 +148,8 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
     if(await pg.locator('[data-act="kdKur"]').count()===0){fails.push("Kadroyu kur düğmesi yok");return}
     await click(pg,'[data-act="kdKur"]');await pg.waitForTimeout(500);
     const ed=await E(pg,"!!S.teams");ok(ed,"kadro düzenleyici açılmadı");if(!ed)return;
-    const ca=await E(pg,"S.teams.ca=S.teams.A[0];S.teams.cb=S.teams.B[0];render(true);S.teams.ca+'|'+S.teams.cb");await pg.waitForTimeout(200);const n0=N("admin_publish_lineup");await click(pg,'[data-act="saveTeams"]');await pg.waitForTimeout(500);
-    ok(N("admin_publish_lineup")===n0+1,"kadro tek istekte gitmedi");const c=calls.filter(c=>c[0]==="admin_publish_lineup").pop();
+    const ca=await E(pg,"S.teams.ca=S.teams.A[0];S.teams.cb=S.teams.B[0];render(true);S.teams.ca+'|'+S.teams.cb");await pg.waitForTimeout(200);RPC.admin_taslak_acikla={ok:true};const n0=N("admin_taslak_acikla"),k0=N("admin_publish_lineup");ok(await pg.locator('[data-act="saveTeams"]').count()===0,"açıklanmamış maçta eski Kaydet var");await click(pg,'[data-act="tasSor"]');await click(pg,'[data-act="tasAcikla"]');await pg.waitForTimeout(500);
+    ok(N("admin_taslak_acikla")===n0+1&&N("admin_publish_lineup")===k0,"kadro tek istekte gitmedi");const c=calls.filter(c=>c[0]==="admin_taslak_acikla").pop();
     if(c){const d=JSON.parse(c[1]).p_data||{};ok(d.cap_a+"|"+d.cap_b===ca,"kaptanlar kadroyla gitmedi");ok(Array.isArray(d.team_a)&&Array.isArray(d.team_b)&&d.team_a.length&&d.team_b.length,"takımlar boş gitti")}});
 
   await T("Oyuncu ekle",async()=>{await yon(pg,"oyuncu");await click(pg,'[data-act="addSheet"]');await pg.waitForTimeout(300);ok(await sheetOpen(pg),"Oyuncu ekle açılmadı")});
@@ -190,7 +207,7 @@ const RPC={team_rev:{r:1,p:1},player_ages:[],my_membership:{status:"onayli",role
   await T("Şablonlar: kadro kurulmadan Maç Öncesi, sezon bitmeden Ödül Töreni soluk; sonra açılır",async()=>{
     const say=()=>pq.evaluate(()=>({bek:document.querySelectorAll("#modal .yn-pp-gi.bek").length,hap:[...document.querySelectorAll("#modal .yn-pp-gb .yn-pp-c")].map(e=>e.textContent.trim()).join("|"),kadro:!!document.querySelector('#modal .yn-pp-gi[data-act="pvAc"][data-k="kadro"]'),toren:document.querySelectorAll('#modal [data-act="pvAc"][data-k^="od"]').length}));
     await E(pq,`window.__ms=S.matches;window.__st=S.settings;{const m=openMatch()||S.matches[0];m.state="kayit";m.team_a=[];m.team_b=[]}S.settings={...S.settings,season_len:12,season_closed:0};compute();S.sheet={type:"pm"};S.f.pv={k:"",mid:"",pid:"",sek:"tum"};render(true)`);await pq.waitForTimeout(600);
-    let r=await say();ok(r.hap==="Kadrolar Kurulunca|Sezon Bitince"&&r.bek===17&&!r.kadro&&!r.toren,"bekleyen gruplar yanlış: "+JSON.stringify(r));
+    let r=await say();ok(r.hap==="Kadrolar Açıklanınca|Sezon Bitince"&&r.bek===17&&!r.kadro&&!r.toren,"bekleyen gruplar yanlış: "+JSON.stringify(r));
     await click(pq,'#modal .yn-pp-gi.bek');await pq.waitForTimeout(200);ok(await E(pq,`S.f.pv.k`)==="","soluk karta basınca şablon açıldı");
     await E(pq,`{const m=openMatch()||S.matches[0];const L=S.players.filter(p=>!p.guest).map(p=>p.id);m.state="takim";m.team_a=L.slice(0,7);m.team_b=L.slice(7,14)}S.settings={...S.settings,season_closed:1};compute();render(true)`);await pq.waitForTimeout(600);
     r=await say();ok(r.hap==="Yarışlar Yeni Sezonda"&&r.bek===6&&r.kadro&&r.toren>=5,"gruplar açılmadı: "+JSON.stringify(r));

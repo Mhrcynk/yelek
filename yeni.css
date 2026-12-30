@@ -2988,3 +2988,23 @@ body.ynv :is(.yw-sec,.yw-oyc,.yn-os,.yn-tr,.yn-her-s,.yn-seclr,.yn-hero,.yn-f3r,
 /* üç süzgeç 390 genişlikte de tek satır */
 html body .yn-secs{gap:8px}html body .yn-secs .yn-secb{white-space:nowrap}
 @media (max-width:400px){html body .yn-secs .yn-secb{padding-left:13px!important;padding-right:11px!important;gap:5px}}
+
+/* Taslak kadro (30 Aralık) */
+.ts-et em{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.08em;color:#FF8A5C;background:rgba(255,138,92,.14);border-radius:999px;padding:5px 11px}
+html body .yw-alt3.ts-alt>button{white-space:nowrap}
+html body .yw-alt3.ts-alt{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.ts-v{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 0 18px}
+.ts-v em{font-style:normal;font-weight:800;font-size:20px;color:#fff}
+.ts-t{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.ts-t>i{width:72px;height:72px;border-radius:50%;border:2.5px solid var(--r);box-shadow:0 0 22px color-mix(in srgb,var(--r) 40%,transparent);overflow:hidden;display:block}
+.ts-t>i>*{width:100%!important;height:100%!important;border-radius:50%}
+.ts-t b{font-size:15px;font-weight:700;color:#fff}.ts-t small{font-size:12px;color:#A9ADC4}
+.ts-ac{background:rgba(255,255,255,.04);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.ts-ac small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#8F8BFF;margin-bottom:10px}
+.ts-ac div{display:flex;flex-wrap:wrap;gap:6px}
+.ts-ac span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#7BE0B0;background:rgba(123,224,176,.12);border-radius:999px;padding:8px 10px;white-space:nowrap}
+html body .ts-b{display:flex;align-items:center;justify-content:center;gap:9px}
+.yn-kdb-u>em{margin-left:auto;font-style:normal;white-space:nowrap;font-size:var(--yf2);font-weight:600;color:#C5C9DE}.yn-kdb-u>em.var{color:#7BE0B0}
+.yn-kdb-u>.yn-kdb-m b{font-size:var(--yf3);white-space:nowrap}
+.yw-mk2-k.ts-et{margin-top:12px}
+.ts-p .ts-uy{margin:0 0 12px}
