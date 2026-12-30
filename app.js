@@ -5599,27 +5599,22 @@ function ynDock(her){if(!her&&!dockVar())return"";
   return `<nav class="yn-dock${oda?"":" iki"}" aria-label="Ana menü">${oda}${mid}${kart}</nav>`}
 
 /* ---- Ana: hafta şeridi ---- */
-// H3 ilerleme çubuğu (19 Aralık): "Hafta 3 / 13", senin sezon özetin ve dokunulabilir 13 parça
-/* B · Kupa Yolu (30 Aralık, Mihraç: "hangi hafta kupanın hangi aşamasındayız, süper kupa ne zaman belli değil"): dört tur ve Süper Kupa, tarihleriyle */
+/* Üç turnuva (30 Aralık gecesi, Mihraç: "3 turnuvayı da sade ve net anlaşılır ifade eden bir şey", D · Üç Sütun): Lig, Kupa, Süper Kupa.
+   Her sütunda adı, nerede olduğu ve parça parça ilerlemesi (Lig'de haftalar oyuncunun kendi sonucunun renginde, Kupa'da turlar). Dokununca o turnuva açılır; biten turnuvada şampiyonu yazar. */
 const kisaT=t=>{if(!t)return"";const d=parseYmd(t);return d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
-function ynKupaYol(cur,L,acik,lig,oz){const y=curYr(),c=CUP();if(!c||!c.order||!c.order.length)return"";
-  const T=[1,2,3,4].map(r=>{const I=c.order.filter(id=>cupN(c,id).r===r),n=I.filter(id=>kupaMacBit(c,id)).length,t=I.map(id=>cupWkTarih(c,id)).filter(Boolean).sort()[0];return{t:bhCase(CUP_RN[r]),n,top:I.length,d:t}}).filter(x=>x.top);
-  // sıradaki maç açılana kadar son oynanan hafta gösterilir ("Hafta 1" iken 1/7)
-  const gi0=T.findIndex(x=>x.n<x.top),son=gi0>=0&&!acik&&T.some(x=>x.n)?T.reduce((q,x,j)=>x.n?j:q,0):-1,gi=gi0<0?T.length:son>=0?son:gi0,sira=x=>son>=0?x.n:x.n+1,sx=supL()[y],bit=!!(sx&&sx.w),sup=torenSez()===y;T.push({t:SUP_AD,n:bit?1:0,top:1,d:supTarih(y),s:1});
-  // 30 Aralık akşam (Mihraç, B · Bir Satır Kupa): lig kutularının altında tek satır; solda kupanın bugünkü turu, sağda final ve Süper Kupa tarihi
-  const N=T.length,tr=(k,ad,d)=>`<span><i class="${k}">${ad}</i> ${d}</span>`,st=T[N-1],stR=st.d?kisaT(st.d):"";
-  const sat=sup||gi===N-1?`<b class="s">${ynI("trophy",14)}${SUP_AD}</b><span>${bit?esc(shortName(nameOf(sx.w))):st.d?esc(GUNK[parseYmd(st.d).getDay()]+" "+stR):""}</span>`
-    :`<b>${ynI("trophy",14)}${gi===N-2?"Kupa Finali":T[gi].t+" "+sira(T[gi])+"/"+T[gi].top}</b>${gi===N-2?"":tr("f",T[N-2].t,kisaT(T[N-2].d))}${tr("s",SUP_AD,stR)}`;
-  const at=sup?'data-act="supAc" data-v="sup"':'data-act="tab" data-tab="gecmis"';
-  return `<button class="yn-h3 yn-ky" ${at} aria-label="${sup?SUP_AD:"Hafta "+cur+" / "+L}, Kupa: ${T[Math.min(gi,N-1)].t}"><div class="yn-h3t"><b>${sup?(bit?"Sezon Bitti":SUP_AD):"Hafta "+cur}</b>${sup?"":`<span>/ ${L}</span>`}${oz}</div>${lig}<div class="yn-ky-s">${sat}</div></button>`}
-function ynHafta(){const L=sLen();const F=ynSezon();const om0=openMatch(),om=om0&&om0.state!=="bitti"?om0:S.matches.filter(m=>m.state!=="bitti"&&!isExt(m)&&!m.archived)[0]||null;const cur=Math.min(L,F.length+(om||!F.length?1:0))||1;const me=myPid();
-  // 30 Aralık (Mihraç, A · İki Satır): ligin her haftası oyuncunun kendi sonucuyla renklenir; oynamadığı hafta "–", kartı olmayana yalnız hafta sayısı
-  const R={g:0,b:0,m:0},sn=m=>{if(m.score_a==null)return"";const sd=me&&sideOf(m,me);if(!sd)return me&&!S.fol?"y":"";const d=((+m.score_a||0)-(+m.score_b||0))*(sd==="A"?1:-1);return d>0?"g":d<0?"m":"b"};
-  const W=[];for(let i=1;i<=L;i++){const k=i<=F.length?sn(F[i-1]):"";if(R[k]!=null)R[k]++;W.push(`<i class="${k?"w"+k:i<=F.length?"gc":i===cur?"on":""}">${{g:"G",b:"B",m:"M",y:"–"}[k]||i}</i>`)}
-  const oz=(R.g+R.b+R.m)?`<span class="yn-h3o">${[["g","G"],["b","B"],["m","M"]].map(([k,l])=>`<span><i class="w${k}"></i>${R[k]}${l}</span>`).join("")}</span>`:"";
-  const lig=`<div class="yn-lh" style="--n:${L>14?Math.ceil(L/2):L}" aria-hidden="true">${W.join("")}</div>`;
-  const ky=ynKupaYol(cur,L,!!om||!F.length,lig,oz);if(ky)return{cur,h:ky};
-  return{cur,h:`<button class="yn-h3" data-act="tab" data-tab="gecmis" aria-label="Hafta ${cur} / ${L} · fikstürü aç"><div class="yn-h3t"><b>Hafta ${cur}</b><span>/ ${L}</span>${oz}</div>${lig}</button>`}}
+function ynHafta(){const L=sLen(),F=ynSezon(),om0=openMatch(),om=om0&&om0.state!=="bitti"?om0:S.matches.filter(m=>m.state!=="bitti"&&!isExt(m)&&!m.archived)[0]||null,cur=Math.min(L,F.length+(om||!F.length?1:0))||1,me=myPid(),y=curYr(),sup=torenSez()===y;
+  const ad=id=>{const s=shortName(nameOf(id));return esc(s.length>9?firstName(s):s)},ser=(n,f)=>`<span class="yn-tup" style="--n:${n}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${f(i)}"></i>`).join("")}</span>`;
+  const kol=(k,t,v,at,p,say)=>`<button class="yn-tu-${k}" ${at} aria-label="${t}: ${v}${say?", "+say:""}"><small>${t}</small><b>${v}</b>${p}</button>`;
+  // oyuncunun haftaları: g/b/m; kadroda yoksa y; kartı olmayana ya da takip edene yalnız oynandı (gc)
+  const R={g:0,b:0,m:0},sn=m=>{if(m.score_a==null)return"gc";const sd=me&&sideOf(m,me);if(!sd)return me&&!S.fol?"wy":"gc";const d=((+m.score_a||0)-(+m.score_b||0))*(sd==="A"?1:-1),k=d>0?"g":d<0?"m":"b";R[k]++;return"w"+k},W=F.slice(0,L).map(sn);
+  const w=sup&&seasonAwards(y);const K=[kol("lig","Lig",w&&w.champ?ad(w.champ.id):cur+". Hafta",'data-act="tab" data-tab="gecmis"',ser(L,i=>W[i]||(i===cur-1&&!sup?"on":"")),W.length?`${R.g} galibiyet, ${R.b} beraberlik, ${R.m} mağlubiyet`:"")];
+  const c=CUP();if(c&&c.order&&c.order.length){
+    const T=[1,2,3,4].map(r=>{const I=c.order.filter(id=>cupN(c,id).r===r);return{t:bhCase(CUP_RN[r]),n:I.filter(id=>kupaMacBit(c,id)).length,top:I.length}}).filter(x=>x.top);
+    // sıradaki maç açılana kadar son oynanan maçın turu gösterilir; kupa bitince şampiyonu
+    const gi0=T.findIndex(x=>x.n<x.top),gi=gi0<0?T.length:!(om||!F.length)&&T.some(x=>x.n)?T.reduce((q,x,j)=>x.n?j:q,0):gi0,kf=gi0<0&&cupFinal(c),sx=supL()[y],st=supTarih(y);
+    K.push(kol("kupa","Kupa",kf&&P(kf.w)?ad(kf.w):T[Math.min(gi,T.length-1)].t,'data-act="tab" data-tab="kupa"',ser(T.length,i=>i<=gi?"on":"")));
+    K.push(kol("sup",SUP_AD,sx&&sx.w?ad(sx.w):st?kisaT(st):"–",'data-act="supAc" data-v="sup"',ser(1,()=>sup?"on":"")))}
+  return{cur,h:`<section class="yn-tu" style="--k:${K.length}" aria-label="Turnuvalar">${K.join("")}</section>`}}
 // Ana · A3 bölümlü liste (19 Aralık): üstte maç kartı, altında BU HAFTA ve SEZON satırları; her satırın ikonu konusuna göre
 const YN_LOGO=`<svg viewBox="106 70 300 376" width="22" height="27" aria-hidden="true"><path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z" fill="#8F8BFF"/><path d="M186 176l70 92 70-92M256 268v96" fill="none" stroke="#0F1220" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="16" fill="#0F1220"/></svg>`;
 const ynLi=(ic,renk,t,alt,at,sag)=>`<${at?"button":"div"} class="yn-li" style="--c:${renk}"${at?" "+at:""}><span class="yn-lic" style="--c:${renk}" aria-hidden="true">${ynI(ic,20)}</span><span class="yn-lt"><b>${t}</b>${alt?`<small>${alt}</small>`:""}</span>${sag||""}${at?`<span class="yn-lok" aria-hidden="true">${ynI("caret-right",14)}</span>`:""}</${at?"button":"div"}>`;

@@ -1428,14 +1428,6 @@ html body .yn-li{display:flex;align-items:center;gap:12px;width:100%;padding:12p
 .yn-bas.yn-bas-l{display:flex!important;justify-content:space-between;align-items:center}
 .yn-logo{display:flex;align-items:center;gap:10px}.yn-logo b{font-size:var(--yf5);font-weight:800;letter-spacing:.12em;color:var(--yn-yazi)}
 /* hafta · H3 ilerleme çubuğu */
-.yn-h3{margin:14px 0 14px;background:var(--yn-kart);border-radius:var(--yk3);padding:14px 16px 10px}
-.yn-h3t{display:flex;align-items:baseline;gap:6px}.yn-h3t b{font-size:var(--yf4);font-weight:700}.yn-h3t>span{font-size:var(--yf3);color:var(--yn-soluk)}
-.yn-h3o{margin-left:auto;display:flex;gap:10px;font-size:var(--yf2);color:var(--yn-soluk)!important}.yn-h3o span{display:flex;align-items:center;gap:5px}.yn-h3o i{width:8px;height:8px;border-radius:50%}
-.yn-h3b{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:6px}
-html body .yn-wk3{height:22px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center}
-.yn-wk3 i{display:block;width:100%;height:6px;border-radius:99px;background:var(--yn-cizgi2)}.yn-wk3.gecti i{background:var(--yn-yazi)}.yn-wk3.on i{background:var(--yn-ana)}
-html body .yn-h3{display:block;width:100%;text-align:left;border:0!important;color:var(--yn-yazi)}html body .yn-h3{background:var(--yn-kart)!important}.yn-wk3{height:22px;display:flex;align-items:center}
-html body .yn-h3{padding:16px 18px 12px!important;margin:16px 0 18px!important;border-radius:var(--yk4)!important;box-sizing:border-box}html body .yn-h3 .yn-h3b{margin-top:10px}
 /* kart seviyeleri · R2 (19 Aralık): Efsane beyaz, Yıldız mor, Parlayan koyu mor, Yükselen gri */
 html body .yn-oyk.yn-fx-alt,html body .yn-benh.yn-fx-alt{--fx0:255 255 255!important;--fx1:201 204 255!important;--fxa:1.05!important}
 html body .yn-oyk.yn-fx-yes,html body .yn-benh.yn-fx-yes{--fx0:230 228 255!important;--fx1:143 139 255!important;--fxa:1.5!important}
@@ -2883,7 +2875,6 @@ html body .yn .yn-m3-fin{background:radial-gradient(130% 90% at 50% 0,rgba(255,1
 html body .yn .yn-m3-fin .yn-m3d{background:#FFC75C!important;color:#0F1220!important}.yn-m3-fin .yn-m3o{color:#FFC75C}
 /* Ana · Ödül Töreni kartı (A · Büyük Kart) */
 .yn-trk{margin:4px 0 14px;border-radius:var(--yk4);padding:22px 18px 18px;background:radial-gradient(120% 100% at 50% 0,rgba(143,139,255,.42),rgba(143,139,255,.12) 48%,transparent 78%),var(--yn-kart);text-align:center}
-.yn-h3+.yn-trk{margin-top:18px}
 .yn-trk-i{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;color:#8F8BFF;background:rgba(143,139,255,.18)}
 .yn-trk small{display:block;font:700 var(--yf1)/1.3 Sora,system-ui,sans-serif;letter-spacing:.12em;color:#8F8BFF}
 html body .yn .yn-trk h2{margin:6px 0 18px;font:700 26px/1.15 Sora,system-ui,sans-serif;letter-spacing:-.02em;color:var(--yn-yazi)}
@@ -3038,15 +3029,7 @@ html body .yn .yn-tsc-g{background:#7BE0B0!important;color:#0F1220!important}htm
 html body .yn .yn-sup-v{align-items:start}.yn-sup-v em{line-height:72px}.yn-sup-l .yn-t2d{background:#FF8A5C}.yn-sup-l .yn-t2db{background:#8F8BFF}
 .yn-sup .yn-sup-bos>svg{width:32px;height:32px}
 .yn-skt small{white-space:nowrap;margin:0 -8px}@media(max-width:380px){.yn-skt small{font-size:var(--yf1)}}
-/* Hafta kartı · A İki Satır (30 Aralık): lig haftaları kendi sonucunun rengiyle */
-.yn-lh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:14px}.yn-lh i{height:26px;border-radius:8px;display:grid;place-items:center;font:700 var(--yf1)/1 Sora,system-ui,sans-serif;font-style:normal;background:#262A44;color:#A9AEC6}
-.yn-lh .gc{background:#454B6E;color:#F3F4FA}.yn-lh .on{background:#8F8BFF;color:#0F1220}
-.yn-lh .wg,.yn-h3o .wg{background:#3DD68C}.yn-lh .wb,.yn-h3o .wb{background:#A9AEC6}.yn-lh .wm,.yn-h3o .wm{background:#FF6B6B}.yn-lh :is(.wg,.wb,.wm){color:#0F1220}.yn-lh .wy{background:none;box-shadow:inset 0 0 0 1.5px #3A3F60}
 @media(max-width:380px){.yn-kdb-u{gap:9px}.yn-kdb-m b{font-size:var(--yf3)!important;white-space:nowrap}.yn-kdb-u em{font-size:var(--yf1)!important;white-space:nowrap}}
-/* Hafta kartı · B Bir Satır Kupa (30 Aralık akşam) */
-html body .yn-h3{padding:14px 16px!important}.yn-lh{margin-top:12px}.yn-h3 .yn-h3o{font-weight:600;gap:12px}
-.yn-ky-s{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font:500 var(--yf2)/1.2 Sora,system-ui,sans-serif;color:#A9AEC6;white-space:nowrap}.yn-ky-s b{display:inline-flex;align-items:center;gap:6px;font-size:inherit!important;font-weight:700}.yn-ky-s>b:not(.s){color:#FFC75C}.yn-ky-s i{font-style:normal;font-weight:600}.yn-ky-s .f{color:#FFC75C}.yn-ky-s .s{color:#6ED3FF}
-@media(max-width:380px){.yn-ky-s{font-size:var(--yf1);gap:5px}}
 /* Olay renkleri (30 Aralık, Mihraç): her olay uygulamada ve paylaşımda aynı renkte. app.js PVR.go/as/kl/df ile birlikte değişir */
 :root{--k-gol:255 138 92;--k-asist:255 143 199;--k-kl:217 232 107;--k-df:98 168 255;--k-du:79 216 224;--k-yesil:123 224 176}
 .yn-kt-gol::before{--ys:var(--k-gol);--ya:.8}.yn-kt-asist::before{--ys:var(--k-asist);--ya:.7}
@@ -3055,3 +3038,10 @@ html body .yn-h3{padding:14px 16px!important}.yn-lh{margin-top:12px}.yn-h3 .yn-h
 .yw-st2.on{background:rgb(var(--k-gol) / .2)}.yw-st2.on>button:last-child{color:rgb(var(--k-gol))!important}.yw-st2.on.as{background:rgb(var(--k-asist) / .2)}.yw-st2.on.as>button:last-child{color:rgb(var(--k-asist))!important}
 .stv.zt-gol{--r:255,138,92}.stv.zt-asist{--r:255,143,199}.stv.zt-kl{--r:217,232,107}.stv.zt-df{--r:98,168,255}
 .yn-kt-du::before{--ys:var(--k-du);--ya:.6}.yn-ss-du{--c:rgb(var(--k-du))}.yg2-c.du{--c:#4FD8E0;--ca:#C6F4F6}.yt-dubar .yn-dbt small{color:#17666B!important}
+/* Ana · üç turnuva (30 Aralık gecesi, D · Üç Sütun) */
+html body .yn .yn-tu{margin:16px 0 18px;padding:4px 6px;border-radius:var(--yk4);background:var(--yn-kart);display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr))}html body .yn .yn-tu:has(.yn-tu-sup){grid-template-columns:minmax(0,1.22fr) repeat(2,minmax(0,1fr))}
+html body .yn .yn-tu>button{min-width:0;min-height:88px;padding:12px 10px!important;border:0!important;background:none!important;color:var(--yn-yazi)!important;text-align:left;display:block}
+.yn-tu-lig{--c:#8F8BFF}.yn-tu-kupa{--c:#FFC75C}.yn-tu-sup{--c:#6ED3FF}
+.yn-tu small{display:block;font:700 var(--yf2)/1.2 Sora,system-ui,sans-serif;color:var(--c);white-space:nowrap}html body .yn .yn-tu b{display:block;margin:7px 0 11px;font:700 17px/1.2 Sora,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.yn-tup{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}.yn-tu-lig .yn-tup{gap:2px}.yn-tup i{height:6px;border-radius:9px;background:#2E3354}.yn-tup .on{background:var(--c)}.yn-tup .gc{background:#6E7391}.yn-tup .wy{background:#4A507A}.yn-tup .wg{background:#3DD68C}.yn-tup .wb{background:#A9AEC6}.yn-tup .wm{background:#FF6B6B}
+@media(max-width:380px){html body .yn .yn-tu>button{padding:12px 9px!important}html body .yn .yn-tu b{font-size:15px}}
