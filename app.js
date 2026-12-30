@@ -5230,7 +5230,10 @@ function odaCard(m){if(!m||!myPid()||isExt(m)||m.archived)return"";const fin=m.s
 function odaPos(m,sd,tac){const ids=plOf(m,sd).filter(id=>P(id));const G={KL:[],DF:[],OS:[],FV:[]};const PG={Defans:"DF","Orta saha":"OS",Forvet:"FV",Kaleci:"KL",DF:"DF",OS:"OS",FV:"FV",KL:"KL"};
   ids.forEach(id=>{const p=P(id);let g="OS";try{g=cardGrp(p)||"OS"}catch(_){}(G[g]||G.OS).push(id)});
   const Y={KL:86,DF:66,OS:44,FV:20};const out={};for(const g in G)G[g].forEach((id,i)=>{out[id]=tac&&tac[id]?tac[id]:[Math.round((i+1)/(G[g].length+1)*100),Y[g]]});return out}
-function odaRender(full){if(!full&&odaPatch())return;const keep={};document.querySelectorAll("#sheetBody [data-kp]").forEach(e=>keep[e.id]=e.value);const act=document.activeElement&&document.activeElement.id;render(true);
+// 30 Aralık (Mihraç): kadro değişip oyuncu rakip takıma geçince açık oda da yeni takımın odasına döner; eski odaya yazılan yanıt, düzenleme ve yarım metin taşınmaz
+function odaTaraf(){const sh=S.sheet,d=sh&&sh.type==="oda"&&ODA.d[sh.mid];if(!d||d.after||!d.open)return false;const e=sh.sd;sh.sd=d.side;if(!e||e===d.side)return false;
+  Object.assign(sh,{reply:null,edit:null,sel:null,info:null,rep:null,from:null,nwP:false,plus:false,gst:false,gl:null,cnt:null,dn:0});const t=document.getElementById("odaTxt");if(t)t.value="";const m=S.matches.find(x=>x.id===sh.mid);if(m)toast(nmOf(m,d.side)+" Odasına Geçtin");return true}
+function odaRender(full){if(odaTaraf())full=true;if(!full&&odaPatch())return;const keep={};document.querySelectorAll("#sheetBody [data-kp]").forEach(e=>keep[e.id]=e.value);const act=document.activeElement&&document.activeElement.id;render(true);
   for(const k in keep){const e=document.getElementById(k);if(e)e.value=keep[k]}odaGrow(document.getElementById("odaTxt"));if(act){const e=document.getElementById(act);if(e&&e.dataset.kp!=null&&e.tagName!=="SELECT")try{e.focus({preventScroll:true})}catch(_){}}odaBottom()}
 // oda açılışı: son görülen yerden (yeni mesaj çizgisi), yenisi yoksa en alttan. Pencere açılırken ve mesajlar/fotoğraflar
 // yerleşirken konum birkaç kare boyunca yeniden uygulanır; ekrana dokununca bırakılır.
@@ -5297,7 +5300,7 @@ function sheetOda(){const sh=S.sheet,m=S.matches.find(x=>x.id===sh.mid),d0=ODA.d
   if(!m||!d0)return `<div class="oda">${hd("Soyunma Odası","Yükleniyor…")}<div class="oda-sc"><div class="vskl"><i></i><i></i><i></i></div></div></div>`;
   sh.tab="sohbet";// oda yalnızca sohbet: görev ve rakip sekmeleri kaldırıldı
   const c=odaCtx();if(!c)return `<div class="oda">${hd("Soyunma Odası","Oda Kapalı")}<div class="oda-sc">${zBos(zIc("sohbet",28),"Oda Kapalı")}</div></div>`;
-  const{d,live,sd,me,cap,tab,team,isH}=c;const kp=odaKapanYazi(m);
+  const{d,live,sd,me,cap,tab,team,isH}=c;if(!d0.after&&!sh.sd)sh.sd=sd;const kp=odaKapanYazi(m);
   let h=`<div class="oda oda-${isH?"X":sd}">${hd(isH?"Maç Sonu":"Soyunma Odası",[isH?"Herkes":esc(nmOf(m,sd)),team.length+" oyuncu",d.guest?"Misafirsin":"",live?"":"Sadece Okunur",live&&!isH?"":kp].filter(Boolean).join(" · "),live?`<button class="oda-mu${d.mute?" on":""}" data-act="odaMute" aria-pressed="${!!d.mute}" aria-label="${d.mute?"Bildirimleri Aç":"Sessize Al"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>${d.mute?`<path d="M4 4l16 16"/>`:""}</svg></button>`:"")}`;
   if(d0.after)h+=`<div class="mzseg oda-sd" role="group" aria-label="Oda">${[...(d0.H?["H"]:[]),"A","B"].map(k=>`<button data-act="odaSide" data-v="${k}" class="${sd===k?"on":""}" aria-pressed="${sd===k}">${k==="H"?"Maç Sonu":esc(nmOf(m,k))}</button>`).join("")}</div>`;
   if(tab==="sohbet"){
@@ -5585,7 +5588,7 @@ const DOCK_T=["mac","lig","gecmis","sezon","saha","kupa","kartlar"],dockVar=()=>
 function ynDock(her){if(!her&&!dockVar())return"";
   const me=myPid();let oda="";
   if(S.tab!=="mac")oda=`<button class="yn-pil yn-dk" data-act="tab" data-tab="mac" aria-label="Ana Sayfa"><span class="yn-dki">${ynI("house",24)}</span></button>`;
-  else if(me&&!S.fol){const mm=openMatch()||lastFinM();const d=mm&&ODA.d[mm.id];if(mm){const hal=mm.id+mm.state,yeni=!!ODA.hal&&ODA.hal!==hal&&mm.state==="takim";ODA.hal=hal;odaLoad(mm.id,yeni)}const ok=!!(d&&(d.open||d.after));const un=ok?odaUnread(mm.id):0;
+  else if(me&&!S.fol){const mm=openMatch()||lastFinM();const d=mm&&ODA.d[mm.id];if(mm){const hal=mm.id+mm.state+(sideOf(mm,me)||""),yeni=!!ODA.hal&&ODA.hal!==hal&&mm.state==="takim";ODA.hal=hal;odaLoad(mm.id,yeni)}const ok=!!(d&&(d.open||d.after));const un=ok?odaUnread(mm.id):0;
     // 20 Aralık D + renkli gruplar: açık Oda yeşil daire içinde, kapalıyken gri simge + kilit rozeti
     oda=ok?`<button class="yn-pil yn-dk yn-dk-oda" data-act="odaOpen" data-id="${ynE(mm.id)}" aria-label="Oda"><span class="yn-dki">${ynI("chats-circle",22)}</span>${un?`<span class="yn-say">${un>9?"9+":un}</span>`:""}</button>`
           :`<button class="yn-pil yn-dk yn-dk-oda yn-pasif" aria-disabled="true" title="Kadro açıklanınca açılır" aria-label="Oda, kadro açıklanınca açılır"><span class="yn-dki">${ynI("chats-circle",22)}</span><span class="yn-dk-kilit">${ynI("lock-simple",12)}</span></button>`}
@@ -5600,7 +5603,7 @@ function ynDock(her){if(!her&&!dockVar())return"";
 // H3 ilerleme çubuğu (19 Aralık): "Hafta 3 / 13", senin sezon özetin ve dokunulabilir 13 parça
 /* B · Kupa Yolu (30 Aralık, Mihraç: "hangi hafta kupanın hangi aşamasındayız, süper kupa ne zaman belli değil"): dört tur ve Süper Kupa, tarihleriyle */
 const kisaT=t=>{if(!t)return"";const d=parseYmd(t);return d.getDate()+" "+AYLAR[d.getMonth()].slice(0,3)};
-function ynKupaYol(cur,L,acik){const y=curYr(),c=CUP();if(!c||!c.order||!c.order.length)return"";
+function ynKupaYol(cur,L,acik,lig,oz){const y=curYr(),c=CUP();if(!c||!c.order||!c.order.length)return"";
   const T=[1,2,3,4].map(r=>{const I=c.order.filter(id=>cupN(c,id).r===r),n=I.filter(id=>kupaMacBit(c,id)).length,t=I.map(id=>cupWkTarih(c,id)).filter(Boolean).sort()[0];return{t:bhCase(CUP_RN[r]),n,top:I.length,d:t}}).filter(x=>x.top);
   // sıradaki maç açılana kadar son oynanan hafta gösterilir ("Hafta 1" iken 1/7)
   const gi0=T.findIndex(x=>x.n<x.top),son=gi0>=0&&!acik&&T.some(x=>x.n)?T.reduce((q,x,j)=>x.n?j:q,0):-1,gi=gi0<0?T.length:son>=0?son:gi0,sira=x=>son>=0?x.n:x.n+1,sx=supL()[y],bit=!!(sx&&sx.w),sup=torenSez()===y;T.push({t:SUP_AD,n:bit?1:0,top:1,d:supTarih(y),s:1});
@@ -5608,14 +5611,15 @@ function ynKupaYol(cur,L,acik){const y=curYr(),c=CUP();if(!c||!c.order||!c.order
     return `<span class="${x.s?"s":kp?"f":""} ${st}"><i>${st==="g"?ynI("check",14):kp?ynI("trophy",15):`<b class="num">${st==="o"?sira(x)+"/"+x.top:x.top}</b>`}</i><b>${x.t}</b><small>${kisaT(x.d)}</small></span>`}).join("");
   const cip=sup||gi===T.length-1?["s",bit?esc(shortName(nameOf(sx.w))):esc(GUNK[parseYmd(T[T.length-1].d||ymd(new Date())).getDay()]+" "+kisaT(T[T.length-1].d))]:[gi===T.length-2?"f":"",gi===T.length-2?"Kupa Finali":"Kupa "+T[gi].t];
   const at=sup?'data-act="supAc" data-v="sup"':'data-act="tab" data-tab="gecmis"';
-  return `<button class="yn-h3 yn-ky" ${at} aria-label="${sup?SUP_AD:"Hafta "+cur+" / "+L}, ${cip[1]}"><div class="yn-h3t"><b>${sup?(bit?"Sezon Bitti":SUP_AD):"Hafta "+cur}</b>${sup?"":`<span>/ ${L}</span>`}<em class="yn-ky-c ${cip[0]}">${ynI("trophy",13)}${cip[1]}</em></div><div class="yn-ky-y" aria-hidden="true">${dg}</div></button>`}
+  return `<button class="yn-h3 yn-ky" ${at} aria-label="${sup?SUP_AD:"Hafta "+cur+" / "+L}, ${cip[1]}"><div class="yn-h3t"><b>${sup?(bit?"Sezon Bitti":SUP_AD):"Hafta "+cur}</b>${sup?"":`<span>/ ${L}</span>`}<em class="yn-ky-c ${cip[0]}">${ynI("trophy",13)}${cip[1]}</em></div><div class="yn-ky-e l"><b>LİG</b>${oz}</div>${lig}<div class="yn-ky-e k"><b>KUPA</b></div><div class="yn-ky-y" aria-hidden="true">${dg}</div></button>`}
 function ynHafta(){const L=sLen();const F=ynSezon();const om0=openMatch(),om=om0&&om0.state!=="bitti"?om0:S.matches.filter(m=>m.state!=="bitti"&&!isExt(m)&&!m.archived)[0]||null;const cur=Math.min(L,F.length+(om||!F.length?1:0))||1;const me=myPid();
-  const R={g:0,b:0,m:0};F.forEach(m=>{if(m.score_a==null)return;const sd=me&&sideOf(m,me);if(!sd)return;const d=sd==="A"?(+m.score_a||0)-(+m.score_b||0):(+m.score_b||0)-(+m.score_a||0);R[d>0?"g":d<0?"m":"b"]++});
-  const oz=[["g","G","#3DD68C"],["b","B","#A9AEC6"],["m","M","#FF6B6B"]].filter(([k])=>R[k]).map(([k,l,c])=>`<span><i style="background:${c}"></i>${R[k]}${l}</span>`).join("");
-  const b=[];for(let i=1;i<=L;i++){const m=i<=F.length?F[i-1]:(i===F.length+1&&om?om:null);const on=i===cur;
-    b.push(`<span class="yn-wk3${on?" on":i<cur?" gecti":""}"><i></i></span>`)}
-  const ky=ynKupaYol(cur,L,!!om||!F.length);if(ky)return{cur,h:ky};
-  return{cur,h:`<button class="yn-h3" data-act="tab" data-tab="gecmis" aria-label="Hafta ${cur} / ${L} · fikstürü aç"><div class="yn-h3t"><b>Hafta ${cur}</b><span>/ ${L}</span>${oz?`<span class="yn-h3o">${oz}</span>`:""}</div><div class="yn-h3b" style="--n:${L}" aria-hidden="true">${b.join("")}</div></button>`}}
+  // 30 Aralık (Mihraç, A · İki Satır): ligin her haftası oyuncunun kendi sonucuyla renklenir; oynamadığı hafta "–", kartı olmayana yalnız hafta sayısı
+  const R={g:0,b:0,m:0},sn=m=>{if(m.score_a==null)return"";const sd=me&&sideOf(m,me);if(!sd)return me&&!S.fol?"y":"";const d=((+m.score_a||0)-(+m.score_b||0))*(sd==="A"?1:-1);return d>0?"g":d<0?"m":"b"};
+  const W=[];for(let i=1;i<=L;i++){const k=i<=F.length?sn(F[i-1]):"";if(R[k]!=null)R[k]++;W.push(`<i class="${k?"w"+k:i<=F.length?"gc":i===cur?"on":""}">${{g:"G",b:"B",m:"M",y:"–"}[k]||i}</i>`)}
+  const oz=(R.g+R.b+R.m)?`<span class="yn-h3o">${[["g","G"],["b","B"],["m","M"]].map(([k,l])=>`<span><i class="w${k}"></i>${R[k]}${l}</span>`).join("")}</span>`:"";
+  const lig=`<div class="yn-lh" style="--n:${L>14?Math.ceil(L/2):L}" aria-hidden="true">${W.join("")}</div>`;
+  const ky=ynKupaYol(cur,L,!!om||!F.length,lig,oz);if(ky)return{cur,h:ky};
+  return{cur,h:`<button class="yn-h3" data-act="tab" data-tab="gecmis" aria-label="Hafta ${cur} / ${L} · fikstürü aç"><div class="yn-h3t"><b>Hafta ${cur}</b><span>/ ${L}</span>${oz}</div>${lig}</button>`}}
 // Ana · A3 bölümlü liste (19 Aralık): üstte maç kartı, altında BU HAFTA ve SEZON satırları; her satırın ikonu konusuna göre
 const YN_LOGO=`<svg viewBox="106 70 300 376" width="22" height="27" aria-hidden="true"><path d="M256 70l150 48v122c0 100-66 166-150 206C172 406 106 340 106 240V118z" fill="#8F8BFF"/><path d="M186 176l70 92 70-92M256 268v96" fill="none" stroke="#0F1220" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="16" fill="#0F1220"/></svg>`;
 const ynLi=(ic,renk,t,alt,at,sag)=>`<${at?"button":"div"} class="yn-li" style="--c:${renk}"${at?" "+at:""}><span class="yn-lic" style="--c:${renk}" aria-hidden="true">${ynI(ic,20)}</span><span class="yn-lt"><b>${t}</b>${alt?`<small>${alt}</small>`:""}</span>${sag||""}${at?`<span class="yn-lok" aria-hidden="true">${ynI("caret-right",14)}</span>`:""}</${at?"button":"div"}>`;
