@@ -6045,82 +6045,6 @@ function ykSans(c){const me=myPid();const K=[];for(const n of c.nodes.filter(x=>
 
 
 /* ---- Kartlar: liste, filtre paneli ---- */
-/* ---- Oyuncu etiketi (22 Aralık, Mihraç: "güzel komik kötü etiketler", son maça göre; adın altında, sebebiyle. "Çeşitlendir, her hafta aynı etiketler tekrar etmesin") ----
-   Son sonuçlanan maçta (fin: oylama kapanmış, saha verisi girilmiş) oynayan herkese bir etiket. ETK: durum → [tür, adlar]; tür: i iyi · k komik · o kötü. Yalnız oyunla ilgili.
-   Durumlar etkDurum'da önem sırasıyla. İlk beşi (ETK_KESIN) hep geçer; ötekilerde oyuncunun son iki maçında çıkmış durum atlanır. Ad, o durumun en uzun süredir kullanılmayan adıdır; aynı maçta iki kişiye aynı ad düşmez.
-   Seçim ilk etiket haftasından (ETK_BAS) bu yana maç maç hesaplanır, bu yüzden bütün telefonlarda aynıdır. "En" etiketleri yalnız gerçek sahibine gider. */
-const ETK_BAS="2026-12-14",ETK_KESIN=["kk","pen","motm","hat","fiy"];
-const ETK={
-  kk:["o",["Rakibin Golcüsü","Pusulası Şaştı","Dost Ateşi","Yanlış Kale","Gizli Ajan","Rakibe Hediye"]],
-  pen:["o",["Penaltıyı Dağa Yolladı","Topu Aya Yolladı","Kaleciyi Isıttı","Beyaz Nokta Küstü","Kuşları Vurdu"]],
-  motm:["i",["Şov Yaptı","Sahne Onundu","Manşetlik","Maçı Cebine Koydu","Başrol Oyuncusu","Gecenin Adamı","Resital Verdi","Alkışlar Ona"]],
-  hat:["i",["Dükkânı Açtı","Gol Yağdırdı","Kaleciye Kâbus","Topu Eve Götürdü","Seri Üretim","Durdurulamadı","Gol Makinesi","Tabelayı Bozdu"]],
-  fiy:["o",["Bugünü Saymayın","Ekranı Dondu","Yanlış Gün Geldi","Formu İzinde","Ayağı Ters Düştü","Rövanş İster"]],
-  dusuk:["o",["Uçak Modunda","Kapsama Dışı","Şarjı Bitti","Güncelleme Bekliyor","Sessize Alındı","Sinyal Zayıf","Yedek Pilde","Bağlantı Koptu","Bakımda","Çekmiyor"]],
-  klG:["i",["Sağlam Eldiven","Panter Gibi","Kapıda Nöbetçi","Son Kale","Ellerine Sağlık","Bekçi Baba","Mıknatıs Eldiven","Kalesini Verdirmedi"]],
-  klM:["o",["Kapı Açık Kaldı","Fileler Yoruldu","Topu Ağdan Topladı","Mesaisi Uzadı","Yalnız Bırakıldı","Eldiveni Kaygan","Gişe Serbest","Kapıyı Kilitlemedi"]],
-  klB:["k",["Terazi Gibi","Puanı Paylaştı","Yarım Kapı","Ne Aldı Ne Verdi"]],
-  asist:["i",["Postacı","Adrese Teslim","Altın Tepsi","İkram Ondan","Hızlı Kurye","Servis Şefi","Kapıya Teslim","Ziyafet Verdi","Eli Bol","Hediye Paketi"]],
-  km:["i",["Üç Ciğerli","Maraton Koştu","Motoru Soğumadı","Pili Bitmiyor","Sahayı Ölçtü","Dur Durak Bilmedi","Ayakkabı Eskitti","Çift Motorlu"]],
-  df:["i",["Duvar","Geçit Yok","Beton Döktü","Sınır Kapısı","Trafiği Kesti","Çelik Kapı","Yol Kapalı","Kuş Uçurtmadı"]],
-  hiz:["i",["Radara Yakalandı","Rüzgâr Gibi","Ceza Yazıldı","Turbo Açtı","Sol Şeritte","Kaşla Göz Arası","Işık Hızında","Jet Yakıtlı"]],
-  spr0:["k",["El Freni Çekik","Rölantide","Acelesi Yok","Vitesi Boşta","Park Hâlinde","Tasarruf Modunda","Sakin Sürücü","Keyfine Baktı"]],
-  kmAz:["k",["Yürüyüşe Çıktı","Manzara Seyretti","Gezintide","Konumu Sabit","Adımsayar Küstü","Enerji Tasarrufu","Çay Molasında","Sahil Yürüyüşü"]],
-  isaAz:["o",["Yanlış Adres","Kargosu Kayıp","İade Geldi","Navigasyon Bozuk","Rakibe İkram","Paslar Firarda","Alıcı Bulunamadı","Posta Kutusu Dolu"]],
-  golM:["k",["Golü Güme Gitti","Attı da Yetmedi","Sevinci Yarım","Teselli Golü","Boşa Attı","Yazık Oldu","Kutlayamadı","Golü Hatıra Kaldı"]],
-  cizgi:["i",["Çizgi Bekçisi","Son Anda Yetişti","Golü Geri Aldı","Çizgide Nöbetçi"]],
-  dri:["k",["Çalım Sevdalısı","Slalom Yaptı","Topla Evli","Pas Bilmez","Dans Pisti Onun","Topu Vermem Dedi"]],
-  spr:["i",["Gaza Bastı","Yerinde Duramadı","Depar Ustası","Nefes Aldırmadı","Vitesi Yüksek","Fren Bilmez"]],
-  ps:["i",["Orkestra Şefi","Cetvelle Pas","Maestro","Trafik Polisi","Şifreyi Çözdü","Pas Santrali"]],
-  tk:["i",["Top Avcısı","Haciz Memuru","Topa El Koydu","Mıknatıs Ayak","Top Müfettişi","Cepten Aldı"]],
-  pa:["i",["Araya Girdi","Pası Okudu","Falcı Çıktı","Hattı Kesti","Yolu Kesti","Gözünden Kaçmaz"]],
-  ga:["i",["Çift Vardiya","İki İşte Birden","Tam Paket","Joker Kart","Her Yerde O","İki Kanallı"]],
-  don:["i",["Geri Döndü","Tatil Bitti","Özletti","Aramıza Döndü","Eve Döndü"]],
-  ilk:["i",["Hoş Geldi","Siftah Yaptı","Yeni Transfer","İlk Gün Heyecanı"]],
-  golG:["i",["Ağları Salladı","Tabelayı Yazdı","Golünü Kaptı","Fileyi Öptü","İşini Gördü","İmzasını Attı","Payını Aldı","Skora Dokundu"]],
-  oruc:["k",["Gol Orucunda","Kale Ona Küs","Golü Rötarlı","Fileye Hasret","Şifresini Unuttu"]],
-  iyiM:["i",["Hak Etmedi","Tek Başına Yetmedi","Yalnız Savaşçı","Elinden Geleni Yaptı"]],
-  seriG:["i",["Seriye Bağladı","Tılsımlı","Uğurlu Geldi","Yenilmiyor"]],
-  seriM:["k",["Talihi Küs","Şansı Tatilde","Nazar Değdi","Uğuru Kayıp"]],
-  pasAz:["k",["Topu Özledi","Bana da At","Davetiye Bekledi","Topla Tanışamadı","Misafir Oyuncu","Hattı Meşgul"]],
-  tasin:["k",["Otostopla Kazandı","Bedava Üç Puan","Şanslı Bilet","Takım Sırtladı","Rüzgâr Arkasında","Hazıra Kondu"]],
-  asist1:["i",["Golü Hazırladı","Servis Açtı","Asisti Cepte","Pasını Verdi","Payı Büyük","Bir El Verdi"]],
-  temiz:["i",["Saat Gibi","Güven Verdi","Temiz İş","Sessiz Kahraman","Tıkır Tıkır","Ustaca"]],
-  orta:["k",["Gizli Görevde","Görünmez Adam","Ne Şiş Ne Kebap","Sakin Akşam","İdare Etti","Olay Yok","Kamera Görmedi","Sessiz Sedasız","Sahada Var Dediler","Gölge Oyuncu"]]};
-/* maçta her oyuncuya uyan durumlar, önem sırasıyla: {id:[[durum, sebep], …]}; F: bu maça kadar bitenler (bu maç sonda) */
-function etkDurum(m,F){const I=S.mInfo[m.id];if(!I)return{};const pts=I.pts,ids=plAll(m).filter(id=>P(id)&&pts[id]);
-  const kal={},gr={},T={};for(const id of ids){kal[id]=trkKale(m,id);gr[id]=grpIn(m,id);T[id]=trkOf(m,id)}
-  const sah=ids.filter(id=>!kal[id]&&T[id]),yet=sah.length>=TRK_MIN;
-  const uc=(L,f,az)=>{const v=L.map(id=>[id,f(id)]).filter(x=>x[1]!=null&&isFinite(x[1]));if(!v.length)return[];const e=(az?Math.min:Math.max)(...v.map(x=>x[1]));return v.filter(x=>x[1]===e).map(x=>x[0])};
-  const V=(k,id)=>trkV(T[id],k),en=(k,az,L)=>yet?uc(L||sah,id=>V(k,id),az):[];
-  const E={km:en("km"),kmAz:en("km",1),hiz:en("hiz"),spr:en("spr"),ps:en("ps"),tk:en("tk"),pa:en("pa"),dri:en("dri"),pas:en("pas",1),isa:en("isa",1,sah.filter(id=>(T[id].pas||0)>=10)),df:uc(ids.filter(id=>gr[id]==="DF"&&!kal[id]),id=>pts[id].pts)};
-  const psL=sah.map(id=>V("ps",id)).filter(x=>x!=null),psO=psL.reduce((a,b)=>a+b,0)/(psL.length||1);// çok pas atıp yüzdesi düşen "Yanlış Adres" olmaz: Pas Puanı da maç ortalamasının altında olmalı
-  const farkOf=(q,id)=>((+q.score_a||0)-(+q.score_b||0))*(sideOf(q,id)==="A"?1:-1);
-  const o={};for(const id of ids){const r=pts[id],s=(m.stats||{})[id]||{},g=+r.g||0,a=+r.a||0,n=r.pts,kl=kal[id],fark=farkOf(m,id),yed=+(sideOf(m,id)==="A"?m.score_b:m.score_a)||0;
-    const not=n==null?"":fN(n)+" not",f=(k,b)=>fTrk(k,V(k,id))+" "+b,L=[],D=(ok,k,sb)=>{if(ok)L.push([k,sb||""])};
-    const oyn=F.filter(q=>q!==m&&plAll(q).includes(id)),son=[...oyn.slice(-2),m],uc3=son.length===3,ara=oyn.length?F.length-2-F.indexOf(oyn[oyn.length-1]):0;
-    D(+s.og>0,"kk",s.og+" gol");D(+s.pm>0,"pen");D(I.motm===id,"motm",g?g+" gol":a?a+" asist":not);D(g>=3,"hat",g+" gol");D(I.fiy===id,"fiy","fiyasko");
-    D(n!=null&&n<5,"dusuk",not);D(kl&&fark>0,"klG",yed+" yedi");D(kl&&fark<0,"klM",yed+" yedi");D(kl&&!fark,"klB",yed+" yedi");
-    D(a>=2,"asist",a+" asist");D(E.km.includes(id),"km",f("km","km"));D(E.df.includes(id)&&n>=7.5,"df",not);D(E.hiz.includes(id),"hiz",f("hiz","km/s"));
-    D(yet&&!kl&&V("spr",id)===0,"spr0","0 sprint");D(E.kmAz.includes(id),"kmAz",f("km","km"));D(E.isa.includes(id)&&V("isa",id)<80&&V("ps",id)<psO,"isaAz",f("isa","pas"));
-    D(g&&fark<0,"golM",g+" gol");
-    D(E.spr.includes(id)&&V("spr",id)>=5,"spr",f("spr","sprint"));D(E.ps.includes(id),"ps",T[id]?psAc(T[id])+"/"+(T[id].pas||0)+" pas":"");D(E.tk.includes(id)&&V("tk",id)>=5,"tk",f("tk","top"));D(E.pa.includes(id)&&V("pa",id)>=5,"pa",f("pa","pas arası"));D(E.dri.includes(id)&&V("dri",id)>=4,"dri",f("dri","dripling"));
-    D(g&&a,"ga",g+" gol "+a+" asist");D(oyn.length&&ara>=2,"don",ara+" maç sonra");D(!oyn.length&&F.length>3,"ilk","ilk maç");
-    D(g&&fark>=0,"golG",g+" gol");D(+s.cl>0,"cizgi");
-    D(gr[id]==="FV"&&uc3&&son.every(q=>!(+((S.mInfo[q.id]||{pts:{}}).pts[id]||{}).g>0)),"oruc","3 maç");
-    D(n>=7.5&&fark<0,"iyiM",not);D(uc3&&son.every(q=>farkOf(q,id)>0),"seriG","3 galibiyet");D(uc3&&son.every(q=>farkOf(q,id)<0),"seriM","3 yenilgi");
-    D(E.pas.includes(id),"pasAz",f("pas","pas"));D(n!=null&&n<6&&fark>0,"tasin",not);D(a===1,"asist1","1 asist");D(n>=7,"temiz",not);D(true,"orta",n<7?not:"");
-    o[id]=L}
-  return o}
-function etkSec(bas){const F=fin(),kul={},gec={};let o={},no=0;
-  for(let i=0;i<F.length;i++){const m=F[i];if(m.date<bas||!S.mInfo[m.id])continue;no++;const du=etkDurum(m,F.slice(0,i+1)),bu=new Set();o={};
-    for(const id of Object.keys(du)){const L=du[id],G=gec[id]||(gec[id]=[]),son=G.slice(-2);
-      const c=ETK_KESIN.includes(L[0][0])?L[0]:L.find(x=>!son.includes(x[0]))||L.find(x=>x[0]!==son[son.length-1])||L[0];
-      const[tur,adlar]=ETK[c[0]],K=kul[c[0]]||(kul[c[0]]={});let ad=null;for(const x of adlar)if(!bu.has(x)&&(ad===null||(K[x]||0)<(K[ad]||0)))ad=x;ad=ad||adlar[0];
-      K[ad]=no;bu.add(ad);G.push(c[0]);o[id]=[tur,ad,c[1],c[0]]}}
-  return o}
-function etkOf(id){const F=fin(),m=F[F.length-1],I=m&&S.mInfo[m.id];if(!I)return null;return(I.etk||(I.etk=etkSec(ETK_BAS)))[id]||null}
-const etkHtml=e=>e?`<small class="yn-etk yn-etk-${e[0]}"><b>${esc(e[1])}</b>${e[2]?` <i>· ${esc(e[2])}</i>`:""}</small>`:"";
 function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   if(!["ovr","form","mv"].includes(sort))S.f.sort="ovr";const so=["ovr","form","mv"].includes(sort)?sort:"ovr";
   const MVL=[["all","Hepsi"],["Kaleci","Kaleci"],["Defans","Defans"],["Orta saha","Orta Saha"],["Forvet","Forvet"]],SRL=[["ovr","Reyting"],["form","Form"],["mv","Değer"]];
@@ -6129,14 +6053,13 @@ function ynKartlar(){const ps=kartListe();const sort=S.f.sort||"ovr";
   let h=`<div class="yn">${ynUstBar(ps.length+" oyuncu","Oyuncular",adm)}`;
   h+=`<div class="yn-secs">${ynSecBtn("kmv",fv==="all"?"Tüm Mevkiler":(MVL.find(x=>x[0]===fv)||MVL[0])[1])}${S.fol?"":ynSecBtn("ksr",SRL.find(x=>x[0]===so)[1])}${S.players.some(p=>p.yedek&&!p.guest&&!p.archived)?ynSecBtn("ksq",S.f.sq==="yedek"?"Yedekler":"As Kadro"):""}</div>`;
   h+=`<div class="yn-ol yn-kl">${ps.map((p,i)=>{const o=ovrOf(p.id);const st=stOf(p);const x=STATUS[st];const alt=[p.yedek?"Yedek":"",st!=="hazir"&&x?x.label:""].filter(Boolean).join(" · ");
-    const etk=S.fol||so==="mv"||(st!=="hazir"&&x)?"":etkHtml(etkOf(p.id));// sakat, izinli gibi durumda durum yazar, espri yapılmaz; Değer sırasında yer dar
     // sıralamaya göre: büyük sayı + son maçın ona etkisi
     const sx=S.stats[p.id]||{};let ana=so==="mv"||so==="form"?o:`<span class="yn-sevr yn-sev-${fcSev(o)}">${o}</span>`,dd=0;
     if(so==="mv"){ana=fN1(mvOf(p.id))+" M€";dd=mvSon(p.id)}
     else if(so==="form"){const P2=(sx.hist||[]).filter(h=>h.kind==="oynadi"&&h.r&&h.r.pts!=null);const av=L=>L.length?L.reduce((q,h)=>q+h.r.pts,0)/L.length:null;const fn=av(P2.slice(-3)),fo=av(P2.slice(-4,-1));ana=fn!=null?fN(fn):"–";dd=fn!=null&&fo!=null&&P2.length>1?Math.round((fn-fo)*10)/10:0}
     else dd=Math.round((sx.lastD||0)*10)/10;
     const ek=S.fol?"":`<span class="yn-kdd num ${dd>0?"up":dd<0?"dn":""}">${dd?(dd>0?"▲ ":"▼ ")+fA(dd):"–"}</span>`;if(S.fol)ana="";// takipçiye reyting ve değer gelmez (follow_data); yanlış sayı göstermeyelim
-    return ynSatirO(i+1,p.id,etk||esc(alt),ana,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b"+(so==="mv"?" yn-os-mv":""),ek)}).join("")}</div>`;
+    return ynSatirO(i+1,p.id,esc(alt),ana,(UNAVAIL.includes(st)?"yd ":"")+"yn-os-b"+(so==="mv"?" yn-os-mv":""),ek)}).join("")}</div>`;
   h+=ynSecim("kmv","Mevki",MVL,fv,"filter")+ynSecim("ksr","Sırala",SRL.map(([v,l])=>[v,l,{ovr:"Kart Reytingi",form:"Son 3 Maçın Not Ortalaması",mv:"Piyasa Değeri"}[v]]),so,"sort")+ynSecim("ksq","Kadro",[["as","As Kadro"],["yedek","Yedekler"]],S.f.sq==="yedek"?"yedek":"as","sq");
   if(S.f.ynKf&&S.admin){h+=`<div class="yn-perde" data-act="yn" data-k="ynKf" data-v=""></div><section class="yn-panel" role="dialog" aria-label="Kadro işlemleri"><span class="yn-tut" aria-hidden="true"></span>
       ${ynEtiket("YÖNETİCİ")}<button class="yn-her-s yn-her-k" data-act="addSheet"><span>Oyuncu Ekle</span><small>${YN_IC.ok}</small></button>${S.all.some(p=>p.archived&&!p.guest)?`<button class="yn-her-s yn-her-k" data-act="archList"><span>Çıkarılan Oyuncular</span><small>${YN_IC.ok}</small></button>`:""}</section>`}

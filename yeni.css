@@ -2697,12 +2697,6 @@ html body section.yn-pen .yn-et{margin-top:0}
 .ds-s{margin-top:6px;font-size:var(--yf4);font-weight:700}
 .yw-sec[disabled]{opacity:.4}
 .yw-sec[aria-pressed="true"]{background:rgb(var(--yn-anar,143 139 255) / .16)!important}
-/* oyuncu etiketi (22 Aralık): adın altında tek satır; dar ekranda sığmayan sebep görünmez, etiket kesilmez */
-html body .yn .yn-os-n small.yn-etk{display:block;height:16px;line-height:16px;margin-top:2px;overflow:hidden;white-space:normal}
-html body .yn .yn-os-n small.yn-etk>*{display:inline-block;font-size:var(--yf1);line-height:16px;white-space:nowrap;vertical-align:top}
-html body .yn .yn-os-n small.yn-etk>b{font-weight:600;overflow:visible}
-html body .yn .yn-os-n small.yn-etk>i{font-style:normal;font-weight:500;color:#A9AEC6}
-html body .yn .yn-os .yn-os-n small.yn-etk-i>b{color:#7BE0B0!important}html body .yn .yn-os .yn-os-n small.yn-etk-k>b{color:#C9CCFF!important}html body .yn .yn-os .yn-os-n small.yn-etk-o>b{color:#FF8A8A!important}
 
 /* Çarşamba kadrosu (22 Aralık) */
 .yn-kdb{padding:14px;border-radius:var(--yk3);background:rgba(15,18,32,.55)}
