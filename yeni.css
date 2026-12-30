@@ -3025,3 +3025,34 @@ html body .yn-hnd .yn-od{flex-direction:row;justify-content:space-between;paddin
 .yn-m3s b.uz{font-size:var(--yf2);overflow:visible}
 .yn-t2t span:last-child{text-align:right;justify-content:flex-end}
 @media (max-width:375px){.yn-t2bar .yn-tbt b{font-size:var(--yf2)}.yn-t2bar .yn-tbr{gap:6px}html body .yn-t2bar .yn-tbg{padding:0 14px!important}}
+
+/* Hafta kartı · B Kupa Yolu (30 Aralık) */
+html body .yn-h3.yn-ky{padding:16px 14px 16px!important}.yn-ky .yn-h3t{align-items:center;padding:0 4px}
+.yn-ky-c{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:var(--yf2);font-weight:700;white-space:nowrap;color:#FFC75C;background:rgba(255,199,92,.14);border-radius:99px;padding:7px 12px}.yn-ky-c.s{color:#6ED3FF;background:rgba(110,211,255,.15)}
+.yn-ky-y{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:16px;position:relative}.yn-ky-y:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:3px;border-radius:9px;background:#2F3350}
+.yn-ky-y>span{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.yn-ky-y i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#262A44;color:#A9AEC6;font-style:normal;box-shadow:0 0 0 4px var(--yn-kart)}.yn-ky-y i b{font-size:var(--yf2)!important;font-weight:700}
+.yn-ky-y>span>b{margin-top:9px;font-size:var(--yf1)!important;font-weight:600!important;color:#A9AEC6;line-height:1.2;white-space:nowrap}.yn-ky-y small{margin-top:3px;font-size:var(--yf1);color:#9197B4;min-height:14px}
+.yn-ky-y .f i{background:#3E3A3C;color:#FFC75C}.yn-ky-y .f>b{color:#FFC75C}.yn-ky-y .s i{background:#25394F;color:#6ED3FF}.yn-ky-y .s>b{color:#6ED3FF}
+.yn-ky-y .g i{background:#F3F4FA;color:#0F1220}.yn-ky-y .o i{background:#8F8BFF;color:#0F1220}.yn-ky-y .o>b{color:#F3F4FA}.yn-ky-y .f.o i{background:#FFC75C}.yn-ky-y .f.o>b{color:#FFC75C}.yn-ky-y .s.o i{background:#6ED3FF}.yn-ky-y .s.o>b{color:#6ED3FF}
+/* Süper Kupa sayfası */
+html body .yn .yn-sup-bos{display:grid!important;place-items:center;color:#6ED3FF;background:#25394F}.yn-sup-s .yn-sup-v em{font-size:30px;color:#fff;white-space:nowrap}.yn-sup-p{display:block;margin-top:12px;font:600 var(--yf2)/1.3 Sora,system-ui,sans-serif;color:var(--yn-yazi)}
+.yn-sup-e{margin:22px 4px 4px;color:#6ED3FF!important}.yn-sup-l{list-style:none;margin:0;padding:0}.yn-sup-l li+li{border-top:1px solid #22263D}
+html body .yn .yn-sup-l button{width:100%;min-height:52px;padding:0 4px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--yn-yazi)!important;display:flex;align-items:center;gap:11px;text-align:left}
+.yn-sup-l .yn-foto{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:#2A2F4A}.yn-sup-l b{flex:1;min-width:0;font-size:var(--yf3);font-weight:600}.yn-sup-l em{font-style:normal;font-size:var(--yf2);color:#C5C9DE;white-space:nowrap}.yn-sup-l [aria-current] b{color:#6ED3FF}
+.yn-sup-k{margin-top:18px!important}.yn-sup-g0{margin-top:14px}.yn-kp .yn-sup{margin-top:16px}
+/* Tahmin · B alttan açılan seçimler */
+html body .yn-tbar.yn-t2ince{padding:10px!important;min-height:0}
+html body .yn-t2ince .yn-tbt{display:flex!important;align-items:center;gap:12px;height:48px}.yn-t2ince .yn-tbt i{width:40px;height:40px;border-radius:50%;background:#7BE0B0;color:#0F1220;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:var(--yf3);flex:none}.yn-t2ince .yn-tbt>span{min-width:0}
+html body .yn-t2ince .yn-tbg{display:flex!important;align-items:center;gap:7px}
+body.ynv #view>.yn:has(.yn-t2ince){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+.yn-tsc-l{list-style:none;margin:0 0 4px;padding:0}.yn-tsc-l li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid #2A2E49;font-size:var(--yf3);font-weight:600;line-height:1.3;color:#F3F4FA}
+html body .yn .yn-tsc-l button{width:44px!important;height:44px!important;padding:0!important;border:0!important;background:none!important;color:#F3F4FA!important;display:grid;place-items:center}.yn-tsc-l button svg{box-sizing:content-box;padding:9px;border-radius:50%;background:#2A2F4A}
+.yn-tsc .yn-tbq{margin-top:16px;gap:8px}html body .yn .yn-tsc .yn-tbq button{height:44px;padding:0 17px!important;border:0!important;border-radius:99px!important;background:#2A2F4A!important;color:#F3F4FA!important;font-size:var(--yf3);font-weight:600}html body .yn .yn-tsc .yn-tbq button.on{background:#7BE0B0!important;color:#0F1220!important}
+.yn-tsc .yn-tbi{background:#2A2F4A;height:48px;margin-top:10px}.yn-tsc .yn-tbi span{color:#C5C9DE}
+html body .yn .yn-tsc .yn-tbi input,html.dk body .yn .yn-tsc .yn-tbi input[type="number"]{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;height:44px!important;padding:0!important;color:#F3F4FA!important}html body .yn .yn-tsc .yn-tbi input::placeholder{color:#A9AEC6;opacity:1}
+.yn-tsc-t{display:flex;justify-content:space-between;margin:18px 4px 16px}.yn-tsc-t small{display:block;font-size:var(--yf1);font-weight:700;letter-spacing:.07em;color:#A9AEC6}.yn-tsc-t b{font-size:22px;font-weight:700}.yn-tsc-t span+span{text-align:right}.yn-tsc-t span+span b{color:#7BE0B0}
+html body .yn .yn-tsc-g{background:#7BE0B0!important;color:#0F1220!important}html body .yn .yn-tsc-g:disabled{background:#2A2F4A!important;color:#A9AEC6!important}.yn-tsc .yt-tbn{margin:18px 0 0;text-align:center}
+html body .yn .yn-sup-v{align-items:start}.yn-sup-v em{line-height:72px}.yn-sup-l .yn-t2d{background:#FF8A5C}.yn-sup-l .yn-t2db{background:#8F8BFF}
+.yn-sup .yn-sup-bos>svg{width:32px;height:32px}
+.yn-skt small{white-space:nowrap;margin:0 -8px}@media(max-width:380px){.yn-skt small{font-size:var(--yf1)}}
