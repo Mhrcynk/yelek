@@ -42,11 +42,10 @@ const mts=m=>Date.parse(m.date+"T"+m.time+":00");
 const mon=s=>{const d=new Date(s+"T12:00:00");const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
 function kings(){const L=fins();const lm=L[L.length-1];if(!lm)return[];const pl=[...lm.team_a,...lm.team_b].filter(x=>x!==ME);const a=pl[2],b=pl[5],c=pl[8];return[{m:lm.id,p:a,top:[{p:a,w:3,l:0,n:3},{p:b,w:2,l:1,n:3},{p:c,w:1,l:1,n:2}],pick:null,pm:null}]}
 function betKral(){const L=fins();const lm=L[L.length-1];if(!lm)return{ok:true};const pl=[...lm.team_a,...lm.team_b].filter(x=>x!==ME);return{ok:true,wk:mon(lm.date),p:pl[4],net:4350,top:[{p:pl[4],net:4350,n:4,won:3},{p:pl[1],net:2100,n:3,won:2},{p:ME,net:800,n:2,won:1}]}}
-let DM=[];
 const RPC={
   my_membership:()=>({status:"onayli",role:"uye",player_id:ME}),team_rev:()=>({r:D.k,p:D.k}),player_ages:()=>D.players.map((p,i)=>({id:p.id,age:p.by?2026-p.by:(RL?null:24+((i*7)%17))})).filter(x=>x.age!=null),
   my_teams:()=>[{id:1,name:TN,slug:"deneme",tag:"uye"}],my_follows:()=>[],teams_hub:()=>({mine:[{id:1,name:TN,slug:"deneme",tag:"uye"}],all:[]}),
-  duel_list:()=>({ok:true,rows:[],kings:kings()}),demec_list:()=>({ok:true,rows:DM}),demec_send:a=>{DM=DM.filter(x=>!(x.m===a.p_match&&x.p===ME));DM.push({m:a.p_match,p:ME,s:a.p_soru,c:a.p_cevap});return{ok:true,rows:DM}},bet_kral:()=>betKral(),
+  duel_list:()=>({ok:true,rows:[],kings:kings()}),bet_kral:()=>betKral(),
   usage_hit:()=>({ok:true}),log_error:()=>null,push_prefs_get:()=>({ok:true,off:[],quiet:false})};
 const json=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:{"Content-Type":"application/json"}});
 const of=window.fetch.bind(window);
