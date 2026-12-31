@@ -21,3 +21,7 @@ Ultimate'e ait eski migration dosyaları (`20261130_ultimate_*`, `ultplus/`) ge�
 ## Maç öncesi kontrol (19 Aralık 2026)
 
 `20261219_mac_oncesi.sql`: düello konu kısıtı (kl1, kk, df0), düelloda mevki kuralı (yerin adı esas), "Geçen maçtakileri ekle" hatası, ilk kadroda tek bildirim, notsuz sonuç bildirimi, ertelemede düello iptali, sessiz saat (varsayılan açık, 00.00–08.00, hepsi ertelenir), bülten bildirimi kaldırıldı, Kupa ve Sezon bildirim anahtarları, cevapsız düello bildirimi, katılma isteği metni, bağlı kart listesi, bildirimlerde binlik nokta ve ek uyumu. Geri alma: `20261219_mac_oncesi_geri.sql`.
+
+## Kulis: demeçler (31 Aralık 2026)
+
+`20261231_kulis_demec.sql`: `private.demec`, `demec_list`, `demec_send`, `demec_reset` tetiği, haftalık yedeğe `demec`. Önce bu göç, sonra uygulama yayınlanır (uygulama göçsüz de çalışır, yalnız demeçler görünmez). Geri alma: `20261231_kulis_demec_geri.sql`.
