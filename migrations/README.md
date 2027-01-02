@@ -27,3 +27,7 @@ Ultimate'e ait eski migration dosyaları (`20261130_ultimate_*`, `ultplus/`) ge�
 `20261231_kulis_demec.sql`: `private.demec`, `demec_list`, `demec_send`, `demec_reset` tetiği, haftalık yedeğe `demec`. Önce bu göç, sonra uygulama yayınlanır (uygulama göçsüz de çalışır, yalnız demeçler görünmez). Geri alma: `20261231_kulis_demec_geri.sql`.
 
 31 Aralık 2026, 22.12: Kulis uygulamadan kaldırıldı. Sunucudaki `private.demec`, `demec_list` ve `demec_send` verilen demeçler silinmesin diye duruyor, uygulama artık kullanmıyor.
+
+## Tahmin: haftalık puan ve tek bildirim (2 Ocak 2027)
+
+`20270102_tahmin_puan_tek_bildirim.sql` canlıda (göç adı `tahmin_puan_tek_bildirim_20270102`): `private.bet_puan`, `bet_table` sonucunda `puan`, `bet_settle` tutan tahminleri kişi başı tek bildirimde toplar. Geri alma: `20270102_tahmin_puan_tek_bildirim_geri.sql`.

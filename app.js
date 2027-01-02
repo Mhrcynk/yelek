@@ -5132,6 +5132,8 @@ const betKick=mid=>{const m=S.matches.find(x=>x.id===mid);return m?matchTs(m):In
 setInterval(()=>{if(S.tab==="iddia"&&(S.f.bt||"oyna")==="kupon"&&!S.sheet){const me=myPid();const L=me&&BET.lists[me];if(L&&L.rows.some(b=>b.z==="acik"&&b.at&&Date.now()-Date.parse(b.at)<BET_UNDO+60000))render(true)}},30000);
 function betRankW(T){return (T&&T.wrows||[]).filter(r=>P(r.p)&&(r.n>0||r.open>0)).sort((a,b)=>b.net-a.net||b.won-a.won||(b.best||0)-(a.best||0)||nameOf(a.p).localeCompare(nameOf(b.p),"tr"))}
 function betMon(d){const x=parseYmd(String(d).slice(0,10));x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+// Hepsi sıralaması: her hafta 1. 5, 2. 3, 3. 2, tahmin yapan 1 puan (sunucu hesaplar: bet_table.puan)
+function betPuan(T){if(!T||!Array.isArray(T.puan))return null;const o={};T.puan.forEach(x=>{o[x.p]={pu:+x.pu||0,h:+x.h||0}});return o}
 function betRank(T){return (T&&T.rows||[]).filter(r=>P(r.p)&&(r.n>0||r.open>0)).sort((a,b)=>b.net-a.net||b.won-a.won||(b.best||0)-(a.best||0)||nameOf(a.p).localeCompare(nameOf(b.p),"tr"))}
 // Zilin "son gördüğüm"ü sunucuda (T3 Ö7); telefondaki değer yalnız bağlantı gelene kadar yedek
 function betSeen(){let l=0;try{l=+localStorage.getItem("y_bn_"+TID)||0}catch(_){}return Math.max(l,+BET.nseen||0)}
@@ -6408,6 +6410,7 @@ const YN_BK=[["Hafta ve Bakiye","Her hafta ayrı bir yarış: pazartesi herkes 5
   ["Kadro Değişirse","Kadro yeniden kurulursa (kaptan gelemedi, eşleşme değişti) o maçın açık tahminleri iade edilir."],
   ["Haftanın Tahmin Kralı","Haftanın bütün tahminleri sonuçlanınca en çok kazanan haftanın tahmin kralı ilan edilir. Ödülü: bir sonraki maçta takımı yelek giymez. Eşitlikte çok tutan öne geçer, o da eşitse az tahmin yapan; yine eşitse ikisi birlikte kral olur ve ikisinin takımı da yelek giymez."],
   ["Sezonun Tahmin Kralı","Haftalık sıralama o haftanın tahmin kazancına göre. Bütün haftaların tahmin kazançları sezon yarışında toplanır; sezonun bütün tahminleri sonuçlanınca en çok kazanan sezonun tahmin kralı olur (unvan ve rozet). Sıralamaya sadece tahmin yapanlar girer."],
+  ["Hepsi Sıralaması","Her hafta en çok kazanan 5, ikinci 3, üçüncü 2, tahmin yapan diğer herkes 1 puan alır. Hepsi sıralaması bu puanların toplamıdır; eşitlikte toplam kazancı yüksek olan öne geçer."],
   ["Düello Kralı","Haftanın düello kralı sonraki haftaya +500 sikkeyle başlar; haftada en çok +500, prim sınırına girmez."],
   ["Sikke Temsilidir","Sikke, yalnızca eğlence için kullanılan sanal bir puandır; gerçek para değildir ve hiçbir parasal değeri yoktur. Satın alınamaz, satılamaz, başkasına devredilemez ve paraya çevrilemez. Katılmak ücretsizdir, hiçbir aşamada ödeme istenmez. Karşılığında para, hediye ya da parasal değeri olan bir ödül verilmez; haftanın tahmin kralının tek kazancı, bir sonraki maçta takımının yelek giymemesidir. Bu oyun bir bahis, şans oyunu ya da kumar hizmeti değildir; tahminler arkadaşlar arasında sıralama ve sohbet konusu olsun diye vardır. 18 yaş ve üzeri içindir."]];
 function ynBetInfo(){const me=myPid();const m=betNext();const bd=m&&BET.board[m.id];const row=BET.tbl&&me?(BET.tbl.wrows||[]).find(r=>r.p===me):null;const s=(bd&&bd.sum)||row;let h="";
@@ -6483,11 +6486,11 @@ function ytAc(p,me,wk,sz){const lk=sz?p+"|"+sz:p;betLoad("list",lk);const L=BET.
   const inW=b=>{if(!wk)return true;const d=String(b.d||"").slice(0,10),a=String(wk).slice(0,10);const e=parseYmd(a);e.setDate(e.getDate()+6);const z=e.getFullYear()+"-"+String(e.getMonth()+1).padStart(2,"0")+"-"+String(e.getDate()).padStart(2,"0");return d>=a&&d<=z};
   const LR=L?L.rows.filter(inW):[];
   return `<div class="yt-ac">${p!==me?`<button class="yn-pilk yt-tk${betFollows().includes(p)?" on":""}" data-act="betFollow" data-id="${esc(p)}">${betFollows().includes(p)?"Takip ediliyor":"Takip Et"}</button>`:""}${!L?`${YN_YUK}`:LR.length?LR.map(b=>ytKupon(b,p===me,false)).join(""):`<div class="yn-bos">Görünen Tahmin Yok</div>`}</div>`}
-function ytSira(R,me,wk,sz){const op=S.f.betOpen;const top=R.some(r=>r.n>0)?R.slice(0,3):[];const kral=p=>wk?krHas(BET.kral,p):(()=>{const K=skralSon();return K&&K.s===(sz||(+(BET.tbl||{}).cur||1)-1)&&krHas(K,p)})();
-  let h=!top.length?"":ytPod(top,me,x=>({v:ytSn(x.net),alt:`${x.won}/${x.n} tuttu`,ek:ytAlev(x.p),at:`data-act="tog1" data-k="betOpen" data-v="${op===x.p?"":esc(x.p)}" aria-expanded="${op===x.p}"`}));
+function ytSira(R,me,wk,sz,PU){const op=S.f.betOpen;const pu=p=>(PU&&PU[p])||{pu:0,h:0};const top=R.some(r=>r.n>0)?R.slice(0,3):[];const kral=p=>wk?krHas(BET.kral,p):(()=>{const K=skralSon();return K&&K.s===(sz||(+(BET.tbl||{}).cur||1)-1)&&krHas(K,p)})();
+  let h=!top.length?"":ytPod(top,me,x=>({v:PU?String(pu(x.p).pu):ytSn(x.net),alt:PU?`puan · ${pu(x.p).h} hafta`:`${x.won}/${x.n} tuttu`,ek:ytAlev(x.p),at:`data-act="tog1" data-k="betOpen" data-v="${op===x.p?"":esc(x.p)}" aria-expanded="${op===x.p}"`}));
   if(top.some(x=>x.p===op))h+=ytAc(op,me,wk,sz);
   h+=`<div class="yk3-sl">${R.slice(top.length).map((r,i)=>{const o=op===r.p;
-    return `<button class="yk3-sr yt-sr${r.p===me?" ben":""}" data-act="tog1" data-k="betOpen" data-v="${o?"":esc(r.p)}" aria-expanded="${o}"><span class="num">${i+top.length+1}</span>${ykHf(r.p)}<span class="yk2-ky"><b>${esc(shortName(nameOf(r.p)))}${r.p===me?" · sen":""}${kral(r.p)?'<em class="yn-kral">KRAL</em>':""}${ytAlev(r.p)}</b><span class="yt-nks">${r.n?ytNok(r.won,r.n):`<small class="num">${fJ(r.open||0)} sikke açıkta</small>`}</span></span><b class="num yt-v ${ytRk(r.net)}">${r.n?ytSn(r.net):"–"}</b></button>${o?ytAc(r.p,me,wk,sz):""}`}).join("")}</div>`;
+    return `<button class="yk3-sr yt-sr${r.p===me?" ben":""}" data-act="tog1" data-k="betOpen" data-v="${o?"":esc(r.p)}" aria-expanded="${o}"><span class="num">${i+top.length+1}</span>${ykHf(r.p)}<span class="yk2-ky"><b>${esc(shortName(nameOf(r.p)))}${r.p===me?" · sen":""}${kral(r.p)?'<em class="yn-kral">KRAL</em>':""}${ytAlev(r.p)}</b><span class="yt-nks">${PU?`<small class="num">${pu(r.p).h} hafta</small>`:r.n?ytNok(r.won,r.n):`<small class="num">${fJ(r.open||0)} sikke açıkta</small>`}</span></span><b class="num yt-v ${PU?"":ytRk(r.net)}">${PU?(pu(r.p).h?pu(r.p).pu:"–"):r.n?ytSn(r.net):"–"}</b></button>${o?ytAc(r.p,me,wk,sz):""}`}).join("")}</div>`;
   return h}
 function ytKralK(wk){if(!wk)return"";const W=(BET.kwks||[]).filter(x=>x.wk<wk);const g=W[W.length-1];if(!g)return"";const K=BET.kral;
   if(g.st==="kral"){const r=K&&(K.wk===g.wk?K:(K.hist||[]).find(x=>x.wk===g.wk));const ks=krKs(r);if(!ks.length)return"";const co=ks.length>1;
@@ -6514,7 +6517,7 @@ function ynTahminAlt(tab,me,m,bd,sum){const sira=tab==="sira";
       const TS=[];let eks=false;for(let z=1;z<=cur;z++){const t=z===cur?T:(BET.tbls&&BET.tbls[z]);if(t)TS.push(t);else{eks=true;betLoad("tbls",z)}}
       if(eks)h+=`${YN_YUK}`;
       else{const A={};TS.forEach(t=>(t.rows||[]).forEach(r=>{const x=A[r.p]||(A[r.p]={p:r.p,net:0,won:0,n:0,open:0,best:0});x.net+=+r.net||0;x.won+=+r.won||0;x.n+=+r.n||0;if(t===T)x.open+=+r.open||0;x.best=Math.max(x.best,+r.best||0)}));
-        const RR=betRank({rows:Object.values(A)});h+=RR.length?ytSira(RR,me,null,null):`<div class="yn-bos">Henüz Tahmin Yok</div>`}}}
+        const PU=betPuan(T);const RR=betRank({rows:Object.values(A)});if(PU)RR.sort((a,b)=>((PU[b.p]||{}).pu||0)-((PU[a.p]||{}).pu||0)||b.net-a.net||b.won-a.won);h+=RR.length?ytSira(RR,me,null,null,PU):`<div class="yn-bos">Henüz Tahmin Yok</div>`}}}
   else{h+=seg("bt",[["kupon","Benim"],["herkes","Arkadaşlar"]],tab);
     if(tab==="kupon"){const L=me&&BET.lists[me];const nb=betUnread();betLoad("notes");
       if(L&&L.rows.length){const R=L.rows;const z=R.filter(b=>b.z==="kazandi"||b.z==="kaybetti");const w=R.filter(b=>b.z==="kazandi").length;const net=z.reduce((t,b)=>t+(b.z==="kazandi"?b.py-b.st:-b.st),0);
