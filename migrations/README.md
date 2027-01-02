@@ -31,3 +31,7 @@ Ultimate'e ait eski migration dosyaları (`20261130_ultimate_*`, `ultplus/`) ge�
 ## Tahmin: haftalık puan ve tek bildirim (2 Ocak 2027)
 
 `20270102_tahmin_puan_tek_bildirim.sql` canlıda (göç adı `tahmin_puan_tek_bildirim_20270102`): `private.bet_puan`, `bet_table` sonucunda `puan`, `bet_settle` tutan tahminleri kişi başı tek bildirimde toplar. Geri alma: `20270102_tahmin_puan_tek_bildirim_geri.sql`.
+
+## Düello: cevap bekleyen teklife hatırlatma (2 Ocak 2027)
+
+`20270102_duello_hatirlat.sql` canlıda (göç adı `duello_hatirlat_20270102`): `private.duel_expire` sürenin son 2 saatinde (gece sayılmaz) cevap vermeyene tek bildirim gönderir; işaret `push_log` içinde `duhat-<id>`. Geri alma: `20270102_duello_hatirlat_geri.sql`.
